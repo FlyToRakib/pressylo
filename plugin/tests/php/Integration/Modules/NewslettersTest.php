@@ -35,7 +35,7 @@ final class NewslettersTest extends NewsroomTestCase {
 	 */
 	private function create( array $input = array() ): array {
 		// A test must not wait for the next minute.
-		update_option( 'pressylo_email', array( 'emails_per_minute' => 0 ) );
+		update_option( 'pressylo_email_settings', array( 'emails_per_minute' => 0 ) );
 		return $this->run_action( 'newsletters.create_newsletter', $input + array( 'name' => 'Morning news' ) );
 	}
 

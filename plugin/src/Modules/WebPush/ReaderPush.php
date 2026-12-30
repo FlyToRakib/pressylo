@@ -98,11 +98,12 @@ final class ReaderPush {
 		if ( $this->messages->find_for( $article_id, $kind ) ) {
 			return null;
 		}
+		$post    = get_post( $article_id );
 		$article = $this->articles->describe( $article_id );
-		if ( ! $article ) {
+		if ( ! $post || ! $article ) {
 			return null;
 		}
-		$own = trim( (string) $this->records->get( get_post( $article_id ) )['push_text'] );
+		$own = trim( (string) $this->records->get( $post )['push_text'] );
 		return $this->save(
 			array(
 				'article_id' => $article_id,

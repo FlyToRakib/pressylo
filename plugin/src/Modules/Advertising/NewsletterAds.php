@@ -143,7 +143,7 @@ final class NewsletterAds {
 		$params   = $request->get_url_params();
 		$id       = (int) $params['creative_id'];
 		$creative = hash_equals( self::sign( $id ), (string) $params['token'] ) ? $this->creatives->find( $id, AccessScope::everything() ) : null;
-		if ( ! $creative || CreativeStatus::Approved->value !== $creative['status'] || '' === $creative['target_url'] ) {
+		if ( ! $creative || CreativeStatus::Approved->value !== $creative['review_status'] || '' === $creative['target_url'] ) {
 			return new WP_REST_Response( null, 302, array( 'Location' => home_url( '/' ) ) );
 		}
 		if ( 0 === $this->limiter->count( "ad_click:{$id}:" . RateLimiter::get_connection( Actor::for_visitor()->address ), 1, DAY_IN_SECONDS ) ) {

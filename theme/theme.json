@@ -72,7 +72,7 @@
 				{
 					"slug": "serif",
 					"name": "Source Serif 4",
-					"fontFamily": "\"Source Serif 4\", \"Noto Serif Bengali\", \"Noto Naskh Arabic\", Georgia, serif",
+					"fontFamily": "\"Source Serif 4\", \"Noto Serif Bengali\", \"Noto Naskh Arabic\", \"Source Serif 4 Fallback\", Georgia, serif",
 					"fontFace": [
 						{
 							"fontFamily": "Source Serif 4",
@@ -109,7 +109,7 @@
 				{
 					"slug": "sans",
 					"name": "Inter",
-					"fontFamily": "Inter, \"Noto Sans Bengali\", \"Noto Naskh Arabic\", system-ui, sans-serif",
+					"fontFamily": "Inter, \"Noto Sans Bengali\", \"Noto Naskh Arabic\", \"Inter Fallback\", system-ui, sans-serif",
 					"fontFace": [
 						{
 							"fontFamily": "Inter",

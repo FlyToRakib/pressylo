@@ -162,7 +162,7 @@ final class ReaderDeviceRepository {
 		}
 		if ( $audience->most_a_day > 0 ) {
 			$where .= ' AND ( s.sent_on IS NULL OR s.sent_on <> %s OR s.sent_count < %d )';
-			array_push( $values, wp_date( 'Y-m-d' ), $audience->most_a_day );
+			array_push( $values, (string) wp_date( 'Y-m-d' ), $audience->most_a_day );
 		}
 		return array( $where, $values );
 	}

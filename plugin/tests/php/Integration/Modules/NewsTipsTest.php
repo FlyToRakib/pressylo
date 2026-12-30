@@ -68,7 +68,7 @@ final class NewsTipsTest extends NewsroomTestCase {
 		self::assertSame( array( self::SECRET, 'rana@example.com', 'cracks.txt' ), array( $tip['subject'], $tip['contact'], $tip['files'][0]['name'] ) );
 		$file = $this->run_action( 'news_tips.get_news_tip_file', array( 'tip_id' => $tip['id'] ) );
 		self::assertSame( base64_encode( self::SECRET ), $file['content'] ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- As the browser gets it.
-		$log = self::read_rows( 'audit_log' );
+		$log = self::read_rows( 'audit_log_entries' );
 		self::assertContains( 'news_tips.get_news_tip', array_column( $log, 'action' ) );
 		self::assertStringNotContainsString( 'arch', (string) wp_json_encode( $log ) );
 
