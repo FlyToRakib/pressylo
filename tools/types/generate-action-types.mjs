@@ -23,11 +23,14 @@ const SIMPLE_TYPES = {
 /**
  * TypeScript type of a schema.
  *
- * @param {Object} schema JSON Schema.
- * @param {string} indent Tabs before the lines of an object.
+ * In the input, a field with a start value may be left out: PHP fills it in.
+ *
+ * @param {Object}  schema  JSON Schema.
+ * @param {boolean} isInput Whether the app sends it.
+ * @param {string}  indent  Tabs before the lines of an object.
  * @return {string} For example "string | null".
  */
-export function toType( schema, indent = '' ) {
+export function toType( schema, isInput, indent = '' ) {
 	if ( schema.enum ) {
 		return schema.enum
 			.map( ( value ) => `'${ String( value ).replace( /'/g, "\\'" ) }'` )
@@ -35,32 +38,34 @@ export function toType( schema, indent = '' ) {
 	}
 	if ( Array.isArray( schema.type ) ) {
 		return schema.type
-			.map( ( type ) => toType( { ...schema, type }, indent ) )
+			.map( ( type ) => toType( { ...schema, type }, isInput, indent ) )
 			.join( ' | ' );
 	}
 	if ( 'array' === schema.type ) {
-		return `Array< ${ schema.items ? toType( schema.items, indent ) : 'unknown' } >`;
+		return `Array< ${ schema.items ? toType( schema.items, isInput, indent ) : 'unknown' } >`;
 	}
 	if ( 'object' === schema.type ) {
-		return toObjectType( schema, indent );
+		return toObjectType( schema, isInput, indent );
 	}
 	return SIMPLE_TYPES[ schema.type ] ?? 'unknown';
 }
 
-function toObjectType( schema, indent ) {
+function toObjectType( schema, isInput, indent ) {
 	const fields = Object.entries( schema.properties ?? {} );
 	if ( 0 === fields.length ) {
 		if ( true === schema.additionalProperties ) {
 			return 'Record< string, unknown >';
 		}
 		return schema.additionalProperties
-			? `Record< string, ${ toType( schema.additionalProperties, indent ) } >`
+			? `Record< string, ${ toType( schema.additionalProperties, isInput, indent ) } >`
 			: 'Record< string, never >';
 	}
 	const required = schema.required ?? [];
+	const isNeeded = ( name, field ) =>
+		required.includes( name ) && ! ( isInput && 'default' in field );
 	const lines = fields.map(
 		( [ name, field ] ) =>
-			`${ indent }\t${ /^\w+$/.test( name ) ? name : `'${ name }'` }${ required.includes( name ) ? '' : '?' }: ${ toType( field, `${ indent }\t` ) };`
+			`${ indent }\t${ /^\w+$/.test( name ) ? name : `'${ name }'` }${ isNeeded( name, field ) ? '' : '?' }: ${ toType( field, isInput, `${ indent }\t` ) };`
 	);
 	return `{\n${ lines.join( '\n' ) }\n${ indent }}`;
 }
@@ -78,8 +83,8 @@ export function createTypesFile( actions ) {
 			( action ) =>
 				`\t'${ action.name }': {\n` +
 				`\t\tmethod: '${ action.http_method }';\n` +
-				`\t\tinput: ${ toType( action.input_schema, '\t\t' ) };\n` +
-				`\t\toutput: ${ toType( action.output_schema, '\t\t' ) };\n` +
+				`\t\tinput: ${ toType( action.input_schema, true, '\t\t' ) };\n` +
+				`\t\toutput: ${ toType( action.output_schema, false, '\t\t' ) };\n` +
 				`\t};`
 		);
 	return `/**

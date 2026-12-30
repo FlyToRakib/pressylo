@@ -133,7 +133,7 @@ export interface ActionTypes {
 		method: 'POST';
 		input: {
 			proof: string;
-			method: 'password' | 'authenticator_app';
+			method?: 'password' | 'authenticator_app';
 		};
 		output: {
 			is_confirmed: boolean;
@@ -227,6 +227,27 @@ export interface ActionTypes {
 			is_recently_confirmed: boolean;
 		};
 	};
+	'accounts.get_staff_account': {
+		method: 'GET';
+		input: {
+			user_id: number;
+		};
+		output: {
+			id: number;
+			username: string;
+			display_name: string;
+			email: string;
+			status: string;
+			is_administrator: boolean;
+			roles: Array< {
+				role: string;
+				scope_type: string;
+				scope_ids: Array< number >;
+				ends_at: string | null;
+			} >;
+			created_at: string;
+		};
+	};
 	'accounts.invite_staff': {
 		method: 'POST';
 		input: {
@@ -260,27 +281,6 @@ export interface ActionTypes {
 				ip_address: string;
 				user_agent: string;
 			} >;
-		};
-	};
-	'accounts.get_staff_account': {
-		method: 'GET';
-		input: {
-			user_id: number;
-		};
-		output: {
-			id: number;
-			username: string;
-			display_name: string;
-			email: string;
-			status: string;
-			is_administrator: boolean;
-			roles: Array< {
-				role: string;
-				scope_type: string;
-				scope_ids: Array< number >;
-				ends_at: string | null;
-			} >;
-			created_at: string;
 		};
 	};
 	'accounts.list_staff_accounts': {
@@ -415,7 +415,7 @@ export interface ActionTypes {
 		method: 'POST';
 		input: {
 			display_name: string;
-			locale: string;
+			locale?: string;
 		};
 		output: {
 			display_name: string;

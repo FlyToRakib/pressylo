@@ -49,13 +49,17 @@ final class InputFields {
 	}
 
 	/**
-	 * A page of a list.
+	 * A page of a list whose rows always have all fields.
 	 *
 	 * @param array<string, array<string, mixed>> $fields Fields of a row.
 	 * @return array<string, mixed>
 	 */
 	public static function describe_page( array $fields ): array {
-		return ListPage::get_schema( self::describe( $fields ) );
+		$row    = self::describe( $fields );
+		$schema = ListPage::get_schema( $row );
+
+		$schema['properties']['items']['items'] = $row;
+		return $schema;
 	}
 
 	/**

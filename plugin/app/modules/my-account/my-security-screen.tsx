@@ -19,7 +19,10 @@ export default function MySecurityScreen() {
 						<SecondStepCard account={ account.data! } />
 						<PasskeyCard passkeys={ account.data!.passkeys } />
 						<PasswordCard />
-						<SessionCard />
+						{ /* The list is only for somebody who has passed the second step. */ }
+						{ ! account.data!.must_set_up_second_step && (
+							<SessionCard />
+						) }
 					</div>
 				) }
 			</Loaded>
