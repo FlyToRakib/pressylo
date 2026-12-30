@@ -5911,7 +5911,10 @@ export interface ActionTypes {
 	};
 	'classifieds.approve_classified': {
 		method: 'POST';
-		input: { classified_id: number; version: number };
+		input: {
+			classified_id: number;
+			version: number;
+		};
 		output: {
 			id: number;
 			version: number;
@@ -5975,7 +5978,10 @@ export interface ActionTypes {
 	};
 	'classifieds.end_classified': {
 		method: 'POST';
-		input: { classified_id: number; version: number };
+		input: {
+			classified_id: number;
+			version: number;
+		};
 		output: {
 			id: number;
 			version: number;
@@ -6057,9 +6063,11 @@ export interface ActionTypes {
 			contact: string;
 			price_text?: string;
 			form_token: string;
-			website?: string;
+			fax_number?: string;
 		};
-		output: { is_done: boolean };
+		output: {
+			is_done: boolean;
+		};
 	};
 	'classifieds.update_classified': {
 		method: 'POST';
@@ -7008,12 +7016,18 @@ export interface ActionTypes {
 	};
 	'epaper.delete_epaper_edition': {
 		method: 'POST';
-		input: { edition_id: number };
-		output: { is_done: boolean };
+		input: {
+			edition_id: number;
+		};
+		output: {
+			is_done: boolean;
+		};
 	};
 	'epaper.get_epaper_edition': {
 		method: 'GET';
-		input: { edition_id: number };
+		input: {
+			edition_id: number;
+		};
 		output: {
 			id: number;
 			version: number;
@@ -7039,11 +7053,13 @@ export interface ActionTypes {
 	'epaper.list_epaper_editions': {
 		method: 'GET';
 		input: {
-			filter?: { status?: 'draft' | 'published' };
+			filter?: {
+				status?: 'draft' | 'published';
+			};
 			sort?: '-edition_on';
 			limit?: number;
 			cursor?: string;
-			fields?: string[];
+			fields?: Array< string >;
 		};
 		output: {
 			items: Array< {
@@ -7061,12 +7077,15 @@ export interface ActionTypes {
 				cover_url: string;
 				page_count: number;
 			} >;
-			next_cursor: string;
+			next_cursor: string | null;
 		};
 	};
 	'epaper.publish_epaper_edition': {
 		method: 'POST';
-		input: { edition_id: number; version: number };
+		input: {
+			edition_id: number;
+			version: number;
+		};
 		output: {
 			id: number;
 			version: number;
@@ -7091,7 +7110,10 @@ export interface ActionTypes {
 	};
 	'epaper.unpublish_epaper_edition': {
 		method: 'POST';
-		input: { edition_id: number; version: number };
+		input: {
+			edition_id: number;
+			version: number;
+		};
 		output: {
 			id: number;
 			version: number;
@@ -9303,7 +9325,9 @@ export interface ActionTypes {
 	'platform.close_next_steps': {
 		method: 'POST';
 		input: Record< string, never >;
-		output: { are_next_steps_closed: boolean };
+		output: {
+			are_next_steps_closed: boolean;
+		};
 	};
 	'platform.confirm_site_address': {
 		method: 'POST';
@@ -9425,9 +9449,14 @@ export interface ActionTypes {
 	};
 	'platform.finish_setup': {
 		method: 'POST';
-		input: { has_pages?: boolean };
+		input: {
+			has_pages?: boolean;
+		};
 		output: {
-			steps: Array< { key: string; state: 'open' | 'done' | 'skipped' } >;
+			steps: Array< {
+				key: string;
+				state: 'open' | 'done' | 'skipped';
+			} >;
 			is_finished: boolean;
 			has_articles: boolean;
 			kind: string;
@@ -9566,6 +9595,7 @@ export interface ActionTypes {
 				starts_at: string | null;
 			} >;
 			due_count: number | null;
+			is_data_deleted: boolean;
 		};
 	};
 	'platform.get_health': {
@@ -9622,7 +9652,10 @@ export interface ActionTypes {
 		method: 'GET';
 		input: Record< string, never >;
 		output: {
-			steps: Array< { key: string; state: 'open' | 'done' | 'skipped' } >;
+			steps: Array< {
+				key: string;
+				state: 'open' | 'done' | 'skipped';
+			} >;
 			is_finished: boolean;
 			has_articles: boolean;
 			kind: string;
@@ -9944,7 +9977,10 @@ export interface ActionTypes {
 			language?: string;
 		};
 		output: {
-			steps: Array< { key: string; state: 'open' | 'done' | 'skipped' } >;
+			steps: Array< {
+				key: string;
+				state: 'open' | 'done' | 'skipped';
+			} >;
 			is_finished: boolean;
 			has_articles: boolean;
 			kind: string;
@@ -10054,6 +10090,16 @@ export interface ActionTypes {
 			milliseconds: number;
 		};
 	};
+	'platform.set_uninstall_choice': {
+		method: 'POST';
+		input: {
+			is_data_deleted: boolean;
+			typed_name?: string;
+		};
+		output: {
+			is_data_deleted: boolean;
+		};
+	};
 	'platform.update_brand': {
 		method: 'POST';
 		input: {
@@ -10147,6 +10193,7 @@ export interface ActionTypes {
 				starts_at: string | null;
 			} >;
 			due_count: number | null;
+			is_data_deleted: boolean;
 		};
 	};
 	'platform.update_message_template': {

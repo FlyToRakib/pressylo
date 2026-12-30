@@ -40,6 +40,7 @@ use Pressylo\Platform\Rest\ActionRoutes;
 use Pressylo\Platform\Retention\DataRetention;
 use Pressylo\Platform\Retention\GetDataRetention;
 use Pressylo\Platform\Retention\RemoveOldDataJob;
+use Pressylo\Platform\Retention\SetUninstallChoice;
 use Pressylo\Platform\Retention\UpdateDataRetention;
 use Pressylo\Platform\Settings\GetSettings;
 use Pressylo\Platform\Settings\UpdateSettings;
@@ -132,6 +133,7 @@ final class PlatformModule extends Module {
 			SetModuleState::class,
 			GetDataRetention::class,
 			UpdateDataRetention::class,
+			SetUninstallChoice::class,
 			ListAuditLogEntries::class,
 			ListRecordHistory::class,
 			GetHealth::class,

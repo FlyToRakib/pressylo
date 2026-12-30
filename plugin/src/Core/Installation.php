@@ -122,6 +122,15 @@ final class Installation {
 	}
 
 	/**
+	 * Remembers that choice.
+	 *
+	 * @param bool $is_deleted Whether everything goes then.
+	 */
+	public function save_deletion_choice( bool $is_deleted ): void {
+		$this->write( array( 'delete_data' => $is_deleted ) );
+	}
+
+	/**
 	 * Address without "https" and "www", so switching those on is no move.
 	 */
 	private function get_current_address(): string {

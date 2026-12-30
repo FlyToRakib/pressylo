@@ -80,9 +80,6 @@ final class UpdateDataRetention extends Action {
 		if ( $change->changes ) {
 			$context->record_change( $change );
 		}
-		return array(
-			'rules'     => $this->reader->describe_rules(),
-			'due_count' => null,
-		);
+		return $this->reader->describe();
 	}
 }

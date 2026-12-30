@@ -1,9 +1,10 @@
-import { Loaded } from '@pressylo/app';
+import { Loaded, Question } from '@pressylo/app';
 import {
 	type ActionOutput,
 	defineAction,
 	formatDate,
 	formatNumber,
+	getStart,
 	useAction,
 	useChange,
 } from '@pressylo/data';
@@ -16,6 +17,7 @@ import {
 	NumberField,
 	PageHeader,
 	Row,
+	showError,
 	showMessage,
 } from '@pressylo/ui';
 import { __, _n, sprintf } from '@wordpress/i18n';
@@ -24,6 +26,10 @@ import { useState } from 'react';
 const getRetention = defineAction( 'platform.get_data_retention', 'GET' );
 const updateRetention = defineAction(
 	'platform.update_data_retention',
+	'POST'
+);
+const setUninstallChoice = defineAction(
+	'platform.set_uninstall_choice',
 	'POST'
 );
 type Rule = ActionOutput< 'platform.get_data_retention' >[ 'rules' ][ number ];
@@ -103,6 +109,80 @@ function RuleDialog( { rule, onClose }: { rule: Rule; onClose: () => void } ) {
 	);
 }
 
+/** Nothing is deleted before somebody deletes the plugin itself. */
+function UninstallCard( { isDeleted }: { isDeleted: boolean } ) {
+	const [ isAsking, setAsking ] = useState( false );
+	const choose = useChange( setUninstallChoice, {
+		onFinished: () => {
+			showMessage( __( 'It was saved.', 'pressylo' ) );
+			setAsking( false );
+		},
+	} );
+	return (
+		<Card title={ __( 'When Pressylo is deleted', 'pressylo' ) }>
+			<p>
+				{ isDeleted
+					? __(
+							'All data of Pressylo is deleted with the plugin: people’s roles, ads, invoices, newsletters, settings and more. Articles, pictures, comments, sections and accounts stay.',
+							'pressylo'
+						)
+					: __(
+							'All data stays in the database, so you can install Pressylo again and go on.',
+							'pressylo'
+						) }
+			</p>
+			<ActionRow>
+				{ isDeleted ? (
+					<Button
+						kind="main"
+						isPending={ choose.isPending }
+						onPress={ () =>
+							choose.mutate(
+								{ is_data_deleted: false },
+								{ onError: showError }
+							)
+						}
+					>
+						{ __( 'Keep all data', 'pressylo' ) }
+					</Button>
+				) : (
+					<Button onPress={ () => setAsking( true ) }>
+						{ __( 'Delete data with the plugin…', 'pressylo' ) }
+					</Button>
+				) }
+			</ActionRow>
+			{ isAsking && (
+				<Question
+					title={ __(
+						'Delete all data together with the plugin?',
+						'pressylo'
+					) }
+					confirmLabel={ __( 'Delete data later', 'pressylo' ) }
+					reasonLabel={ sprintf(
+						/* translators: %s: name of the newspaper. */
+						__( 'Type “%s” to confirm', 'pressylo' ),
+						getStart().publication_name
+					) }
+					isPending={ choose.isPending }
+					error={ choose.error }
+					onConfirm={ ( name ) =>
+						choose.mutate( {
+							is_data_deleted: true,
+							typed_name: name,
+						} )
+					}
+					onClose={ () => setAsking( false ) }
+				>
+					{ __(
+						'Nothing is deleted now. When somebody deletes the plugin in WordPress, ads, invoices, newsletters, readers’ data, roles and settings go for ever.',
+						'pressylo'
+					) }
+				</Question>
+			) }
+		</Card>
+	);
+}
+
 export default function DataRetentionPage() {
 	const retention = useAction( getRetention, {} );
 	const [ opened, setOpened ] = useState< Rule | null >( null );
@@ -117,32 +197,42 @@ export default function DataRetentionPage() {
 			/>
 			<Loaded questions={ [ retention ] }>
 				{ () => (
-					<Card>
-						{ retention.data!.rules.map( ( rule ) => (
-							<Row
-								key={ rule.key }
-								name={ rule.label }
-								title={ rule.label }
-								end={
-									<Button onPress={ () => setOpened( rule ) }>
-										{ __( 'Change', 'pressylo' ) }
-									</Button>
-								}
-							>
-								<p>{ describeDays( rule.days ) }</p>
-								{ rule.next_days !== null && (
-									<p>
-										{ sprintf(
-											/* translators: 1: e.g. "30 days", 2: date. */
-											__( '%1$s from %2$s', 'pressylo' ),
-											describeDays( rule.next_days ),
-											formatDate( rule.starts_at )
-										) }
-									</p>
-								) }
-							</Row>
-						) ) }
-					</Card>
+					<>
+						<Card>
+							{ retention.data!.rules.map( ( rule ) => (
+								<Row
+									key={ rule.key }
+									name={ rule.label }
+									title={ rule.label }
+									end={
+										<Button
+											onPress={ () => setOpened( rule ) }
+										>
+											{ __( 'Change', 'pressylo' ) }
+										</Button>
+									}
+								>
+									<p>{ describeDays( rule.days ) }</p>
+									{ rule.next_days !== null && (
+										<p>
+											{ sprintf(
+												/* translators: 1: e.g. "30 days", 2: date. */
+												__(
+													'%1$s from %2$s',
+													'pressylo'
+												),
+												describeDays( rule.next_days ),
+												formatDate( rule.starts_at )
+											) }
+										</p>
+									) }
+								</Row>
+							) ) }
+						</Card>
+						<UninstallCard
+							isDeleted={ retention.data!.is_data_deleted }
+						/>
+					</>
 				) }
 			</Loaded>
 			{ opened && (

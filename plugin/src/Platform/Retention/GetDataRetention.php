@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Retention;
 
+use Pressylo\Core\Installation;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Platform\Actions\Action;
@@ -30,12 +31,14 @@ final class GetDataRetention extends Action {
 	/**
 	 * What is needed.
 	 *
-	 * @param ExtensionRegistries $registries All kinds of data.
-	 * @param DataRetention       $retention  What was chosen.
+	 * @param ExtensionRegistries $registries   All kinds of data.
+	 * @param DataRetention       $retention    What was chosen.
+	 * @param Installation        $installation What happens at the end.
 	 */
 	public function __construct(
 		private readonly ExtensionRegistries $registries,
 		private readonly DataRetention $retention,
+		private readonly Installation $installation,
 	) {
 	}
 
@@ -76,9 +79,20 @@ final class GetDataRetention extends Action {
 			$days      = $input['preview']['days'];
 			$due_count = $days > 0 ? ( $rule->count_due )( DataRetention::get_moment( $days ) ) : 0;
 		}
+		return $this->describe( $due_count );
+	}
+
+	/**
+	 * The whole answer.
+	 *
+	 * @param int|null $due_count What another time would remove.
+	 * @return array<string, mixed>
+	 */
+	public function describe( ?int $due_count = null ): array {
 		return array(
-			'rules'     => $this->describe_rules(),
-			'due_count' => $due_count,
+			'rules'           => $this->describe_rules(),
+			'due_count'       => $due_count,
+			'is_data_deleted' => $this->installation->is_data_deleted_at_the_end(),
 		);
 	}
 
@@ -87,7 +101,7 @@ final class GetDataRetention extends Action {
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	public function describe_rules(): array {
+	private function describe_rules(): array {
 		return array_values(
 			array_map(
 				fn( RetentionRule $rule ): array => array(
@@ -126,7 +140,7 @@ final class GetDataRetention extends Action {
 	public static function get_output_schema(): array {
 		return InputFields::describe(
 			array(
-				'rules'     => InputFields::describe_list(
+				'rules'           => InputFields::describe_list(
 					array(
 						'key'         => array( 'type' => 'string' ),
 						'label'       => array( 'type' => 'string' ),
@@ -136,7 +150,9 @@ final class GetDataRetention extends Action {
 						'starts_at'   => array( 'type' => array( 'string', 'null' ) ),
 					)
 				),
-				'due_count' => array( 'type' => array( 'integer', 'null' ) ),
+				'due_count'       => array( 'type' => array( 'integer', 'null' ) ),
+				// Whether everything goes when the plugin is deleted.
+				'is_data_deleted' => array( 'type' => 'boolean' ),
 			)
 		);
 	}

@@ -59,6 +59,20 @@ final class DataRetentionTest extends IntegrationTestCase {
 		);
 	}
 
+	public function test_data_is_deleted_with_the_plugin_only_after_typing_the_name(): void {
+		$this->open_session( $this->create_person( 'owner' ), true );
+		self::assertFalse( $this->run_action( 'platform.get_data_retention' )['is_data_deleted'] );
+		$input = array( 'is_data_deleted' => true );
+		self::assertSame( 'step_up_required', $this->run_refused( 'platform.set_uninstall_choice', $input )->error_code );
+		$this->change_session( array( 'confirmed_at' => time() ) );
+		self::assertArrayHasKey( 'typed_name', $this->run_refused( 'platform.set_uninstall_choice', $input )->details['field_errors'] );
+		$input['typed_name'] = pressylo_get_publication()['name'];
+		$this->run_action( 'platform.set_uninstall_choice', $input );
+		self::assertTrue( $this->run_action( 'platform.get_data_retention' )['is_data_deleted'] );
+		$this->run_action( 'platform.set_uninstall_choice', array( 'is_data_deleted' => false ) );
+		self::assertFalse( get_option( 'pressylo_core' )['delete_data'] );
+	}
+
 	public function test_it_is_shown_and_protected(): void {
 		$this->sign_in();
 		$answer = $this->run_action(

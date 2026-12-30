@@ -112,7 +112,7 @@ final class NextSteps {
 	 * Whether a known plugin for copies is on.
 	 */
 	private static function has_backup_plugin(): bool {
-		$plugins = array_map( static fn( mixed $file ): string => strtok( (string) $file, '/' ), (array) get_option( 'active_plugins', array() ) );
+		$plugins = array_map( static fn( mixed $file ): string => explode( '/', (string) $file )[0], (array) get_option( 'active_plugins', array() ) );
 		return array() !== array_intersect( self::BACKUP_PLUGINS, $plugins );
 	}
 }
