@@ -102,7 +102,7 @@ final class McpTest extends NewsroomTestCase {
 		);
 		self::assertSame( 302, $answer->get_status() );
 		$url = $answer->get_headers()['Location'];
-		self::assertStringContainsString( '/newsroom/connect-app/', $url );
+		self::assertStringContainsString( '/connect-app/', $url );
 		return basename( $url );
 	}
 

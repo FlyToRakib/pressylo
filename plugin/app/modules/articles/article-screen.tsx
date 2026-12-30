@@ -53,6 +53,9 @@ import {
 	markAsReviewed,
 } from './article-actions';
 import { nameArticle } from './article-names';
+import { ArticleAi } from '../ai/article-ai';
+import { ImproveText } from '../ai/improve-text';
+import { useAi } from '../ai/use-ai';
 import { ArticlePhotocards } from '../photocards/article-photocards';
 import { ArticleSocial } from '../social-publishing/article-social';
 import { ArticleSearch } from './article-search';
@@ -363,6 +366,14 @@ function Editor( {
 	/** On a phone the panel comes and goes, what was chosen stays. */
 	const [ fields, setFields ] = useState< Fields >( first );
 	const isWide = useIsWide();
+	const ai = useAi();
+	/** Readers can be told about it. A person can still change it. */
+	const noteHelp = () => {
+		if ( fields.ai_use === 'none' ) {
+			setFields( ( old ) => ( { ...old, ai_use: 'assisted' } ) );
+			draft.change( { ai_use: 'assisted' } );
+		}
+	};
 	const steps = useArticleSteps(
 		{
 			canCreate: can( 'create_articles' ),
@@ -485,6 +496,22 @@ function Editor( {
 				getVersion={ () => draft.getReference().version }
 				saveAnd={ saveAnd }
 				onRepaired={ () => onReload() }
+			/>
+		</Group>
+	);
+	const aiGroup = ai.isKnown && ! isSuggesting && (
+		<Group title={ __( 'AI', 'pressylo' ) } isOpen={ ! isPublic }>
+			<ArticleAi
+				articleId={ first.id }
+				canWrite={ canWrite }
+				isLocked={ isPublic && draft.state !== 'saved' }
+				getVersion={ () => draft.getReference().version }
+				saveAnd={ saveAnd }
+				onText={ ( text ) => {
+					noteHelp();
+					saveAnd( () => onReload( { text } ) );
+				} }
+				onChanged={ () => onReload() }
 			/>
 		</Group>
 	);
@@ -695,13 +722,25 @@ function Editor( {
 								settings={
 									<>
 										{ progressGroup }
+										{ aiGroup }
 										{ settings }
 										{ searchGroup }
 										{ cardsGroup }
 										{ socialGroup }
 									</>
 								}
-								block={ block }
+								block={
+									<>
+										{ block }
+										{ canWrite &&
+											ai.canDo( 'writing_help' ) && (
+												<ImproveText
+													articleId={ first.id }
+													onHelped={ noteHelp }
+												/>
+											) }
+									</>
+								}
 								commentCount={
 									progress?.open_comment_count ?? 0
 								}

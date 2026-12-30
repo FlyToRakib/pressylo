@@ -16,7 +16,14 @@ import {
 } from '@pressylo/ui';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { __ } from '@wordpress/i18n';
-import { Columns3, Ellipsis, Newspaper, PenLine, Trash2 } from 'lucide-react';
+import {
+	Columns3,
+	Ellipsis,
+	Newspaper,
+	PenLine,
+	Sparkles,
+	Trash2,
+} from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import {
 	createArticle,
@@ -25,6 +32,8 @@ import {
 } from './article-actions';
 import { getStages, getStoryFormats, nameArticle } from './article-names';
 import { StageBadge } from './stage-badge';
+import { WriteDialog } from '../ai/write-dialog';
+import { useAi } from '../ai/use-ai';
 import { useArticleSteps } from './use-article-steps';
 
 function Headline( { article }: { article: ListedArticle } ) {
@@ -113,6 +122,7 @@ export default function ArticlesScreen() {
 		canTrash: can( 'delete_articles' ) || can( 'edit_own_articles' ),
 		canDelete: can( 'delete_articles' ),
 	} );
+	const ai = useAi();
 	const sections = useSectionChoices();
 	const desks = useDeskChoices();
 	return (
@@ -177,6 +187,15 @@ export default function ArticlesScreen() {
 								? __( 'All articles', 'pressylo' )
 								: __( 'Trash', 'pressylo' ) }
 						</Button>
+						{ can( 'create_articles' ) &&
+							ai.canDo( 'whole_article' ) && (
+								<Button
+									icon={ Sparkles }
+									onPress={ () => change( { ai: '1' } ) }
+								>
+									{ __( 'Write with AI', 'pressylo' ) }
+								</Button>
+							) }
 						{ can( 'create_articles' ) && (
 							<Button
 								kind="main"
@@ -258,6 +277,9 @@ export default function ArticlesScreen() {
 				} }
 			/>
 			{ steps.question }
+			{ state.ai && ai.canDo( 'whole_article' ) && (
+				<WriteDialog onClose={ () => change( { ai: '' } ) } />
+			) }
 		</>
 	);
 }

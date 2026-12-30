@@ -238,7 +238,7 @@ abstract class AiProvider implements Registrable {
 		$words = mb_substr( wp_strip_all_tags( is_string( $words ) ? $words : '' ), 0, 300 );
 		$code  = $answer['status'];
 		/* translators: 1: name of a service, 2: its words or a number. */
-		$text = sprintf( __( '%1$s says: %2$s', 'pressylo' ), $this->get_label(), '' === $words ? (string) $code : $words );
+		$text         = sprintf( __( '%1$s says: %2$s', 'pressylo' ), $this->get_label(), '' === $words ? (string) $code : $words );
 		$is_busy      = in_array( $code, array( 408, 409, 429 ), true ) || $code >= 500;
 		$is_key_wrong = in_array( $code, array( 401, 403 ), true );
 		throw new AiFailure( esc_html( $text ), $is_busy, $is_key_wrong ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Two yes or no.

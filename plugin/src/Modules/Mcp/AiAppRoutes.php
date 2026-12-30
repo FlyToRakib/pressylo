@@ -62,8 +62,8 @@ final class AiAppRoutes {
 	/**
 	 * Adds one route.
 	 *
-	 * @param non-falsy-string                                                    $route  Its path.
-	 * @param string                                                              $method GET or POST.
+	 * @param non-falsy-string                                                  $route  Its path.
+	 * @param string                                                            $method GET or POST.
 	 * @param callable(WP_REST_Request<array<string, mixed>>): WP_REST_Response $work   Makes the answer.
 	 */
 	private function add( string $route, string $method, callable $work ): void {

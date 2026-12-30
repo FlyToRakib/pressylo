@@ -1,7 +1,13 @@
 /**
  * One file: words, credit, licence, focal point and where it is used.
  */
-import { Form, type MediaType, Question, UploadButton } from '@pressylo/app';
+import {
+	type CustomFieldProps,
+	Form,
+	type MediaType,
+	Question,
+	UploadButton,
+} from '@pressylo/app';
 import {
 	formatDate,
 	formatNumber,
@@ -15,11 +21,13 @@ import {
 	getButtonClasses,
 	showError,
 	showMessage,
+	TextField,
 } from '@pressylo/ui';
 import { Link } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
 import { Crop, Download, Trash2 } from 'lucide-react';
 import { type MouseEvent, useState } from 'react';
+import { DescribeImage, Transcribe } from '../ai/media-help';
 import { CropDialog } from './crop-dialog';
 import {
 	deleteMedia,
@@ -231,12 +239,33 @@ export function MediaDetails( {
 								{
 									name: 'alt_text',
 									label: __( 'What can be seen', 'pressylo' ),
-									kind: 'text' as const,
-									help: __(
-										'For people who cannot see the picture.',
-										'pressylo'
+									kind: 'custom' as const,
+									render: ( {
+										value,
+										error,
+										onChange,
+									}: CustomFieldProps ) => (
+										<div className="grid gap-2">
+											<TextField
+												label={ __(
+													'What can be seen',
+													'pressylo'
+												) }
+												help={ __(
+													'For people who cannot see the picture.',
+													'pressylo'
+												) }
+												maxLength={ 500 }
+												value={ value }
+												error={ error }
+												onChange={ onChange }
+											/>
+											<DescribeImage
+												attachmentId={ file.id }
+												onText={ onChange }
+											/>
+										</div>
 									),
-									maxLength: 500,
 								},
 							]
 						: [] ),
@@ -316,6 +345,9 @@ export function MediaDetails( {
 					<Button icon={ Crop } onPress={ () => setStep( 'crop' ) }>
 						{ __( 'Cut a part out', 'pressylo' ) }
 					</Button>
+				) }
+				{ [ 'audio', 'video' ].includes( file.media_type ) && (
+					<Transcribe attachmentId={ file.id } />
 				) }
 				<a
 					href={ file.url }

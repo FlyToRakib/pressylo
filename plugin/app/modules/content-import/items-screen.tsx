@@ -6,7 +6,8 @@ import { can, formatDateTime, useAction, useChange } from '@pressylo/data';
 import { Badge, Button, showError } from '@pressylo/ui';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { __ } from '@wordpress/i18n';
-import { FileInput } from 'lucide-react';
+import { FileInput, Sparkles } from 'lucide-react';
+import { useState } from 'react';
 import {
 	acceptItem,
 	type Item,
@@ -14,6 +15,8 @@ import {
 	listSources,
 	skipItem,
 } from './import-actions';
+import { WriteDialog } from '../ai/write-dialog';
+import { useAi } from '../ai/use-ai';
 import { getStates } from './import-names';
 
 function ItemActions( { item }: { item: Item } ) {
@@ -23,6 +26,8 @@ function ItemActions( { item }: { item: Item } ) {
 			void navigate( { to: `/articles/${ id }` } ),
 	} );
 	const skip = useChange( skipItem );
+	const ai = useAi();
+	const [ isWriting, setWriting ] = useState( false );
 	if ( ! [ 'idea', 'waiting', 'draft' ].includes( item.status ) ) {
 		return null;
 	}
@@ -49,6 +54,18 @@ function ItemActions( { item }: { item: Item } ) {
 			>
 				{ __( 'Do not use', 'pressylo' ) }
 			</Button>
+			{ item.status === 'idea' && ai.canDo( 'whole_article' ) && (
+				<Button icon={ Sparkles } onPress={ () => setWriting( true ) }>
+					{ __( 'Write with AI', 'pressylo' ) }
+				</Button>
+			) }
+			{ isWriting && (
+				<WriteDialog
+					topic={ item.title }
+					source={ item.original_url }
+					onClose={ () => setWriting( false ) }
+				/>
+			) }
 		</span>
 	);
 }

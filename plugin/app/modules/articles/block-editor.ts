@@ -6,7 +6,10 @@ import type { MediaItem } from '@pressylo/app';
 import { uploadFile } from '@pressylo/data';
 import type { ComponentType, ReactNode } from 'react';
 
-export type Block = object;
+export interface Block {
+	clientId: string;
+	attributes: Record< string, unknown >;
+}
 
 interface History {
 	value: { blocks: Block[]; selection?: unknown };
@@ -60,6 +63,12 @@ interface WordPress {
 			) => Value,
 			needs: unknown[]
 		) => Value;
+		useDispatch: ( store: 'core/block-editor' ) => {
+			updateBlockAttributes: (
+				clientId: string,
+				attributes: Record< string, unknown >
+			) => void;
+		};
 	};
 	components: { SlotFillProvider: ComponentType< { children: ReactNode } > };
 	compose: {

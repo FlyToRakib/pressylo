@@ -1,5 +1,11 @@
 import { Form, Loaded } from '@pressylo/app';
-import { getStart, useAction, useChange } from '@pressylo/data';
+import {
+	can,
+	getStart,
+	isModuleOn,
+	useAction,
+	useChange,
+} from '@pressylo/data';
 import {
 	Avatar,
 	Card,
@@ -12,7 +18,7 @@ import {
 } from '@pressylo/ui';
 import { Link } from '@tanstack/react-router';
 import { __ } from '@wordpress/i18n';
-import { Bell, ShieldCheck } from 'lucide-react';
+import { Bell, PlugZap, ShieldCheck } from 'lucide-react';
 import { getMyAccount, updateMyAccount } from './my-account-actions';
 
 function LanguageField( { name, current }: { name: string; current: string } ) {
@@ -67,6 +73,22 @@ export default function MyAccountScreen() {
 										<Bell size={ 16 } aria-hidden />
 										{ __( 'My notifications', 'pressylo' ) }
 									</Link>
+									{ isModuleOn( 'mcp' ) &&
+										can( 'connect_ai_apps' ) && (
+											<Link
+												to="/my-account/ai-apps"
+												className={ getButtonClasses() }
+											>
+												<PlugZap
+													size={ 16 }
+													aria-hidden
+												/>
+												{ __(
+													'My AI apps',
+													'pressylo'
+												) }
+											</Link>
+										) }
 									<Link
 										to="/my-account/security"
 										className={ getButtonClasses() }

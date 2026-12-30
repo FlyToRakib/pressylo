@@ -3,8 +3,11 @@
  */
 import { useAction, useChange } from '@pressylo/data';
 import { Button, Notice, showMessage } from '@pressylo/ui';
-import { __ } from '@wordpress/i18n';
-import { useEffect, useRef } from 'react';
+import { __, sprintf } from '@wordpress/i18n';
+import { WandSparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { PrepareDialog } from '../ai/prepare-dialog';
+import { useAi } from '../ai/use-ai';
 import { checkArticleSeo, repairArticleSeo } from '../seo/seo-actions';
 
 export function ArticleSearch( {
@@ -24,6 +27,8 @@ export function ArticleSearch( {
 	saveAnd: ( step: () => void ) => void;
 	onRepaired: () => void;
 } ) {
+	const ai = useAi();
+	const [ isAsking, setAsking ] = useState( false );
 	const { data, refetch } = useAction( checkArticleSeo, {
 		article_id: articleId,
 	} );
@@ -80,6 +85,32 @@ export function ArticleSearch( {
 										{ __( 'Repair', 'pressylo' ) }
 									</Button>
 								) }
+								{ repairedBy === 'ai' &&
+									canRepair &&
+									ai.canDo( 'seo_repair' ) && (
+										<Button
+											className="justify-self-start"
+											icon={ WandSparkles }
+											aria-label={ sprintf(
+												/* translators: %s: what is missing. */
+												__(
+													'Let AI repair it: %s',
+													'pressylo'
+												),
+												label
+											) }
+											onPress={ () =>
+												saveAnd( () =>
+													setAsking( true )
+												)
+											}
+										>
+											{ __(
+												'Let AI repair it',
+												'pressylo'
+											) }
+										</Button>
+									) }
 							</li>
 						)
 					) }
@@ -88,6 +119,15 @@ export function ArticleSearch( {
 				<p className="text-muted">
 					{ __( 'Everything is right.', 'pressylo' ) }
 				</p>
+			) }
+			{ isAsking && (
+				<PrepareDialog
+					articleId={ articleId }
+					task="seo_repair"
+					getVersion={ getVersion }
+					onAccepted={ onRepaired }
+					onClose={ () => setAsking( false ) }
+				/>
 			) }
 		</>
 	);

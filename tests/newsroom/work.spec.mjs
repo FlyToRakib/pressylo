@@ -3,6 +3,7 @@
  */
 import { expect, test } from '@playwright/test';
 import {
+	checkAccess,
 	NEWSROOM,
 	NOBODY,
 	PASSWORD,
@@ -788,6 +789,114 @@ test( 'work is done by itself', async ( { page } ) => {
 	await page
 		.getByRole( 'alertdialog' )
 		.getByRole( 'button', { name: 'Delete' } )
+		.click();
+	await expect( row ).toHaveCount( 0 );
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'AI helps and a person decides', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await page.goto( `${ NEWSROOM }/articles` );
+	await page
+		.getByRole( 'link', { name: 'New bridge over the river opens' } )
+		.first()
+		.click();
+	const panel = page.getByRole( 'complementary', {
+		name: 'Settings of the article',
+	} );
+	await expect(
+		panel.getByText( 'The bridge has cost 90 million dollars.' )
+	).toBeVisible();
+	await takePicture( page, 'work-ai-draft' );
+	await panel.getByRole( 'button', { name: 'I have checked it' } ).click();
+	await expect(
+		panel.getByText( 'Check these sentences', { exact: false } )
+	).toHaveCount( 0 );
+	await panel
+		.getByRole( 'button', { name: 'Ideas for the headline' } )
+		.click();
+	const ideas = page.getByRole( 'dialog', {
+		name: 'Ideas for the headline',
+	} );
+	await ideas.getByText( 'First buses cross the new bridge' ).click();
+	await takePicture( page, 'work-ai-headlines' );
+	await ideas.getByRole( 'button', { name: 'Take it' } ).click();
+	const sheet = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await expect(
+		sheet.getByRole( 'textbox', { name: 'Headline' } )
+	).toHaveValue( 'First buses cross the new bridge' );
+
+	// One paragraph gets better words.
+	await sheet.getByText( 'Cars may cross from May.' ).first().click();
+	await panel.getByRole( 'button', { name: 'Paragraph' } ).click();
+	await panel.getByRole( 'button', { name: 'Show me' } ).click();
+	await expect( panel.locator( 'ins' ).first() ).toBeVisible();
+	await takePicture( page, 'work-ai-improve' );
+	await panel.getByRole( 'button', { name: 'Take it' } ).click();
+	await expect(
+		sheet.getByText( 'The first bus of the day crosses the new bridge.' )
+	).toBeVisible();
+
+	// The assistant prepares something.
+	await page.goto( `${ NEWSROOM }/assistant` );
+	await page.getByRole( 'button', { name: 'What is late today?' } ).click();
+	await expect(
+		page.getByText( 'Two articles are late today', { exact: false } )
+	).toBeVisible();
+	await page
+		.getByRole( 'textbox', { name: 'Your question' } )
+		.fill( 'Make a topic for the bridge' );
+	await page.getByRole( 'button', { name: 'Ask', exact: true } ).click();
+	await expect( page.getByText( 'River bridge' ) ).toBeVisible();
+	await takePicture( page, 'work-ai-assistant' );
+	await page.getByRole( 'button', { name: 'Yes, do it' } ).click();
+	await expect(
+		page.getByRole( 'main' ).getByText( 'Done', { exact: true } )
+	).toBeVisible();
+	await page.goto( `${ NEWSROOM }/topics` );
+	await expect( page.getByText( 'River bridge' ).first() ).toBeVisible();
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'an AI app is connected and leaves again', async ( { page } ) => {
+	const problems = watchProblems( page );
+	const back = 'http://127.0.0.1:9797/back';
+	await page.route( `${ back }*`, ( route ) =>
+		route.fulfill( { contentType: 'text/html', body: '<h1>App</h1>' } )
+	);
+	const answer = await page.request.post(
+		'/wp-json/pressylo/v1/ai-apps/register',
+		{ data: { client_name: 'Desk helper', redirect_uris: [ back ] } }
+	);
+	expect( answer.status() ).toBe( 201 );
+	const { client_id: app } = await answer.json();
+	await confirmIdentity( page );
+	const wish = new URLSearchParams( {
+		response_type: 'code',
+		client_id: app,
+		redirect_uri: back,
+		state: 'abc',
+		code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+		code_challenge_method: 'S256',
+	} );
+	await page.goto( `/wp-json/pressylo/v1/ai-apps/authorize?${ wish }` );
+	await expect(
+		page.getByRole( 'heading', { name: 'Connect "Desk helper"?' } )
+	).toBeVisible();
+	await takePicture( page, 'work-ai-app' );
+	await checkAccess( page );
+	await page.getByRole( 'button', { name: 'Connect', exact: true } ).click();
+	await expect( page ).toHaveURL(
+		/127\.0\.0\.1:9797\/back\?code=.+state=abc/
+	);
+	await page.goto( `${ NEWSROOM }/my-account/ai-apps` );
+	const row = page.getByRole( 'group', { name: 'Desk helper' } );
+	await expect( row ).toBeVisible();
+	await takePicture( page, 'work-ai-apps' );
+	await row.getByRole( 'button', { name: 'Disconnect' } ).click();
+	await page
+		.getByRole( 'alertdialog' )
+		.getByRole( 'button', { name: 'Disconnect' } )
 		.click();
 	await expect( row ).toHaveCount( 0 );
 	expect( problems ).toEqual( [] );

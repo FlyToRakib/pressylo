@@ -31,6 +31,7 @@ import {
 	markAsSpam,
 	trashComment,
 } from './comment-actions';
+import { useCommentAdvice } from '../ai/comment-advice';
 import { CommentTextDialog } from './comment-text-dialog';
 
 const getStates = () => [
@@ -189,6 +190,7 @@ const CommentText = ( { comment }: { comment: Comment } ) => (
 );
 
 export default function CommentsScreen() {
+	const advice = useCommentAdvice();
 	return (
 		<ListPage
 			screen="comments"
@@ -197,6 +199,7 @@ export default function CommentsScreen() {
 			action={ listComments }
 			searchLabel={ __( 'Search in comments', 'pressylo' ) }
 			hiddenFilters={ [ 'article_id' ] }
+			actions={ advice.button }
 			filters={ [
 				{
 					name: 'state',
@@ -212,7 +215,13 @@ export default function CommentsScreen() {
 					key: 'text',
 					label: __( 'Comment', 'pressylo' ),
 					isTitle: true,
-					render: ( comment ) => <CommentText comment={ comment } />,
+					render: ( comment ) => (
+						<span className="grid gap-1">
+							<CommentText comment={ comment } />
+							{ comment.state === 'waiting' &&
+								advice.getAdvice( comment.id ) }
+						</span>
+					),
 				},
 				{
 					key: 'headline',

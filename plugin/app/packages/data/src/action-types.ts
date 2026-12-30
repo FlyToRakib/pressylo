@@ -2597,6 +2597,7 @@ export interface ActionTypes {
 			can_search_web: boolean;
 			can_transcribe: boolean;
 			can_use_tools: boolean;
+			article_cost: number | null;
 		};
 	};
 	'ai.get_ai_usage': {

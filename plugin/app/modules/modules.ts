@@ -3,6 +3,8 @@
  */
 import { registerAccess } from './access/register';
 import { registerAdvertising } from './advertising/register';
+import { registerAi } from './ai/register';
+import { registerAiApps } from './ai-apps/register';
 import { registerAnalytics } from './analytics/register';
 import { registerApi } from './api/register';
 import { registerArticles } from './articles/register';
@@ -56,6 +58,7 @@ export function registerModules() {
 	registerComments();
 	registerPhotocards();
 	registerSocialPublishing();
+	registerAi();
 	registerAutomations();
 	registerContentImport();
 	registerApi();
@@ -68,5 +71,6 @@ export function registerModules() {
 	registerSpeed();
 	registerHealth();
 	registerMyAccount();
+	registerAiApps();
 	registerHelp();
 }

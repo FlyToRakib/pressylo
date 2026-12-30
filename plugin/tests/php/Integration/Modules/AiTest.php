@@ -309,7 +309,7 @@ final class AiTest extends NewsroomTestCase {
 						'words'      => 'words that are not there',
 					),
 				),
-				'new_topics'         => array( 'Bridges', 'traffic' ),
+				'new_topics'         => array( 'Bridges', strtoupper( (string) get_term( $topic )->name ) ),
 				'photo_words'        => 'bridge river',
 				'sensitive_reason'   => '',
 			)
@@ -539,7 +539,7 @@ final class AiTest extends NewsroomTestCase {
 		$this->run_jobs();
 		$after = $this->read( $article['id'] );
 		self::assertSame( array( 'My own words', 'own_only' ), array( $after['front_headline'], $after['ad_mode'] ) );
-		self::assertStringStartsWith( 'The bridge over', $after['search_settings']['description'] );
+		self::assertStringStartsWith( 'The bridge over', ( (array) $after['search_settings'] )['description'] );
 		$schema = (string) wp_json_encode( $this->requests[0]['output_config']['format'] );
 		self::assertStringNotContainsString( 'front_headline', $schema );
 		self::assertStringNotContainsString( 'push_text', $schema, 'A task was done that is not automatic.' );

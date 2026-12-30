@@ -25,6 +25,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class GetAiState extends Action {
 
 	/**
+	 * Letters that all steps of an article send and get, about.
+	 */
+	private const ARTICLE_INPUT  = 60_000;
+	private const ARTICLE_OUTPUT = 15_000;
+
+	/**
 	 * What is needed.
 	 *
 	 * @param AiAccount  $account  The service.
@@ -59,6 +65,8 @@ final class GetAiState extends Action {
 					'can_search_web' => InputFields::flag(),
 					'can_transcribe' => InputFields::flag(),
 					'can_use_tools'  => InputFields::flag(),
+					// US dollars for an article of 500 words. Null when nobody knows.
+					'article_cost'   => array( 'type' => array( 'number', 'null' ) ),
 				)
 			)
 		);
@@ -73,12 +81,14 @@ final class GetAiState extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- It is the same for everybody.
 		$provider = ( $this->account->get() ?? array( null ) )[0];
+		$cost     = $this->calls->estimate( AiTask::WholeArticle, self::ARTICLE_INPUT, self::ARTICLE_OUTPUT );
 		return array(
 			'is_connected'   => null !== $provider,
 			'tasks'          => array_values( array_map( static fn( AiTask $task ): string => $task->value, array_filter( AiTask::cases(), fn( AiTask $task ): bool => $this->calls->is_on( $task ) ) ) ),
 			'can_search_web' => $provider?->can_search_web() && $this->settings->read( 'searches_web' ),
 			'can_transcribe' => (bool) $provider?->can_transcribe(),
 			'can_use_tools'  => (bool) $provider?->can_use_tools(),
+			'article_cost'   => null === $cost ? null : round( $cost / 1_000_000, 2 ),
 		);
 	}
 }

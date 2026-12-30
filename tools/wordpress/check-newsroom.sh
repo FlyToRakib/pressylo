@@ -12,10 +12,13 @@ for person in anna rafi; do
 done
 wp user update anna --display_name='Anna Rahman' --role=pressylo_owner --quiet
 wp user update rafi --display_name='Rafi Islam' --role=pressylo_reporter --quiet
+mkdir -p wp-content/mu-plugins
+cp ../tools/wordpress/pretend-ai.php wp-content/mu-plugins/
 wp eval-file ../tools/wordpress/add-visits.php
 wp eval-file ../tools/wordpress/add-newsletters.php
 wp eval-file ../tools/wordpress/add-reader-parts.php
 wp eval-file ../tools/wordpress/add-connections.php
+wp eval-file ../tools/wordpress/add-ai.php
 # Photocards of every design, to look at.
 mkdir -p ../test-results/screens/photocards
 photos="$(wp media import ../plugin/samples/picture-river.jpg ../plugin/samples/picture-market.jpg ../plugin/samples/portrait-1.jpg --porcelain | tr '\n' ' ')"

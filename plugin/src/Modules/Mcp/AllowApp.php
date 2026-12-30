@@ -80,9 +80,9 @@ final class AllowApp extends Action {
 	 * @throws ActionException When the request is wrong or over.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$request              = $this->requests->get( $input['request_id'] );
-		$may_publish          = $input['may_publish'] && $this->policy->can( $context->actor, 'publish_through_ai_apps' );
-		list( $id, $code )    = $this->connections->allow( $request, $context->actor->user_id, $input['may_save_drafts'], $may_publish );
+		$request           = $this->requests->get( $input['request_id'] );
+		$may_publish       = $input['may_publish'] && $this->policy->can( $context->actor, 'publish_through_ai_apps' );
+		list( $id, $code ) = $this->connections->allow( $request, $context->actor->user_id, $input['may_save_drafts'], $may_publish );
 		$this->requests->forget( $input['request_id'] );
 		$context->record_change(
 			RecordChange::create(
