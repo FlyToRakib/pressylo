@@ -218,3 +218,33 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 **Tests of Phases 10 and 11:** 304 tests inside a real WordPress, 308 small tests, 353 tests of Newsroom pages, 20 pieces of work and 332 tests of the website, all green.
 
 **Later:** apps with a message of their own form (open point 24), lists of sensitive words (open point 25).
+
+## Phase 12: AI and MCP
+
+**Built:** AI as help in the editor, as the writer of whole drafts from given sources, as repair of descriptions and search data, and as an assistant that answers questions and prepares changes. Every task has three levels: off, suggest, automatic. AI apps such as Claude and ChatGPT connect to the newspaper with the rights of one person. Own photos can get a watermark.
+
+| Kind | Names |
+|---|---|
+| **Screens** | `/assistant`, `/assistant/changes`, `/settings/ai`, `/my-account/ai-apps`, the panel "AI" in the editor |
+| **Actions** | `ai.*` (30), `mcp.get_app_request`, `allow_app`, `list_mcp_connections`, `end_mcp_connection`. All names stand on the screen "What programs can do" |
+| **Tables** | `ai_usage`, `ai_changes`, `ai_drafts`, `change_requests`, `mcp_connections` |
+| **Permissions** | `use_ai`, `manage_ai`, `allow_automatic_publishing`, `connect_ai_apps` |
+| **Services** | Anthropic, OpenAI, Google, Azure OpenAI, every service with the form of OpenAI, the AI connection of WordPress |
+
+**Tests:** together with Phase 13.
+
+**Later:** real keys and a public address (open points 2, 26 to 29).
+
+## Phase 13: Extra modules
+
+**Built:** the e-paper with a reader for its pages, classifieds that readers can send in, the setup in nine steps, the next steps on Home, taking over authors from Co-Authors Plus and PublishPress, and the choice what happens to the data when the plugin is deleted.
+
+| Kind | Names |
+|---|---|
+| **Screens** | `/setup`, `/epaper`, `/epaper/{id}`, `/classifieds`, the next steps on Home |
+| **Pages** | `/e-paper/`, `/e-paper/{date}/`, `/classifieds/`, `/classifieds/{kind}/`, `/classifieds/new/` |
+| **Actions** | `epaper.*` (7), `classifieds.*` (6), `platform.get_setup_progress`, `save_setup_step`, `finish_setup`, `close_next_steps`, `set_uninstall_choice`, `authors.get_old_authors`, `take_over_old_authors` |
+| **Tables** | `epaper_editions`, `epaper_pages`, `classifieds` |
+| **Permissions** | `manage_epaper`, `manage_classifieds` |
+
+**Tests of Phases 12 and 13:** NUMBERS13

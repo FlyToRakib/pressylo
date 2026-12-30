@@ -20,7 +20,7 @@ import {
 	UnsavedChanges,
 } from '@pressylo/ui';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { LiveCard } from './live-card';
@@ -47,7 +47,11 @@ const getTexts = (): TextPart[] => [
 	{ name: 'number', label: __( 'Number', 'pressylo' ), most: 40 },
 	{ name: 'text', label: __( 'What it means', 'pressylo' ), most: 300 },
 	{ name: 'person_name', label: __( 'Name', 'pressylo' ), most: 120 },
-	{ name: 'person_role', label: __( 'Role', 'pressylo' ), most: 120 },
+	{
+		name: 'person_role',
+		label: _x( 'Role', 'of a quoted person', 'pressylo' ),
+		most: 120,
+	},
 ];
 
 function PhotocardForm( {

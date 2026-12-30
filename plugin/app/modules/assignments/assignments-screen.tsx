@@ -9,7 +9,7 @@ import {
 } from '@pressylo/app';
 import { can, formatDateTime } from '@pressylo/data';
 import { Badge, Button, joinClasses } from '@pressylo/ui';
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 import { ClipboardList, Lightbulb, Plus } from 'lucide-react';
 import { type Assignment, listAssignments } from './assignment-actions';
 import { AssignmentDialog } from './assignment-dialog';
@@ -135,7 +135,7 @@ export function AssignmentList( { isPitch }: { isPitch: boolean } ) {
 					{
 						key: 'person',
 						label: isPitch
-							? __( 'From', 'pressylo' )
+							? _x( 'From', 'a person', 'pressylo' )
 							: __( 'Person', 'pressylo' ),
 						render: ( item ) =>
 							isPitch

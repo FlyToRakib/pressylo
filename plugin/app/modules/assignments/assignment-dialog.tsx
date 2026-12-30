@@ -19,7 +19,7 @@ import {
 	showMessage,
 } from '@pressylo/ui';
 import { Link } from '@tanstack/react-router';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf, _x } from '@wordpress/i18n';
 import { useState } from 'react';
 import {
 	acceptAssignment,
@@ -58,7 +58,7 @@ const describe = ( one: Assignment ) =>
 						formatNumber( one.length_words )
 					),
 			],
-			[ __( 'From', 'pressylo' ), one.created_by_name ],
+			[ _x( 'From', 'a person', 'pressylo' ), one.created_by_name ],
 		] as Array< [ string, string | false | null ] >
 	 ).filter( ( [ , value ] ) => value ) as Array< [ string, string ] >;
 

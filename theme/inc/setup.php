@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Switches on functions of WordPress.
  */
 function pressylo_daily_setup(): void {
+	load_theme_textdomain( 'pressylo-daily', get_template_directory() . '/languages' );
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'automatic-feed-links' );
 	add_theme_support( 'post-thumbnails' );

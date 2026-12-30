@@ -2,7 +2,7 @@
  * Words of advertising that several screens show.
  */
 import type { Choice, Tone } from '@pressylo/ui';
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 
 export interface State extends Choice {
 	tone: Tone;
@@ -98,7 +98,10 @@ export const getCategories = (): Choice[] => [
 	{ value: 'finance', label: __( 'Banks and insurance', 'pressylo' ) },
 	{ value: 'telecom', label: __( 'Telephone and internet', 'pressylo' ) },
 	{ value: 'technology', label: __( 'Technology', 'pressylo' ) },
-	{ value: 'health', label: __( 'Health', 'pressylo' ) },
+	{
+		value: 'health',
+		label: _x( 'Health', 'section of a newspaper', 'pressylo' ),
+	},
 	{ value: 'education', label: __( 'Education', 'pressylo' ) },
 	{ value: 'travel', label: __( 'Travel', 'pressylo' ) },
 	{ value: 'culture', label: __( 'Culture and events', 'pressylo' ) },

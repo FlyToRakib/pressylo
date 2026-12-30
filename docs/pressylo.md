@@ -1290,9 +1290,9 @@ The owner can allow this for each source or app. An article is published only wh
 | **Complete** | Headline, text, section or source is missing, or the text is too short |
 | **Not twice** | The same story was already published |
 | **Not copied** | Too many sentences are the same as in the source |
-| **Facts** | Important claims have no source |
+| **Facts** | The source is not named, or AI finds that a person must read it first (task "Check claims" switched to automatic) |
 | **Sensitive** | Death, crime with names, children, health advice, elections, religious conflict. These always wait for a person |
-| **Photo** | No right to use it. Then a photo from the own library or the standard picture of the section |
+| **Photo** | Stops nothing. A photo comes along only when the source names its licence. Otherwise the article has no photo |
 
 **After publishing** the article is marked "Not yet reviewed". Until a person taps **"Reviewed"**, it has the AI label, only our own ads, and is not in search engines. The owner can change the last point for each source.
 

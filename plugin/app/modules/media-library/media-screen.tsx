@@ -1,7 +1,7 @@
 import { ListPage, UploadButton } from '@pressylo/app';
 import { formatDate, queryClient, useAction } from '@pressylo/data';
 import { Badge } from '@pressylo/ui';
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 import { File, FileAudio, FileVideo, Images } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -127,7 +127,7 @@ export default function MediaScreen() {
 					},
 					{
 						key: 'uploaded_by',
-						label: __( 'From', 'pressylo' ),
+						label: _x( 'From', 'a person', 'pressylo' ),
 						isExtra: true,
 						render: ( { uploaded_by_name: name } ) => name,
 					},

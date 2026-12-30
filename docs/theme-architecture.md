@@ -414,7 +414,7 @@ The same values as in the Newsroom (Plan §8.5), all calculated: text at least 4
 | Arabic | Noto Naskh Arabic | Loaded only for Arabic script |
 | Others | Font of the device | – |
 
-All have the Open Font License and lie in the theme. **Two font files at most** on a normal page. A matching device font is prepared, so lines do not jump when the real one arrives.
+All have the Open Font License and lie in the theme. **Two font files at most** on a normal page. A matching device font is prepared in `base.css` (Arial or Times with the measures of our fonts, `size-adjust`), so lines do not jump when the real one arrives.
 
 ### 11.4 Measures
 

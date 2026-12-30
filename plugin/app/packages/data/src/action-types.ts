@@ -10071,6 +10071,16 @@ export interface ActionTypes {
 			is_enabled: boolean;
 		};
 	};
+	'platform.set_uninstall_choice': {
+		method: 'POST';
+		input: {
+			is_data_deleted: boolean;
+			typed_name?: string;
+		};
+		output: {
+			is_data_deleted: boolean;
+		};
+	};
 	'platform.start_public_form': {
 		method: 'GET';
 		input: {
@@ -10088,16 +10098,6 @@ export interface ActionTypes {
 			server: 'kept' | 'not_kept';
 			is_newsroom_private: boolean;
 			milliseconds: number;
-		};
-	};
-	'platform.set_uninstall_choice': {
-		method: 'POST';
-		input: {
-			is_data_deleted: boolean;
-			typed_name?: string;
-		};
-		output: {
-			is_data_deleted: boolean;
 		};
 	};
 	'platform.update_brand': {

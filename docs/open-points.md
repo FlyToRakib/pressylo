@@ -33,3 +33,8 @@ Decisions and gaps for the owner. Work goes on without them. Each point says wha
 | 27 | 12 | **AI apps** such as Claude and ChatGPT can only connect to a website with a public https address. A real test needs one | Tested with our own test program, both versions of the protocol |
 | 28 | 12 | **Web search with Google's AI** is not used, because its rules ask for a display of its own under each answer | Anthropic and OpenAI can search. With Google the person gives the sources |
 | 29 | 12 | **How much AI may do by itself:** which tasks shall start as "automatic"? | Everything starts as "suggest" |
+| 30 | 14 | **Terms and privacy pages** of Microsoft and Mailgun, and the page for Cloudflare's keys, refuse programs. A person must open these links once: `plugin/readme.txt`, "External services" | All other addresses were opened by a program and work |
+| 31 | 14 | **Caches:** LiteSpeed Cache works only on a LiteSpeed server, so it was built after its documentation. A test needs hosting with LiteSpeed | WP Super Cache, WP Fastest Cache, WP-Optimize and W3 Total Cache are tested on GitHub |
+| 32 | 14 | **By hand before the first release:** Android phone, iPhone, tablet, one screen reader, and five people who set up a newspaper without help | Tested with the engines of Chrome, Firefox and Safari |
+| 33 | 14 | **WPML** costs money and was not tested | Polylang is tested |
+| 34 | 14 | **WordPress.org:** the owner sends in both products from the own account. After that: a protected environment `wordpress-org` on GitHub with name and password, and the variable `WORDPRESS_ORG_READY` = `yes` | The release stops at GitHub |

@@ -8,6 +8,7 @@
 	<exclude-pattern>*/vendor/*</exclude-pattern>
 	<exclude-pattern>*/node_modules/*</exclude-pattern>
 	<exclude-pattern>*/build/*</exclude-pattern>
+	<exclude-pattern>*/languages/*</exclude-pattern>
 	<!-- Packages of the WordPress project, only renamed. -->
 	<exclude-pattern>*/lib/mcp/*</exclude-pattern>
 
