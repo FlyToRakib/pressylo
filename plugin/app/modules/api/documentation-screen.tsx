@@ -18,7 +18,7 @@ function Schema( { title, text }: { title: string; text: string } ) {
 				// The keyboard must be able to scroll it.
 
 				tabIndex={ 0 }
-				className="max-h-80 overflow-auto rounded-md bg-subtle p-3 text-[13px]"
+				className="max-h-80 overflow-auto rounded-md bg-sunken p-3 text-[13px]"
 				dir="ltr"
 			>
 				{ JSON.stringify( JSON.parse( text ), null, 2 ) }

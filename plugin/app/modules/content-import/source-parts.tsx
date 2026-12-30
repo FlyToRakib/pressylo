@@ -77,7 +77,7 @@ export function AppExample( { source }: { source: Source } ) {
 						// The keyboard must be able to scroll it.
 
 						tabIndex={ 0 }
-						className="overflow-x-auto rounded-md bg-subtle p-3 text-[13px]"
+						className="overflow-x-auto rounded-md bg-sunken p-3 text-[13px]"
 						dir="ltr"
 					>
 						{ [

@@ -311,7 +311,10 @@ function SourceForm( { source }: { source: Source } ) {
 					...Object.fromEntries(
 						getPathNames().map( ( [ name ] ) => [
 							`path_${ name }`,
-							rules.paths?.[ name ] ?? '',
+							(
+								rules.paths as
+									Record< string, string > | undefined
+							 )?.[ name ] ?? '',
 						] )
 					),
 				} }
