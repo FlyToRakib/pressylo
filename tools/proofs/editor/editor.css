@@ -1,15 +1,53 @@
-* { box-sizing: border-box; }
+* {
+	box-sizing: border-box;
+}
 
-body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+body {
+	margin: 0;
+	font:
+		16px/1.5 system-ui,
+		sans-serif;
+}
 
-.screen { display: flex; flex-direction: column; height: 100dvh; }
+.screen {
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+}
 
-.bar { display: flex; gap: 8px; align-items: center; padding: 8px; border-bottom: 1px solid #ddd; }
+.bar {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	padding: 8px;
+	border-bottom: 1px solid #ddd;
+}
 
-.bar input { flex: 1; min-width: 0; font: inherit; font-weight: 700; padding: 8px; border: 1px solid #767676; }
+.bar input {
+	flex: 1;
+	min-width: 0;
+	font: inherit;
+	font-weight: 700;
+	padding: 8px;
+	border: 1px solid #767676;
+}
 
-.bar button { min-height: 44px; padding: 0 14px; font: inherit; color: #fff; background: #b80000; border: 0; }
+.bar button {
+	min-height: 44px;
+	padding: 0 14px;
+	font: inherit;
+	color: #fff;
+	background: #b80000;
+	border: 0;
+}
 
-.tools { min-height: 48px; border-bottom: 1px solid #ddd; overflow-x: auto; }
+.tools {
+	min-height: 48px;
+	border-bottom: 1px solid #ddd;
+	overflow-x: auto;
+}
 
-.canvas { flex: 1; min-height: 0; }
+.canvas {
+	flex: 1;
+	min-height: 0;
+}

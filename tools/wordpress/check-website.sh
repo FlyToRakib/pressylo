@@ -4,13 +4,12 @@
 # Pictures of all pages are kept in test-results/screens.
 set -eu
 cd site
-add_samples='$sample = Pressylo\Core\Plugin::get_container()->get( Pressylo\Modules\FrontPage\SampleNewspaper::class ); for ( $number = 0; $number < $sample->count_articles(); $number++ ) { $sample->add_article( $number ); } $sample->set_state( "ready" );'
 remove_samples='$sample = Pressylo\Core\Plugin::get_container()->get( Pressylo\Modules\FrontPage\SampleNewspaper::class ); while ( $sample->remove( 50 ) > 0 );'
 wp rewrite structure '/%postname%/' --quiet
 wp eval 'Pressylo\Core\Plugin::get_container()->get( Pressylo\Modules\Articles\SiteAddresses::class )->choose_for_new_site();'
 test "$(wp option get permalink_structure)" = '/%category%/%post_id%/%postname%/'
 echo 'OK a new website gets our addresses'
-wp eval "$add_samples"
+wp eval-file ../tools/wordpress/add-samples.php
 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t . ../tools/wordpress/router.php >/dev/null 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
@@ -92,7 +91,7 @@ wp plugin activate pressylo --quiet
 wp post delete "$(wp post list --post_type=page --name=news-blocks --format=ids)" --force --quiet
 wp eval "$remove_samples"
 wp language core install bn_BD --activate --quiet
-wp eval "$add_samples"
+wp eval-file ../tools/wordpress/add-samples.php
 wp rewrite flush --quiet
 look bangla
 # Two requests at the same moment both want to set the clock of WordPress. The second one says so.

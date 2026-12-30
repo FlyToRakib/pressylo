@@ -7,10 +7,13 @@ import { NOBODY } from './tools.mjs';
 
 const STATE = 'test-results/owner.json';
 const computer = { viewport: { width: 1440, height: 900 } };
+// Chrome, or "firefox" and "webkit" (Safari) before a release.
+const browserName = process.env.PRESSYLO_BROWSER || 'chromium';
 const phone = {
 	viewport: { width: 390, height: 844 },
 	hasTouch: true,
-	isMobile: true,
+	// Firefox cannot pretend to be a phone.
+	isMobile: browserName !== 'firefox',
 	deviceScaleFactor: 2,
 };
 const screens = {
@@ -27,6 +30,7 @@ export default defineConfig( {
 	workers: 3,
 	reporter: 'list',
 	use: {
+		browserName,
 		baseURL: 'http://127.0.0.1:8080',
 		storageState: STATE,
 		screenshot: 'only-on-failure',
