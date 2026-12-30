@@ -11,7 +11,7 @@ import { __ } from '@wordpress/i18n';
 
 const listPages = defineAction( 'platform.list_website_pages', 'GET' );
 
-type Publication = Record< string, string | number > & {
+type Publication = Record< string, string > & {
 	hijri_shift: number;
 };
 
@@ -128,7 +128,7 @@ export default function PublicationPage() {
 												onChange={ ( id ) =>
 													change( {
 														[ name ]: Number( id ),
-													} )
+													} as unknown as Partial< Publication > )
 												}
 											/>
 										) ) }
@@ -191,7 +191,7 @@ export default function PublicationPage() {
 												onChange={ ( days ) =>
 													change( {
 														hijri_shift: days,
-													} )
+													} as Partial< Publication > )
 												}
 											/>
 										) }
