@@ -201,12 +201,20 @@ final class AdSlots {
 	private static function get_declared(): array {
 		$declared = ThemeSupport::get_ad_slots();
 		$slots    = array();
-		foreach ( $declared ? $declared : self::get_usual() as $key => $slot ) {
+		/**
+		 * Places that are not on a page of the website, e.g. in a newsletter.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param array<string, array<string, mixed>> $extra As a theme declares them.
+		 */
+		$extra = apply_filters( 'pressylo_extra_ad_slots', array() );
+		foreach ( ( $declared ? $declared : self::get_usual() ) + ( is_array( $extra ) ? $extra : array() ) as $key => $slot ) {
 			$largest       = array_fill_keys( self::DEVICES, '' );
 			$largest       = array_merge( $largest, array_intersect_key( array_map( strval( ... ), (array) ( $slot['largest'] ?? array() ) ), $largest ) );
 			$slots[ $key ] = array(
 				'label'     => (string) ( $slot['label'] ?? $key ),
-				'origin'    => $declared ? 'theme' : 'plugin',
+				'origin'    => isset( $declared[ $key ] ) ? 'theme' : 'plugin',
 				'sizes'     => self::read_sizes( $slot['sizes'] ?? array(), $largest ),
 				'largest'   => $largest,
 				'is_active' => (bool) ( $slot['is_active'] ?? true ),

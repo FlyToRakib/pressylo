@@ -21,17 +21,17 @@ final readonly class OutgoingEmail {
 	/**
 	 * What is sent.
 	 *
-	 * @param list<string>                                              $to           Email addresses.
-	 * @param string                                                    $subject      One line.
-	 * @param string                                                    $html         The email as a page. May be empty.
-	 * @param string                                                    $text         The same as plain text.
-	 * @param string                                                    $from_name    Name of the sender.
-	 * @param string                                                    $from_address Address of the sender.
-	 * @param string                                                    $reply_to     Who gets the answers, or empty.
-	 * @param array<string, string>                                     $headers      More headers by name.
-	 * @param bool                                                      $is_bulk      Whether many people get it, e.g. a newsletter.
-	 * @param list<string>                                              $copies       Email addresses that everybody sees.
-	 * @param list<string>                                              $hidden       Email addresses that nobody sees.
+	 * @param list<string>                                             $to           Email addresses.
+	 * @param string                                                   $subject      One line.
+	 * @param string                                                   $html         The email as a page. May be empty.
+	 * @param string                                                   $text         The same as plain text.
+	 * @param string                                                   $from_name    Name of the sender.
+	 * @param string                                                   $from_address Address of the sender.
+	 * @param string                                                   $reply_to     Who gets the answers, or empty.
+	 * @param array<string, string>                                    $headers      More headers by name.
+	 * @param bool                                                     $is_bulk      Whether many people get it, e.g. a newsletter.
+	 * @param list<string>                                             $copies       Email addresses that everybody sees.
+	 * @param list<string>                                             $hidden       Email addresses that nobody sees.
 	 * @param list<array{name: string, type: string, content: string}> $files        Attached files.
 	 */
 	public function __construct(

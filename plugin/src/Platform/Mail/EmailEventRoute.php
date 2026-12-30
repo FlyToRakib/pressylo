@@ -79,13 +79,14 @@ final class EmailEventRoute {
 		$key    = (string) $params['provider'];
 		$saved  = $this->accounts->read( $key );
 		$events = null;
-		if ( $saved && hash_equals( $saved['secret'], (string) $params['secret'] ) && strlen( $request->get_body() ) <= self::MOST_BYTES ) {
+		$body   = (string) $request->get_body();
+		if ( $saved && hash_equals( $saved['secret'], (string) $params['secret'] ) && strlen( $body ) <= self::MOST_BYTES ) {
 			$headers = array();
 			foreach ( $request->get_headers() as $name => $values ) {
 				$headers[ str_replace( '_', '-', $name ) ] = implode( ', ', $values );
 			}
 			try {
-				$events = $this->providers->get( $key )->read_events( $headers, $request->get_body(), $saved['keys'] );
+				$events = $this->providers->get( $key )->read_events( $headers, $body, $saved['keys'] );
 			} catch ( MailFailure ) {
 				// Then the service sends it again later.
 				return new WP_REST_Response( null, 503 );

@@ -1,7 +1,8 @@
 /**
  * Names of automations, and examples to begin with.
  */
-import { __, sprintf } from '@wordpress/i18n';
+import { describeWeekPlan } from '@pressylo/app';
+import { __ } from '@wordpress/i18n';
 import type {
 	Automation,
 	Condition,
@@ -31,23 +32,6 @@ export const getStates = (): {
 	},
 ];
 
-export const getDays = () => [
-	{ value: 'every_day', label: __( 'Every day', 'pressylo' ) },
-	{ value: 'weekdays', label: __( 'On working days', 'pressylo' ) },
-	{ value: 'once_a_week', label: __( 'Once a week', 'pressylo' ) },
-];
-
-export const getWeekdays = () =>
-	[
-		__( 'Sunday', 'pressylo' ),
-		__( 'Monday', 'pressylo' ),
-		__( 'Tuesday', 'pressylo' ),
-		__( 'Wednesday', 'pressylo' ),
-		__( 'Thursday', 'pressylo' ),
-		__( 'Friday', 'pressylo' ),
-		__( 'Saturday', 'pressylo' ),
-	].map( ( label, day ) => ( { value: String( day ), label } ) );
-
 export const getConditionFields = (): {
 	value: Condition[ 'field' ];
 	label: string;
@@ -72,15 +56,7 @@ export function describeStart( automation: Automation, known: Known ) {
 				?.label ?? automation.event
 		);
 	}
-	const { days, weekday = 1, time = '' } = automation.schedule;
-	return sprintf(
-		/* translators: 1: a day, e.g. "Every day" or "Monday". 2: a time. */
-		__( '%1$s at %2$s', 'pressylo' ),
-		days === 'once_a_week'
-			? getWeekdays()[ weekday ]!.label
-			: getDays().find( ( { value } ) => value === days )!.label,
-		time
-	);
+	return describeWeekPlan( automation.schedule );
 }
 
 /** Empty fields of a step. */

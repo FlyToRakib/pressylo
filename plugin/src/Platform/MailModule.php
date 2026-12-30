@@ -134,7 +134,7 @@ final class MailModule extends Module {
 				__( 'Sending emails', 'pressylo' ),
 				'mail',
 				static function () use ( $container ): array {
-					$states = $container->get( EmailLogEntryRepository::class )->get_last_states( 5 );
+					$states   = $container->get( EmailLogEntryRepository::class )->get_last_states( 5 );
 					$problems = $container->get( EmailAccounts::class )->find_problems();
 					if ( $states && ! in_array( 'sent', $states, true ) ) {
 						$problems[] = __( 'The last emails could not be sent. Look at the email log and check the email settings.', 'pressylo' );

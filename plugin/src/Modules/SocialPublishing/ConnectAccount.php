@@ -94,7 +94,7 @@ final class ConnectAccount extends Action {
 		$keys    = array_intersect_key( $given, $network->get_fields() );
 		$missing = array_diff_key( $network->get_fields(), array_filter( $keys, static fn( string $value ): bool => '' !== $value ) );
 		if ( $missing ) {
-			throw ActionException::invalid_input( array_fill_keys( array_keys( $missing ), esc_html__( 'Please fill this in.', 'pressylo' ) ) );
+			throw ActionException::invalid_input( array_fill_keys( array_keys( $missing ), esc_html__( 'Please fill this in.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Names of fields.
 		}
 		try {
 			$result = $this->accounts->connect( $network, $keys, $input['account_id'], $context->actor->user_id );

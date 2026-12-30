@@ -10,11 +10,14 @@ declare( strict_types=1 );
 namespace Pressylo\Tests\Integration\Platform;
 
 use Pressylo\Platform\Mail\EmailMessage;
+use Pressylo\Platform\Mail\EmailStatus;
 use Pressylo\Platform\Mail\EmailSuppressionRepository;
 use Pressylo\Platform\Mail\Mailer;
 use Pressylo\Platform\Mail\WebsiteEmails;
 use Pressylo\Tests\Integration\IntegrationTestCase;
 use WP_REST_Request;
+
+// phpcs:disable WordPress.PHP.DiscouragedPHPFunctions -- The services want emails and files in this form.
 
 /**
  * Each one is asked in its own words. The services themselves are played here.
@@ -274,7 +277,20 @@ final class EmailProvidersTest extends IntegrationTestCase {
 	public function test_newsletters_have_a_way_of_their_own(): void {
 		$this->activate( 'postmark', 'newsletter' );
 		$this->asked = array();
-		self::get( Mailer::class )->send_newsletter( 'reader@example.org', 'Today', '<p>News</p>', 'News', array( 'List-Unsubscribe' => '<https://example.org/leave>' ) );
+		self::assertSame(
+			array( EmailStatus::Sent ),
+			self::get( Mailer::class )->send_newsletter(
+				array(
+					array(
+						'address' => 'reader@example.org',
+						'html'    => '<p>News</p>',
+						'text'    => 'News',
+						'headers' => array( 'List-Unsubscribe' => '<https://example.org/leave>' ),
+					),
+				),
+				'Today'
+			)
+		);
 		$body = json_decode( $this->asked[0]['body'], true );
 		self::assertSame( array( 'broadcast', 'List-Unsubscribe' ), array( $body['MessageStream'], $body['Headers'][0]['Name'] ) );
 		$this->queue();
@@ -366,7 +382,7 @@ final class EmailProvidersTest extends IntegrationTestCase {
 		remove_all_filters( 'pre_wp_mail' );
 		$prepare = static fn( mixed $result ): mixed => self::get( WebsiteEmails::class )->prepare( $result );
 		add_filter( 'pre_wp_mail', $prepare );
-		$send = static fn(): bool => wp_mail( 'buyer@example.org', 'Your bill', 'Thank you.', array( 'Reply-To: shop@example.org', 'Cc: office@example.org' ), array( $file ) );
+		$send    = static fn(): bool => wp_mail( 'buyer@example.org', 'Your bill', 'Thank you.', array( 'Reply-To: shop@example.org', 'Cc: office@example.org' ), array( $file ) );
 		$send();
 		self::assertCount( 0, $this->asked );
 		update_option(

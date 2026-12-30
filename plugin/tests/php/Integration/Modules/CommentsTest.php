@@ -43,14 +43,16 @@ final class CommentsTest extends NewsroomTestCase {
 	 * WordPress has some from the beginning.
 	 */
 	private static function delete_comments(): void {
-		$ids = get_comments(
-			array(
-				'fields' => 'ids',
-				'status' => 'any',
-			)
-		);
-		foreach ( array_merge( (array) $ids, (array) get_comments( array( 'fields' => 'ids', 'status' => 'trash' ) ), (array) get_comments( array( 'fields' => 'ids', 'status' => 'spam' ) ) ) as $id ) {
-			wp_delete_comment( (int) $id, true );
+		foreach ( array( 'any', 'spam', 'trash' ) as $status ) {
+			$ids = get_comments(
+				array(
+					'fields' => 'ids',
+					'status' => $status,
+				)
+			);
+			foreach ( (array) $ids as $id ) {
+				wp_delete_comment( (int) $id, true );
+			}
 		}
 	}
 

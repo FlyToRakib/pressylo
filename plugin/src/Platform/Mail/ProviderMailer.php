@@ -38,7 +38,7 @@ final class ProviderMailer extends PHPMailer {
 	public function send(): bool {
 		// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer's own names.
 		$is_page = self::CONTENT_TYPE_TEXT_HTML === $this->ContentType;
-		$answers = array_key_first( $this->getReplyToAddresses() );
+		$answers = array_values( $this->getReplyToAddresses() )[0][0] ?? null;
 		$files   = array();
 		foreach ( $this->getAttachments() as $file ) {
 			$files[] = array(

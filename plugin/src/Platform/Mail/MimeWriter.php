@@ -8,6 +8,7 @@
 declare( strict_types=1 );
 
 namespace Pressylo\Platform\Mail;
+
 use PHPMailer\PHPMailer\Exception as MailException;
 use PHPMailer\PHPMailer\PHPMailer;
 
@@ -24,9 +25,9 @@ final class MimeWriter {
 	 * Loads the mail program of WordPress. It is only there when needed.
 	 */
 	public static function load(): void {
-		require_once ABSPATH . WPINC . '/PHPMailer/PHPMailer.php';
-		require_once ABSPATH . WPINC . '/PHPMailer/SMTP.php';
-		require_once ABSPATH . WPINC . '/PHPMailer/Exception.php';
+		require_once ABSPATH . 'wp-includes/PHPMailer/PHPMailer.php';
+		require_once ABSPATH . 'wp-includes/PHPMailer/SMTP.php';
+		require_once ABSPATH . 'wp-includes/PHPMailer/Exception.php';
 	}
 
 	/**

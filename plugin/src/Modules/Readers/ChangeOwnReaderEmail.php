@@ -88,6 +88,7 @@ final class ChangeOwnReaderEmail extends Action {
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
 	 * @throws ActionException When the password is wrong.
+	 * @throws ActionException When there were too many tries.
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$user = get_userdata( $context->actor->user_id );

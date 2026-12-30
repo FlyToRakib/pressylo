@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Automations;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Access\Actor;
@@ -18,6 +17,7 @@ use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Data\Moment;
+use Pressylo\Platform\Jobs\WeekPlan;
 use Pressylo\Platform\Events\Events;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,7 +31,6 @@ final class Automations {
 
 	public const MOST_ACTIVE = 50;
 	public const MOST_STEPS  = 5;
-	public const DAYS        = array( 'every_day', 'weekdays', 'once_a_week' );
 
 	private const EVENTS_OPTION = 'pressylo_automation_events';
 
@@ -59,23 +58,7 @@ final class Automations {
 			'name'       => InputFields::text( 120, 1 ),
 			// Empty for a time.
 			'event'      => InputFields::text( 60 ),
-			'schedule'   => InputFields::describe(
-				array(
-					'days'    => array( 'default' => 'every_day' ) + InputFields::choice( self::DAYS ),
-					'weekday' => array(
-						'type'    => 'integer',
-						'minimum' => 0,
-						'maximum' => 6,
-						'default' => 1,
-					),
-					'time'    => array(
-						'type'    => 'string',
-						'pattern' => '^([01][0-9]|2[0-3]):[0-5][0-9]$',
-						'default' => '07:00',
-					),
-				),
-				array()
-			),
+			'schedule'   => WeekPlan::get_schema(),
 			'conditions' => AutomationConditions::get_schema(),
 			'steps'      => array(
 				'type'     => 'array',
@@ -167,7 +150,7 @@ final class Automations {
 			'steps'         => $steps,
 			'is_active'     => $input['is_active'],
 			'user_id'       => $actor->user_id,
-			'next_run_at'   => '' === $event && $input['is_active'] ? self::find_next( $schedule, new DateTimeImmutable( 'now', wp_timezone() ) ) : null,
+			'next_run_at'   => '' === $event && $input['is_active'] ? WeekPlan::find_next( $schedule, new DateTimeImmutable( 'now', wp_timezone() ) ) : null,
 			'pause_reason'  => '',
 		);
 		if ( $old ) {
@@ -191,23 +174,23 @@ final class Automations {
 	private function check_step( array $wanted, string $path, bool $has_article, Actor $actor ): array {
 		$step = $this->registries->automation_steps->get_all()[ $wanted['step'] ] ?? null;
 		if ( ! $step ) {
-			throw ActionException::invalid_input( array( $path => esc_html__( 'Please choose what is done.', 'pressylo' ) ) );
+			throw ActionException::invalid_input( array( $path => esc_html__( 'Please choose what is done.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Only the name of the field.
 		}
 		if ( ! $this->policy->can( $actor, $step->get_permission() ) ) {
 			throw ActionException::permission_denied();
 		}
 		if ( $step->needs_article() && ! $has_article ) {
-			throw ActionException::invalid_input( array( $path => esc_html__( 'This needs an article. Choose an event with an article.', 'pressylo' ) ) );
+			throw ActionException::invalid_input( array( $path => esc_html__( 'This needs an article. Choose an event with an article.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Only the name of the field.
 		}
 		$given    = array_column( $wanted['settings'], 'value', 'name' );
 		$settings = array();
 		foreach ( $step->get_fields() as $name => $field ) {
 			$value = trim( sanitize_textarea_field( $given[ $name ] ?? '' ) );
 			if ( '' === $value && ( $field['is_required'] ?? false ) ) {
-				throw ActionException::invalid_input( array( "{$path}.{$name}" => esc_html__( 'Please fill this in.', 'pressylo' ) ) );
+				throw ActionException::invalid_input( array( "{$path}.{$name}" => esc_html__( 'Please fill this in.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Only the name of the field.
 			}
 			if ( '' !== $value && isset( $field['choices'] ) && ! in_array( $value, array_column( $field['choices'], 'value' ), true ) ) {
-				throw ActionException::invalid_input( array( "{$path}.{$name}" => esc_html__( 'Please choose one of the list.', 'pressylo' ) ) );
+				throw ActionException::invalid_input( array( "{$path}.{$name}" => esc_html__( 'Please choose one of the list.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Only the name of the field.
 			}
 			$settings[] = array(
 				'name'  => $name,
@@ -218,41 +201,6 @@ final class Automations {
 			'step'     => $step->get_key(),
 			'settings' => $settings,
 		);
-	}
-
-	/**
-	 * When it runs next.
-	 *
-	 * @param array<string, mixed> $schedule "days", "weekday" and "time".
-	 * @param DateTimeImmutable    $after    Later than this, in the time of the newspaper.
-	 * @return string In UTC.
-	 */
-	public static function find_next( array $schedule, DateTimeImmutable $after ): string {
-		list( $hour, $minute ) = array_map( intval( ... ), explode( ':', $schedule['time'] ?? '07:00' ) );
-		$days                  = $schedule['days'] ?? 'every_day';
-		$moment                = $after->setTime( $hour, $minute );
-		for ( $day = 0; $day < 8; $day++ ) {
-			$weekday  = (int) $moment->format( 'w' );
-			$is_right = match ( $days ) {
-				'weekdays'    => ! in_array( $weekday, self::get_weekend(), true ),
-				'once_a_week' => (int) ( $schedule['weekday'] ?? 1 ) === $weekday,
-				default       => true,
-			};
-			if ( $is_right && $moment > $after ) {
-				break;
-			}
-			$moment = $moment->modify( '+1 day' )->setTime( $hour, $minute );
-		}
-		return $moment->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
-	}
-
-	/**
-	 * Days without work. In Bangladesh the week begins on Sunday, and Friday is free.
-	 *
-	 * @return list<int>
-	 */
-	private static function get_weekend(): array {
-		return in_array( (int) get_option( 'start_of_week' ), array( 0, 6 ), true ) && ! str_starts_with( get_locale(), 'en_' ) ? array( 5, 6 ) : array( 6, 0 );
 	}
 
 	/**
@@ -316,11 +264,7 @@ final class Automations {
 			'version'      => $row['lock_version'],
 			'name'         => $row['name'],
 			'event'        => $row['trigger_event'],
-			'schedule'     => $row['schedule'] + array(
-				'days'    => 'every_day',
-				'weekday' => 1,
-				'time'    => '07:00',
-			),
+			'schedule'     => WeekPlan::complete( $row['schedule'] ),
 			'conditions'   => $row['conditions'],
 			'steps'        => $row['steps'],
 			'is_active'    => $row['is_active'],

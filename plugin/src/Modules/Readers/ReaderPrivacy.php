@@ -38,7 +38,7 @@ final class ReaderPrivacy {
 	public function start(): void {
 		add_filter(
 			'wp_privacy_personal_data_exporters',
-			fn( array $list ): array => $list + array(
+			fn( array $known ): array => $known + array(
 				'pressylo-readers' => array(
 					'exporter_friendly_name' => __( 'Saved and followed', 'pressylo' ),
 					'callback'               => $this->export( ... ),
@@ -47,7 +47,7 @@ final class ReaderPrivacy {
 		);
 		add_filter(
 			'wp_privacy_personal_data_erasers',
-			fn( array $list ): array => $list + array(
+			fn( array $known ): array => $known + array(
 				'pressylo-readers' => array(
 					'eraser_friendly_name' => __( 'Saved and followed', 'pressylo' ),
 					'callback'             => $this->erase( ... ),

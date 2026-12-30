@@ -172,6 +172,6 @@ final class FacebookPage implements SocialNetwork {
 			throw SocialException::needs_account( $text ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped inside.
 		}
 		/* translators: 1: name of a network, 2: its words. */
-		throw new SocialException( esc_html( sprintf( __( '%1$s says: %2$s', 'pressylo' ), 'Facebook', $text ) ), in_array( $code, self::TOO_OFTEN, true ) ? self::LONG_WAIT : 0 );
+		throw new SocialException( esc_html( sprintf( __( '%1$s says: %2$s', 'pressylo' ), 'Facebook', $text ) ), in_array( $code, self::TOO_OFTEN, true ) ? self::LONG_WAIT : 0 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Only a number.
 	}
 }

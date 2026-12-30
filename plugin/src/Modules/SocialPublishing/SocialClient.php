@@ -62,7 +62,7 @@ final class SocialClient {
 		$values = is_array( $values ) ? $values : array();
 		if ( 429 === $answer['status'] ) {
 			$wait = (int) ( $answer['headers']['retry-after'] ?? $values['parameters']['retry_after'] ?? $values['retry_after'] ?? 15 * MINUTE_IN_SECONDS );
-			throw new SocialException( esc_html__( 'The network allows no more posts at the moment.', 'pressylo' ), min( self::MOST_WAIT, max( self::SHORT_WAIT, $wait ) ) );
+			throw new SocialException( esc_html__( 'The network allows no more posts at the moment.', 'pressylo' ), min( self::MOST_WAIT, max( self::SHORT_WAIT, $wait ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Only a number.
 		}
 		return array(
 			'status'  => $answer['status'],

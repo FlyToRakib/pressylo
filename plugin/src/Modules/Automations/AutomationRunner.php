@@ -186,6 +186,7 @@ final class AutomationRunner {
 	 * @param array<string, mixed> $run        The run.
 	 * @param Actor                $actor      Who has made it.
 	 * @return array{status: string, message: string}
+	 * @throws StepSkipped It is caught here, too.
 	 */
 	private function run_step( array $automation, array $wanted, array $run, Actor $actor ): array {
 		$step = $this->registries->automation_steps->get_all()[ $wanted['step'] ] ?? null;

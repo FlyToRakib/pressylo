@@ -44,12 +44,12 @@ final class AmazonSes extends EmailProvider {
 	 */
 	public function get_fields(): array {
 		return array(
-			'region' => array(
+			'region'            => array(
 				'label'     => __( 'Region', 'pressylo' ),
 				'help'      => __( 'For example eu-west-1.', 'pressylo' ),
 				'is_secret' => false,
 			),
-			'access_key_id' => array(
+			'access_key_id'     => array(
 				'label'     => 'Access key ID',
 				'help'      => __( 'Of a user with the rights ses:SendEmail and ses:GetAccount.', 'pressylo' ),
 				'is_secret' => false,
@@ -59,7 +59,7 @@ final class AmazonSes extends EmailProvider {
 				'help'      => '',
 				'is_secret' => true,
 			),
-			'topic_arn' => array(
+			'topic_arn'         => array(
 				'label'       => __( 'SNS topic for returned emails', 'pressylo' ),
 				'help'        => __( 'Its full name, which begins with arn:aws:sns. Without it returned emails are not known.', 'pressylo' ),
 				'is_secret'   => false,
@@ -78,7 +78,8 @@ final class AmazonSes extends EmailProvider {
 		if ( 1 !== preg_match( '/^[a-z]{2}(-[a-z]+)+-\d{1,2}$/D', $keys['region'] ) ) {
 			throw new MailFailure( esc_html__( 'The region looks like eu-west-1.', 'pressylo' ) );
 		}
-		$answer = $this->ask_signed( 'GET', '/v2/email/account', $keys, '' );
+		$request = $this->sign( 'GET', '/v2/email/account', $keys, '' );
+		$answer  = $this->ask( 'GET', $request['url'], $request['headers'] );
 		if ( 200 !== $answer['status'] ) {
 			throw $this->refuse( $answer['status'], $answer['body']['message'] ?? $answer['body']['Message'] ?? '', is_key_wrong: true ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Kept in the log and escaped where it is shown.
 		}
@@ -88,31 +89,41 @@ final class AmazonSes extends EmailProvider {
 	}
 
 	/**
-	 * Sends one email.
+	 * The request that sends an email.
 	 *
 	 * @param OutgoingEmail         $email What.
 	 * @param array<string, string> $keys  By name of the field.
-	 * @throws MailFailure When it was not taken.
+	 * @return array{url: string, headers: array<string, string>, body: array<string, mixed>|string}
 	 */
-	public function send( OutgoingEmail $email, array $keys ): void {
+	protected function prepare( OutgoingEmail $email, array $keys ): array {
 		$body   = (string) wp_json_encode( array( 'Content' => array( 'Raw' => array( 'Data' => base64_encode( MimeWriter::write( $email ) ) ) ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Amazon wants emails in this form.
-		$answer = $this->ask_signed( 'POST', '/v2/email/outbound-emails', $keys, $body );
-		if ( 200 !== $answer['status'] ) {
-			$kind = (string) strtok( $answer['headers']['x-amzn-errortype'] ?? '', ':' );
-			throw $this->refuse( $answer['status'], $answer['body']['message'] ?? $answer['body']['Message'] ?? $kind, is_quota_over: in_array( $kind, array( 'TooManyRequestsException', 'ThrottlingException', 'LimitExceededException', 'SendingPausedException', 'AccountSuspendedException' ), true ), is_key_wrong: 403 === $answer['status'] ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Kept in the log and escaped where it is shown.
-		}
+		return $this->sign( 'POST', '/v2/email/outbound-emails', $keys, $body );
 	}
 
 	/**
-	 * A request with a signature.
+	 * What the service says about an email.
+	 *
+	 * @param array{status: int, headers: array<string, string>, body: array<string, mixed>, text: string} $answer Its answer.
+	 * @return MailFailure|null Null when it has taken it.
+	 */
+	protected function find_refusal( array $answer ): ?MailFailure {
+		if ( 200 !== $answer['status'] ) {
+			$kind = (string) strtok( $answer['headers']['x-amzn-errortype'] ?? '', ':' );
+			return $this->refuse( $answer['status'], $answer['body']['message'] ?? $answer['body']['Message'] ?? $kind, is_quota_over: in_array( $kind, array( 'TooManyRequestsException', 'ThrottlingException', 'LimitExceededException', 'SendingPausedException', 'AccountSuspendedException' ), true ), is_key_wrong: 403 === $answer['status'] );
+		}
+		return null;
+	}
+
+	/**
+	 * Signs a request.
 	 *
 	 * @param string                $method GET or POST.
 	 * @param string                $path   Its path.
 	 * @param array<string, string> $keys   By name of the field.
 	 * @param string                $body   What is sent.
-	 * @return array{status: int, headers: array<string, string>, body: array<string, mixed>, text: string}
+	 * @return array{url: string, headers: array<string, string>, body: string}
 	 */
-	private function ask_signed( string $method, string $path, array $keys, string $body ): array {
+	private function sign( string $method, string $path, array $keys, string $body ): array {
 		$host  = "email.{$keys['region']}.amazonaws.com";
 		$time  = gmdate( 'Ymd\\THis\\Z' );
 		$names = 'content-type;host;x-amz-date';
@@ -123,16 +134,14 @@ final class AmazonSes extends EmailProvider {
 			$key = hash_hmac( 'sha256', $part, $key, true );
 		}
 		$signature = hash_hmac( 'sha256', "AWS4-HMAC-SHA256\n{$time}\n{$scope}\n" . hash( 'sha256', $whole ), $key );
-		return $this->ask(
-			$method,
-			"https://{$host}{$path}",
-			array(
+		return array(
+			'url'     => "https://{$host}{$path}",
+			'headers' => array(
 				'Content-Type'  => 'application/json',
 				'X-Amz-Date'    => $time,
 				'Authorization' => "AWS4-HMAC-SHA256 Credential={$keys['access_key_id']}/{$scope}, SignedHeaders={$names}, Signature={$signature}",
 			),
-			$body,
-			'POST' === $method
+			'body'    => $body,
 		);
 	}
 
@@ -179,5 +188,4 @@ final class AmazonSes extends EmailProvider {
 			array_values( $addresses )
 		);
 	}
-
 }

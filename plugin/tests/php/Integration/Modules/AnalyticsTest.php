@@ -54,6 +54,7 @@ final class AnalyticsTest extends NewsroomTestCase {
 					'device'  => 'phone',
 					'host'    => 'www.google.co.uk',
 					'medium'  => '',
+					'campaign' => '',
 					'term'    => '',
 				),
 			)

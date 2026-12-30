@@ -101,6 +101,32 @@ final class AdCounter {
 	}
 
 	/**
+	 * Adds numbers of an ad in an email.
+	 *
+	 * @param array<string, mixed> $creative The ad.
+	 * @param string               $slot_key Its place.
+	 * @param int                  $sent     Emails with it.
+	 * @param int                  $clicks   Clicks.
+	 */
+	public function add_from_email( array $creative, string $slot_key, int $sent, int $clicks ): void {
+		$this->save(
+			array(
+				array(
+					'campaign_id'    => (int) $creative['campaign_id'],
+					'stat_on'        => (string) wp_date( 'Y-m-d' ),
+					'creative_id'    => (int) $creative['id'],
+					'slot_key'       => $slot_key,
+					'device'         => 'email',
+					'loaded_count'   => $sent,
+					// Nobody can tell whether an ad in an email was seen.
+					'viewable_count' => 0,
+					'click_count'    => $clicks,
+				),
+			)
+		);
+	}
+
+	/**
 	 * Saves the sums.
 	 *
 	 * @param list<array{campaign_id: int, stat_on: string, creative_id: int, slot_key: string, device: string, loaded_count: int, viewable_count: int, click_count: int}> $rows Numbers.

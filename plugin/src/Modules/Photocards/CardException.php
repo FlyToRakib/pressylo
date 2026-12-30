@@ -25,7 +25,7 @@ final class CardException extends RuntimeException {
 	 *
 	 * @param string $problem "headline_too_long", "letters_missing", "quote_missing", "number_missing" or "no_library".
 	 */
-	public function __construct( public readonly string $problem ) {
+	public function __construct( public readonly string $problem ) { // phpcs:ignore Generic.CodeAnalysis.UselessOverridingMethod.Found -- It keeps the name of the problem.
 		parent::__construct( $problem );
 	}
 

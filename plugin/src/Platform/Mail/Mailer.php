@@ -159,6 +159,7 @@ final class Mailer {
 	 * @param EmailMessage $message The email.
 	 * @param string       $way     Only for a test: the service that sends it.
 	 * @return EmailStatus What happened.
+	 * @throws MailFailure When it was not taken.
 	 */
 	private function deliver( EmailMessage $message, string $way = '' ): EmailStatus {
 		$obstacle = $this->find_obstacle( $message->recipient, $message->is_requested );
@@ -174,29 +175,51 @@ final class Mailer {
 				restore_previous_locale();
 			}
 		}
-		$this->hand_over( $message->recipient, $message->subject, $html, $text, way: $way );
+		try {
+			$this->sender->send( $this->create_email( $message->recipient, $message->subject, $html, $text ), $way );
+		} catch ( MailFailure $failure ) {
+			if ( $failure->is_address_wrong ) {
+				$this->suppressions->add( $message->recipient, EmailSuppressionRepository::BOUNCE );
+			}
+			throw $failure;
+		}
 		return EmailStatus::Sent;
 	}
 
 	/**
-	 * Sends a newsletter to one person. It is not in the log, because the issue
-	 * itself counts.
+	 * Sends a newsletter to several people at the same time. It is not in the
+	 * log, because the issue itself counts.
 	 *
-	 * @param string                $recipient Email address.
-	 * @param string                $subject   One line.
-	 * @param string                $html      The newsletter as a page.
-	 * @param string                $text      The same as plain text.
-	 * @param array<string, string> $headers   How to leave the list.
-	 * @return EmailStatus What happened.
-	 * @throws MailFailure When it was not taken.
+	 * @param list<array{address: string, html: string, text: string, headers: array<string, string>}> $people  At most 20.
+	 * @param string                                                                                   $subject One line.
+	 * @return list<EmailStatus> In the same order. "queued": it was surely not sent and can be tried again.
 	 */
-	public function send_newsletter( string $recipient, string $subject, string $html, string $text, array $headers ): EmailStatus {
-		$obstacle = $this->find_obstacle( $recipient, false );
-		if ( $obstacle ) {
-			return $obstacle;
+	public function send_newsletter( array $people, string $subject ): array {
+		$results = array();
+		$emails  = array();
+		foreach ( $people as $place => $person ) {
+			try {
+				$results[ $place ] = $this->find_obstacle( $person['address'], false );
+			} catch ( MailFailure ) {
+				$results[ $place ] = EmailStatus::Failed;
+			}
+			if ( ! $results[ $place ] ) {
+				$emails[ $place ] = $this->create_email( $person['address'], $subject, $person['html'], $person['text'], $person['headers'], true );
+			}
 		}
-		$this->hand_over( $recipient, $subject, $html, $text, $headers, true );
-		return EmailStatus::Sent;
+		$places = array_keys( $emails );
+		foreach ( $emails ? $this->sender->send_newsletter( array_values( $emails ) ) : array() as $index => $failure ) {
+			$place             = $places[ $index ];
+			$results[ $place ] = EmailStatus::Sent;
+			if ( $failure ) {
+				$results[ $place ] = $failure->wants_reserve ? EmailStatus::Queued : EmailStatus::Failed;
+				if ( $failure->is_address_wrong ) {
+					$this->suppressions->add( $people[ $place ]['address'], EmailSuppressionRepository::BOUNCE );
+					$results[ $place ] = EmailStatus::Bounced;
+				}
+			}
+		}
+		return array_values( array_filter( $results ) );
 	}
 
 	/**
@@ -220,7 +243,7 @@ final class Mailer {
 	}
 
 	/**
-	 * Adds the sender and hands the email over.
+	 * Adds the sender.
 	 *
 	 * @param string                $recipient Email address.
 	 * @param string                $subject   One line.
@@ -228,12 +251,10 @@ final class Mailer {
 	 * @param string                $text      The same as plain text.
 	 * @param array<string, string> $headers   More headers.
 	 * @param bool                  $is_bulk   Whether it is a newsletter.
-	 * @param string                $way       Only for a test: the service that sends it.
-	 * @throws MailFailure When it was not taken.
 	 */
-	private function hand_over( string $recipient, string $subject, string $html, string $text, array $headers = array(), bool $is_bulk = false, string $way = '' ): void {
-		$from  = $this->settings->get_from_address();
-		$email = new OutgoingEmail(
+	private function create_email( string $recipient, string $subject, string $html, string $text, array $headers = array(), bool $is_bulk = false ): OutgoingEmail {
+		$from = $this->settings->get_from_address();
+		return new OutgoingEmail(
 			array( $recipient ),
 			trim( (string) preg_replace( '/\s+/', ' ', $subject ) ),
 			$html,
@@ -244,14 +265,6 @@ final class Mailer {
 			$headers,
 			$is_bulk
 		);
-		try {
-			$this->sender->send( $email, $way );
-		} catch ( MailFailure $failure ) {
-			if ( $failure->is_address_wrong ) {
-				$this->suppressions->add( $recipient, EmailSuppressionRepository::BOUNCE );
-			}
-			throw $failure;
-		}
 	}
 
 	/**

@@ -8,6 +8,7 @@ import {
 	Question,
 	useLeaveWarning,
 	useListState,
+	WeekPlanFields,
 } from '@pressylo/app';
 import { ActionError, useAction, useChange } from '@pressylo/data';
 import {
@@ -35,7 +36,7 @@ import {
 	updateAutomation,
 } from './automation-actions';
 import { Conditions } from './automation-conditions';
-import { createDraft, getDays, getWeekdays } from './automation-names';
+import { createDraft } from './automation-names';
 import { Steps } from './automation-steps';
 
 const AT_A_TIME = 'time';
@@ -241,48 +242,11 @@ function AutomationForm( {
 						}
 					/>
 					{ ! event && (
-						<div className="grid gap-4 sm:grid-cols-3">
-							<SelectField
-								label={ __( 'Days', 'pressylo' ) }
-								choices={ getDays() }
-								value={ schedule.days ?? 'every_day' }
-								onChange={ ( days ) =>
-									set( {
-										schedule: {
-											...schedule,
-											days: days as NonNullable<
-												typeof schedule.days
-											>,
-										},
-									} )
-								}
-							/>
-							{ schedule.days === 'once_a_week' && (
-								<SelectField
-									label={ __( 'Day', 'pressylo' ) }
-									choices={ getWeekdays() }
-									value={ String( schedule.weekday ) }
-									onChange={ ( day ) =>
-										set( {
-											schedule: {
-												...schedule,
-												weekday: Number( day ),
-											},
-										} )
-									}
-								/>
-							) }
-							<TextField
-								type="time"
-								label={ __( 'Time', 'pressylo' ) }
-								value={ schedule.time ?? '' }
-								error={ errors[ 'schedule.time' ] }
-								isRequired
-								onChange={ ( time ) =>
-									set( { schedule: { ...schedule, time } } )
-								}
-							/>
-						</div>
+						<WeekPlanFields
+							plan={ schedule }
+							errors={ errors }
+							onChange={ ( plan ) => set( { schedule: plan } ) }
+						/>
 					) }
 					<Switch
 						isSelected={ values.is_active }

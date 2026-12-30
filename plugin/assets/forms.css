@@ -126,6 +126,10 @@
 	gap: 2.5em;
 }
 
+.pressylo-panel section > * + * {
+	margin-block-start: 1em;
+}
+
 .pressylo-panel details > :not(summary) {
 	margin-block-start: 1em;
 }

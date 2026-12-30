@@ -236,7 +236,7 @@ final class CardCanvas {
 		$words  = preg_split( '/\s+/u', trim( $text ), -1, PREG_SPLIT_NO_EMPTY );
 		$words  = is_array( $words ) ? $words : array();
 		$fitted = $this->fit( implode( ' ', $words ), $width, $height, $most, $sizes, $color, $is_bold );
-		while ( ! $fitted && count( $words ) > 1 ) {
+		for ( $left = count( $words ) - 1; ! $fitted && $left > 0; $left-- ) {
 			array_pop( $words );
 			$fitted = $this->fit( implode( ' ', $words ) . '…', $width, $height, $most, $sizes, $color, $is_bold );
 		}

@@ -50,7 +50,7 @@ final class Postmark extends EmailProvider {
 				'help'      => '',
 				'is_secret' => true,
 			),
-			'bulk_stream' => array(
+			'bulk_stream'  => array(
 				'label'       => __( 'Message stream for newsletters', 'pressylo' ),
 				'help'        => __( 'Postmark wants newsletters in a stream of the kind "Broadcast". Empty means "broadcast".', 'pressylo' ),
 				'is_secret'   => false,
@@ -73,13 +73,13 @@ final class Postmark extends EmailProvider {
 	}
 
 	/**
-	 * Sends one email.
+	 * The request that sends an email.
 	 *
 	 * @param OutgoingEmail         $email What.
 	 * @param array<string, string> $keys  By name of the field.
-	 * @throws MailFailure When it was not taken.
+	 * @return array{url: string, headers: array<string, string>, body: array<string, mixed>|string}
 	 */
-	public function send( OutgoingEmail $email, array $keys ): void {
+	protected function prepare( OutgoingEmail $email, array $keys ): array {
 		$headers = array();
 		foreach ( $email->headers as $name => $value ) {
 			$headers[] = array(
@@ -88,11 +88,10 @@ final class Postmark extends EmailProvider {
 			);
 		}
 		$stream = ( $keys['bulk_stream'] ?? '' ) === '' ? 'broadcast' : $keys['bulk_stream'];
-		$answer = $this->ask(
-			'POST',
-			self::API . '/email',
-			array( 'X-Postmark-Server-Token' => $keys['server_token'] ),
-			array_filter(
+		return array(
+			'url'     => self::API . '/email',
+			'headers' => array( 'X-Postmark-Server-Token' => $keys['server_token'] ),
+			'body'    => array_filter(
 				array(
 					'From'          => $email->get_sender(),
 					'To'            => implode( ',', $email->to ),
@@ -108,13 +107,22 @@ final class Postmark extends EmailProvider {
 					'TrackLinks'    => 'None',
 				)
 			) + array( 'TrackOpens' => false ),
-			true
 		);
+	}
+
+	/**
+	 * What the service says about an email.
+	 *
+	 * @param array{status: int, headers: array<string, string>, body: array<string, mixed>, text: string} $answer Its answer.
+	 * @return MailFailure|null Null when it has taken it.
+	 */
+	protected function find_refusal( array $answer ): ?MailFailure {
 		$code   = (int) ( $answer['body']['ErrorCode'] ?? 0 );
 		if ( 200 !== $answer['status'] || 0 !== $code ) {
 			// 406: Postmark has stopped the address. 412 and 413: the account may not send yet.
-			throw $this->refuse( $answer['status'], $answer['body']['Message'] ?? '', 406 === $code, in_array( $code, array( 405, 412, 413 ), true ), 401 === $answer['status'] ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Kept in the log and escaped where it is shown.
+			return $this->refuse( $answer['status'], $answer['body']['Message'] ?? '', 406 === $code, in_array( $code, array( 405, 412, 413 ), true ), 401 === $answer['status'] );
 		}
+		return null;
 	}
 
 	/**
@@ -130,9 +138,9 @@ final class Postmark extends EmailProvider {
 	 * @param array<string, string> $headers By name in small letters.
 	 * @param string                $body    As it came.
 	 * @param array<string, string> $keys    By name of the field.
-	 * @return list<array{kind: 'bounce'|'complaint', address: string}>|null
+	 * @return list<array{kind: 'bounce'|'complaint', address: string}>
 	 */
-	public function read_events( array $headers, string $body, array $keys ): ?array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- The secret in the address is checked before.
+	public function read_events( array $headers, string $body, array $keys ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- The secret in the address is checked before.
 		$message = json_decode( $body, true );
 		$kind    = $message['RecordType'] ?? '';
 		$is_hard = 'Bounce' === $kind && ( in_array( $message['Type'] ?? '', array( 'HardBounce', 'BadEmailAddress' ), true ) || true === ( $message['Inactive'] ?? false ) );
@@ -143,5 +151,4 @@ final class Postmark extends EmailProvider {
 			),
 		) : array();
 	}
-
 }

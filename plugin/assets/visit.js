@@ -46,11 +46,15 @@
 
 	const readSource = () => {
 		const { hostname, search } = window.location;
-		const medium = new URLSearchParams( search ).get( 'utm_medium' ) ?? '';
+		const values = new URLSearchParams( search );
+		const medium = values.get( 'utm_medium' ) ?? '';
+		const campaign = values.get( 'utm_campaign' ) ?? '';
 		const host = document.referrer
 			? new URL( document.referrer ).hostname
 			: '';
-		return host === hostname ? { isInside: true } : { host, medium };
+		return host === hostname
+			? { isInside: true }
+			: { host, medium, campaign };
 	};
 
 	/** What happened on this page since the last message. */

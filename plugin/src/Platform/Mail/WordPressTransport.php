@@ -56,7 +56,7 @@ final class WordPressTransport {
 		add_action( 'phpmailer_init', $add_text );
 		add_action( 'wp_mail_failed', $remember );
 		try {
-			$is_sent = wp_mail( $email->to, $email->subject, $email->html, $headers );
+			$is_sent = wp_mail( 1 === count( $email->to ) ? $email->to[0] : $email->to, $email->subject, $email->html, $headers );
 		} finally {
 			$this->server->expect_own_email( false );
 			remove_action( 'phpmailer_init', $add_text );

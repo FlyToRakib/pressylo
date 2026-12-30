@@ -245,3 +245,20 @@ test( 'a reader makes an account', async ( { page } ) => {
 		page.getByText( 'Please look into your email' )
 	).toBeVisible();
 } );
+
+test( 'a reader signs up for a newsletter', async ( { page } ) => {
+	test.skip( STATE !== 'both' );
+	await page.goto( PAGES.newsletters );
+	await page.getByLabel( /^Morning news/ ).check();
+	await page.getByLabel( 'Email address' ).fill( 'nila@example.com' );
+	await page
+		.getByLabel( /agree|emails/i )
+		.last()
+		.check();
+	// People need longer than a program.
+	await page.waitForTimeout( 2500 );
+	await page.getByRole( 'button', { name: 'Sign up' } ).click();
+	await expect(
+		page.getByText( 'Please look into your emails' )
+	).toBeVisible();
+} );

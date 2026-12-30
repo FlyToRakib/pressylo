@@ -44,12 +44,6 @@ final class EmailSender {
 			return;
 		}
 		$main = $this->accounts->get_way( EmailAccounts::MAIN );
-		if ( $email->is_bulk ) {
-			// A newsletter can wait, so it never uses up the reserve.
-			$own = $this->accounts->get_way( EmailAccounts::NEWSLETTER );
-			$this->send_through( '' === $own ? $main : $own, $email );
-			return;
-		}
 		try {
 			$this->send_through( $main, $email );
 		} catch ( MailFailure $failure ) {
@@ -71,7 +65,40 @@ final class EmailSender {
 		if ( in_array( $way, array( '', EmailAccounts::WEBSITE ), true ) ) {
 			$this->website->send( $email );
 		} else {
-			$this->accounts->send( $way, $email );
+			$failure = $this->accounts->send( $way, array( $email ) )[0];
+			if ( $failure ) {
+				throw $failure;
+			}
 		}
+	}
+
+	/**
+	 * Sends a newsletter to several people. It can wait, so it never uses up
+	 * the reserve.
+	 *
+	 * @param list<OutgoingEmail> $emails At most 20.
+	 * @return list<MailFailure|null> In the same order. Null when it was taken.
+	 */
+	public function send_newsletter( array $emails ): array {
+		$way = $this->accounts->get_way( EmailAccounts::NEWSLETTER );
+		$way = '' === $way ? $this->accounts->get_way( EmailAccounts::MAIN ) : $way;
+		try {
+			if ( ! in_array( $way, array( '', EmailAccounts::WEBSITE ), true ) ) {
+				return $this->accounts->send( $way, $emails );
+			}
+		} catch ( MailFailure $failure ) {
+			return array_fill( 0, count( $emails ), $failure );
+		}
+		return array_map(
+			function ( OutgoingEmail $email ): ?MailFailure {
+				try {
+					$this->website->send( $email );
+					return null;
+				} catch ( MailFailure $failure ) {
+					return $failure;
+				}
+			},
+			$emails
+		);
 	}
 }

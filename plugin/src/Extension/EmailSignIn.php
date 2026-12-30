@@ -51,7 +51,7 @@ abstract class EmailSignIn extends EmailProvider {
 	/**
 	 * What a person enters.
 	 *
-	 * @return array<string, array{label: string, help: string, is_secret: bool, is_optional?: bool}>
+	 * @return array{client_id: array{label: string, help: string, is_secret: bool}, client_secret: array{label: string, help: string, is_secret: bool}}
 	 */
 	public function get_fields(): array {
 		return array(

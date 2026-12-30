@@ -55,13 +55,65 @@ abstract class EmailProvider implements Registrable {
 	abstract public function check( array $keys ): void;
 
 	/**
+	 * The request that sends an email. It is always a POST.
+	 *
+	 * @param OutgoingEmail         $email What.
+	 * @param array<string, string> $keys  By name of the field.
+	 * @return array{url: string, headers: array<string, string>, body: array<string, mixed>|string}
+	 * @throws MailFailure When the email itself is wrong.
+	 */
+	abstract protected function prepare( OutgoingEmail $email, array $keys ): array;
+
+	/**
+	 * What the service says about an email.
+	 *
+	 * @param array{status: int, headers: array<string, string>, body: array<string, mixed>, text: string} $answer Its answer.
+	 * @return MailFailure|null Null when it has taken it.
+	 */
+	abstract protected function find_refusal( array $answer ): ?MailFailure;
+
+	/**
 	 * Sends one email.
 	 *
 	 * @param OutgoingEmail         $email What.
 	 * @param array<string, string> $keys  By name of the field.
 	 * @throws MailFailure When it was not taken, or when nobody knows.
 	 */
-	abstract public function send( OutgoingEmail $email, array $keys ): void;
+	final public function send( OutgoingEmail $email, array $keys ): void {
+		$failure = $this->send_many( array( $email ), $keys )[0];
+		if ( $failure ) {
+			throw $failure;
+		}
+	}
+
+	/**
+	 * Sends several emails at the same time.
+	 *
+	 * @param list<OutgoingEmail>   $emails At most 20.
+	 * @param array<string, string> $keys   By name of the field.
+	 * @return list<MailFailure|null> In the same order. Null when it was taken.
+	 */
+	final public function send_many( array $emails, array $keys ): array {
+		$requests = array();
+		$results  = array_fill( 0, count( $emails ), null );
+		foreach ( $emails as $place => $email ) {
+			try {
+				$requests[ $place ] = array( 'method' => 'POST' ) + self::encode( $this->prepare( $email, $keys ) );
+			} catch ( MailFailure $failure ) {
+				$results[ $place ] = $failure;
+			}
+		}
+		foreach ( $this->client->request_many( 'email_' . $this->get_key(), $requests, self::MOST_SECONDS ) as $place => $answer ) {
+			if ( $answer instanceof OutsideRequestException ) {
+				$results[ $place ] = $answer->is_unclear
+					? new MailFailure( __( 'The provider did not answer. Nobody knows whether the email was sent, so it is not sent again by itself.', 'pressylo' ), is_unclear: true )
+					: new MailFailure( $answer->getMessage(), wants_reserve: true );
+			} else {
+				$results[ $place ] = $this->find_refusal( self::read( $answer ) );
+			}
+		}
+		return array_values( $results );
+	}
 
 	/**
 	 * How a person tells the service our address for returned emails. Empty when
@@ -84,29 +136,27 @@ abstract class EmailProvider implements Registrable {
 	}
 
 	/**
-	 * One request.
+	 * A request as it goes out.
 	 *
-	 * @param string                      $method     GET or POST.
-	 * @param string                      $url        Full address.
-	 * @param array<string, string>       $headers    Headers by name.
-	 * @param array<string, mixed>|string $body       Values that are sent as JSON, or text.
-	 * @param bool                        $is_sending Whether it sends an email. Without an answer nobody knows what happened then.
-	 * @return array{status: int, headers: array<string, string>, body: array<string, mixed>, text: string}
-	 * @throws MailFailure When there was no answer.
+	 * @param array{url: string, headers: array<string, string>, body: array<string, mixed>|string} $request Values become JSON.
+	 * @return array{url: string, headers: array<string, string>, body: string}
 	 */
-	final protected function ask( string $method, string $url, array $headers = array(), array|string $body = '', bool $is_sending = false ): array {
-		if ( is_array( $body ) ) {
-			$headers['Content-Type'] = 'application/json';
-			$body                    = (string) wp_json_encode( $body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+	private static function encode( array $request ): array {
+		$request['headers'] += array( 'Accept' => 'application/json' );
+		if ( is_array( $request['body'] ) ) {
+			$request['headers']['Content-Type'] = 'application/json';
+			$request['body']                    = (string) wp_json_encode( $request['body'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 		}
-		try {
-			$answer = $this->client->request( 'email_' . $this->get_key(), $method, $url, $headers + array( 'Accept' => 'application/json' ), $body, self::MOST_SECONDS );
-		} catch ( OutsideRequestException $error ) {
-			if ( $is_sending && $error->is_unclear ) {
-				throw new MailFailure( esc_html__( 'The provider did not answer. Nobody knows whether the email was sent, so it is not sent again by itself.', 'pressylo' ), is_unclear: true );
-			}
-			throw new MailFailure( $error->getMessage(), wants_reserve: true ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Kept in the log and escaped where it is shown.
-		}
+		return $request;
+	}
+
+	/**
+	 * An answer with its values.
+	 *
+	 * @param array{status: int, headers: array<string, string>, body: string} $answer The answer.
+	 * @return array{status: int, headers: array<string, string>, body: array<string, mixed>, text: string}
+	 */
+	private static function read( array $answer ): array {
 		$values = json_decode( $answer['body'], true );
 		return array(
 			'status'  => $answer['status'],
@@ -117,13 +167,32 @@ abstract class EmailProvider implements Registrable {
 	}
 
 	/**
+	 * A question to the service. It sends no email.
+	 *
+	 * @param string                      $method  GET or POST.
+	 * @param string                      $url     Full address.
+	 * @param array<string, string>       $headers Headers by name.
+	 * @param array<string, mixed>|string $body    Values that are sent as JSON, or text.
+	 * @return array{status: int, headers: array<string, string>, body: array<string, mixed>, text: string}
+	 * @throws MailFailure When there was no answer.
+	 */
+	final protected function ask( string $method, string $url, array $headers = array(), array|string $body = '' ): array {
+		$request = self::encode( compact( 'url', 'headers', 'body' ) );
+		try {
+			return self::read( $this->client->request( 'email_' . $this->get_key(), $method, $url, $request['headers'], $request['body'], self::MOST_SECONDS ) );
+		} catch ( OutsideRequestException $error ) {
+			throw new MailFailure( $error->getMessage(), wants_reserve: true ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Kept in the log and escaped where it is shown.
+		}
+	}
+
+	/**
 	 * The service has refused something.
 	 *
-	 * @param int    $status           Its status.
-	 * @param mixed  $words            What it says.
-	 * @param bool   $is_address_wrong Whether nothing arrives at the address.
-	 * @param bool   $is_quota_over    Whether it takes no more emails at the moment.
-	 * @param bool   $is_key_wrong     Whether it does not know the key any more.
+	 * @param int   $status           Its status.
+	 * @param mixed $words            What it says.
+	 * @param bool  $is_address_wrong Whether nothing arrives at the address.
+	 * @param bool  $is_quota_over    Whether it takes no more emails at the moment.
+	 * @param bool  $is_key_wrong     Whether it does not know the key any more.
 	 */
 	final protected function refuse( int $status, mixed $words, bool $is_address_wrong = false, bool $is_quota_over = false, bool $is_key_wrong = false ): MailFailure {
 		$words = is_string( $words ) && '' !== $words ? wp_strip_all_tags( $words ) : (string) $status;

@@ -43,12 +43,12 @@ final class SendGrid extends EmailProvider {
 	 */
 	public function get_fields(): array {
 		return array(
-			'api_key' => array(
+			'api_key'          => array(
 				'label'     => 'API key',
 				'help'      => __( 'With the right "Mail Send".', 'pressylo' ),
 				'is_secret' => true,
 			),
-			'region' => array(
+			'region'           => array(
 				'label'       => __( 'Region', 'pressylo' ),
 				'help'        => __( 'Write "eu" if your account sends from Europe. Otherwise leave it empty.', 'pressylo' ),
 				'is_secret'   => false,
@@ -80,13 +80,13 @@ final class SendGrid extends EmailProvider {
 	}
 
 	/**
-	 * Sends one email.
+	 * The request that sends an email.
 	 *
 	 * @param OutgoingEmail         $email What.
 	 * @param array<string, string> $keys  By name of the field.
-	 * @throws MailFailure When it was not taken.
+	 * @return array{url: string, headers: array<string, string>, body: array<string, mixed>|string}
 	 */
-	public function send( OutgoingEmail $email, array $keys ): void {
+	protected function prepare( OutgoingEmail $email, array $keys ): array {
 		$list = static fn( array $addresses ): array => array_map( static fn( string $address ): array => array( 'email' => $address ), $addresses );
 		$content = array();
 		foreach ( array(
@@ -100,11 +100,10 @@ final class SendGrid extends EmailProvider {
 				);
 			}
 		}
-		$answer = $this->ask(
-			'POST',
-			self::get_api( $keys ) . '/v3/mail/send',
-			array( 'Authorization' => "Bearer {$keys['api_key']}" ),
-			array_filter(
+		return array(
+			'url'     => self::get_api( $keys ) . '/v3/mail/send',
+			'headers' => array( 'Authorization' => "Bearer {$keys['api_key']}" ),
+			'body'    => array_filter(
 				array(
 					'personalizations' => array(
 						array_filter(
@@ -115,17 +114,17 @@ final class SendGrid extends EmailProvider {
 							)
 						),
 					),
-					'from' => array_filter(
+					'from'             => array_filter(
 						array(
 							'email' => $email->from_address,
 							'name'  => $email->from_name,
 						)
 					),
-					'reply_to'    => '' === $email->reply_to ? array() : array( 'email' => $email->reply_to ),
-					'subject'     => $email->subject,
-					'content'     => $content,
-					'headers'     => $email->headers,
-					'attachments' => $email->describe_files( 'filename', 'content', 'type' ),
+					'reply_to'         => '' === $email->reply_to ? array() : array( 'email' => $email->reply_to ),
+					'subject'          => $email->subject,
+					'content'          => $content,
+					'headers'          => $email->headers,
+					'attachments'      => $email->describe_files( 'filename', 'content', 'type' ),
 				)
 			) + array(
 				'tracking_settings' => array(
@@ -134,13 +133,22 @@ final class SendGrid extends EmailProvider {
 					'subscription_tracking' => array( 'enable' => false ),
 				),
 			),
-			true
 		);
+	}
+
+	/**
+	 * What the service says about an email.
+	 *
+	 * @param array{status: int, headers: array<string, string>, body: array<string, mixed>, text: string} $answer Its answer.
+	 * @return MailFailure|null Null when it has taken it.
+	 */
+	protected function find_refusal( array $answer ): ?MailFailure {
 		if ( $answer['status'] >= 300 ) {
 			$words   = (string) ( $answer['body']['errors'][0]['message'] ?? '' );
 			$is_full = str_contains( $words, 'credits exceeded' );
-			throw $this->refuse( $answer['status'], $words, is_quota_over: $is_full, is_key_wrong: 401 === $answer['status'] && ! $is_full ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Kept in the log and escaped where it is shown.
+			return $this->refuse( $answer['status'], $words, is_quota_over: $is_full, is_key_wrong: 401 === $answer['status'] && ! $is_full );
 		}
+		return null;
 	}
 
 	/**
@@ -188,5 +196,4 @@ final class SendGrid extends EmailProvider {
 	private static function get_api( array $keys ): string {
 		return 'eu' === strtolower( $keys['region'] ?? '' ) ? 'https://api.eu.sendgrid.com' : 'https://api.sendgrid.com';
 	}
-
 }

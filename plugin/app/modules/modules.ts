@@ -21,6 +21,7 @@ import { registerMyAccount } from './my-account/register';
 import { registerNotifications } from './notifications/register';
 import { registerPeople } from './people/register';
 import { registerPhotocards } from './photocards/register';
+import { registerNewsletters } from './newsletters/register';
 import { registerReaders } from './readers/register';
 import { registerSeo } from './seo/register';
 import { registerSettings } from './settings/register';
@@ -43,6 +44,7 @@ export function registerModules() {
 	registerPeople();
 	registerAccess();
 	registerReaders();
+	registerNewsletters();
 	registerComments();
 	registerPhotocards();
 	registerSocialPublishing();

@@ -9,8 +9,12 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Http;
 
+use Exception;
 use Pressylo\Core\Installation;
 use WP_Error;
+use WpOrg\Requests\Hooks;
+use WpOrg\Requests\Requests;
+use WpOrg\Requests\Response;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -54,12 +58,7 @@ final class HttpClient {
 	 * @throws OutsideRequestException When there was no answer.
 	 */
 	public function request( string $service, string $method, string $url, array $headers = array(), string $body = '', int $most_seconds = self::MOST_SECONDS, bool $allows_own_network = false, int $most_bytes = self::MOST_BYTES ): array {
-		if ( ! $this->installation->is_original_site() ) {
-			throw new OutsideRequestException( esc_html__( 'This is a copy of the site, so nothing is sent to other services.', 'pressylo' ) );
-		}
-		if ( $this->breaker->get_pause( $service ) > 0 ) {
-			throw new OutsideRequestException( esc_html__( 'This service does not answer at the moment. It is tried again later.', 'pressylo' ) );
-		}
+		$this->check_service( $service );
 		for ( $redirects = 0; ; $redirects++ ) {
 			$answer   = $this->send( $service, $method, $url, $headers, $body, $most_seconds, $allows_own_network, $most_bytes );
 			$location = $answer['headers']['location'] ?? '';
@@ -81,6 +80,113 @@ final class HttpClient {
 			}
 			$url = $next_url;
 		}
+	}
+
+	/**
+	 * Sends several requests at the same time. Redirects are not followed.
+	 *
+	 * @param string                                                                                             $service      Short name for the pause.
+	 * @param array<int, array{method: string, url: string, headers: array<string, string>, body: string}> $requests     Only addresses on the internet.
+	 * @param int                                                                                                $most_seconds Longest time to wait.
+	 * @return array<int, array{status: int, headers: array<string, string>, body: string}|OutsideRequestException> With the same keys.
+	 */
+	public function request_many( string $service, array $requests, int $most_seconds = self::MOST_SECONDS ): array {
+		$results = array();
+		$ready   = array();
+		// Another plugin may answer requests itself. WordPress asks it for single ones only.
+		$is_single = count( $requests ) < 2 || has_filter( 'pre_http_request' );
+		$known     = array();
+		foreach ( $requests as $key => $request ) {
+			try {
+				if ( $is_single ) {
+					$results[ $key ] = $this->request( $service, $request['method'], $request['url'], $request['headers'], $request['body'], $most_seconds );
+					continue;
+				}
+				$this->check_service( $service );
+				$host            = $this->get_checked_host( $request['url'] );
+				$known[ $host ] ??= $this->find_address( $host, false );
+				$ready[ $key ]   = array(
+					'url'     => $request['url'],
+					'type'    => $request['method'],
+					'headers' => $request['headers'],
+					'data'    => $request['body'],
+					'options' => array( 'hooks' => self::hold_address( $host, $known[ $host ] ) ),
+				);
+			} catch ( OutsideRequestException $error ) {
+				$results[ $key ] = $error;
+			}
+		}
+		if ( ! $ready ) {
+			return $results;
+		}
+		$options = array(
+			'timeout'          => (float) $most_seconds,
+			'useragent'        => 'Pressylo/' . PRESSYLO_VERSION,
+			'verify'           => ABSPATH . 'wp-includes/certificates/ca-bundle.crt',
+			'follow_redirects' => false,
+			'max_bytes'        => self::MOST_BYTES,
+		);
+		$has_answer = false;
+		foreach ( Requests::request_multiple( $ready, $options ) as $key => $answer ) {
+			$is_answer       = $answer instanceof Response && is_int( $answer->status_code );
+			$has_answer      = $has_answer || ( $is_answer && $answer->status_code < 500 );
+			$results[ $key ] = $is_answer ? array(
+				'status'  => $answer->status_code,
+				'headers' => array_map( static fn( mixed $value ): string => is_array( $value ) ? implode( ', ', $value ) : (string) $value, $answer->headers->getAll() ),
+				'body'    => $answer->body,
+			) : self::explain( $answer instanceof Exception ? $answer->getMessage() : '' );
+		}
+		if ( $has_answer ) {
+			$this->breaker->report_success( $service );
+		} else {
+			$this->breaker->report_failure( $service );
+		}
+		return $results;
+	}
+
+	/**
+	 * Whether requests may go to a service now.
+	 *
+	 * @param string $service Short name for the pause.
+	 * @throws OutsideRequestException When not.
+	 */
+	private function check_service( string $service ): void {
+		if ( ! $this->installation->is_original_site() ) {
+			throw new OutsideRequestException( esc_html__( 'This is a copy of the site, so nothing is sent to other services.', 'pressylo' ) );
+		}
+		if ( $this->breaker->get_pause( $service ) > 0 ) {
+			throw new OutsideRequestException( esc_html__( 'This service does not answer at the moment. It is tried again later.', 'pressylo' ) );
+		}
+	}
+
+	/**
+	 * Why there is no answer.
+	 *
+	 * @param string $reason Words of cURL.
+	 */
+	private static function explain( string $reason ): OutsideRequestException {
+		// 6, 7, 35 and 60: there was no connection at all.
+		return new OutsideRequestException( esc_html__( 'The service could not be reached.', 'pressylo' ), 1 !== preg_match( '/cURL error (6|7|35|60)\b/', $reason ) );
+	}
+
+	/**
+	 * Lets the connection go to the address that was checked, as in send().
+	 *
+	 * @param string $host    Name of the server.
+	 * @param string $address Its address.
+	 */
+	private static function hold_address( string $host, string $address ): Hooks {
+		$hooks = new Hooks();
+		$hooks->register(
+			'curl.before_multi_add',
+			static function ( mixed &$connection ) use ( $host, $address ): void {
+				// phpcs:disable WordPress.WP.AlternativeFunctions -- There is no other way to set the address.
+				curl_setopt( $connection, CURLOPT_RESOLVE, array( "{$host}:443:" . ( str_contains( $address, ':' ) ? "[{$address}]" : $address ) ) );
+				curl_setopt( $connection, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS );
+				// phpcs:enable
+			}
+		);
+		return $hooks;
 	}
 
 	/**
@@ -130,8 +236,7 @@ final class HttpClient {
 		}
 		if ( $response instanceof WP_Error ) {
 			$this->breaker->report_failure( $service );
-			// 6, 7, 35 and 60: there was no connection at all.
-			throw new OutsideRequestException( esc_html__( 'The service could not be reached.', 'pressylo' ), 1 !== preg_match( '/cURL error (6|7|35|60)\b/', $response->get_error_message() ) );
+			throw self::explain( $response->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped inside.
 		}
 		$status = (int) wp_remote_retrieve_response_code( $response );
 		if ( $status >= 500 ) {

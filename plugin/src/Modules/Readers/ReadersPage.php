@@ -78,7 +78,7 @@ final class ReadersPage implements PublicPage {
 			'comments'  => __( 'My comments', 'pressylo' ),
 			'profile'   => __( 'My data', 'pressylo' ),
 		);
-		if ( ! $this->messages->has_any_type() ) {
+		if ( ! $this->messages->has_any_type() && ! has_action( 'pressylo_reader_messages_panel' ) ) {
 			unset( $labels['messages'] );
 		}
 		$user = wp_get_current_user();

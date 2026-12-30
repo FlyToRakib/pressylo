@@ -127,6 +127,14 @@ $pressylo_password = array(
 			__( 'Save', 'pressylo' ),
 			__( 'Saved.', 'pressylo' )
 		);
+		/**
+		 * More choices about messages for a reader.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param WP_User $user The reader.
+		 */
+		do_action( 'pressylo_reader_messages_panel', $account['user'] );
 		?>
 	<?php elseif ( 'comments' === $account['part'] ) : ?>
 		<?php if ( $account['comments'] ) : ?>

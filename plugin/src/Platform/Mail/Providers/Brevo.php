@@ -67,19 +67,18 @@ final class Brevo extends EmailProvider {
 	}
 
 	/**
-	 * Sends one email.
+	 * The request that sends an email.
 	 *
 	 * @param OutgoingEmail         $email What.
 	 * @param array<string, string> $keys  By name of the field.
-	 * @throws MailFailure When it was not taken.
+	 * @return array{url: string, headers: array<string, string>, body: array<string, mixed>|string}
 	 */
-	public function send( OutgoingEmail $email, array $keys ): void {
+	protected function prepare( OutgoingEmail $email, array $keys ): array {
 		$list = static fn( array $addresses ): array => array_map( static fn( string $address ): array => array( 'email' => $address ), $addresses );
-		$answer = $this->ask(
-			'POST',
-			self::API . '/smtp/email',
-			array( 'api-key' => $keys['api_key'] ),
-			array_filter(
+		return array(
+			'url'     => self::API . '/smtp/email',
+			'headers' => array( 'api-key' => $keys['api_key'] ),
+			'body'    => array_filter(
 				array(
 					'sender' => array_filter(
 						array(
@@ -98,11 +97,20 @@ final class Brevo extends EmailProvider {
 					'attachment'  => $email->describe_files( 'name', 'content' ),
 				)
 			),
-			true
 		);
+	}
+
+	/**
+	 * What the service says about an email.
+	 *
+	 * @param array{status: int, headers: array<string, string>, body: array<string, mixed>, text: string} $answer Its answer.
+	 * @return MailFailure|null Null when it has taken it.
+	 */
+	protected function find_refusal( array $answer ): ?MailFailure {
 		if ( $answer['status'] >= 300 ) {
-			throw $this->refuse( $answer['status'], $answer['body']['message'] ?? '', is_quota_over: 402 === $answer['status'], is_key_wrong: in_array( $answer['status'], array( 401, 403 ), true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Kept in the log and escaped where it is shown.
+			return $this->refuse( $answer['status'], $answer['body']['message'] ?? '', is_quota_over: 402 === $answer['status'], is_key_wrong: in_array( $answer['status'], array( 401, 403 ), true ) );
 		}
+		return null;
 	}
 
 	/**
@@ -118,9 +126,9 @@ final class Brevo extends EmailProvider {
 	 * @param array<string, string> $headers By name in small letters.
 	 * @param string                $body    As it came.
 	 * @param array<string, string> $keys    By name of the field.
-	 * @return list<array{kind: 'bounce'|'complaint', address: string}>|null
+	 * @return list<array{kind: 'bounce'|'complaint', address: string}>
 	 */
-	public function read_events( array $headers, string $body, array $keys ): ?array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- The secret in the address is checked before.
+	public function read_events( array $headers, string $body, array $keys ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- The secret in the address is checked before.
 		$message = json_decode( $body, true );
 		$kind    = array(
 			'hard_bounce'   => 'bounce',
@@ -134,5 +142,4 @@ final class Brevo extends EmailProvider {
 			),
 		);
 	}
-
 }

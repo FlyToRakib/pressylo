@@ -46,7 +46,7 @@ final class Resend extends EmailProvider {
 	 */
 	public function get_fields(): array {
 		return array(
-			'api_key' => array(
+			'api_key'        => array(
 				'label'     => 'API key',
 				'help'      => __( 'The right to send is enough.', 'pressylo' ),
 				'is_secret' => true,
@@ -75,18 +75,17 @@ final class Resend extends EmailProvider {
 	}
 
 	/**
-	 * Sends one email.
+	 * The request that sends an email.
 	 *
 	 * @param OutgoingEmail         $email What.
 	 * @param array<string, string> $keys  By name of the field.
-	 * @throws MailFailure When it was not taken.
+	 * @return array{url: string, headers: array<string, string>, body: array<string, mixed>|string}
 	 */
-	public function send( OutgoingEmail $email, array $keys ): void {
-		$answer = $this->ask(
-			'POST',
-			self::API . '/emails',
-			array( 'Authorization' => "Bearer {$keys['api_key']}" ),
-			array_filter(
+	protected function prepare( OutgoingEmail $email, array $keys ): array {
+		return array(
+			'url'     => self::API . '/emails',
+			'headers' => array( 'Authorization' => "Bearer {$keys['api_key']}" ),
+			'body'    => array_filter(
 				array(
 					'from'        => $email->get_sender(),
 					'to'          => $email->to,
@@ -100,11 +99,20 @@ final class Resend extends EmailProvider {
 					'attachments' => $email->describe_files( 'filename', 'content', 'content_type' ),
 				)
 			),
-			true
 		);
+	}
+
+	/**
+	 * What the service says about an email.
+	 *
+	 * @param array{status: int, headers: array<string, string>, body: array<string, mixed>, text: string} $answer Its answer.
+	 * @return MailFailure|null Null when it has taken it.
+	 */
+	protected function find_refusal( array $answer ): ?MailFailure {
 		if ( $answer['status'] >= 300 ) {
-			throw $this->refuse( $answer['status'], $answer['body']['message'] ?? '', is_key_wrong: 401 === $answer['status'] || 'suspended_api_key' === ( $answer['body']['name'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Kept in the log and escaped where it is shown.
+			return $this->refuse( $answer['status'], $answer['body']['message'] ?? '', is_key_wrong: 401 === $answer['status'] || 'suspended_api_key' === ( $answer['body']['name'] ?? '' ) );
 		}
+		return null;
 	}
 
 	/**
@@ -123,7 +131,7 @@ final class Resend extends EmailProvider {
 	 * @return list<array{kind: 'bounce'|'complaint', address: string}>|null
 	 */
 	public function read_events( array $headers, string $body, array $keys ): ?array {
-		$time   = $headers['svix-timestamp'] ?? '';
+		$time = $headers['svix-timestamp'] ?? '';
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- This is how the signature is sent.
 		$secret = (string) base64_decode( (string) preg_replace( '/^whsec_/', '', $keys['signing_secret'] ?? '' ), true );
 		if ( '' === $secret || abs( time() - (int) $time ) > self::MOST_SECONDS ) {
@@ -151,5 +159,4 @@ final class Resend extends EmailProvider {
 			array_values( (array) ( $message['data']['to'] ?? array() ) )
 		);
 	}
-
 }

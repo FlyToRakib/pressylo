@@ -262,21 +262,22 @@ final class EmailAccounts {
 	}
 
 	/**
-	 * Sends an email through a service. Old keys are renewed first, by one
-	 * process at a time.
+	 * Sends emails through a service, all at the same time. Old keys are
+	 * renewed first, by one process at a time.
 	 *
-	 * @param string        $key   Key of the service.
-	 * @param OutgoingEmail $email The email.
-	 * @throws MailFailure When it was not taken.
+	 * @param string              $key    Key of the service.
+	 * @param list<OutgoingEmail> $emails The emails.
+	 * @return list<MailFailure|null> In the same order. Null when it was taken.
+	 * @throws MailFailure When none was taken.
 	 */
-	public function send( string $key, OutgoingEmail $email ): void {
+	public function send( string $key, array $emails ): array {
 		$row = $this->find( $key );
 		if ( ! $row ) {
 			throw new MailFailure( esc_html__( 'This email service is not connected any more.', 'pressylo' ), wants_reserve: true );
 		}
 		$provider = $this->providers->get( $key );
 		try {
-			$provider->send( $email, $provider instanceof EmailSignIn ? $this->renew( $provider, $row ) : $this->accounts->read_credentials( $row )['keys'] );
+			$results = $provider->send_many( $emails, $provider instanceof EmailSignIn ? $this->renew( $provider, $row ) : $this->accounts->read_credentials( $row )['keys'] );
 		} catch ( EncryptionException ) {
 			$this->mark_as_broken( $row['id'], $key );
 			throw new MailFailure( esc_html__( 'The saved key of the email service cannot be read any more. Please connect it again.', 'pressylo' ), wants_reserve: true, is_key_wrong: true );
@@ -286,6 +287,10 @@ final class EmailAccounts {
 			}
 			throw $failure;
 		}
+		if ( array_filter( $results, static fn( ?MailFailure $failure ): bool => $failure?->is_key_wrong ?? false ) ) {
+			$this->mark_as_broken( $row['id'], $key );
+		}
+		return $results;
 	}
 
 	/**

@@ -43,7 +43,7 @@ final class SocialPosts {
 	 * @param SocialPostRepository $posts    The posts.
 	 * @param SocialAccounts       $accounts Our accounts.
 	 * @param Articles             $articles Who sees an article.
-	 * @param PublicArticles       $public   What readers may see.
+	 * @param PublicArticles       $published   What readers may see.
 	 * @param ArticleRecords       $records  Fields of articles.
 	 * @param JobRunner            $jobs     Sends in the background.
 	 */
@@ -51,7 +51,7 @@ final class SocialPosts {
 		private readonly SocialPostRepository $posts,
 		private readonly SocialAccounts $accounts,
 		private readonly Articles $articles,
-		private readonly PublicArticles $public,
+		private readonly PublicArticles $published,
 		private readonly ArticleRecords $records,
 		private readonly JobRunner $jobs,
 	) {
@@ -244,7 +244,7 @@ final class SocialPosts {
 	 */
 	private function send( array $post ): void {
 		$account = $this->accounts->get_all()[ $post['account_id'] ] ?? null;
-		$article = $this->public->describe( $post['article_id'] );
+		$article = $this->published->describe( $post['article_id'] );
 		if ( ! $account || ! $article ) {
 			$this->posts->update(
 				$post['id'],

@@ -37,7 +37,7 @@ final class AmazonNotice {
 	/**
 	 * Whether Amazon has written a message, not long ago.
 	 *
-	 * @param array<string, mixed>     $notice   The message.
+	 * @param array<string, mixed>    $notice   The message.
 	 * @param Closure(string): string $download Fetches a certificate.
 	 */
 	public static function is_signed( array $notice, Closure $download ): bool {
@@ -59,6 +59,8 @@ final class AmazonNotice {
 		}
 		set_transient( $cache, $file, DAY_IN_SECONDS );
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- This is how the signature is sent.
-		return 1 === openssl_verify( $text, (string) base64_decode( (string) ( $notice['Signature'] ?? '' ), true ), $key, '2' === ( $notice['SignatureVersion'] ?? '' ) ? OPENSSL_ALGO_SHA256 : OPENSSL_ALGO_SHA1 );
+		$signature = (string) base64_decode( (string) ( $notice['Signature'] ?? '' ), true );
+		$algorithm = '2' === ( $notice['SignatureVersion'] ?? '' ) ? OPENSSL_ALGO_SHA256 : OPENSSL_ALGO_SHA1;
+		return 1 === openssl_verify( $text, $signature, $key, $algorithm );
 	}
 }

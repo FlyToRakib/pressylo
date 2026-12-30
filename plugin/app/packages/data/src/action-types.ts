@@ -5129,8 +5129,8 @@ export interface ActionTypes {
 			first_one_waits: boolean;
 			most_links: number;
 			closes_after_days: number;
-			waiting_words: string;
-			blocked_words: string;
+			waiting_words?: string;
+			blocked_words?: string;
 		};
 		output: {
 			is_open_at_first: boolean;
@@ -6317,6 +6317,402 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'newsletters.create_newsletter': {
+		method: 'POST';
+		input: {
+			name: string;
+			description?: string;
+			design?: 'pictures' | 'headlines';
+			is_scheduled?: boolean;
+			schedule?: {
+				days?: 'every_day' | 'weekdays' | 'once_a_week';
+				weekday?: number;
+				time?: string;
+			};
+			fill_rule?: {
+				source?: 'newest' | 'most_read';
+				section_ids?: number[];
+				count?: number;
+			};
+			is_automatic?: boolean;
+			counts_opens?: boolean;
+			is_active?: boolean;
+		};
+		output: {
+			id: number;
+			version: number;
+			name: string;
+			description: string;
+			design: 'pictures' | 'headlines';
+			is_scheduled: boolean;
+			schedule: {
+				days?: 'every_day' | 'weekdays' | 'once_a_week';
+				weekday?: number;
+				time?: string;
+			};
+			fill_rule: {
+				source?: 'newest' | 'most_read';
+				section_ids?: number[];
+				count?: number;
+			};
+			is_automatic: boolean;
+			counts_opens: boolean;
+			is_active: boolean;
+			next_issue_at: string;
+			subscriber_count: number;
+		};
+	};
+	'newsletters.create_newsletter_issue': {
+		method: 'POST';
+		input: {
+			newsletter_id: number;
+			subject?: string;
+			introduction?: string;
+			article_ids?: number[];
+		};
+		output: {
+			id: number;
+			version: number;
+			newsletter_id: number;
+			newsletter_name: string;
+			subject: string;
+			introduction: string;
+			articles: Array< { id: number; headline: string } >;
+			status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'stopped';
+			send_at: string;
+			finished_at: string;
+			total_count: number;
+			sent_count: number;
+			failed_count: number;
+			open_count: number;
+			click_count: number;
+			counts_opens: boolean;
+			problem: string;
+			url: string;
+		};
+	};
+	'newsletters.delete_newsletter': {
+		method: 'POST';
+		input: {
+			newsletter_id: number;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'newsletters.delete_newsletter_issue': {
+		method: 'POST';
+		input: {
+			issue_id: number;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'newsletters.delete_subscriber': {
+		method: 'POST';
+		input: {
+			subscriber_id: number;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'newsletters.export_subscribers': {
+		method: 'POST';
+		input: {
+			filter?: {
+				search?: string;
+				status?: 'unconfirmed' | 'active' | 'left' | 'stopped';
+				newsletter_id?: number;
+			};
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				email: string;
+				name: string;
+				status: 'unconfirmed' | 'active' | 'left' | 'stopped';
+				created_at: string;
+				confirmed_at: string;
+				consent_text: string;
+				newsletter_ids: number[];
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'newsletters.get_newsletter_issue': {
+		method: 'GET';
+		input: {
+			issue_id: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			newsletter_id: number;
+			newsletter_name: string;
+			subject: string;
+			introduction: string;
+			articles: Array< { id: number; headline: string } >;
+			status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'stopped';
+			send_at: string;
+			finished_at: string;
+			total_count: number;
+			sent_count: number;
+			failed_count: number;
+			open_count: number;
+			click_count: number;
+			counts_opens: boolean;
+			problem: string;
+			url: string;
+			html: string;
+			subscriber_count: number;
+		};
+	};
+	'newsletters.import_subscribers': {
+		method: 'POST';
+		input: {
+			people: Array< { email: string; name: string } >;
+			newsletter_ids: number[];
+			consent_text: string;
+		};
+		output: {
+			added_count: number;
+			skipped_count: number;
+			wrong: string[];
+		};
+	};
+	'newsletters.list_newsletter_issues': {
+		method: 'GET';
+		input: {
+			sort?: '-id';
+			filter?: {
+				newsletter_id?: number;
+				status?: 'draft' | 'scheduled' | 'sending' | 'sent' | 'stopped';
+			};
+			limit?: number;
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				newsletter_id: number;
+				newsletter_name: string;
+				subject: string;
+				introduction: string;
+				articles: Array< { id: number; headline: string } >;
+				status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'stopped';
+				send_at: string;
+				finished_at: string;
+				total_count: number;
+				sent_count: number;
+				failed_count: number;
+				open_count: number;
+				click_count: number;
+				counts_opens: boolean;
+				problem: string;
+				url: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'newsletters.list_newsletters': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			newsletters: Array< {
+				id: number;
+				version: number;
+				name: string;
+				description: string;
+				design: 'pictures' | 'headlines';
+				is_scheduled: boolean;
+				schedule: {
+					days?: 'every_day' | 'weekdays' | 'once_a_week';
+					weekday?: number;
+					time?: string;
+				};
+				fill_rule: {
+					source?: 'newest' | 'most_read';
+					section_ids?: number[];
+					count?: number;
+				};
+				is_automatic: boolean;
+				counts_opens: boolean;
+				is_active: boolean;
+				next_issue_at: string;
+				subscriber_count: number;
+			} >;
+			page_url: string;
+			unconfirmed_count: number;
+		};
+	};
+	'newsletters.list_subscribers': {
+		method: 'GET';
+		input: {
+			filter?: {
+				search?: string;
+				status?: 'unconfirmed' | 'active' | 'left' | 'stopped';
+				newsletter_id?: number;
+			};
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				email: string;
+				name: string;
+				status: 'unconfirmed' | 'active' | 'left' | 'stopped';
+				created_at: string;
+				confirmed_at: string;
+				consent_text: string;
+				newsletter_ids: number[];
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'newsletters.send_newsletter_issue': {
+		method: 'POST';
+		input: {
+			issue_id: number;
+			version: number;
+			send_at?: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			newsletter_id: number;
+			newsletter_name: string;
+			subject: string;
+			introduction: string;
+			articles: Array< { id: number; headline: string } >;
+			status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'stopped';
+			send_at: string;
+			finished_at: string;
+			total_count: number;
+			sent_count: number;
+			failed_count: number;
+			open_count: number;
+			click_count: number;
+			counts_opens: boolean;
+			problem: string;
+			url: string;
+		};
+	};
+	'newsletters.send_test_issue': {
+		method: 'POST';
+		input: {
+			issue_id: number;
+		};
+		output: {
+			recipient: string;
+		};
+	};
+	'newsletters.stop_newsletter_issue': {
+		method: 'POST';
+		input: {
+			issue_id: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			newsletter_id: number;
+			newsletter_name: string;
+			subject: string;
+			introduction: string;
+			articles: Array< { id: number; headline: string } >;
+			status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'stopped';
+			send_at: string;
+			finished_at: string;
+			total_count: number;
+			sent_count: number;
+			failed_count: number;
+			open_count: number;
+			click_count: number;
+			counts_opens: boolean;
+			problem: string;
+			url: string;
+		};
+	};
+	'newsletters.update_newsletter': {
+		method: 'POST';
+		input: {
+			newsletter_id: number;
+			version: number;
+			name?: string;
+			description?: string;
+			design?: 'pictures' | 'headlines';
+			is_scheduled?: boolean;
+			schedule?: {
+				days?: 'every_day' | 'weekdays' | 'once_a_week';
+				weekday?: number;
+				time?: string;
+			};
+			fill_rule?: {
+				source?: 'newest' | 'most_read';
+				section_ids?: number[];
+				count?: number;
+			};
+			is_automatic?: boolean;
+			counts_opens?: boolean;
+			is_active?: boolean;
+		};
+		output: {
+			id: number;
+			version: number;
+			name: string;
+			description: string;
+			design: 'pictures' | 'headlines';
+			is_scheduled: boolean;
+			schedule: {
+				days?: 'every_day' | 'weekdays' | 'once_a_week';
+				weekday?: number;
+				time?: string;
+			};
+			fill_rule: {
+				source?: 'newest' | 'most_read';
+				section_ids?: number[];
+				count?: number;
+			};
+			is_automatic: boolean;
+			counts_opens: boolean;
+			is_active: boolean;
+			next_issue_at: string;
+			subscriber_count: number;
+		};
+	};
+	'newsletters.update_newsletter_issue': {
+		method: 'POST';
+		input: {
+			issue_id: number;
+			version: number;
+			subject?: string;
+			introduction?: string;
+			article_ids?: number[];
+		};
+		output: {
+			id: number;
+			version: number;
+			newsletter_id: number;
+			newsletter_name: string;
+			subject: string;
+			introduction: string;
+			articles: Array< { id: number; headline: string } >;
+			status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'stopped';
+			send_at: string;
+			finished_at: string;
+			total_count: number;
+			sent_count: number;
+			failed_count: number;
+			open_count: number;
+			click_count: number;
+			counts_opens: boolean;
+			problem: string;
+			url: string;
+		};
+	};
 	'photocards.create_photocard': {
 		method: 'POST';
 		input: {
@@ -6739,7 +7135,7 @@ export interface ActionTypes {
 		method: 'POST';
 		input: {
 			role: 'main' | 'reserve' | 'newsletter';
-			provider: string;
+			provider?: string;
 		};
 		output: {
 			is_done: boolean;
@@ -6855,7 +7251,7 @@ export interface ActionTypes {
 			provider: string;
 			keys: Array< {
 				name: string;
-				value: string;
+				value?: string;
 			} >;
 		};
 		output: {
@@ -7408,6 +7804,15 @@ export interface ActionTypes {
 			is_enabled: boolean;
 		};
 	};
+	'platform.start_public_form': {
+		method: 'GET';
+		input: {
+			form: string;
+		};
+		output: {
+			form_token: string;
+		};
+	};
 	'platform.test_site_cache': {
 		method: 'GET';
 		input: Record< string, never >;
@@ -7605,6 +8010,34 @@ export interface ActionTypes {
 			set_secrets: Array< string >;
 		};
 	};
+	'readers.change_own_email': {
+		method: 'POST';
+		input: {
+			email: string;
+			password: string;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'readers.confirm_email': {
+		method: 'POST';
+		input: {
+			token: string;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'readers.delete_own_reader_account': {
+		method: 'POST';
+		input: {
+			password: string;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
 	'readers.delete_reader': {
 		method: 'POST';
 		input: {
@@ -7612,6 +8045,32 @@ export interface ActionTypes {
 		};
 		output: {
 			is_done: boolean;
+		};
+	};
+	'readers.follow_item': {
+		method: 'POST';
+		input: {
+			type: 'section' | 'topic' | 'author';
+			id: number;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'readers.get_own_reader_account': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			name: string;
+			email: string;
+			created_at: string;
+			saved: Array< string >;
+			follows: Array< string >;
+			comments: Array< {
+				created_at: string;
+				article: string;
+				text: string;
+			} >;
 		};
 	};
 	'readers.get_reader_numbers': {
@@ -7623,6 +8082,21 @@ export interface ActionTypes {
 			is_registration_open: boolean;
 			account_url: string;
 			settings_url: string;
+		};
+	};
+	'readers.list_followed_articles': {
+		method: 'GET';
+		input: {
+			page?: number;
+		};
+		output: {
+			articles: Array< {
+				id: number;
+				headline: string;
+				url: string;
+				published_at: string;
+			} >;
+			has_more: boolean;
 		};
 	};
 	'readers.list_readers': {
@@ -7646,6 +8120,21 @@ export interface ActionTypes {
 			next_cursor: string | null;
 		};
 	};
+	'readers.list_saved_articles': {
+		method: 'GET';
+		input: {
+			page?: number;
+		};
+		output: {
+			articles: Array< {
+				id: number;
+				headline: string;
+				url: string;
+				published_at: string;
+			} >;
+			has_more: boolean;
+		};
+	};
 	'readers.reactivate_reader': {
 		method: 'POST';
 		input: {
@@ -7655,10 +8144,68 @@ export interface ActionTypes {
 			is_done: boolean;
 		};
 	};
+	'readers.register_reader': {
+		method: 'POST';
+		input: {
+			name: string;
+			email: string;
+			form_token: string;
+			fax_number?: string;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'readers.save_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
 	'readers.suspend_reader': {
 		method: 'POST';
 		input: {
 			user_id: number;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'readers.unfollow_item': {
+		method: 'POST';
+		input: {
+			type: 'section' | 'topic' | 'author';
+			id: number;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'readers.unsave_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'readers.update_own_message_choice': {
+		method: 'POST';
+		input: {
+			has_email: boolean;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'readers.update_own_reader_account': {
+		method: 'POST';
+		input: {
+			name: string;
 		};
 		output: {
 			is_done: boolean;

@@ -51,6 +51,7 @@ run coverage.update_coverage_package "{\"coverage_id\":$coverage,\"version\":1,\
 run coverage.publish_coverage_package "{\"coverage_id\":$coverage,\"version\":2}" > /dev/null
 
 wp eval-file ../tools/wordpress/add-block-page.php
+wp eval-file ../tools/wordpress/add-newsletters.php
 
 look both
 for layout in broadsheet magazine local; do

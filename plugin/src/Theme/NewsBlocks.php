@@ -228,6 +228,11 @@ final class NewsBlocks {
 					),
 				),
 			),
+			'newsletter-form' => array(
+				'title'       => __( 'Newsletter', 'pressylo' ),
+				'description' => __( 'The form to sign up. Without a newsletter nobody sees it.', 'pressylo' ),
+				'icon'        => 'email',
+			),
 			'breaking-bar'  => array(
 				'title'       => __( 'Breaking news', 'pressylo' ),
 				'description' => __( 'What is breaking now, for themes without a place for it.', 'pressylo' ),

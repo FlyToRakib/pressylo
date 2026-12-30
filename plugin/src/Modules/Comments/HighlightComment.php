@@ -74,9 +74,11 @@ final class HighlightComment extends Action {
 		if ( $input['is_highlighted'] && 'approved' !== Comments::get_state( $comment ) ) {
 			throw new ActionException( 'comment_not_public', esc_html__( 'Please approve the comment first.', 'pressylo' ), 409 );
 		}
-		$this->database->after_rollback( static function () use ( $input ): void {
-			wp_cache_delete( $input['comment_id'], 'comment_meta' );
-		} );
+		$this->database->after_rollback(
+			static function () use ( $input ): void {
+				wp_cache_delete( $input['comment_id'], 'comment_meta' );
+			}
+		);
 		$was = '1' === get_comment_meta( $input['comment_id'], Comments::HIGHLIGHT, true );
 		if ( $input['is_highlighted'] ) {
 			update_comment_meta( $input['comment_id'], Comments::HIGHLIGHT, '1' );

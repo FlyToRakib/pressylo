@@ -21,6 +21,7 @@ use Pressylo\Modules\Coverage\CoverageModule;
 use Pressylo\Modules\FrontPage\FrontPageModule;
 use Pressylo\Modules\LiveBlogs\LiveBlogsModule;
 use Pressylo\Modules\MediaLibrary\MediaLibraryModule;
+use Pressylo\Modules\Newsletters\NewslettersModule;
 use Pressylo\Modules\Photocards\PhotocardsModule;
 use Pressylo\Modules\Readers\ReadersModule;
 use Pressylo\Modules\Seo\SeoModule;
@@ -72,5 +73,6 @@ final class OwnModules {
 		$modules->add( new SocialPublishingModule() );
 		$modules->add( new CommentsModule() );
 		$modules->add( new ReadersModule() );
+		$modules->add( new NewslettersModule() );
 	}
 }

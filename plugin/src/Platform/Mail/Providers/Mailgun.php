@@ -45,17 +45,17 @@ final class Mailgun extends EmailProvider {
 	 */
 	public function get_fields(): array {
 		return array(
-			'api_key' => array(
+			'api_key'     => array(
 				'label'     => 'API key',
 				'help'      => '',
 				'is_secret' => true,
 			),
-			'domain' => array(
+			'domain'      => array(
 				'label'     => __( 'Domain', 'pressylo' ),
 				'help'      => __( 'The domain that you have set up there, e.g. mail.yourpaper.com.', 'pressylo' ),
 				'is_secret' => false,
 			),
-			'region' => array(
+			'region'      => array(
 				'label'       => __( 'Region', 'pressylo' ),
 				'help'        => __( 'Write "eu" if your account sends from Europe. Otherwise leave it empty.', 'pressylo' ),
 				'is_secret'   => false,
@@ -85,13 +85,13 @@ final class Mailgun extends EmailProvider {
 	}
 
 	/**
-	 * Sends one email.
+	 * The request that sends an email.
 	 *
 	 * @param OutgoingEmail         $email What.
 	 * @param array<string, string> $keys  By name of the field.
-	 * @throws MailFailure When it was not taken.
+	 * @return array{url: string, headers: array<string, string>, body: array<string, mixed>|string}
 	 */
-	public function send( OutgoingEmail $email, array $keys ): void {
+	protected function prepare( OutgoingEmail $email, array $keys ): array {
 		$fields = array(
 			'from'       => $email->get_sender(),
 			'to'         => implode( ', ', $email->to ),
@@ -115,19 +115,27 @@ final class Mailgun extends EmailProvider {
 			$name  = str_replace( array( '"', "\r", "\n" ), '_', $file['name'] );
 			$body .= "--{$border}\r\nContent-Disposition: form-data; name=\"attachment\"; filename=\"{$name}\"\r\nContent-Type: {$file['type']}\r\n\r\n{$file['content']}\r\n";
 		}
-		$answer = $this->ask(
-			'POST',
-			self::get_api( $keys ) . '/v3/' . rawurlencode( $keys['domain'] ) . '/messages',
-			array(
+		return array(
+			'url'     => self::get_api( $keys ) . '/v3/' . rawurlencode( $keys['domain'] ) . '/messages',
+			'headers' => array(
 				'Authorization' => self::sign_in( 'api', $keys['api_key'] ),
 				'Content-Type'  => "multipart/form-data; boundary={$border}",
 			),
-			"{$body}--{$border}--\r\n",
-			true
+			'body'    => "{$body}--{$border}--\r\n",
 		);
+	}
+
+	/**
+	 * What the service says about an email.
+	 *
+	 * @param array{status: int, headers: array<string, string>, body: array<string, mixed>, text: string} $answer Its answer.
+	 * @return MailFailure|null Null when it has taken it.
+	 */
+	protected function find_refusal( array $answer ): ?MailFailure {
 		if ( 200 !== $answer['status'] ) {
-			throw $this->refuse( $answer['status'], $answer['body']['message'] ?? $answer['text'], is_quota_over: in_array( $answer['status'], array( 402, 420 ), true ), is_key_wrong: 401 === $answer['status'] ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Kept in the log and escaped where it is shown.
+			return $this->refuse( $answer['status'], $answer['body']['message'] ?? $answer['text'], is_quota_over: in_array( $answer['status'], array( 402, 420 ), true ), is_key_wrong: 401 === $answer['status'] );
 		}
+		return null;
 	}
 
 	/**
@@ -171,5 +179,4 @@ final class Mailgun extends EmailProvider {
 	private static function get_api( array $keys ): string {
 		return 'eu' === strtolower( $keys['region'] ?? '' ) ? 'https://api.eu.mailgun.net' : 'https://api.mailgun.net';
 	}
-
 }

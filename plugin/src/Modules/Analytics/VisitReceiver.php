@@ -98,7 +98,7 @@ final class VisitReceiver {
 	 * Keeps only what may be known about the visit of a page.
 	 *
 	 * @param array<array-key, mixed> $view What was sent.
-	 * @return array{article: int, first: bool, seconds: int, depth: int, device: string, is_inside: bool, host: string, medium: string, term: string}|null
+	 * @return array{article: int, first: bool, seconds: int, depth: int, device: string, is_inside: bool, host: string, medium: string, campaign: string, term: string}|null
 	 */
 	private static function read_view( array $view ): ?array {
 		foreach ( array( 'article', 'seconds', 'depth' ) as $key ) {
@@ -120,6 +120,7 @@ final class VisitReceiver {
 			'is_inside' => true === ( $view['isInside'] ?? null ),
 			'host'      => $text( 'host', 100 ),
 			'medium'    => $text( 'medium', 20 ),
+			'campaign'  => $text( 'campaign', 40 ),
 			// An address or a number belongs to a person and is not kept.
 			'term'      => 1 === preg_match( '/@|\d{6}/u', $term ) ? '' : $term,
 		);

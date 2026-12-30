@@ -131,7 +131,7 @@ final class PublicForms {
 	 * @param string                                                                                                                                                                                                                       $done   What it says afterwards.
 	 * @param string                                                                                                                                                                                                                       $form   Name for the token. Empty for people who are signed in.
 	 */
-	public static function print( string $action, array $fields, string $submit, string $done, string $form = '' ): void {
+	public static function print( string $action, array $fields, string $submit, string $done, string $form = '' ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- The template uses them.
 		self::enqueue();
 		require dirname( PRESSYLO_FILE ) . '/templates/forms/form.php';
 	}

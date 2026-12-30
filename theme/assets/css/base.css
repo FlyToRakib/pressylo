@@ -949,7 +949,7 @@
 			font-weight: 600;
 		}
 
-		nav a {
+		nav ul a {
 			display: block;
 			padding-block: 6px;
 

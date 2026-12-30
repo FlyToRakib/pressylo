@@ -93,7 +93,7 @@ final class ConnectEmailProvider extends Action {
 			}
 		}
 		if ( $missing ) {
-			throw ActionException::invalid_input( $missing );
+			throw ActionException::invalid_input( $missing ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped above.
 		}
 		try {
 			$url = $this->accounts->connect( $provider, $keys, $context->actor->user_id );
