@@ -1,6 +1,6 @@
 # Pressylo Plugin: Architecture
 
-> **Status:** version 17, 30 December 2026. For the owner's review. No code exists yet.
+> **Status:** version 18, 30 December 2026. New: notifications (§21.1), audit log (§21.2).
 > **What** Pressylo does is in [pressylo.md](pressylo.md). This document says **how the plugin is built**. The theme is in [theme-architecture.md](theme-architecture.md).
 > "Plan §" means a section of pressylo.md. "§" alone means a section of this document.
 
@@ -9,7 +9,7 @@
 **Base:** 1. Rules · 2. Folders · 3. Start-up and requests · 4. Modules · 5. Actions
 **Content and people:** 6. Articles inside WordPress · 7. Access · 8. Sign-in and accounts · 9. Database
 **Newsroom:** 10. Action catalogue · 11. Newsroom app
-**Features:** 12. Workflow and publishing · 13. Front page and live blogs · 14. Advertising · 15. Audience and photocards · 16. Search and AI search · 17. Analytics · 18. AI · 19. API, webhooks, import · 20. MCP · 21. Email and notifications
+**Features:** 12. Workflow and publishing · 13. Front page and live blogs · 14. Advertising · 15. Audience and photocards · 16. Search and AI search · 17. Analytics · 18. AI · 19. API, webhooks, import · 20. MCP · 21. Email, notifications, audit log
 **Theme:** 22. Theme contract
 **Engine room:** 23. Jobs and events · 24. Caching · 25. Settings and files · 26. Security · 27. Outside services · 28. Lifecycle · 29. Tests, build, release
 **Delivery:** 30. Reuse of proven code · 31. Phases and open proofs
@@ -142,7 +142,7 @@ Addresses of articles, sections and topics are in §16.10. All in this table are
 | `Readers` | – | Yes | Reader accounts |
 | `Comments` | – | | Moderation |
 | `Newsletters` | – | Yes | Lists, issues, subscribers |
-| `WebPush` | – | Yes | Push for readers |
+| `WebPush` | – | Yes | Push for readers. Push for staff belongs to the fixed base and does not need it |
 | `Photocards` | Articles, MediaLibrary | | Templates and automatic cards |
 | `SocialPublishing` | Articles | Yes | Social posts |
 | `NewsTips` | – | Yes | Tips |
@@ -208,6 +208,7 @@ All other modules have the same name everywhere. `names-and-secrets` (§29.1) ch
 | `needs_confirmation` | AI and MCP only prepare it, a person confirms (§20) |
 | `needs_step_up` | Second step now: permanent deletion, roles, keys, cancelling an invoice |
 | `is_interactive_only` | Only in the signed-in Newsroom |
+| `audit_group` | `editorial`, `administration`, `money` or `security` (§21.2). Required for every write, unless `is_audited` is `false` |
 
 ### 5.2 Order of every call
 
@@ -409,7 +410,7 @@ The order of the checks is fixed:
 
 | Table | Main columns | Keys |
 |---|---|---|
-| `article_details` | `article_id`, `stage`, `story_format`, `main_section_id`, `desk_id`, `post_status` and `published_at` (copies for lists), `author_id`, `priority`, `due_at`, `embargo_until`, `expires_at`, `is_breaking`, `is_exclusive`, `is_sponsored`, `sponsor_id`, `ad_mode` (all, own_only, none), `has_paid_links`, `lead_media`, `format_fields`, `search_settings`, `place_name`, `kicker`, `dateline`, `source_name`, `front_headline`, `social_headline`, `label`, `word_count`, `ai_use` (none, assisted, written), `ai_fields`, `needs_review`, `reviewed_by`, `reviewed_at`, `updated_public_at`, `retracted_at`, `lock_version` | U `article_id` · (`stage`, `due_at`) · (`post_status`, `published_at`, `article_id`) · (`main_section_id`, `post_status`, `published_at`) · (`author_id`, `stage`) · (`needs_review`, `published_at`) · (`embargo_until`) · (`expires_at`) |
+| `article_details` | `article_id`, `stage`, `story_format`, `main_section_id`, `desk_id`, `post_status` and `published_at` (copies for lists), `author_id`, `priority`, `due_at`, `embargo_until`, `expires_at`, `is_breaking`, `is_exclusive`, `is_sponsored`, `sponsor_id`, `ad_mode` (all, own_only, none), `has_paid_links`, `lead_media`, `format_fields`, `search_settings`, `place_name`, `kicker`, `dateline`, `source_name`, `front_headline`, `social_headline`, `label`, `word_count`, `push_mode` (auto, off), `ai_use` (none, assisted, written), `ai_fields`, `needs_review`, `reviewed_by`, `reviewed_at`, `updated_public_at`, `retracted_at`, `lock_version` | U `article_id` · (`stage`, `due_at`) · (`post_status`, `published_at`, `article_id`) · (`main_section_id`, `post_status`, `published_at`) · (`author_id`, `stage`) · (`needs_review`, `published_at`) · (`embargo_until`) · (`expires_at`) |
 | `media_details` | `attachment_id`, `credit`, `source_name`, `licence`, `licence_ends_on`, `focal_x`, `focal_y` | U `attachment_id` · (`licence_ends_on`) |
 | `media_uses` | `attachment_id`, `article_id` | Primary (`attachment_id`, `article_id`) · `article_id` |
 | `article_bylines` | `article_id`, `author_profile_id`, `credit_role`, `position` | U (`article_id`, `author_profile_id`, `credit_role`) · (`author_profile_id`, `article_id`) |
@@ -467,8 +468,9 @@ The order of the checks is fixed:
 | `subscriptions` | `newsletter_id`, `subscriber_id`, `status` | U (`newsletter_id`, `subscriber_id`) · (`newsletter_id`, `status`, `subscriber_id`) |
 | `saved_articles` | `user_id`, `article_id`, `created_at` | Primary (`user_id`, `article_id`) |
 | `reader_follows` | `user_id`, `followed_type`, `followed_id` | Primary (`user_id`, `followed_type`, `followed_id`) |
-| `push_subscriptions` | `user_id`, `endpoint_hash`, `endpoint`, `keys_encrypted`, `topics`, `audience` (staff, reader) | U `endpoint_hash` · `user_id` |
-| `push_messages` | `article_id` or NULL, `title`, `body`, `target_url`, `topics`, `status`, `send_at`, `sent_count`, `click_count`, `last_subscription_id` | (`status`, `send_at`) · `article_id` |
+| `push_subscriptions` | `user_id` or NULL, `endpoint_hash`, `endpoint`, `keys_encrypted`, `audience` (staff, reader), `wants_breaking`, `language`, `sent_on`, `sent_count` (of that day), `last_seen_at`. Made with the fixed base | U `endpoint_hash` · `user_id` · (`audience`, `wants_breaking`, `id`) |
+| `push_subscription_topics` | `subscription_id`, `followed_type` (section, topic, author), `followed_id` | Primary (`followed_type`, `followed_id`, `subscription_id`) · `subscription_id` |
+| `push_messages` | `article_id` or NULL, `title`, `body`, `target_url`, `target` (breaking, followers, or chosen topics), `status`, `send_at`, `sent_count`, `click_count`, `last_subscription_id` | (`status`, `send_at`) · U (`article_id`, `target`) |
 | `photocard_templates` | `template_key`, `name`, `base_design`, `settings`, `is_active`, `lock_version` | U `template_key` |
 | `photocards` | `article_id` or NULL, `template_id`, `size`, `fields` (own headline, colored words, photo), `source_hash`, `image_id`, `status` (waiting, ready, failed, outdated), `is_automatic` | (`article_id`, `size`) · (`status`, `id`) |
 | `social_posts` | `article_id`, `account_id`, `photocard_id`, `text`, `image_id`, `status`, `send_at`, `remote_id`, `last_error` | (`status`, `send_at`) · `article_id` |
@@ -498,9 +500,9 @@ The order of the checks is fixed:
 
 | Table | Main columns | Keys |
 |---|---|---|
-| `audit_log_entries` | `actor_id`, `surface` (Newsroom, API, AI, job), `address`, `action`, `record_type`, `record_id`, `changes` (JSON), `reason`, `entry_hash`, `created_at`. Append-only | (`record_type`, `record_id`, `id`) · (`actor_id`, `id`) · (`action`, `id`) · `created_at` |
-| `notifications` | `user_id`, `type`, `record_type`, `record_id`, `content`, `group_key`, `read_at`, `created_at` | (`user_id`, `read_at`, `id`) · `created_at` |
-| `notification_preferences` | `user_id`, `type`, `channel`, `is_on` | U (`user_id`, `type`, `channel`) |
+| `audit_log_entries` | `entry_group` (editorial, administration, money, security), `actor_id`, `actor_name`, `surface` (newsroom, wp_admin, api, mcp, ai, automation, import, system), `surface_id` (key, connection or automation), `address`, `action`, `record_type`, `record_id`, `record_label`, `changes` (JSON), `revision_id`, `reason`, `request_id`, `created_at`. Only additions | (`record_type`, `record_id`, `id`) · (`actor_id`, `id`) · (`action`, `id`) · (`entry_group`, `created_at`) · `created_at` · `request_id` |
+| `notifications` | `user_id`, `type`, `event_key`, `record_type`, `record_id`, `content` (JSON: names and title, no finished text), `group_key`, `push_after`, `email_after`, `read_at`, `closed_at`, `created_at` | U (`user_id`, `event_key`) · (`user_id`, `read_at`, `id`) · (`record_type`, `record_id`) · `push_after` · `email_after` · `created_at` |
+| `notification_preferences` | `user_id`, `type`, `channel`, `is_on`. Only what differs from the start value of the role | U (`user_id`, `type`, `channel`) |
 | `message_templates` | `type`, `channel`, `language`, `subject`, `body` | U (`type`, `channel`, `language`) |
 | `email_log_entries` | `recipient_encrypted`, `recipient_hash`, `subject`, `type`, `provider`, `record_type`, `record_id`, `status`, `priority`, `attempts`, `error`, `send_after`, `sent_at` | (`status`, `priority`, `id`) · `recipient_hash` · (`record_type`, `record_id`) |
 | `email_suppressions` | `address_hash`, `reason` (bounce, complaint, left), `created_at` | U (`address_hash`, `reason`) |
@@ -515,7 +517,7 @@ The order of the checks is fixed:
 | `saved_views` | `user_id`, `screen`, `name`, `filters`, `is_shared` | (`user_id`, `screen`) |
 | `database_migrations` | `migration_key`, `applied_at` | U `migration_key` |
 
-The audit log has a hash for each entry, but no chain of seals: a newsroom does not need proof over ten years.
+The audit log has no hashes and no chain of seals: against someone with access to the database they would not help, and in the Newsroom no entry can be changed (§21.2).
 
 ### 9.8 Growth
 
@@ -525,7 +527,8 @@ The audit log has a hash for each entry, but no chain of seals: a newsroom does 
 | `article_daily_stats` | Could be hundreds of millions | Rows only for days with views. After 13 months, days are joined into months |
 | `ad_daily_stats` | About 20 million | Same |
 | `metric_events` | Always small | Emptied every minute |
-| `audit_log_entries` | 10 million | Kept 2 years at first, can be changed |
+| `audit_log_entries` | 10 million | About 10,000 entries a day, 1 to 10 years by group (§21.2) |
+| `notifications` | Under 5 million | 90 days, and no rows for messages to many readers (§21.1) |
 
 ---
 
@@ -546,7 +549,7 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | **Coverage, EPaper, Polls** | `list_`, `create_`, `update_`, `publish_` and `archive_` for `coverage_package`, `epaper_edition`, `poll` · P `vote_in_poll` |
 | **Advertising** | R `list_advertisers`, `list_ad_orders`, `get_ad_order`, `list_campaigns`, `list_creatives`, `list_ad_slots`, `list_invoices`, `get_campaign_report`, `get_slot_availability`, `get_ad_income_report` · W `create_advertiser`, `update_advertiser`, `create_ad_order`, `update_ad_order`, `create_campaign`, `update_campaign`, `submit_creative`, `update_creative`, `reject_creative` · C `approve_creative`, `start_campaign`, `pause_campaign`, `end_campaign`, `cancel_ad_order`, `issue_invoice`, `send_invoice`, `record_ad_payment` · I `cancel_invoice`, `credit_invoice`, `create_ad_slot`, `update_ad_slot`, `update_ad_network`, `update_ads_txt` |
 | **Classifieds** | R `list_classifieds` · W `create_classified`, `update_classified`, `approve_classified`, `end_classified` · P `submit_classified` |
-| **Readers** | R `list_readers`, `get_own_reader_account`, `list_saved_articles`, `list_followed_articles` · W `save_article`, `unsave_article`, `follow_item`, `unfollow_item`, `update_own_reader_account` · I `suspend_reader`, `delete_reader`, `delete_own_reader_account` · P `register_reader` |
+| **Readers** | R `list_readers`, `get_own_reader_account`, `list_saved_articles`, `list_followed_articles`, `list_reader_notifications` · W `save_article`, `unsave_article`, `follow_item`, `unfollow_item`, `update_own_reader_account` · I `suspend_reader`, `delete_reader`, `delete_own_reader_account` · P `register_reader` |
 | **Comments** | R `list_comments` · W `approve_comment`, `reply_to_comment`, `edit_comment`, `mark_comment_as_spam`, `highlight_comment` · D `trash_comment` |
 | **Newsletters** | R `list_newsletters`, `list_newsletter_issues`, `list_subscribers`, `get_issue_report` · W `create_newsletter`, `update_newsletter`, `create_newsletter_issue`, `update_newsletter_issue`, `send_test_issue` · C `send_newsletter_issue` · I `import_subscribers`, `export_subscribers`, `delete_subscriber` · P `subscribe_to_newsletter`, `confirm_subscription`, `end_subscription` |
 | **WebPush, SocialPublishing** | R `list_push_messages`, `list_social_posts`, `list_connected_accounts` · C `send_push_message`, `publish_social_post` · W `schedule_social_post`, `retry_social_post`, `cancel_social_post` · I `connect_account`, `disconnect_account` · P `subscribe_to_push`, `unsubscribe_from_push` |
@@ -558,7 +561,7 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | **Api, Mcp** | I `list_api_keys`, `create_api_key`, `revoke_api_key`, `list_webhooks`, `create_webhook`, `update_webhook`, `delete_webhook`, `list_webhook_deliveries`, `resend_webhook_delivery`, `test_webhook`, `list_mcp_connections`, `end_mcp_connection` · I `list_change_requests`, `confirm_change_request`, `reject_change_request` |
 | **ContentImport** | R `list_import_sources`, `list_imported_items`, `get_submitted_item` · W `submit_item`, `accept_imported_item`, `skip_imported_item`, `run_import_source` · I `create_import_source`, `update_import_source`, `delete_import_source`, `trust_import_source`, `stop_automatic_publishing` |
 | **Accounts, Access** | I, all: `list_staff_accounts`, `create_staff_account`, `update_staff_account`, `invite_staff`, `suspend_staff_account`, `reactivate_staff_account`, `assign_role`, `list_roles`, `create_role`, `update_role`, `delete_role` |
-| **Platform** | R `search_records`, `list_notifications`, `list_saved_views`, `list_audit_log_entries`, `list_email_log_entries`, `list_email_providers`, `get_brand`, `preview_message_template`, `get_health`, `get_cache_status`, `list_automations`, `list_automation_runs` · W `update_own_account`, `mark_notifications_read`, `save_view`, `delete_saved_view`, `resend_email`, `clear_site_cache` · I `get_setup_progress`, `save_setup_step`, `finish_setup`, `connect_cdn`, `disconnect_cdn`, `get_settings`, `update_settings`, `update_message_template`, `update_brand`, `connect_email_provider`, `activate_email_provider`, `disconnect_email_provider`, `send_test_email`, `check_email_domain`, `set_module_state`, `create_automation`, `update_automation`, `delete_automation`, `test_automation`, `retry_automation_run`, `export_data`, `delete_all_data` · P `send_contact_message` |
+| **Platform** | R `search_records`, `list_notifications`, `get_notification_preferences`, `list_saved_views`, `list_audit_log_entries`, `list_record_history`, `list_email_log_entries`, `list_email_providers`, `get_brand`, `preview_message_template`, `get_health`, `get_cache_status`, `list_automations`, `list_automation_runs` · W `update_own_account`, `mark_notifications_read`, `update_notification_preferences`, `add_staff_device`, `remove_staff_device`, `save_view`, `delete_saved_view`, `resend_email`, `clear_site_cache` · I `get_setup_progress`, `save_setup_step`, `finish_setup`, `connect_cdn`, `disconnect_cdn`, `get_settings`, `update_settings`, `update_message_template`, `update_brand`, `connect_email_provider`, `activate_email_provider`, `disconnect_email_provider`, `send_test_email`, `check_email_domain`, `set_module_state`, `create_automation`, `update_automation`, `delete_automation`, `test_automation`, `retry_automation_run`, `update_data_retention`, `export_audit_log`, `export_data`, `delete_all_data` · P `send_contact_message` |
 
 **`delete_section`** wants another section for the articles first, never deletes an article, and makes one redirect for the section page. `delete_topic` does the same if a topic is chosen, otherwise the address answers 410.
 
@@ -812,7 +815,7 @@ The link window of the editor has a switch "Paid link". It writes `rel="sponsore
 | **Comments** | Core comments and their hooks, so spam plugins work. Extra data in comment meta |
 | **Newsletters** | Issue is frozen when sending begins. Batches of 100 in order of id, position saved after each. One-click unsubscribe in the header and the text. Open counting only if switched on |
 | **Subscribers** | Double confirmation, with time and text of consent. The same answer for known and unknown addresses |
-| **Web push** | Our own small sender. Topic and quiet hours are checked before sending. Dead devices are removed |
+| **Web push** | Buttons and choices for readers. Sending is part of the fixed base (§21.1) |
 | **Social** | One adapter per network with `check`, `publish` and `delete`. Tokens encrypted. The text is made when sending, so a changed headline is right |
 | **News tips** | Text, contact and files encrypted. No address or browser stored, and none in our log. The web server's own log may still have it, and the form says so. Deleted after 180 days at first |
 | **Polls** | One vote per browser and day hash. No claim to be representative |
@@ -1159,7 +1162,7 @@ sent by an app      ┘   → PublishingCheck → published, or waits with a rea
 
 ---
 
-## 21. Email and notifications
+## 21. Email, notifications, audit log
 
 - **Ways to send:** `EmailTransport` with `WordPressTransport` (calls `wp_mail()`), `SmtpTransport` (WordPress's own PHPMailer, no extra library) and `ProviderTransport`. For it one small `EmailProvider` class each: `amazon_ses`, `brevo`, `mailgun`, `postmark`, `resend`, `sendgrid`, `google_workspace`, `microsoft_365`. No SDK, only `wp_remote_post()`. More through the filter `pressylo_email_providers`.
 - **Connection:** a row in `connected_accounts` with encrypted access. The option `pressylo_email` says which one is main, reserve and newsletter. `activate_email_provider` needs a successful `send_test_email` with the same data.
@@ -1168,7 +1171,66 @@ sent by an app      ┘   → PublishingCheck → published, or waits with a rea
 - Other plugins' emails go through our connection only if the owner wants it.
 - **Provider events** (bounce, complaint) are accepted only with a valid signature.
 - Links in emails use the saved site address, never the one of the request. Line breaks are removed from headers.
-- **Notifications:** an event creates one message per person and channel according to their choice. Similar ones are grouped. Urgent types ignore quiet hours.
+
+### 21.1 Notifications
+
+One class, `Notifier`, listens to the events of §23.2. Nobody else writes to `notifications` or sends a push.
+
+```
+event (after saving) → NotificationType → who? → without the actor → right and scope
+   → one row per person → push now → email later, only if still unread
+```
+
+- **`NotificationType`** is one small class for each line of the tables in Plan §21.2: `key`, event, `get_recipients()`, start channels by role, `is_urgent`, `is_required`, `needs_action`, text and target. A new message is one class, nothing else. Other plugins add types with the filter `pressylo_notification_types`.
+- **Channels:** `InAppChannel`, `PushChannel`, `EmailChannel`. Email uses the mailer of §21, push the `PushSender` below. Texts come from `message_templates`, in the language of the person, and are made when shown. So a changed headline is right.
+- **Recipients** come from permission and scope through `Policy` (§7.4), from the article (writer, assigned people) or the desk. For one approval at most 50 people, otherwise only the desk.
+- **Once only:** U (`user_id`, `event_key`). A repeated job or an automation for the same event changes nothing.
+- **Grouping** happens when showing and sending, by `group_key`. Every event keeps its row, so counting is always right.
+- **Done for all:** when the stage changes, `closed_at` is set and `push_after` and `email_after` are emptied for all open messages of this step.
+- **Times:** `push_after` is now, or the end of the quiet hours. `email_after` is 15 minutes later, or the hour of the daily summary. The job of each minute claims rows by these two columns. Urgent and required types ignore quiet hours.
+- **Person is in the Newsroom now:** the question of every 60 seconds (§11.2) brings the message, and no push is sent for 2 minutes. If it is read, none is sent at all.
+- **If the right is lost** before sending or opening, the row is closed and the answer is "not found".
+
+**Readers: no row for each reader.** A published article could otherwise write 200,000 rows.
+
+| Message | How |
+|---|---|
+| Breaking news and followed sections, topics, authors | One row in `push_messages`. The devices are read in batches |
+| "New for you" at `/account` | Asked when the page opens: newest articles of the follows since the last visit |
+| Answer to my comment, approved comment | A normal row in `notifications`, because it is personal |
+
+**`PushSender`,** for staff and readers
+- Standard Web Push with VAPID keys and encrypted content. Our own code with PHP's OpenSSL, tested with the examples of the standards. The private key is encrypted. A new key ends all devices, so it is replaced only after a theft.
+- **Batches of 500 devices,** by `id` or `subscription_id` greater than the last one, position saved in `last_subscription_id`. `SELECT DISTINCT` over the follows of the article, so each device comes once. 50 requests at the same time through WordPress's own `Requests` library.
+- Directly before each batch: is the article still public, not withdrawn, `push_mode` not off? Otherwise it stops.
+- Daily limit by `sent_on` and `sent_count`, quiet hours in the time zone of the publication. Neither holds for breaking news. An ordinary message that would arrive at night is dropped, not kept for the morning.
+- A message lives 4 hours, breaking news 1 hour. Later it is no longer news.
+- Answer 404 or 410: the device is deleted. 429: wait as told. Others: `ServicePause` (§27.1), separately for each push service.
+- The subscription is compared with the server at most once a day when a page is opened, because browsers can end it by themselves.
+
+**In the browser**
+- One small service worker for readers at an address of its own with a **narrow scope** (`/pressylo-push/`). So it never touches pages, cache or the worker of another plugin. The Newsroom has its own.
+- **Every push shows a message.** Chrome accepts nothing else, and Safari takes the permission away otherwise.
+- Asked only after a press on our button. If the browser says "denied", the button explains where to change it and never asks again.
+- iPhone and iPad need the website on the Home Screen. For this the plugin prints a small web app manifest with name and site icon, only if push is on and no other plugin has one.
+- Clicks are counted by an addition to the address that says "push", without a person.
+
+### 21.2 Audit log
+
+One class, `AuditLog`, with one method, `add_entry()`. There is no method to change or delete an entry, only `AuditRetentionJob` removes old ones.
+
+- **From actions:** the action layer (§5.2) writes the entry inside the same transaction. An action of effect `write` or `destructive` without `audit_group` in its description does not pass the tests, so none is forgotten. Exceptions with `is_audited: false`: `autosave_article`, `lock_article`, `release_article_lock`, `save_view`, `mark_notifications_read` and what readers do with their own lists.
+- **From outside our actions:** listeners on core hooks for posts, terms, users, roles, sign-in, plugins, themes and the site options we show. They write only when no action of ours is running, with `surface` `wp_admin`, `api` or `system`. Tested with proof P7.
+- **Reads** are written for `get_news_tip` and all exports only.
+- **`changes`:** name of the field, old and new value, each shortened to 200 characters. Long text only as "changed" with `revision_id`. Fields marked as secret or personal only as "changed".
+- **`actor_name` and `record_label`** are copies of that moment, so a line stays readable after a person or article is gone. `request_id` joins the lines of one bulk action.
+- **Many people at once:** entries are only added, nothing is locked or updated, so nobody waits. Two people changing the same article are handled before by `lock_version` (§5.2), and both saves are in the log.
+- **Wrong sign-ins** are counted in `rate_limits`. The log gets one line when an account or address is locked, not one for each attempt, so an attack cannot fill the table. Writing a security line never stops a sign-in.
+- **Reading:** `list_audit_log_entries` needs `view_audit_log`, and for the group also its right: `manage_people` for security and administration, `manage_ad_money` for money, `edit_published_articles` for editorial. `list_record_history` needs the right to open the record, and leaves out address and security. Pages by `id`, never by page number.
+- **Times** are in the option `pressylo_retention`, all of Plan §22.5 together. `update_data_retention` is interactive only with second step. A shorter time gets `starts_at` in 7 days.
+- **`AuditRetentionJob`,** every night: 5,000 rows at a time by (`entry_group`, `created_at`), at most 10 minutes, then one entry with number and period. Addresses older than 90 days are emptied in the same run. This is the only change ever made to a row, together with the replaced name at a legal erasure.
+- **Not the log:** `stage_changes`, revisions and corrections belong to the article and stay with it.
+- WordPress's personal data export contains the entries of the person. Its erasure replaces `actor_name` and empties the address.
 
 ---
 
@@ -1230,7 +1292,9 @@ Version 1. Constant `PRESSYLO_THEME_API`. Changes only add. Something removed ke
 | `do_action( 'pressylo_ad_slot', $key )` | Ad slot with reserved space and label |
 | `do_action( 'pressylo_newsletter_form', $args )` | Sign-up form |
 | `do_action( 'pressylo_reader_menu' )` | Account link, or "Sign in" |
-| `do_action( 'pressylo_article_tools', $post )` | Save and follow buttons |
+| `do_action( 'pressylo_article_tools', $post )` | Save and follow buttons, with the bell for push |
+| `do_action( 'pressylo_follow_button', $type, $id )` | Follow button with bell for a section, topic or author |
+| `do_action( 'pressylo_push_button' )` | "Get news": breaking news and choice of sections |
 | `do_action( 'pressylo_poll', $id )` | Poll |
 | `do_action( 'pressylo_contact_form', $args )` | Contact form |
 
@@ -1260,9 +1324,9 @@ Action Scheduler, group `pressylo`. Each job handles a small batch, saves its po
 
 | When | Work |
 |---|---|
-| Every minute | Time-controlled publishing (§12.3), visits and ads, limits of campaigns, waiting emails and webhooks |
-| Every 5 minutes | Most read, import sources that are due |
-| Every hour | Campaign weights, late stories, unpaid invoices, expiring tokens |
+| Every minute | Time-controlled publishing (§12.3), visits and ads, limits of campaigns, waiting emails, webhooks and notifications |
+| Every 5 minutes | Most read, import sources that are due, deadlines near or missed, approvals that wait too long |
+| Every hour | Campaign weights, unpaid invoices, expiring tokens |
 | Every day | Clean-up by retention, orphan check, summaries, unconfirmed readers, media licences, health |
 | On demand | Publishing follow-ups, photocards, IndexNow, newsletter, import, export, AI transcripts |
 
@@ -1271,6 +1335,8 @@ Order: publishing and sign-in codes, then photocards and social, then normal, th
 ### 23.2 Events
 
 PHP hooks `pressylo_{event}`, after the change is saved: `article_created`, `article_stage_changed`, `article_published`, `article_updated`, `article_unpublished`, `article_retracted`, `correction_published`, `breaking_news_published`, `live_update_published`, `front_page_published`, `assignment_created`, `assignment_completed`, `comment_approved`, `photocard_created`, `newsletter_sent`, `subscriber_confirmed`, `reader_registered`, `campaign_started`, `campaign_ended`, `invoice_issued`, `payment_recorded`, `campaign_end_approached`, `invoice_became_overdue`, `deadline_missed`, `publishing_failed`, `import_item_received`, `import_item_waiting`, `article_reviewed`, `cache_cleared`. Webhooks use the same names. Personal data is not in webhooks of readers and subscribers, only the id. `article_published` fires once, at the first publication. Later changes are `article_updated`. News tips have no event, to protect sources.
+
+**Only inside, never for webhooks and automations:** `pitch_submitted`, `pitch_decided`, `assignment_updated`, `assignment_answered`, `editorial_comment_created`, `pending_edit_submitted`, `pending_edit_decided`, `comment_received`, `creative_submitted`, `creative_decided`, `classified_submitted`, `deadline_approached`, `approval_waited_too_long`, `campaign_underdelivered`, `account_security_changed`, `account_locked`, `role_changed`, `service_needs_help`. They serve the notifications of §21.1.
 
 ### 23.3 Automations
 
@@ -1283,7 +1349,7 @@ event or time → matching automations (from cache) → conditions → one row i
 
 - **Steps** are classes `AutomationStep`: `call_webhook`, `notify_people`, `email_team`, `create_social_post`, `send_push`, `create_photocard`, `send_newsletter`, `create_assignment`, `request_ai_draft`. A step whose module is off cannot be chosen, and is skipped with a reason if the module is switched off later.
 - **Conditions** are a fixed list of field and value. No formulas, no code.
-- **Once only:** `automation_runs` is unique by automation and event. Social posts and push are also unique by article and channel, so the choice in the article and an automation never send twice.
+- **Once only:** `automation_runs` is unique by automation and event. Social posts and push are also unique by article and channel, so the choice in the article and an automation never send twice. `notify_people` and `email_team` go through the `Notifier` (§21.1) and are unique by person and event.
 - **No loop:** events caused by a run carry its mark and start no automation.
 - **Rights** are checked at each run against the person who made it. Suspended or without the right: the automation pauses and the administrators are told.
 - **State is checked again directly before each public step:** an article that was withdrawn meanwhile is not sent.
@@ -1695,7 +1761,7 @@ Version equal in header, constant and readme → build → zip with normal file 
 | Sign-in, passkeys, sessions, limits | Small. Reader area added |
 | Access | **Large.** Built around WordPress roles and core hooks |
 | Newsroom page, frame, UI, app and data packages | Names, colors, menu |
-| Audit log | Without a chain of seals |
+| Audit log | Without a chain of seals. Groups with own times added |
 | Mail, notifications, push | Reader push added |
 | Email providers, API keys, webhooks, AI, MCP | Medium. Other data and tools |
 | Settings, Health, Privacy, wp-admin pages | Content |

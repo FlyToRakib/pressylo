@@ -1,6 +1,6 @@
 # Pressylo: Project Plan
 
-> **Status:** version 19, 30 December 2026. **Approved by the owner**, with all decisions of Section 27. New in version 4: search and AI search in depth (Section 16), photocards (Section 15.1), work on GitHub (Section 24.6). New in version 5: addresses (Section 16.10). New in version 6: nine additions for security, speed, scale and stability (Section 24), automatic SEO (Section 16.11). New in version 7: eight compliance additions (Section 25) and a file with the official theme rules. New in version 8: full check of plugin and theme together (Section 5.4), advertising with Google's rules and every way to earn (Section 14). New in version 9: screen sizes, touch, zoom and rules of use for every screen (Sections 8.4 to 8.8). New in version 10: AI from help to fully automatic (Section 18), publishing from other apps (Section 19.3), AI repairs SEO (Section 16.12), Google News (Section 16.5), setup wizard (Section 22.1), cache and Cloudflare (Section 24.7). New in version 11: native support for LiteSpeed Cache and four more cache plugins (Section 24.8). New in version 12: full tests only before a release (Section 24.6). New in version 13: rules for a long life and safe packages (Section 24.9). New in version 14: PHP 8.3 as minimum (D6). New in version 15: complete modern newspaper theme, ready after installation (Section 23), Docker only where GitHub cannot test, authors of commits (Section 24.6). New in version 16: automations for every event (Section 19.4), webhooks in detail (Section 19.2). New in version 17: brand (Section 22.3), light and dark everywhere (Section 8.9), email providers in detail (Section 21.1). New in version 18: child themes for developers (Section 23.6) and a [developer guide](developer-guide.md). No code is written until the owner starts Phase 0.
+> **Status:** version 20, 30 December 2026. **Approved by the owner**, with all decisions of Section 27. New in version 4: search and AI search in depth (Section 16), photocards (Section 15.1), work on GitHub (Section 24.6). New in version 5: addresses (Section 16.10). New in version 6: nine additions for security, speed, scale and stability (Section 24), automatic SEO (Section 16.11). New in version 7: eight compliance additions (Section 25) and a file with the official theme rules. New in version 8: full check of plugin and theme together (Section 5.4), advertising with Google's rules and every way to earn (Section 14). New in version 9: screen sizes, touch, zoom and rules of use for every screen (Sections 8.4 to 8.8). New in version 10: AI from help to fully automatic (Section 18), publishing from other apps (Section 19.3), AI repairs SEO (Section 16.12), Google News (Section 16.5), setup wizard (Section 22.1), cache and Cloudflare (Section 24.7). New in version 11: native support for LiteSpeed Cache and four more cache plugins (Section 24.8). New in version 12: full tests only before a release (Section 24.6). New in version 13: rules for a long life and safe packages (Section 24.9). New in version 14: PHP 8.3 as minimum (D6). New in version 15: complete modern newspaper theme, ready after installation (Section 23), Docker only where GitHub cannot test, authors of commits (Section 24.6). New in version 16: automations for every event (Section 19.4), webhooks in detail (Section 19.2). New in version 17: brand (Section 22.3), light and dark everywhere (Section 8.9), email providers in detail (Section 21.1). New in version 18: child themes for developers (Section 23.6) and a [developer guide](developer-guide.md). New in version 20: notifications for staff and readers in one system (Section 21.2), audit log and how long data is kept (Sections 22.4 and 22.5).
 > **This file is the project blueprint:** the single source of truth for what Pressylo is and what it contains.
 > **How it is built** is in [plugin-architecture.md](plugin-architecture.md) and [theme-architecture.md](theme-architecture.md). This plan says what is built. If they differ on a technical detail, the architecture documents apply.
 
@@ -11,7 +11,7 @@
 **Goal:** 1. Goal · 2. Core rules · 3. Scope · 4. Names
 **Structure:** 5. Plugin and theme · 6. Architecture · 7. Data
 **People:** 8. Newsroom control panel · 9. Sign-in and accounts · 10. Roles and permissions
-**Features:** 11. Editorial workflow · 12. Content · 13. Front page and site control · 14. Advertising · 15. Audience, distribution, photocards · 16. Search and AI search · 17. Analytics · 18. AI · 19. API, webhooks and automatic publishing · 20. MCP · 21. Email and notifications · 22. Settings and platform tools
+**Features:** 11. Editorial workflow · 12. Content · 13. Front page and site control · 14. Advertising · 15. Audience, distribution, photocards · 16. Search and AI search · 17. Analytics · 18. AI · 19. API, webhooks and automatic publishing · 20. MCP · 21. Email and notifications · 22. Settings, platform tools, brand, audit log
 **Presentation:** 23. Theme
 **Quality:** 24. Security, performance, scale, stability · 25. Compliance
 **Delivery:** 26. Phases · 27. Decisions for the owner · 28. Facts to verify
@@ -379,7 +379,7 @@ All begin with `{prefix}pressylo_`. Columns are fixed in the plugin architecture
 | **Publishing** | `front_page_versions`, `front_page_placements`, `coverage_packages`, `coverage_articles`, `live_updates`, `corrections`, `epaper_editions`, `epaper_pages`, `polls`, `poll_options`, `poll_votes` |
 | **Media** | `media_details`, `media_uses` |
 | **Advertising** | `advertisers`, `ad_orders`, `ad_order_lines`, `ad_campaigns`, `ad_creatives`, `ad_slots`, `ad_campaign_slots`, `ad_daily_stats`, `ad_invoices`, `ad_payments`, `classifieds` |
-| **Audience** | `newsletters`, `newsletter_issues`, `subscribers`, `subscriptions`, `saved_articles`, `reader_follows`, `push_subscriptions`, `push_messages`, `photocard_templates`, `photocards`, `social_posts`, `news_tips` |
+| **Audience** | `newsletters`, `newsletter_issues`, `subscribers`, `subscriptions`, `saved_articles`, `reader_follows`, `push_subscriptions`, `push_subscription_topics`, `push_messages`, `photocard_templates`, `photocards`, `social_posts`, `news_tips` |
 | **Growth** | `metric_events` (short-lived buffer), `article_daily_stats`, `referrer_daily_stats`, `redirects` |
 | **Automation** | `ai_usage`, `api_keys`, `webhooks`, `webhook_deliveries`, `mcp_connections`, `change_requests`, `connected_accounts`, `import_sources`, `imported_items` |
 | **Platform** | `automations`, `automation_runs`, `audit_log_entries`, `notifications`, `notification_preferences`, `email_log_entries`, `email_suppressions`, `access_scopes`, `two_factor_methods`, `passkeys`, `access_tokens`, `rate_limits`, `idempotency_keys`, `background_jobs`, `stored_files`, `message_templates`, `saved_views`, `database_migrations` |
@@ -666,7 +666,7 @@ Create, copy, rename and edit roles with a permission table grouped by module. L
 - WordPress administration rights (plugins, themes, users, code) cannot be put in a newsroom role.
 - The last Owner cannot be removed.
 - A role that people still have is deleted only after another role is chosen for them. So nobody loses access by accident.
-- Every change is in the audit log and applies at once.
+- Every change is in the audit log (Section 22.4) and applies at once.
 
 ### 10.3 Scopes
 
@@ -704,7 +704,7 @@ Pitch → Assigned → Writing → Section edit → Copy edit → Ready → Sche
 - **Optional stages:** fact-check, legal review, photo review.
 - **Templates to start with:** *Simple* (write, approve, publish), *Standard* (above), *Strict* (with fact-check and legal). Each section can use its own.
 - **A one-person site** chooses "No approval" and never sees stages.
-- A stage has: who may move it on, checklist, time limit, who is told. The four-eyes rule, "the writer cannot approve", is a switch.
+- A stage has: who may move it on, checklist, time limit, who is told (Section 21.2). The four-eyes rule, "the writer cannot approve", is a switch.
 
 ### 11.2 Features
 
@@ -947,7 +947,7 @@ Impressions, visible rate, clicks, click rate, income, delivery against goal. By
 | **Reader accounts** | Save, follow, message choices, own data (Section 9.3). In the Newsroom: list, search, suspend and delete readers, growth numbers |
 | **Comments** | WordPress comments with a fast moderation screen: approve, reply, edit, spam, block words and addresses, close after days, close per article. Editor's choice. AI may suggest, a person decides |
 | **Newsletters** | Several lists (daily, breaking, sports). Automatic digest or made by hand. Template with article picker and ad slot. Test, schedule, results. **Confirmation by email required**, one-click unsubscribe, bounces removed |
-| **Web push** | Readers choose topics. Sent when publishing or by hand, limit per day, quiet hours. Encrypted, no outside company except the browser's own push service |
+| **Web push** | Readers choose breaking news, sections, topics and authors, with or without an account. Sent automatically when publishing, or by hand. Limits and rules in Section 21.2. Encrypted, no outside company except the browser's own push service |
 | **Social publishing** | Facebook Page, X, Telegram, LinkedIn. Own text and image per network, now or scheduled, preview, state and retry. The publication connects its own accounts. Others through webhooks |
 | **News tips** | Public form with files. Handled by few people, assigned or turned into an assignment. The address of the sender is not stored, and tips can be anonymous. The form says honestly that it is not a fully protected channel |
 | **Polls** | One question, one vote per browser, end date. Result states that it is not representative |
@@ -1378,7 +1378,7 @@ your app → POST …/content-import/submit-item → checks → draft, or publis
 | **Any event of Pressylo:** article published, changed, approved, retracted · breaking news · live entry · correction · comment · campaign · invoice · subscriber · import · deadline missed · publishing failed | Section, topic, format, author, language, breaking yes or no, written by AI yes or no, stage | Call a webhook · tell people in the Newsroom · email the team · social post · push · photocard · newsletter · create an assignment · AI help as a draft |
 | **A time:** every day, on weekdays, every week | – | The same |
 
-**Ready recipes,** one click to switch on, then changeable: publish → social post · breaking → push · every morning → newsletter · deadline missed → tell the editor · campaign ends soon → tell sales · publish → webhook.
+**Ready recipes,** one click to switch on, then changeable: publish → social post · breaking → push · every morning → newsletter · sports article published → tell the sports desk · article withdrawn → email the team · publish → webhook. The usual messages of the newsroom need no automation (Section 21.2).
 
 **So it works reliably**
 - It runs in the background. Publishing never waits for it.
@@ -1433,18 +1433,78 @@ These eight connections are already proven. Every other service works through SM
 
 ### 21.2 Notifications
 
-Channels: in the Newsroom, email, push. Each person chooses per type.
+**One system for everything.** Something happens → the system decides who must know → each person gets **one** message, on the channels that person chose. Editors, authors, advertisers and readers all use the same system.
 
-| Type | To |
-|---|---|
-| Assignment given, changed, deadline near, late | Reporter, editor |
-| Article sent, returned, approved, published | Writer, editor |
-| Comment or mention | The person |
-| Breaking news published | Editors, audience team |
-| Publishing failed | Writer, editor, administrator |
-| Creative waits, campaign starts, ends, delivers too little, invoice overdue | Ad team |
-| Account invited, new device, security alert | The person, administrator |
-| Email, import, AI limit or job problem | Administrator |
+| Channel | Where it appears | For |
+|---|---|---|
+| **In the app** | Bell with number and list. A short note at the edge if the Newsroom is open. Readers: a bell at `/account` | Always on |
+| **Push** | On the phone or computer, also when the browser window is closed. This is the "browser notification", there is no second kind | Who allowed it on the device |
+| **Email** | At once, or one summary a day | Who wants it, and always for security |
+
+**Inbox and bell are different.** The Inbox is work that waits for me and stays until it is done. The bell is news and can be read away.
+
+**Who is told what: newsroom**
+
+| When this happens | Who | At first by |
+|---|---|---|
+| Article sent for approval | Everyone who may approve this stage **in this section**, not the whole newsroom | App, push |
+| Approval waits longer than the stage allows | The same people and the head of the desk | App, push, email |
+| Returned, approved | Writer | App, push |
+| Published, scheduled time changed, withdrawn | Writer, if somebody else did it | App |
+| Change to a published article waits, accepted, refused | Approver, then the writer | App |
+| Assignment given, changed, cancelled | Reporter, photographer | App, push, email |
+| Assignment accepted, declined, pitch sent | Who assigned it, head of the desk | App |
+| Pitch accepted, declined | Who sent it | App |
+| Deadline near | Reporter | App, push |
+| Deadline missed | Reporter, head of the desk | App, push |
+| Mention or answer in an editorial comment | The person | App, push |
+| Breaking news published | Editors, audience team | App, push |
+| **Publishing failed** | Who published, editors, administrators | App, push, email |
+| Reader comments wait, news tip arrived | Moderators, people for tips. **A tip shows no content, only "A new tip"** | App, once an hour at most |
+| Imported or AI article waits | Editors of the section | App |
+
+**Who is told what: advertising and system**
+
+| When this happens | Who | At first by |
+|---|---|---|
+| Creative or classified waits | Ad team | App |
+| Creative accepted or refused, campaign started, ended | Advertiser, seller | App, email |
+| Campaign ends soon or delivers too little, invoice overdue | Seller, advertising manager | App, email |
+| Invoice issued | Advertiser | Email |
+| New device, password or second step changed, role changed | The person | App, email. **Cannot be switched off** |
+| Account locked after wrong sign-ins, many exports | Administrators | App, email |
+| Email, social, AI, import or job problem, storage nearly full | Administrators | App, email |
+
+**Who is told what: readers**
+
+| When this happens | Who | At first by |
+|---|---|---|
+| **Breaking news** | Devices that chose "Breaking news" | Push |
+| **New article** in a followed section, topic or by a followed author | Devices that switched on the bell beside "Follow" | Push |
+| The same | Signed-in readers who follow it | Bell at `/account`, "New for you" |
+| Answer to my comment, my comment was approved | The reader with an account | Bell, email if wanted |
+| Account and security | The reader | Email |
+| Daily or weekly overview | Subscribers | Newsletter (Section 15) |
+
+- **Push works without an account.** The reader presses "Get news", chooses breaking news, sections or topics, and only then the browser asks. The browser is never asked when a page opens.
+- **Every published article is sent automatically to those who follow its section, topics or author.** The editor sees the number of devices before publishing, can change the text or switch push off for this article. Old, imported and changed articles are not sent.
+- **A reader gets an article once,** even if section, topic and author all fit.
+- At most five a day for each device (can be changed) and none at night. Breaking news is outside both limits, and the publisher sees a warning after the third in one day.
+- **iPhone and iPad:** push works from version 16.4, and only after the reader has put the website on the Home Screen. The page explains it in two pictures there.
+
+**Rules that keep it calm**
+- **Never about my own action.** Who publishes an article gets no message that it was published.
+- **Only who may see it.** The right is checked when the message is made, and again when it is sent and opened.
+- **Done by one is done for all.** If one editor approves, the message disappears for the others and planned emails are cancelled.
+- **No double message.** Push goes first. The email of the same event follows only if it is still unread after 15 minutes. Security goes everywhere at once.
+- **Similar ones become one line:** "8 comments wait", not eight messages.
+- **Quiet hours** and days off for each person. Then only failed publishing, breaking news and security come through.
+- **The locked screen shows nothing confidential:** no text of drafts, embargoed articles, tips or ad prices.
+- Each message opens exactly the right screen, and the important ones have their button there, for example "Approve".
+- Each person chooses by type and channel in "My account". The Newsroom sets what is on at first for each role.
+- Own rules, such as "tell the sports desk when a cricket article is published", are made as an automation (Section 19.4) and use the same system. A person never gets the same event twice.
+
+**Not planned:** SMS, WhatsApp, sounds, chat, and an own app in the app stores. A webhook can connect Slack, Teams or SMS services.
 
 ---
 
@@ -1462,6 +1522,7 @@ Channels: in the Newsroom, email, push. Each person chooses per type.
 | **Search and analytics** | Defaults, publication data, sitemap, robots, IndexNow, feeds, own counting |
 | **Photocards** | Brand, templates, sizes, automatic making |
 | **Email** | Sender, provider, templates, domain check, log |
+| **Notifications** | What is on at first for each role, texts, quiet hours, limit for readers |
 | **AI and automation** | Providers, limits, labels, import, API, webhooks, MCP |
 | **People and security** | Roles, second step, sessions, limits, audit log |
 | **Speed** | Cache state, Cloudflare, "Clear all" button, last cleared pages |
@@ -1496,13 +1557,11 @@ Name, logo, icon, language and time zone are WordPress's own settings. The Newsr
 
 ### 22.2 Platform tools
 
-- **Import from an existing WordPress site:**
-
 - **Import from an existing WordPress site:** posts already there simply become articles. Nothing is moved or changed. Co-author data of common plugins can be taken over.
-- **Audit log:** who, what, when, from where, old and new values. It cannot be edited in the app.
+- **Audit log:** Section 22.4.
 - **Trash** with restore. **Search** over everything allowed.
 - **Health:** jobs, missed schedules, email, storage, cache, permalinks, conflicts, and the versions of PHP, database and WordPress. A version that gets no more security repairs is shown in red, with what to ask the host.
-- **Privacy:** WordPress export and erasure of personal data, retention for logs, readers, subscribers and tips.
+- **Privacy:** WordPress export and erasure of personal data, and how long data is kept (Section 22.5).
 - **Multisite:** each site is a separate newsroom.
 
 ### 22.3 Brand
@@ -1529,6 +1588,65 @@ Name, logo, icon, language and time zone are WordPress's own settings. The Newsr
 - For photocards, and if wanted for **own photos** in articles. **Never on photos of agencies or others,** because their licences usually forbid changes.
 - The original stays untouched. Only the sizes for display get the mark, so it can be removed or changed later.
 - The picture for search engines stays without it, like the photocard rule in Section 15.1.
+
+### 22.4 Audit log
+
+**The memory of the newspaper.** Many people work at the same time. The log answers later, without doubt: who changed what, when, from where, and what was there before.
+
+**What is written down**
+
+| Group | Examples | Kept at first |
+|---|---|---|
+| **Editorial** | Created, saved by hand, sent, returned with reason, approved, published, changed after publishing, withdrawn, corrected, deleted. Front page, breaking news, live entries, comments decided | 3 years |
+| **Administration** | People, roles, rights, settings, modules, keys, automations, exports, plugins switched on or off | 3 years |
+| **Money** | Orders, prices, campaigns, invoices, payments | 10 years |
+| **Security** | Sign-in, sign-out, new device, locked account, password and second step | 1 year |
+
+- **Not written:** automatic saving while typing, only looking at something, clicks of readers. Otherwise nobody finds anything. **Exception:** opening a news tip and exporting data are written down.
+- **Every door counts:** Newsroom, wp-admin, API, AI apps, import, automation, AI. The entry always names the person and the way, for example "Automation *Share news*, made by Mira Sen".
+- **Changed text is not copied into the log.** The entry points to the saved version of the article, so the log stays small and "Compare" shows every word.
+- Passwords, keys, tips and personal data of readers are never in it.
+
+**Where it is used**
+
+| Place | Who |
+|---|---|
+| **"History"** on every article, campaign, invoice, person | Everybody who may open it. Security details are not shown there |
+| **Audit log** in Administration: filter by person, article, action, group, way and date | Owner, Newsroom Administrator: all. Editor-in-Chief: Editorial. Advertising Manager: Money |
+| **Export** as a table (CSV) | Owner, with second step. The export itself is written down |
+
+Each line is a normal sentence: "Mira Sen returned *New bridge opens*: 'Second source missing'. 10:42, Newsroom." An action on 200 articles is one line that can be opened.
+
+**How long it is kept**
+- The owner chooses for each group: from 90 days to 10 years, or for ever. Tax and press law differ by country, so the setting says: ask your adviser.
+- **Making the time shorter needs the second step, shows how many entries will go, starts after 7 days and is told to all owners.** So nobody can quickly wipe traces.
+- Old entries are removed at night in small batches. One line remains: how many, of which time.
+- The internet address is removed after 90 days, the entry stays.
+- **What belongs to the article itself stays as long as the article,** whatever is set here: its stages with name and reason, its versions, and corrections.
+
+**Trust**
+- Nobody can change or delete a single entry in the Newsroom, not even the owner.
+- An action and its entry are saved together. If the entry cannot be written, the action does not happen.
+- If a person leaves, the name stays in the log. If the law requires erasing, the name is replaced by "Former member 12", and the entry stays.
+- **Honest limit:** who has the password of the server or database can change everything there. No plugin can prevent this. For more protection, export regularly to another place.
+
+### 22.5 How long data is kept
+
+One screen under Settings, Data. Everything ends by itself, so the database does not grow without end.
+
+| Data | Kept at first |
+|---|---|
+| Audit log | See Section 22.4 |
+| Notifications | 90 days |
+| Email log | 90 days |
+| Webhook deliveries, automation runs | 30 days |
+| Sent push messages | 13 months, only numbers, no list of who got it |
+| Push devices | Until the reader ends it or the browser says it is gone |
+| News tips | 180 days |
+| Deleted articles in the trash | 30 days |
+| Statistics by day | 13 months, then by month |
+| Unconfirmed readers and subscribers | 7 days |
+| Articles, versions, corrections, invoices | For ever |
 
 ---
 
@@ -1668,7 +1786,7 @@ Third-party ad networks add their own weight, which we cannot limit. We load the
 
 ### 24.3 Scale
 
-**Test size:** 1 million articles, 500 staff, 200 sections and topics in daily use, 100,000 newsletter subscribers, 200,000 reader accounts, 1,000 active campaigns.
+**Test size:** 1 million articles, 500 staff, 200 sections and topics in daily use, 100,000 newsletter subscribers, 200,000 reader accounts, 100,000 push devices, 10 million audit entries, 1,000 active campaigns.
 
 **Readers at the same time:** the target is **10,000 people on the site at once** during breaking news, with page cache.
 
@@ -1690,6 +1808,8 @@ This is a first target. Phase 0 measures what small, medium and large hosting re
 | **Thousands arrive when a cached list expires** | One request renews it, all others get the last version for a moment |
 | **Site on several servers** | No server keeps anything only for itself. Rules in the plugin architecture, Section 24.2 |
 | Large newsletter | Small batches, continue after a stop |
+| Breaking news to 100,000 devices | Small batches, several at once, newest first in the queue. Readers' bells need no row for each reader. Target: all sent within 10 minutes, measured before release |
+| Audit log over years | Only additions, never changes, so nobody waits for anybody. Exact indexes, text only as a link to the version, old entries end |
 | Search in a large archive | WordPress search first, with a point to connect an outside engine |
 
 ### 24.4 Stability
@@ -1966,16 +2086,16 @@ Each phase is complete and shown to the owner before it closes: screens, permiss
 | # | Phase | Result |
 |---|---|---|
 | 0 | **Foundation** | GitHub tests and previews first, then proofs, project setup, clickable design of the Newsroom and of the theme |
-| 1 | **Core engine** | Modules, actions, data, audit, jobs, settings |
+| 1 | **Core engine** | Modules, actions, data, audit log and its times, jobs, settings |
 | 2 | **Accounts and access** | Sign-in, second step, roles, custom roles, scopes |
-| 3 | **Newsroom app** | Frame, design system, light and dark, brand, search, notifications, email by WordPress and SMTP, wp-admin pages |
+| 3 | **Newsroom app** | Frame, design system, light and dark, brand, search, notifications with push for staff, email by WordPress and SMTP, wp-admin pages |
 | 4 | **Articles and media** | Editor, fields, formats, authors, sections, media, versions |
 | 5 | **Workflow** | Stages, assignments, pitches, calendar, Inbox, embargo, corrections |
 | 6 | **Theme contract and base theme** | Public functions, front page, section, article, author, search, ready styles, sample newspaper |
 | 7 | **Front page and publishing** | Zones, breaking news, live blogs, special coverage, all theme layouts, cache clearing, Cloudflare |
 | 8 | **Advertising** | Slots, campaigns, delivery, counting, orders, invoices, reports, Google networks |
 | 9 | **Search, AI search, analytics** | Everything of Section 16, own analytics. The base (addresses, titles, canonical, clean HTML, article data) is already built in Phases 4 and 6 |
-| 10 | **Audience** | Automations, photocards and social first, then reader accounts, comments, newsletters, the eight email providers, push, tips, polls |
+| 10 | **Audience** | Automations, photocards and social first, then reader accounts, comments, newsletters, the eight email providers, push for readers, tips, polls |
 | 11 | **API, webhooks, import** | Keys, documentation, webhooks also as step of automations, articles from other apps, sources |
 | 12 | **AI and MCP** | Three levels, writing whole articles, SEO repair, checks for automatic publishing, assistant, limits, MCP server |
 | 13 | **Extra modules** | E-paper, classifieds, setup wizard, migration helpers |
