@@ -26,7 +26,11 @@ export default defineConfig( {
 	fullyParallel: true,
 	workers: 3,
 	reporter: 'list',
-	use: { baseURL: 'http://127.0.0.1:8080', storageState: STATE },
+	use: {
+		baseURL: 'http://127.0.0.1:8080',
+		storageState: STATE,
+		screenshot: 'only-on-failure',
+	},
 	projects: [
 		{
 			name: 'sign-in',
