@@ -4,7 +4,20 @@
 	"overrides": [
 		{
 			"files": [ "design/**/*.css" ],
-			"rules": { "no-descending-specificity": null }
+			"rules": {
+				"no-descending-specificity": null
+			}
+		},
+		{
+			"files": [ "plugin/app/**/*.css" ],
+			"rules": {
+				"at-rule-no-unknown": [
+					true,
+					{
+						"ignoreAtRules": [ "source", "custom-variant", "theme" ]
+					}
+				]
+			}
 		}
 	]
 }

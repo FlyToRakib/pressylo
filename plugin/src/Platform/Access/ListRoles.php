@@ -32,7 +32,9 @@ final class ListRoles extends Action {
 	 *
 	 * @param RoleRepository      $roles      All roles.
 	 * @param ExtensionRegistries $registries All permissions.
-	(m)=>m+"	 * @param ModuleRegistry      $modules    Names of the modules.\n"	 */
+	 * @param Policy              $policy     Decides what may be given.
+	 * @param ModuleRegistry      $modules    Names of the modules.
+	 */
 	public function __construct(
 		private readonly RoleRepository $roles,
 		private readonly ExtensionRegistries $registries,

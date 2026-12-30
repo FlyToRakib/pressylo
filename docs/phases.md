@@ -46,4 +46,21 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | **Settings** | Section `security`: `second_step_for` (`important`, `all_staff`, `nobody`), `session_hours` 12, `remember_days` 14, `idle_hours` 72, `password_length` 12 |
 | **Events** | `account_suspended`, `account_role_changed`, `account_security_changed`, `account_locked` |
 
-The screens for all of this come with the Newsroom app in Phase 3.
+**Tests:** 288 unit tests, 63 tests inside a real WordPress, and sign-in over HTTP, all green.
+
+## Phase 3: Newsroom app
+
+**Built:** the Newsroom under its own address with sign-in pages, menu, search with commands, notifications in the Newsroom, by push and by email, brand, emails, and the screens for people, roles, settings, audit log and health. Light and dark, computer and phone.
+
+| Kind | Names |
+|---|---|
+| **Screens** | `/`, `/login`, `/login/forgot-password`, `/login/new-password`, `/login/session-expired`, `/people`, `/people/{id}`, `/roles`, `/audit-log`, `/health`, `/notifications`, `/help`, `/my-account`, `/my-account/security`, `/my-account/notifications`, `/settings`, `/settings/{group}` |
+| **Settings pages** | `brand`, `email`, `email-log`, `message-texts`, `notifications`, `security`, `data-retention` |
+| **Actions, Newsroom** | `platform.get_updates`, `search_records`, `update_own_preferences`, `list_saved_views`, `save_view`, `delete_saved_view`, `confirm_site_address`, `accounts.get_staff_account` |
+| **Actions, brand** | `platform.get_brand`, `update_brand` |
+| **Actions, notifications** | `platform.list_notifications`, `mark_notifications_read`, `get_notification_preferences`, `update_notification_preferences`, `add_staff_device`, `remove_staff_device` |
+| **Actions, emails** | `platform.list_message_templates`, `update_message_template`, `preview_message_template`, `send_test_email`, `check_email_domain`, `list_email_log_entries`, `resend_email` |
+| **Settings** | `email`: `sender_name`, `from_address`, `reply_address`, `sending_method` (`wordpress`, `smtp`), `smtp_host`, `smtp_port`, `smtp_encryption`, `smtp_username`, `smtp_password`, `is_for_all_emails`, `emails_per_minute` · `notifications`: `quiet_from`, `quiet_to`, `summary_hour`, `start_channels` |
+| **Events** | `account_device_added`, `role_changed` |
+
+**Later, with its part:** email services with their own interface (Phase 10), "Approve" on a push message (Phase 5), the list of modules (with the first one that can be switched off).

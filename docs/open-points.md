@@ -11,3 +11,4 @@ Decisions and gaps for the owner. Work goes on without them. Each point says wha
 | 5 | 0 | **Search** for a word of medium frequency takes up to 0.85 s with a million articles and little memory. A separate search service would be faster, but is one more thing to run | WordPress's database with cached results |
 | 6 | 1 | A background job that was given up can only be started again with a command. No screen for it is planned | Health shows the number |
 | 7 | 2 | **Second step:** at first it is needed for people who publish, manage people, settings, money or keys. Should it be for all staff? | `important` is the start value. Can be changed in the settings |
+| 8 | 3 | **Bangla words of the Newsroom:** WordPress.org gets translations from volunteers. We bring our own Bangla translation once, when all words are final | Bangla dates, numbers and letters work already. Our own words appear in English |
