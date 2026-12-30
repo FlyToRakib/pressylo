@@ -104,6 +104,9 @@
 	display: inline-flex;
 	gap: 0.75rem;
 	align-items: center;
+
+	/* Without its ad it would be too narrow for every ad. */
+	min-width: 160px;
 	min-height: var(--pressylo-ad-height);
 	margin-block: 0;
 }
