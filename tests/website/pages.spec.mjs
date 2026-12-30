@@ -13,6 +13,16 @@ const PAGES = JSON.parse(
 const isOurTheme = STATE !== 'plugin';
 
 /**
+ * A letter that stands in most articles, so there are several pages of results.
+ *
+ * @param {import('@playwright/test').Page} page Page of the website.
+ */
+const chooseLetter = async ( page ) =>
+	( await page.locator( 'html' ).getAttribute( 'lang' ) ).startsWith( 'bn' )
+		? 'র'
+		: 'a';
+
+/**
  * Pictures below load when they come near. A picture of the whole page needs
  * all of them.
  *
@@ -76,7 +86,7 @@ test.describe( 'tools of the page', () => {
 		await page.keyboard.press( 'Escape' );
 		await expect( menu ).toBeHidden();
 		await page.getByRole( 'link', { name: 'Search' } ).first().click();
-		await menu.getByRole( 'searchbox' ).fill( 'a' );
+		await menu.getByRole( 'searchbox' ).fill( await chooseLetter( page ) );
 		await page.keyboard.press( 'Enter' );
 		await expect( page.locator( 'h1' ) ).toContainText( 'Search' );
 	} );
@@ -91,7 +101,8 @@ test.describe( 'tools of the page', () => {
 	} );
 
 	test( 'older articles come below', async ( { page } ) => {
-		await page.goto( '/?s=a' );
+		await page.goto( '/' );
+		await page.goto( `/?s=${ await chooseLetter( page ) }` );
 		const cards = page.locator( '[data-list] article' );
 		const before = await cards.count();
 		await page.getByRole( 'button', { name: 'Load more' } ).click();
@@ -109,7 +120,10 @@ test.describe( 'without scripts', () => {
 		await page.getByRole( 'link', { name: 'All sections' } ).click();
 		await expect( page ).toHaveURL( /#all-sections$/ );
 		await page.getByRole( 'link', { name: 'Search' } ).first().click();
-		await page.getByRole( 'main' ).getByRole( 'searchbox' ).fill( 'a' );
+		await page
+			.getByRole( 'main' )
+			.getByRole( 'searchbox' )
+			.fill( await chooseLetter( page ) );
 		await page
 			.getByRole( 'main' )
 			.getByRole( 'button', { name: 'Search' } )

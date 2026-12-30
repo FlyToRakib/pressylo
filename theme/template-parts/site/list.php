@@ -17,14 +17,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$pressylo_daily_ids     = array_map( 'intval', wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ) );
+$pressylo_daily_ids     = array_values( array_map( 'intval', wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ) ) );
 $pressylo_daily_lead    = ! empty( $args['has_lead'] ) && ! is_paged() && count( $pressylo_daily_ids ) >= 5 ? array_splice( $pressylo_daily_ids, 0, 5 ) : array();
 $pressylo_daily_options = array(
 	'has_intro'   => true,
 	'has_section' => ! empty( $args['has_section'] ),
 	'level'       => 'h2',
 );
-pressylo_daily_prime( array( ...$pressylo_daily_lead, ...$pressylo_daily_ids ) );
+pressylo_daily_prime( array_values( array( ...$pressylo_daily_lead, ...$pressylo_daily_ids ) ) );
 
 if ( $pressylo_daily_lead ) :
 	?>

@@ -223,21 +223,20 @@ function pressylo_daily_show_times( array $ids ): void {
 function pressylo_daily_group_zones( array $zones ): array {
 	$blocks  = array();
 	$columns = array();
-	$close   = static function () use ( &$blocks, &$columns ): void {
-		foreach ( array_chunk( $columns, 3 ) as $row ) {
-			$blocks[] = 1 === count( $row ) ? array( 'part' => 'look-lead-and-grid' ) + $row[0] : array(
-				'part'    => 'look-three-columns',
-				'columns' => $row,
-			);
-		}
-		$columns = array();
-	};
+	$close   = static fn( array $columns ): array => array_map(
+		static fn( array $row ): array => 1 === count( $row ) ? array( 'part' => 'look-lead-and-grid' ) + $row[0] : array(
+			'part'    => 'look-three-columns',
+			'columns' => $row,
+		),
+		array_chunk( $columns, 3 )
+	);
 	foreach ( $zones as $key => $zone ) {
 		if ( 'three_columns' === ( $zone['look'] ?? '' ) && $zone['articles'] ) {
 			$columns[] = $zone;
 			continue;
 		}
-		$close();
+		$blocks  = array( ...$blocks, ...$close( $columns ) );
+		$columns = array();
 		if ( 'most_read' === $key || ( 'reader_service' === $key && ! isset( $zones['most_read'] ) ) ) {
 			$blocks[] = array(
 				'part'         => 'most-read',
@@ -248,8 +247,7 @@ function pressylo_daily_group_zones( array $zones ): array {
 			$blocks[] = array( 'part' => 'live_now' === $key ? 'live-now' : 'look-' . str_replace( '_', '-', $zone['look'] ) ) + $zone;
 		}
 	}
-	$close();
-	return $blocks;
+	return array( ...$blocks, ...$close( $columns ) );
 }
 
 /**

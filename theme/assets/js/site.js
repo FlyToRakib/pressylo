@@ -83,6 +83,10 @@
 		const row = document.getElementById(
 			button.getAttribute( 'aria-controls' )
 		);
+		// Nothing to swipe: nothing to press.
+		new window.ResizeObserver( () => {
+			button.hidden = row.scrollWidth <= row.clientWidth;
+		} ).observe( row );
 		button.addEventListener( 'click', () => {
 			const direction =
 				window.getComputedStyle( row ).direction === 'rtl' ? -1 : 1;

@@ -66,9 +66,9 @@ export default function PublicationPage() {
 												<TextField
 													key={ name }
 													label={ label }
-													value={
+													value={ String(
 														values[ name ] ?? ''
-													}
+													) }
 													error={ errors[ name ] }
 													maxLength={ most }
 													onChange={ ( text ) =>
@@ -128,7 +128,7 @@ export default function PublicationPage() {
 												onChange={ ( id ) =>
 													change( {
 														[ name ]: Number( id ),
-													} as Partial< Publication > )
+													} as unknown as Partial< Publication > )
 												}
 											/>
 										) ) }
@@ -191,7 +191,7 @@ export default function PublicationPage() {
 												onChange={ ( days ) =>
 													change( {
 														hijri_shift: days,
-													} )
+													} as Partial< Publication > )
 												}
 											/>
 										) }

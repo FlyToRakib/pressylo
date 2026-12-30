@@ -231,8 +231,8 @@ final class PublicPages {
 			return $posts;
 		}
 		$size                 = max( 1, (int) $query->get( 'posts_per_page' ) );
-		$query->found_posts   = $this->view->article_count;
-		$query->max_num_pages = (int) ceil( $this->view->article_count / $size );
+		$query->found_posts   = max( 0, $this->view->article_count );
+		$query->max_num_pages = max( 0, (int) ceil( $this->view->article_count / $size ) );
 		return array_values( array_filter( array_map( get_post( ... ), $this->view->article_ids ) ) );
 	}
 

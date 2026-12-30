@@ -175,7 +175,7 @@ function pressylo_get_most_read( array $args = array() ): array {
 /**
  * Zones of the front page with their articles.
  *
- * @return array<string, mixed>
+ * @return array{layout: string, zones: array<string, array<string, mixed>>}
  */
 function pressylo_get_front_page(): array {
 	return Plugin::get_container()->get( FrontPage::class )->get( PlannedPage::front() );
@@ -235,7 +235,7 @@ function pressylo_get_author( int $id = 0 ): array {
 /**
  * The way from the front page to the present page.
  *
- * @return list<array<string, mixed>>
+ * @return list<array{label: string, url: string}>
  */
 function pressylo_get_breadcrumbs(): array {
 	return Plugin::get_container()->get( Breadcrumbs::class )->get();

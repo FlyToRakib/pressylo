@@ -53,7 +53,7 @@ function pressylo_daily_prime( array $ids ): void {
  */
 function pressylo_daily_get_front_page(): array {
 	$page = pressylo_daily_has_plugin() ? pressylo_get_front_page() : pressylo_daily_make_front_page();
-	pressylo_daily_prime( array_merge( array(), ...array_values( array_column( $page['zones'], 'articles' ) ) ) );
+	pressylo_daily_prime( array_values( array_merge( array(), ...array_values( array_column( $page['zones'], 'articles' ) ) ) ) );
 	return $page;
 }
 
@@ -252,6 +252,11 @@ function pressylo_daily_get_breadcrumbs(): array {
  * @return list<array{id: int, name: string, url: string, below: list<array{id: int, name: string, url: string}>}>
  */
 function pressylo_daily_get_sections( int $limit = 12 ): array {
+	/**
+	 * Asked once for a page.
+	 *
+	 * @var list<array{id: int, name: string, url: string, below: list<array{id: int, name: string, url: string}>}>|null $sections
+	 */
 	static $sections = null;
 	if ( null === $sections ) {
 		$terms    = get_terms(
@@ -271,14 +276,15 @@ function pressylo_daily_get_sections( int $limit = 12 ): array {
 		);
 		usort( $terms, static fn( WP_Term $one, WP_Term $two ): int => $two->count <=> $one->count );
 		foreach ( $terms as $term ) {
-			if ( 0 === $term->parent ) {
+			// The section that WordPress brings along says nothing to readers.
+			if ( 0 === $term->parent && 'uncategorized' !== $term->slug ) {
 				$sections[] = $describe( $term ) + array(
 					'below' => array_map( $describe, array_slice( array_values( wp_list_filter( $terms, array( 'parent' => $term->term_id ) ) ), 0, 8 ) ),
 				);
 			}
 		}
 	}
-	return array_slice( $sections, 0, $limit );
+	return array_values( array_slice( $sections, 0, $limit ) );
 }
 
 /**
