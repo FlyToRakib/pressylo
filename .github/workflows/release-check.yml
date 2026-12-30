@@ -132,7 +132,9 @@ jobs:
         if: ${{ ! cancelled() }}
         with:
           name: ${{ matrix.part }}-${{ matrix.browser }}
-          path: test-results/*traces/**
+          path: |
+            test-results/*traces/**
+            test-results/screens/*arabic*
           retention-days: 7
 
   speed:

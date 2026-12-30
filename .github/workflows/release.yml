@@ -1,0 +1,95 @@
+# A version tag makes the release on GitHub. The upload to WordPress.org waits
+# for the owner's click: rules of the environment "wordpress-org".
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    services:
+      database:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The full test passed for exactly this state
+        run: test "$(gh run list --workflow release-check.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)" -gt 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: sh tools/release/check-version.sh "$GITHUB_REF_NAME"
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: mysqli, gd, intl
+          coverage: none
+          tools: wp-cli
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: sh tools/release/package.sh
+      - run: sh tools/wordpress/install.sh latest
+      - run: sh tools/wordpress/check-pages.sh
+      - name: List of packages and checksums
+        run: |
+          npm sbom --omit dev --sbom-format cyclonedx > dist/packages-javascript.json
+          composer show --working-dir=dist/pressylo --format=json > dist/packages-php.json
+          cd dist && sha256sum ./*.zip ./*.json > checksums.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            dist/*.zip
+            dist/*.json
+            dist/checksums.txt
+
+  github:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Pressylo ${GITHUB_REF_NAME#v}" --notes "Changes are listed in the readmes." dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # Works after WordPress.org has accepted a product and given it a place.
+  wordpress-org:
+    needs: github
+    if: vars.WORDPRESS_ORG_READY == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: wordpress-org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+      - run: sh tools/release/upload-plugin.sh "${GITHUB_REF_NAME#v}"
+        env:
+          SVN_NAME: ${{ secrets.WORDPRESS_ORG_NAME }}
+          SVN_PASSWORD: ${{ secrets.WORDPRESS_ORG_PASSWORD }}

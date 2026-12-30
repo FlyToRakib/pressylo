@@ -131,6 +131,10 @@ Used when you switch them on and a person allows them on a device. The encrypted
 * Apple (Safari): [terms](https://www.apple.com/legal/internet-services/terms/site.html), [privacy](https://www.apple.com/legal/privacy/)
 * Microsoft (Edge): [terms](https://www.microsoft.com/servicesagreement), [privacy](https://www.microsoft.com/en-us/privacy/privacystatement)
 
+= Links in the interface =
+
+Some screens and pages link to other services: buttons for sharing (WhatsApp, Facebook, X and others) and the pages that explain robots of search engines and AI services (for example Perplexity, Mistral, Amazon and Common Crawl). Nothing is sent before somebody clicks.
+
 = Addresses that you enter yourself =
 
 Feeds and programs for imports are asked for articles. Webhooks get the event that you chose. Terms and privacy are those of the service you enter.
@@ -173,6 +177,14 @@ Articles, pictures, comments, sections and accounts stay. Data of Pressylo is on
 
 Yes. Everything people can do is an action with a name. Actions are open to the API with keys, to the abilities of WordPress, to WP-CLI and to AI apps. Developers find the guide on GitHub.
 
+== Screenshots ==
+
+1. The Newsroom: today's work, plans and numbers.
+2. The editor with checklist, authors and settings of an article.
+3. The board shows where every article stands.
+4. The front page is put together with a preview.
+5. A finished newspaper with the free theme Pressylo Daily.
+
 == Source code and build ==
 
 The readable source of all scripts is public: [github.com/FlyToRakib/pressylo](https://github.com/FlyToRakib/pressylo). It is in the folder `plugin/app`. You need Node.js 22, PHP 8.3 and Composer 2.
@@ -202,3 +214,8 @@ The pictures of the sample newspaper were drawn for Pressylo and have the licenc
 
 = 0.1.0 =
 * First version.
+
+== Upgrade Notice ==
+
+= 0.1.0 =
+First version.

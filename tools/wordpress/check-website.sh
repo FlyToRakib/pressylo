@@ -94,6 +94,11 @@ wp language core install bn_BD --activate --quiet
 wp eval-file ../tools/wordpress/add-samples.php
 wp rewrite flush --quiet
 look bangla
+# Before a release also from right to left.
+if [ -n "${PRESSYLO_BROWSER:-}" ]; then
+	wp language core install ar --activate --quiet
+	look arabic
+fi
 # Two requests at the same moment both want to set the clock of WordPress. The second one says so.
 if grep -v 'could_not_set' wp-content/debug.log 2>/dev/null | grep -q .; then
 	cat wp-content/debug.log

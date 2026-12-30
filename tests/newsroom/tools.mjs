@@ -107,7 +107,7 @@ export async function checkAccess( page ) {
  */
 export const takePicture = ( page, name ) =>
 	page.screenshot( {
-		path: `test-results/screens/${ name }.png`,
+		path: `test-results/screens/${ process.env.PRESSYLO_PICTURES ?? '' }${ name }.png`,
 		fullPage: true,
 		animations: 'disabled',
 	} );

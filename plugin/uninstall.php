@@ -37,8 +37,10 @@ function pressylo_uninstall_site() {
 	foreach ( $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'pressylo_' ) . '%' ) ) as $table ) {
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- The owner has chosen it.
 	}
-	foreach ( $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( 'pressylo_' ) . '%' ) ) as $option ) {
-		delete_option( $option );
+	foreach ( array( 'pressylo_', '_transient_pressylo_', '_transient_timeout_pressylo_', '_site_transient_pressylo_', '_site_transient_timeout_pressylo_' ) as $start ) {
+		foreach ( $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( $start ) . '%' ) ) as $option ) {
+			delete_option( $option );
+		}
 	}
 	// phpcs:enable
 
@@ -55,7 +57,20 @@ function pressylo_uninstall_site() {
 			remove_role( $role );
 		}
 	}
-	delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . 'pressylo_account_status', '', true );
+	foreach ( array( 'pressylo_account_status', 'pressylo_preferences', 'pressylo_notification_schedule' ) as $key ) {
+		delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . $key, '', true );
+	}
+	$keys = array(
+		'user'    => array( 'pressylo_known_devices' ),
+		'post'    => array( '_pressylo_watermark', 'pressylo_sample' ),
+		'term'    => array( 'pressylo_moves_to', 'pressylo_old_path', 'pressylo_sample', 'pressylo_workflow' ),
+		'comment' => array( 'pressylo_is_highlighted' ),
+	);
+	foreach ( $keys as $kind => $names ) {
+		foreach ( $names as $key ) {
+			delete_metadata( $kind, 0, $key, '', true );
+		}
+	}
 }
 
 if ( is_multisite() ) {
