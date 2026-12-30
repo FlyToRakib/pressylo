@@ -55,7 +55,7 @@ final class UpdateCreative extends Action {
 			InputFields::describe(
 				array(
 					'creative_id' => InputFields::id(),
-					'version' => InputFields::id(),
+					'version'     => InputFields::id(),
 				) + InputFields::make_optional( Creatives::get_input_fields() ),
 				array( 'creative_id', 'version' )
 			),

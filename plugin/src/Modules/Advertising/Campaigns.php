@@ -74,7 +74,7 @@ final class Campaigns {
 		);
 		$moment = array(
 			'type'      => 'string',
-			'maxLength' => 19,
+			'maxLength' => 20,
 			'default'   => '',
 		);
 		return array(
@@ -160,6 +160,8 @@ final class Campaigns {
 		if ( '' === $text ) {
 			return null;
 		}
+		// Forms send it with a T in the middle and a Z at the end.
+		$text   = rtrim( str_replace( 'T', ' ', $text ), 'Z' );
 		$moment = DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $text, new DateTimeZone( 'UTC' ) );
 		if ( ! $moment || $moment->format( 'Y-m-d H:i:s' ) !== $text ) {
 			throw ActionException::invalid_input( array( $field => esc_html__( 'Please enter day and time.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- A name from the code.

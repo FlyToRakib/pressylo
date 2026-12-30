@@ -63,7 +63,7 @@ final class CreativeWaits extends NotificationType {
 	 */
 	public function describe( array $payload ): ?NewNotification {
 		$row = $this->campaigns->find( $payload['campaign_id'], AccessScope::everything() );
-		return $row ? new NewNotification( "creative_waits:{$payload['creative_id']}", "ads/creatives", array( 'campaign' => $row['name'] ), 'ad_campaign', $row['id'] ) : null;
+		return $row ? new NewNotification( "creative_waits:{$payload['creative_id']}", 'ads/creatives', array( 'campaign' => $row['name'] ), 'ad_campaign', $row['id'] ) : null;
 	}
 
 	/**

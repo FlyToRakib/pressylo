@@ -51,15 +51,15 @@ final class RecordAdPayment extends Action {
 			InputFields::describe(
 				array(
 					'invoice_id' => InputFields::id(),
-					'version' => InputFields::id(),
-					'paid_on' => InputFields::day(),
-					'amount' => array(
+					'version'    => InputFields::id(),
+					'paid_on'    => InputFields::day(),
+					'amount'     => array(
 						'type'    => 'integer',
 						'minimum' => -100000000000,
 						'maximum' => 100000000000,
 					),
-					'method' => InputFields::choice( array_column( PaymentMethod::cases(), 'value' ) ),
-					'reference' => InputFields::text( 190 ),
+					'method'     => InputFields::choice( array_column( PaymentMethod::cases(), 'value' ) ),
+					'reference'  => InputFields::text( 190 ),
 				),
 				array( 'invoice_id', 'version', 'paid_on', 'amount', 'method' )
 			),

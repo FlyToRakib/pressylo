@@ -34,12 +34,12 @@ final class AdOrderLineRepository extends Repository {
 	/**
 	 * Saves a line.
 	 *
-	 * @param int                      $id     The line. 0 for a new one.
+	 * @param int                       $id     The line. 0 for a new one.
 	 * @param array<string, int|string> $values All columns but the id.
 	 */
 	public function save( int $id, array $values ): void {
 		if ( $id ) {
-			$this->database->update( $this->get_table_name(), $values, array( 'id' => $id ) );
+			$this->database->update( $this->get_table_name(), $values, 'id = %d', array( $id ) );
 		} else {
 			$this->database->insert( $this->get_table_name(), $values );
 		}

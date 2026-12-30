@@ -118,7 +118,7 @@ final class AdInvoices {
 	 * @return array{name: string, address: string}
 	 */
 	private function describe_us(): array {
-		$facts = $this->publication->read();
+		$facts = $this->publication->get();
 		return array(
 			'name'    => (string) $facts['name'],
 			'address' => trim( (string) ( $facts['address'] ?? '' ) ),

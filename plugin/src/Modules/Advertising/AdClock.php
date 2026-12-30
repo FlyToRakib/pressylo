@@ -40,11 +40,11 @@ final class AdClock {
 	/**
 	 * What is needed.
 	 *
-	 * @param CampaignRepository $campaigns All campaigns.
-	 * @param ActionRunner       $actions   Ends them, with a line in the audit log.
-	 * @param AdStopList         $stops     Tells browsers.
-	 * @param PageCacheCleaner   $cleaner   Pages in a cache.
-	 * @param AdReports          $reports   Reports by email.
+	 * @param CampaignRepository  $campaigns All campaigns.
+	 * @param ActionRunner        $actions   Ends them, with a line in the audit log.
+	 * @param AdStopList          $stops     Tells browsers.
+	 * @param PageCacheCleaner    $cleaner   Pages in a cache.
+	 * @param AdReports           $reports   Reports by email.
 	 * @param AdInvoiceRepository $invoices  What was not paid.
 	 */
 	public function __construct(

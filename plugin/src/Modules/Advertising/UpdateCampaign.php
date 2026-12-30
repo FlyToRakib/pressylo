@@ -53,7 +53,7 @@ final class UpdateCampaign extends Action {
 			InputFields::describe(
 				array(
 					'campaign_id' => InputFields::id(),
-					'version' => InputFields::id(),
+					'version'     => InputFields::id(),
 				) + InputFields::make_optional( Campaigns::get_input_fields() ),
 				array( 'campaign_id', 'version' )
 			),

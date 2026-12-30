@@ -53,7 +53,7 @@ final class SendInvoice extends Action {
 			InputFields::describe(
 				array(
 					'invoice_id' => InputFields::id(),
-					'version' => InputFields::id(),
+					'version'    => InputFields::id(),
 				)
 			),
 			InputFields::describe( AdInvoices::get_all_fields() ),
@@ -86,14 +86,14 @@ final class SendInvoice extends Action {
 			$facts[ ( $number + 1 ) . '. ' . $line['label'] ] = $write( $line['amount'] );
 		}
 		if ( $row['discount_amount'] ) {
-			$facts[ __( 'Discount', 'pressylo' ) ] = $write( -$row['discount_amount'] );
+			$facts[ __( 'Discount', 'pressylo' ) ] = $write( -(int) $row['discount_amount'] );
 		}
 		if ( $row['tax_amount'] ) {
 			$facts[ '' === $row['tax_name'] ? __( 'Tax', 'pressylo' ) : $row['tax_name'] ] = $write( $row['tax_amount'] );
 		}
-		$facts[ __( 'Total', 'pressylo' ) ]       = $write( $row['total_amount'] );
+		$facts[ __( 'Total', 'pressylo' ) ]        = $write( $row['total_amount'] );
 		$facts[ __( 'Still to pay', 'pressylo' ) ] = $write( $invoice['open_amount'] );
-		$facts[ __( 'Pay until', 'pressylo' ) ]   = wp_date( (string) get_option( 'date_format' ), (int) strtotime( "{$row['due_on']} 12:00:00 UTC" ) ) . '';
+		$facts[ __( 'Pay until', 'pressylo' ) ]    = wp_date( (string) get_option( 'date_format' ), (int) strtotime( "{$row['due_on']} 12:00:00 UTC" ) ) . '';
 		$this->mailer->queue(
 			new EmailMessage(
 				$email,

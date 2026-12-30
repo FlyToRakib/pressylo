@@ -52,7 +52,7 @@ final class UpdateAdvertiser extends Action {
 			InputFields::describe(
 				array(
 					'advertiser_id' => InputFields::id(),
-					'version' => InputFields::id(),
+					'version'       => InputFields::id(),
 				) + InputFields::make_optional( Advertisers::get_input_fields() ),
 				array( 'advertiser_id', 'version' )
 			),

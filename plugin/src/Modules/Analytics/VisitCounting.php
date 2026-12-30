@@ -46,7 +46,7 @@ final class VisitCounting {
 			'manage_settings',
 			InputFields::describe(
 				array(
-					'is_counting'    => InputFields::flag(),
+					'is_counting'       => InputFields::flag(),
 					'waits_for_consent' => InputFields::flag(),
 				),
 				array()

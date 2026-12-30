@@ -152,7 +152,7 @@ final class AdvertisingTest extends NewsroomTestCase {
 	}
 
 	public function test_an_ad_is_approved_shown_and_stopped(): void {
-		$article  = $this->publish( array( 'content' => '<!-- wp:paragraph --><p>' . str_repeat( 'Word ', 200 ) . '</p><!-- /wp:paragraph -->' ) );
+		$article = $this->publish( array( 'content' => '<!-- wp:paragraph --><p>' . str_repeat( 'Word ', 200 ) . '</p><!-- /wp:paragraph -->' ) );
 		$this->open_session( $this->manager );
 		$campaign = $this->add_campaign( $this->add_advertiser()['id'] );
 		self::assertSame( 'draft', $campaign['status'] );
@@ -362,7 +362,7 @@ final class AdvertisingTest extends NewsroomTestCase {
 				'impression_goal' => 1000,
 			)
 		);
-		$order = $this->run_action(
+		$order                 = $this->run_action(
 			'advertising.create_ad_order',
 			array(
 				'advertiser_id' => $campaign['advertiser_id'],
@@ -401,7 +401,7 @@ final class AdvertisingTest extends NewsroomTestCase {
 			'account' => $account,
 		);
 		self::assertSame( 'invalid_input', $this->run_refused( 'advertising.update_ad_network', $connect( '<script>' ) )->error_code );
-		$facts = $this->run_action( 'advertising.update_ad_network', $connect( 'pub-1234567890123456' ) );
+		$facts   = $this->run_action( 'advertising.update_ad_network', $connect( 'pub-1234567890123456' ) );
 		self::assertSame( 'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0', $facts['ads_txt']['text'] );
 		$facts = $this->run_action( 'advertising.update_ads_txt', array( 'text' => "example.com, 12, RESELLER\n# ours" ) );
 		self::assertStringEndsWith( "example.com, 12, RESELLER\n# ours", $facts['ads_txt']['text'] );

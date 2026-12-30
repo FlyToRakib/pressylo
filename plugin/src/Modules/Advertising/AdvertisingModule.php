@@ -108,7 +108,7 @@ final class AdvertisingModule extends Module {
 		add_filter( 'the_content', static fn( mixed $content ): string => $container->get( InlineAds::class )->fill( (string) $content ), 99 );
 		add_filter( 'the_content', static fn( mixed $content ): string => $container->get( InlineAds::class )->add_end( (string) $content ), 120 );
 		add_action( 'parse_request', static fn( WP $request ) => $container->get( AdsTxt::class )->answer( $request ) );
-		add_action( 'pressylo_visits_counted', static fn( array $visits ) => $container->get( AdCounter::class )->count( $visits ) );
+		add_action( 'pressylo_visits_counted', static fn( array $visits ) => $container->get( AdCounter::class )->count( array_values( $visits ) ) );
 		add_filter( 'pressylo_ad_slot_key', static fn( mixed $key, int $id ): string => $container->get( AdSlots::class )->find_key( $id ), 10, 2 ); // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- The first one is empty.
 		add_filter( 'pressylo_media_delete_problem', static fn( mixed $reason, int $id ): string => '' === $reason && $container->get( CreativeRepository::class )->uses_media( $id ) ? __( 'This file is used in an ad, so it cannot be deleted.', 'pressylo' ) : (string) $reason, 10, 2 );
 		add_filter( 'pressylo_public_article', static fn( array $article ): array => self::add_sponsor( $container, $article ) );
@@ -183,20 +183,20 @@ final class AdvertisingModule extends Module {
 			new Permission( 'manage_ad_money', __( 'Write invoices and record payments', 'pressylo' ), 'advertising' ),
 			new Permission( 'view_ad_reports', __( 'See income from ads', 'pressylo' ), 'advertising' )
 		);
-		$scope = static fn( string $repository, string $advertiser ): Closure => static function ( int $id ) use ( $container, $repository, $advertiser ): ?array {
-			$rows = $container->get( $repository );
+		$scope = static fn( Closure $get_rows, string $advertiser ): Closure => static function ( int $id ) use ( $get_rows, $advertiser ): ?array {
+			$rows = $get_rows();
 			$row  = $rows instanceof Repository ? $rows->find( $id, AccessScope::everything() ) : null;
 			return $row ? array(
 				'own'        => $row['sales_user_id'],
 				'advertiser' => $row[ $advertiser ],
 			) : null;
-		};
+		}
 		$registries->record_types->add(
-			new RecordType( 'advertiser', __( 'Advertisers', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( AdvertiserRepository::class, 'id' ) ),
-			new RecordType( 'ad_campaign', __( 'Campaigns', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( CampaignRepository::class, 'advertiser_id' ) ),
-			new RecordType( 'ad_creative', __( 'Ads', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( CreativeRepository::class, 'advertiser_id' ) ),
-			new RecordType( 'ad_order', __( 'Orders', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( AdOrderRepository::class, 'advertiser_id' ) ),
-			new RecordType( 'ad_invoice', __( 'Invoices', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( AdInvoiceRepository::class, 'advertiser_id' ) )
+			new RecordType( 'advertiser', __( 'Advertisers', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( static fn(): Repository => $container->get( AdvertiserRepository::class ), 'id' ) ),
+			new RecordType( 'ad_campaign', __( 'Campaigns', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( static fn(): Repository => $container->get( CampaignRepository::class ), 'advertiser_id' ) ),
+			new RecordType( 'ad_creative', __( 'Ads', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( static fn(): Repository => $container->get( CreativeRepository::class ), 'advertiser_id' ) ),
+			new RecordType( 'ad_order', __( 'Orders', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( static fn(): Repository => $container->get( AdOrderRepository::class ), 'advertiser_id' ) ),
+			new RecordType( 'ad_invoice', __( 'Invoices', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( static fn(): Repository => $container->get( AdInvoiceRepository::class ), 'advertiser_id' ) )
 		);
 		$registries->settings_sections->add( AdSettings::describe_section() );
 		$registries->recurring_tasks->add(

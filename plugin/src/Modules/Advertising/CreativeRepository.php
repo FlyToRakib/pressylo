@@ -67,7 +67,7 @@ final class CreativeRepository extends Repository {
 	 * How many ads each campaign has.
 	 *
 	 * @param list<int> $campaign_ids The campaigns.
-	 * @return array<int, array{waiting: int, approved: int, rejected: int}>
+	 * @return array<int, array<string, int>> By campaign and state.
 	 */
 	public function count_for_campaigns( array $campaign_ids ): array {
 		$counts = array_fill_keys( $campaign_ids, array_fill_keys( array_column( CreativeStatus::cases(), 'value' ), 0 ) );

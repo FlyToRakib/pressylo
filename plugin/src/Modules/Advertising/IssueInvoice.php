@@ -52,7 +52,7 @@ final class IssueInvoice extends Action {
 			InputFields::describe(
 				array(
 					'order_id' => InputFields::id(),
-					'note' => InputFields::text( 1000 ),
+					'note'     => InputFields::text( 1000 ),
 				),
 				array( 'order_id' )
 			),

@@ -57,7 +57,7 @@ final class CancelAdOrder extends Action {
 			InputFields::describe(
 				array(
 					'order_id' => InputFields::id(),
-					'version' => InputFields::id(),
+					'version'  => InputFields::id(),
 				)
 			),
 			InputFields::describe( AdOrders::get_all_fields() ),

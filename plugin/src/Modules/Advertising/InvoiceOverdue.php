@@ -107,7 +107,7 @@ final class InvoiceOverdue extends NotificationType {
 	public function get_placeholders(): array {
 		return array(
 			'advertiser' => __( 'Name of the advertiser', 'pressylo' ),
-			'number' => __( 'Number of the invoice', 'pressylo' ),
+			'number'     => __( 'Number of the invoice', 'pressylo' ),
 		);
 	}
 

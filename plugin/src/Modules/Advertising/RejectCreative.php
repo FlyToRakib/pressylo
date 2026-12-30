@@ -75,7 +75,7 @@ final class RejectCreative extends Action {
 	public function run( array $input, ActionContext $context ): array {
 		$row      = $this->creatives->find( $input['creative_id'], $context->scope );
 		$campaign = $this->campaigns->find( $row['campaign_id'], AccessScope::everything() );
-		$reason = sanitize_textarea_field( $input['reason'] );
+		$reason   = sanitize_textarea_field( $input['reason'] );
 		if ( '' === $reason ) {
 			throw ActionException::invalid_input( array( 'reason' => esc_html__( 'Please say why.', 'pressylo' ) ) );
 		}

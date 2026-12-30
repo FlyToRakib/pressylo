@@ -31,6 +31,17 @@ final class Targeting {
 	 * @return array<string, mixed>
 	 */
 	public static function describe(): array {
+		/**
+		 * Some of these words.
+		 *
+		 * @param list<string> $choices The words.
+		 */
+		$words   = static fn( array $choices ): array => array(
+			'type'        => 'array',
+			'items'       => InputFields::choice( $choices ),
+			'uniqueItems' => true,
+			'default'     => array(),
+		);
 		$numbers = static fn( int $most ): array => array(
 			'type'        => 'array',
 			'items'       => array(
@@ -40,12 +51,6 @@ final class Targeting {
 			),
 			'uniqueItems' => true,
 			'maxItems'    => $most + 1,
-			'default'     => array(),
-		);
-		$words   = static fn( array $choices ): array => array(
-			'type'        => 'array',
-			'items'       => InputFields::choice( $choices ),
-			'uniqueItems' => true,
 			'default'     => array(),
 		);
 		return array(

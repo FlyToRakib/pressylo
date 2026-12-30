@@ -156,9 +156,11 @@ final class InlineAds {
 				1 === preg_match( '/^\\s*<h[1-6]\\b/i', $piece ) => 'heading',
 				default => 'paragraph',
 			};
-			$depth  = max( 0, $depth + $opened - $closed );
+			$depth = max( 0, $depth + $opened - $closed );
 			if ( 0 === $words && 'paragraph' === $kind && $parts ) {
-				$parts[ count( $parts ) - 1 ]['text'] .= $piece . "\n";
+				$last          = array_pop( $parts );
+				$last['text'] .= $piece . "\n";
+				$parts[]       = $last;
 				continue;
 			}
 			$parts[] = array(

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Advertising;
 
 use Pressylo\Platform\Actions\ActionException;
+use WP;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

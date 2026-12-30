@@ -65,8 +65,8 @@ final class CreateCampaign extends Action {
 	 * @throws ActionException When something is wrong.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$usual  = array_map( static fn( array $field ): mixed => $field['default'] ?? '', Campaigns::get_input_fields() );
-		$values = $this->campaigns->read( $input + $usual, array( 'ends_at' => null ), $context ) + array(
+		$usual                    = array_map( static fn( array $field ): mixed => $field['default'] ?? '', Campaigns::get_input_fields() );
+		$values                   = $this->campaigns->read( $input + $usual, array( 'ends_at' => null ), $context ) + array(
 			'order_id'              => 0,
 			'sales_user_id'         => 0,
 			'status'                => CampaignStatus::Draft->value,

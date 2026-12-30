@@ -67,8 +67,12 @@ final class AdStatRepository extends Repository {
 		if ( ! $campaign_ids ) {
 			return array();
 		}
-		$rows = $this->database->select_rows( 'SELECT campaign_id, SUM(viewable_count) AS viewable FROM %i WHERE campaign_id IN (' . Database::list_placeholders( count( $campaign_ids ) ) . ') AND stat_on = %s GROUP BY campaign_id', array( $this->get_full_table_name(), ...$campaign_ids, ...array( $day ) ) );
-		return array_map( intval( ... ), array_column( $rows, 'viewable', 'campaign_id' ) );
+		$rows  = $this->database->select_rows( 'SELECT campaign_id, SUM(viewable_count) AS viewable FROM %i WHERE campaign_id IN (' . Database::list_placeholders( count( $campaign_ids ) ) . ') AND stat_on = %s GROUP BY campaign_id', array( $this->get_full_table_name(), ...$campaign_ids, ...array( $day ) ) );
+		$views = array();
+		foreach ( $rows as $row ) {
+			$views[ (int) $row['campaign_id'] ] = (int) $row['viewable'];
+		}
+		return $views;
 	}
 
 	/**

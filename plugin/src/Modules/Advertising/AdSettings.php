@@ -50,9 +50,9 @@ final class AdSettings {
 			'manage_ad_slots',
 			InputFields::describe(
 				array(
-					'is_active'          => array( 'default' => true ) + InputFields::flag(),
-					'label'              => array( 'default' => self::LABELS[0] ) + InputFields::choice( self::LABELS ),
-					'refused_categories' => array(
+					'is_active'            => array( 'default' => true ) + InputFields::flag(),
+					'label'                => array( 'default' => self::LABELS[0] ) + InputFields::choice( self::LABELS ),
+					'refused_categories'   => array(
 						'type'        => 'array',
 						'items'       => InputFields::choice( array_column( AdvertiserCategory::cases(), 'value' ) ),
 						'uniqueItems' => true,
@@ -60,30 +60,30 @@ final class AdSettings {
 					),
 					// For places where only some ads or none are wanted.
 					'own_only_section_ids' => InputFields::ids( 200 ),
-					'no_ads_section_ids' => InputFields::ids( 200 ),
-					'network_consent'    => array( 'default' => 'wait' ) + InputFields::choice( array( 'wait', 'not_needed' ) ),
-					'is_personal'        => InputFields::flag(),
-					'age_treatment'      => array( 'default' => 'none' ) + InputFields::choice( array( 'none', 'child', 'teen' ) ),
-					'has_auto_ads'       => InputFields::flag(),
-					'image_kilobytes'    => $number( 50, 1000, 200 ),
+					'no_ads_section_ids'   => InputFields::ids( 200 ),
+					'network_consent'      => array( 'default' => 'wait' ) + InputFields::choice( array( 'wait', 'not_needed' ) ),
+					'is_personal'          => InputFields::flag(),
+					'age_treatment'        => array( 'default' => 'none' ) + InputFields::choice( array( 'none', 'child', 'teen' ) ),
+					'has_auto_ads'         => InputFields::flag(),
+					'image_kilobytes'      => $number( 50, 1000, 200 ),
 					// The limits keep more text than ads on a page.
-					'paragraphs_before'  => $number( 2, 10, 3 ),
-					'words_before'       => $number( 100, 1000, 150 ),
-					'words_between'      => $number( 200, 2000, 300 ),
-					'most_in_article'    => $number( 0, 5, 5 ),
-					'currency'           => array(
+					'paragraphs_before'    => $number( 2, 10, 3 ),
+					'words_before'         => $number( 100, 1000, 150 ),
+					'words_between'        => $number( 200, 2000, 300 ),
+					'most_in_article'      => $number( 0, 5, 5 ),
+					'currency'             => array(
 						'pattern' => '^[A-Z]{3}$',
 						'default' => 'USD',
 					) + InputFields::text( 3, 3 ),
-					'tax_name'           => InputFields::text( 40 ),
+					'tax_name'             => InputFields::text( 40 ),
 					// Hundredths of a percent.
-					'tax_rate'           => $number( 0, 5000, 0 ),
-					'invoice_prefix'     => array(
+					'tax_rate'             => $number( 0, 5000, 0 ),
+					'invoice_prefix'       => array(
 						'pattern' => '^[A-Za-z0-9/_-]*$',
 						'default' => 'INV-',
 					) + InputFields::text( 12 ),
-					'days_to_pay'        => $number( 0, 120, 30 ),
-					'invoice_note'       => InputFields::text( 1000 ),
+					'days_to_pay'          => $number( 0, 120, 30 ),
+					'invoice_note'         => InputFields::text( 1000 ),
 				),
 				array()
 			)

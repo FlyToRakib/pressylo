@@ -47,7 +47,7 @@ final class CancelInvoice extends Action {
 			InputFields::describe(
 				array(
 					'invoice_id' => InputFields::id(),
-					'version' => InputFields::id(),
+					'version'    => InputFields::id(),
 				)
 			),
 			InputFields::describe( AdInvoices::get_all_fields() ),

@@ -63,38 +63,38 @@ final class AdCounter {
 		$campaigns = array_column( $this->campaigns->find_many( array_values( array_unique( array_column( $creatives, 'campaign_id' ) ) ), AccessScope::everything() ), null, 'id' );
 		$places    = $this->places->find_for_campaigns( array_keys( $campaigns ) );
 		$rows      = array();
-		$known     = array();
-		foreach ( $visits as $visit ) {
-			$day  = get_date_from_gmt( $visit['received_at'], 'Y-m-d' );
-			$once = array();
+		$seen      = array();
+		foreach ( $visits as $number => $visit ) {
+			$day = get_date_from_gmt( $visit['received_at'], 'Y-m-d' );
 			foreach ( $visit['payload']['ads'] ?? array() as $ad ) {
 				$campaign = $campaigns[ $creatives[ $ad['id'] ]['campaign_id'] ?? 0 ] ?? null;
 				$is_click = 'click' === $ad['what'];
 				// On one page an ad is seen once in each place. A person clicks it once.
-				$mark = $is_click ? "{$visit['visitor_day_hash']}:{$ad['id']}" : "{$ad['id']}:{$ad['slot']}:{$ad['what']}";
-				if ( ! $campaign || ! in_array( $ad['slot'], $places[ $campaign['id'] ], true ) || ! self::could_run( $campaign, $visit['received_at'] ) || isset( $is_click ? $known[ $mark ] : $once[ $mark ] ) ) {
+				$mark = $is_click ? "{$visit['visitor_day_hash']}:{$ad['id']}" : "{$number}:{$ad['id']}:{$ad['slot']}:{$ad['what']}";
+				if ( ! $campaign || ! in_array( $ad['slot'], $places[ $campaign['id'] ], true ) || ! self::could_run( $campaign, $visit['received_at'] ) || isset( $seen[ $mark ] ) ) {
 					continue;
 				}
-				if ( $is_click ) {
-					$known[ $mark ] = true;
-					if ( $this->limiter->count( "ad_click:{$mark}", 1, DAY_IN_SECONDS ) > 0 ) {
-						continue;
-					}
-				} else {
-					$once[ $mark ] = true;
+				$seen[ $mark ] = true;
+				$column        = match ( $ad['what'] ) {
+					'loaded'   => 'loaded_count',
+					'viewable' => 'viewable_count',
+					default    => 'click_count',
+				};
+				if ( $is_click && $this->limiter->count( "ad_click:{$mark}", 1, DAY_IN_SECONDS ) > 0 ) {
+					continue;
 				}
 				$key            = "{$campaign['id']}:{$day}:{$ad['id']}:{$ad['slot']}:{$ad['device']}";
 				$rows[ $key ] ??= array(
-					'campaign_id'    => $campaign['id'],
+					'campaign_id'    => (int) $campaign['id'],
 					'stat_on'        => $day,
-					'creative_id'    => $ad['id'],
-					'slot_key'       => $ad['slot'],
-					'device'         => $ad['device'],
+					'creative_id'    => (int) $ad['id'],
+					'slot_key'       => (string) $ad['slot'],
+					'device'         => (string) $ad['device'],
 					'loaded_count'   => 0,
 					'viewable_count' => 0,
 					'click_count'    => 0,
 				);
-				++$rows[ $key ][ "{$ad['what']}_count" ];
+				++$rows[ $key ][ $column ];
 			}
 		}
 		$this->save( array_values( $rows ) );
