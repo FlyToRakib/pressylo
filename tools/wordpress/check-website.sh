@@ -43,7 +43,8 @@ wp language core install bn_BD --activate --quiet
 wp eval "$add_samples"
 wp rewrite flush --quiet
 look bangla
-if [ -s wp-content/debug.log ]; then
+# Two requests at the same moment both want to set the clock of WordPress. The second one says so.
+if grep -v 'could_not_set' wp-content/debug.log 2>/dev/null | grep -q .; then
 	cat wp-content/debug.log
 	exit 1
 fi
