@@ -36,7 +36,8 @@ final class Mailer {
 	 * @param EmailSuppressionRepository $suppressions Addresses that get nothing.
 	 * @param EmailSettings              $settings     Sender and speed.
 	 * @param EmailLayout                $layout       The design.
-	 * @param WordPressTransport         $transport    Hands emails over.
+	 * @param EmailSender                $sender       Chooses the way.
+	 * @param EmailAccounts              $accounts     Knows which services were tested.
 	 * @param Installation               $installation Knows whether this is a copy.
 	 * @param JobRunner                  $jobs         The background.
 	 */
@@ -45,7 +46,8 @@ final class Mailer {
 		private readonly EmailSuppressionRepository $suppressions,
 		private readonly EmailSettings $settings,
 		private readonly EmailLayout $layout,
-		private readonly WordPressTransport $transport,
+		private readonly EmailSender $sender,
+		private readonly EmailAccounts $accounts,
 		private readonly Installation $installation,
 		private readonly JobRunner $jobs,
 	) {
@@ -68,14 +70,20 @@ final class Mailer {
 	 * text is not kept.
 	 *
 	 * @param EmailMessage $message The email.
+	 * @param string       $way     Only for a test: the service that sends it.
 	 * @throws ActionException When the server does not take it.
 	 */
-	public function send_now( EmailMessage $message ): void {
+	public function send_now( EmailMessage $message, string $way = '' ): void {
 		$id = $this->log->add( $message, EmailStatus::Sending, time(), false );
 		try {
-			$this->log->finish( $id, $this->deliver( $message ) );
+			$this->log->finish( $id, $this->deliver( $message, $way ) );
+			$this->accounts->mark_as_tested( $way );
 		} catch ( Throwable $failure ) {
 			$this->log->finish( $id, EmailStatus::Failed, $failure->getMessage() );
+			if ( '' !== $way ) {
+				// Whoever tests a service must know what it says.
+				throw new ActionException( 'email_not_sent', esc_html( $failure->getMessage() ), 503 );
+			}
 			throw new ActionException( 'email_not_sent', esc_html__( 'The email could not be sent. Please try again later or ask an administrator.', 'pressylo' ), 503 );
 		}
 	}
@@ -136,7 +144,7 @@ final class Mailer {
 			$this->log->finish( $entry['id'], $status );
 		} catch ( Throwable $failure ) {
 			$wait     = self::WAIT_SECONDS[ $entry['attempts'] - 1 ] ?? 0;
-			$is_final = 0 === $wait || ( $failure instanceof MailFailure && $failure->is_address_wrong );
+			$is_final = 0 === $wait || ( $failure instanceof MailFailure && ( $failure->is_address_wrong || $failure->is_unclear ) );
 			if ( $is_final ) {
 				$this->log->finish( $entry['id'], EmailStatus::Failed, $failure->getMessage() );
 			} else {
@@ -149,20 +157,13 @@ final class Mailer {
 	 * Checks an email and hands it over.
 	 *
 	 * @param EmailMessage $message The email.
+	 * @param string       $way     Only for a test: the service that sends it.
 	 * @return EmailStatus What happened.
-	 * @throws MailFailure When it was not taken.
 	 */
-	private function deliver( EmailMessage $message ): EmailStatus {
-		if ( ! is_email( $message->recipient ) ) {
-			throw new MailFailure( esc_html__( 'This is not an email address.', 'pressylo' ), true );
-		}
-		if ( ! $message->is_requested ) {
-			if ( ! $this->installation->is_original_site() ) {
-				return EmailStatus::Held;
-			}
-			if ( $this->suppressions->is_blocked( $message->recipient ) ) {
-				return EmailStatus::Suppressed;
-			}
+	private function deliver( EmailMessage $message, string $way = '' ): EmailStatus {
+		$obstacle = $this->find_obstacle( $message->recipient, $message->is_requested );
+		if ( $obstacle ) {
+			return $obstacle;
 		}
 		$is_switched = switch_to_locale( $message->locale );
 		try {
@@ -173,38 +174,90 @@ final class Mailer {
 				restore_previous_locale();
 			}
 		}
-		try {
-			$this->transport->send( $message->recipient, trim( (string) preg_replace( '/\s+/', ' ', $message->subject ) ), $html, $text, $this->create_headers() );
-		} catch ( MailFailure $failure ) {
-			if ( $failure->is_address_wrong ) {
-				$this->suppressions->add( $message->recipient, EmailSuppressionRepository::BOUNCE );
-			}
-			throw $failure;
-		}
+		$this->hand_over( $message->recipient, $message->subject, $html, $text, way: $way );
 		return EmailStatus::Sent;
 	}
 
 	/**
-	 * Sender and address for answers.
+	 * Sends a newsletter to one person. It is not in the log, because the issue
+	 * itself counts.
 	 *
-	 * @return array<string, string>
+	 * @param string                $recipient Email address.
+	 * @param string                $subject   One line.
+	 * @param string                $html      The newsletter as a page.
+	 * @param string                $text      The same as plain text.
+	 * @param array<string, string> $headers   How to leave the list.
+	 * @return EmailStatus What happened.
+	 * @throws MailFailure When it was not taken.
 	 */
-	private function create_headers(): array {
-		// No line breaks and signs with a meaning in a header.
-		$name    = trim( (string) preg_replace( '/[\r\n"<>,;:]+/', ' ', $this->settings->get_sender_name() ) );
-		$from    = $this->settings->get_from_address();
-		$headers = array( 'From' => $name . ' <' . ( '' === $from ? self::get_standard_address() : $from ) . '>' );
-		$reply   = $this->settings->get_reply_address();
-		if ( '' !== $reply ) {
-			$headers['Reply-To'] = $reply;
+	public function send_newsletter( string $recipient, string $subject, string $html, string $text, array $headers ): EmailStatus {
+		$obstacle = $this->find_obstacle( $recipient, false );
+		if ( $obstacle ) {
+			return $obstacle;
 		}
-		return $headers;
+		$this->hand_over( $recipient, $subject, $html, $text, $headers, true );
+		return EmailStatus::Sent;
+	}
+
+	/**
+	 * Why an email may not be sent.
+	 *
+	 * @param string $recipient    Email address.
+	 * @param bool   $is_requested Whether the person waits for it now.
+	 * @throws MailFailure When it is no address.
+	 */
+	private function find_obstacle( string $recipient, bool $is_requested ): ?EmailStatus {
+		if ( ! is_email( $recipient ) ) {
+			throw new MailFailure( esc_html__( 'This is not an email address.', 'pressylo' ), true );
+		}
+		if ( $is_requested ) {
+			return null;
+		}
+		if ( ! $this->installation->is_original_site() ) {
+			return EmailStatus::Held;
+		}
+		return $this->suppressions->is_blocked( $recipient ) ? EmailStatus::Suppressed : null;
+	}
+
+	/**
+	 * Adds the sender and hands the email over.
+	 *
+	 * @param string                $recipient Email address.
+	 * @param string                $subject   One line.
+	 * @param string                $html      The email as a page.
+	 * @param string                $text      The same as plain text.
+	 * @param array<string, string> $headers   More headers.
+	 * @param bool                  $is_bulk   Whether it is a newsletter.
+	 * @param string                $way       Only for a test: the service that sends it.
+	 * @throws MailFailure When it was not taken.
+	 */
+	private function hand_over( string $recipient, string $subject, string $html, string $text, array $headers = array(), bool $is_bulk = false, string $way = '' ): void {
+		$from  = $this->settings->get_from_address();
+		$email = new OutgoingEmail(
+			array( $recipient ),
+			trim( (string) preg_replace( '/\s+/', ' ', $subject ) ),
+			$html,
+			$text,
+			$this->settings->get_sender_name(),
+			'' === $from ? self::get_standard_address() : $from,
+			$this->settings->get_reply_address(),
+			$headers,
+			$is_bulk
+		);
+		try {
+			$this->sender->send( $email, $way );
+		} catch ( MailFailure $failure ) {
+			if ( $failure->is_address_wrong ) {
+				$this->suppressions->add( $recipient, EmailSuppressionRepository::BOUNCE );
+			}
+			throw $failure;
+		}
 	}
 
 	/**
 	 * The address that WordPress uses.
 	 */
-	private static function get_standard_address(): string {
+	public static function get_standard_address(): string {
 		$host = (string) preg_replace( '/^www\./', '', (string) wp_parse_url( network_home_url(), PHP_URL_HOST ) );
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Filter of WordPress, so plugins for email keep working.
 		return (string) apply_filters( 'wp_mail_from', "wordpress@{$host}" );

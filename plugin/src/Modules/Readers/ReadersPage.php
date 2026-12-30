@@ -81,7 +81,7 @@ final class ReadersPage implements PublicPage {
 		if ( ! $this->messages->has_any_type() ) {
 			unset( $labels['messages'] );
 		}
-		$user   = wp_get_current_user();
+		$user = wp_get_current_user();
 		if ( 'email' === $path ) {
 			return $this->show( 'email', __( 'Confirm your email address', 'pressylo' ), array() );
 		}

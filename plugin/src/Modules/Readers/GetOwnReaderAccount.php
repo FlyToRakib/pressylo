@@ -15,6 +15,7 @@ use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Data\Moment;
 use WP_Comment;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -102,12 +103,12 @@ final class GetOwnReaderAccount extends Action {
 		return array(
 			'name'       => $user->display_name,
 			'email'      => $user->user_email,
-			'created_at' => (string) mysql2date( DATE_ATOM, $user->user_registered, false ),
+			'created_at' => Moment::format( $user->user_registered ),
 			'saved'      => array_map( static fn( int $id ): string => (string) get_permalink( $id ), $this->saved->find_for( $user->ID, ReaderShelf::MOST_SAVED ) ),
 			'follows'    => array_column( $this->shelf->list_followed( $user->ID ), 'name' ),
 			'comments'   => array_map(
 				static fn( WP_Comment $comment ): array => array(
-					'created_at' => (string) mysql2date( DATE_ATOM, $comment->comment_date_gmt, false ),
+					'created_at' => Moment::format( $comment->comment_date_gmt ),
 					'article'    => (string) get_permalink( (int) $comment->comment_post_ID ),
 					'text'       => $comment->comment_content,
 				),

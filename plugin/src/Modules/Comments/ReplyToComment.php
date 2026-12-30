@@ -89,6 +89,7 @@ final class ReplyToComment extends Action {
 					'comment_author'       => $user->display_name,
 					'comment_author_email' => $user->user_email,
 					'comment_author_url'   => '',
+					'comment_author_IP'    => $context->actor->address,
 				)
 			),
 			true

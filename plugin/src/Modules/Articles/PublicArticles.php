@@ -13,6 +13,7 @@ use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Modules\MediaLibrary\MediaDetailsRepository;
 use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Access\AccessScope;
+use Pressylo\Platform\Data\Moment;
 use WP_Post;
 use WP_Term;
 
@@ -139,7 +140,7 @@ final class PublicArticles {
 		}
 		$format    = StoryFormat::tryFrom( $row['story_format'] ) ?? StoryFormat::Standard;
 		$published = (string) get_post_time( DATE_ATOM, true, $post );
-		$updated   = $row['updated_public_at'] ? mysql2date( DATE_ATOM, $row['updated_public_at'], false ) : $published;
+		$updated   = $row['updated_public_at'] ? Moment::format( $row['updated_public_at'] ) : $published;
 		$article   = array(
 			'id'              => $id,
 			'url'             => (string) get_permalink( $post ),

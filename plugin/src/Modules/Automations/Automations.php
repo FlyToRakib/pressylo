@@ -17,6 +17,7 @@ use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Data\Moment;
 use Pressylo\Platform\Events\Events;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -324,7 +325,7 @@ final class Automations {
 			'steps'        => $row['steps'],
 			'is_active'    => $row['is_active'],
 			'owner_name'   => $owner ? (string) $owner->display_name : '',
-			'next_run_at'  => $row['next_run_at'] ? (string) mysql2date( DATE_ATOM, $row['next_run_at'], false ) : '',
+			'next_run_at'  => Moment::format( $row['next_run_at'] ),
 			'pause_reason' => $row['pause_reason'],
 		);
 	}

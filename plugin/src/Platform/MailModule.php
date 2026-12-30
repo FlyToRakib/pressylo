@@ -18,16 +18,24 @@ use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Extension\SettingsSection;
 use Pressylo\Platform\Data\Migration;
+use Pressylo\Platform\Mail\ActivateEmailProvider;
 use Pressylo\Platform\Mail\CheckEmailDomain;
+use Pressylo\Platform\Mail\ConnectEmailProvider;
+use Pressylo\Platform\Mail\DisconnectEmailProvider;
+use Pressylo\Platform\Mail\EmailAccounts;
+use Pressylo\Platform\Mail\EmailEventRoute;
 use Pressylo\Platform\Mail\EmailLogEntryRepository;
 use Pressylo\Platform\Mail\EmailSettings;
 use Pressylo\Platform\Mail\EmailSuppressionRepository;
+use Pressylo\Platform\Mail\FinishEmailSignIn;
 use Pressylo\Platform\Mail\ListEmailLogEntries;
+use Pressylo\Platform\Mail\ListEmailProviders;
 use Pressylo\Platform\Mail\Mailer;
 use Pressylo\Platform\Mail\MailServer;
 use Pressylo\Platform\Mail\ResendEmail;
 use Pressylo\Platform\Mail\SendEmailsJob;
 use Pressylo\Platform\Mail\SendTestEmail;
+use Pressylo\Platform\Mail\WebsiteEmails;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -83,6 +91,8 @@ final class MailModule extends Module {
 	 */
 	public function start( Container $container ): void {
 		add_action( 'phpmailer_init', static fn( PHPMailer $mailer ) => $container->get( MailServer::class )->connect( $mailer ) );
+		add_filter( 'pre_wp_mail', static fn( mixed $result ): mixed => $container->get( WebsiteEmails::class )->prepare( $result ) );
+		add_action( 'rest_api_init', static fn() => $container->get( EmailEventRoute::class )->register() );
 		add_action( 'deleted_user', static fn( int $user_id ) => $container->get( EmailLogEntryRepository::class )->forget_user( $user_id ) );
 	}
 
@@ -125,11 +135,15 @@ final class MailModule extends Module {
 				'mail',
 				static function () use ( $container ): array {
 					$states = $container->get( EmailLogEntryRepository::class )->get_last_states( 5 );
-					return $states && ! in_array( 'sent', $states, true ) ? array( __( 'The last emails could not be sent. Look at the email log and check the email settings.', 'pressylo' ) ) : array();
+					$problems = $container->get( EmailAccounts::class )->find_problems();
+					if ( $states && ! in_array( 'sent', $states, true ) ) {
+						$problems[] = __( 'The last emails could not be sent. Look at the email log and check the email settings.', 'pressylo' );
+					}
+					return $problems;
 				}
 			)
 		);
-		$registries->actions->add_classes( $container, SendTestEmail::class, CheckEmailDomain::class, ListEmailLogEntries::class, ResendEmail::class );
+		$registries->actions->add_classes( $container, ListEmailProviders::class, ConnectEmailProvider::class, FinishEmailSignIn::class, ActivateEmailProvider::class, DisconnectEmailProvider::class, SendTestEmail::class, CheckEmailDomain::class, ListEmailLogEntries::class, ResendEmail::class );
 	}
 
 	/**

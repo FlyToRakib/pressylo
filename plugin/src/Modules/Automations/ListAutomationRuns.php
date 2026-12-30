@@ -17,6 +17,7 @@ use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Data\ListQuery;
+use Pressylo\Platform\Data\Moment;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -104,7 +105,7 @@ final class ListAutomationRuns extends Action {
 				'article_id'    => $run['article_id'],
 				'headline'      => $run['article_id'] ? wp_specialchars_decode( (string) get_post_field( 'post_title', $run['article_id'] ), ENT_QUOTES ) : '',
 				'status'        => $run['status'],
-				'created_at'    => (string) mysql2date( DATE_ATOM, $run['created_at'], false ),
+				'created_at'    => Moment::format( $run['created_at'] ),
 				'results'       => array_map(
 					static fn( array $result ): array => array(
 						'label'   => isset( $steps[ $result['step'] ] ) ? $steps[ $result['step'] ]->get_label() : $result['step'],

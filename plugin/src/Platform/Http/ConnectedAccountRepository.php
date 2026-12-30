@@ -136,6 +136,16 @@ final class ConnectedAccountRepository extends Repository {
 	}
 
 	/**
+	 * Changes only the state. The keys may not be readable any more.
+	 *
+	 * @param int    $id     The account.
+	 * @param string $status Its state.
+	 */
+	public function set_status( int $id, string $status ): void {
+		$this->database->update( $this->get_table_name(), array( 'status' => $status ), 'id = %d', array( $id ) );
+	}
+
+	/**
 	 * Does something that only one process may do for an account.
 	 *
 	 * @template Result

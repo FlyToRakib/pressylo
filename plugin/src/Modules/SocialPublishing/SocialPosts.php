@@ -17,6 +17,7 @@ use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Data\Moment;
 use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Http\OutsideRequestException;
 use Pressylo\Platform\Jobs\JobRunner;
@@ -481,7 +482,7 @@ final class SocialPosts {
 	 */
 	public function describe( array $post ): array {
 		$account = $this->accounts->get_all()[ $post['account_id'] ] ?? null;
-		$moment  = static fn( ?string $time ): string => $time ? (string) mysql2date( DATE_ATOM, $time, false ) : '';
+		$moment  = Moment::format( ... );
 		return array(
 			'id'           => $post['id'],
 			'article_id'   => $post['article_id'],

@@ -6735,6 +6735,16 @@ export interface ActionTypes {
 			};
 		};
 	};
+	'platform.activate_email_provider': {
+		method: 'POST';
+		input: {
+			role: 'main' | 'reserve' | 'newsletter';
+			provider: string;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
 	'platform.add_staff_device': {
 		method: 'POST';
 		input: {
@@ -6839,6 +6849,19 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'platform.connect_email_provider': {
+		method: 'POST';
+		input: {
+			provider: string;
+			keys: Array< {
+				name: string;
+				value: string;
+			} >;
+		};
+		output: {
+			sign_in_url: string;
+		};
+	};
 	'platform.delete_saved_view': {
 		method: 'POST';
 		input: {
@@ -6880,6 +6903,25 @@ export interface ActionTypes {
 				is_all: boolean;
 				network: '' | 'waiting' | 'done' | 'failed';
 			} >;
+		};
+	};
+	'platform.disconnect_email_provider': {
+		method: 'POST';
+		input: {
+			provider: string;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'platform.finish_email_sign_in': {
+		method: 'POST';
+		input: {
+			state: string;
+			code: string;
+		};
+		output: {
+			label: string;
 		};
 	};
 	'platform.get_brand': {
@@ -7137,6 +7179,34 @@ export interface ActionTypes {
 			next_cursor: string | null;
 		};
 	};
+	'platform.list_email_providers': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			providers: Array< {
+				key: string;
+				label: string;
+				fields: Array< {
+					name: string;
+					label: string;
+					help: string;
+					is_secret: boolean;
+					is_required: boolean;
+					value: string;
+				} >;
+				is_sign_in: boolean;
+				is_connected: boolean;
+				is_tested: boolean;
+				is_working: boolean;
+				event_help: string;
+				event_url: string;
+			} >;
+			main: string;
+			reserve: string;
+			newsletter: string;
+			return_url: string;
+		};
+	};
 	'platform.list_message_templates': {
 		method: 'GET';
 		input: {
@@ -7320,7 +7390,9 @@ export interface ActionTypes {
 	};
 	'platform.send_test_email': {
 		method: 'POST';
-		input: Record< string, never >;
+		input: {
+			provider?: string;
+		};
 		output: {
 			recipient: string;
 		};

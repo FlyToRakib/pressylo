@@ -12,6 +12,7 @@ namespace Pressylo\Modules\Coverage;
 use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Cache\PreparedLists;
+use Pressylo\Platform\Data\Moment;
 use Pressylo\Theme\PublicPages;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -149,7 +150,7 @@ final class PublicCoverage {
 			'introduction'    => $row['introduction'],
 			'cover_id'        => $row['cover_id'],
 			'is_running'      => CoverageStatus::Published->value === $row['status'],
-			'published_at'    => $row['published_at'] ? (string) mysql2date( DATE_ATOM, $row['published_at'], false ) : '',
+			'published_at'    => Moment::format( $row['published_at'] ),
 			'live_article_id' => $row['live_article_id'] && $this->public_articles->keep_listed( array( $row['live_article_id'] ) ) ? $row['live_article_id'] : 0,
 			'articles'        => $this->public_articles->keep_listed( $this->articles->find_articles( $row['id'] ) ),
 		);

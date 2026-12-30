@@ -109,6 +109,9 @@
 	min-width: 160px;
 	min-height: var(--pressylo-ad-height);
 	margin-block: 0;
+
+	/* On the baseline the line would grow when the ad arrives. */
+	vertical-align: top;
 }
 
 /* At the bottom edge of a phone. It covers no menu, and can be closed. */

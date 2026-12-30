@@ -11,6 +11,7 @@ namespace Pressylo\Modules\FrontPage;
 
 use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Platform\Cache\PreparedLists;
+use Pressylo\Platform\Data\Moment;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -111,7 +112,7 @@ final class BreakingBar {
 				'text'       => $text,
 				'url'        => (string) ( $article['url'] ?? $item['url'] ),
 				'article_id' => $item['article_id'],
-				'ends_at'    => $item['ends_at'] ? (string) mysql2date( DATE_ATOM, $item['ends_at'], false ) : '',
+				'ends_at'    => Moment::format( $item['ends_at'] ),
 			);
 		}
 		return $items;

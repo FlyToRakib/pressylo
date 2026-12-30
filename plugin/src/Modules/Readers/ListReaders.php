@@ -14,6 +14,7 @@ use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Data\Moment;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -90,8 +91,8 @@ final class ListReaders extends Action {
 					'name'          => (string) $row['display_name'],
 					'email'         => (string) $row['user_email'],
 					'status'        => (string) $row['status'],
-					'created_at'    => (string) mysql2date( DATE_ATOM, (string) $row['created_at'], false ),
-					'last_visit_at' => $row['last_visit_at'] ? (string) mysql2date( DATE_ATOM, $row['last_visit_at'], false ) : '',
+					'created_at'    => Moment::format( (string) $row['created_at'] ),
+					'last_visit_at' => Moment::format( $row['last_visit_at'] ),
 				),
 				$shown
 			),

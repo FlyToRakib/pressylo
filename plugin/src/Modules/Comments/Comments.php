@@ -13,6 +13,7 @@ use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Data\Database;
+use Pressylo\Platform\Data\Moment;
 use Pressylo\Platform\Events\Events;
 use WP_Comment;
 
@@ -78,7 +79,7 @@ final class Comments {
 			'author_name'    => wp_specialchars_decode( $comment->comment_author, ENT_QUOTES ),
 			'author_email'   => $comment->comment_author_email,
 			'is_reader'      => (int) $comment->user_id > 0,
-			'created_at'     => (string) mysql2date( DATE_ATOM, $comment->comment_date_gmt, false ),
+			'created_at'     => Moment::format( $comment->comment_date_gmt ),
 			'article_id'     => (int) $comment->comment_post_ID,
 			'headline'       => wp_specialchars_decode( get_the_title( (int) $comment->comment_post_ID ), ENT_QUOTES ),
 			'url'            => get_comment_link( $comment ),
@@ -116,7 +117,7 @@ final class Comments {
 			'trash' => wp_trash_comment( $id ),
 			default => 'spam' === self::get_state( $comment ) ? wp_unspam_comment( $id ) && self::approve( $id ) : self::approve( $id ),
 		};
-		$new     = get_comment( $id );
+		$new = get_comment( $id );
 		if ( ! $is_done || ! $new instanceof WP_Comment ) {
 			throw new ActionException( 'comment_not_saved', esc_html__( 'WordPress could not save this. Please try again.', 'pressylo' ), 409 );
 		}

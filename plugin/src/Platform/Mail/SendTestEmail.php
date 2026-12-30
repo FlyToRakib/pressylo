@@ -44,14 +44,14 @@ final class SendTestEmail extends Action {
 		return new ActionDefinition(
 			'platform.send_test_email',
 			__( 'Send a test email', 'pressylo' ),
-			__( 'Sends a short email to your own address with the saved settings.', 'pressylo' ),
+			__( 'Sends a short email to your own address with the saved settings, or through one connected service.', 'pressylo' ),
 			ActionEffect::Write,
 			'manage_settings',
-			InputFields::describe( array() ),
+			InputFields::describe( array( 'provider' => InputFields::text( 40 ) ), array() ),
 			InputFields::describe( array( 'recipient' => array( 'type' => 'string' ) ) ),
 			AuditGroup::Administration,
 			is_interactive_only: true,
-			calls_per_minute: 5,
+			calls_per_minute: 10,
 			saves_itself: true
 		);
 	}
@@ -59,7 +59,7 @@ final class SendTestEmail extends Action {
 	/**
 	 * Does the work.
 	 *
-	 * @param array<string, mixed> $input   Nothing.
+	 * @param array<string, mixed> $input   The service, or empty.
 	 * @param ActionContext        $context Who is asking.
 	 * @return array{recipient: string}
 	 * @throws ActionException When it could not be sent.
@@ -81,7 +81,8 @@ final class SendTestEmail extends Action {
 				),
 				is_requested: true,
 				user_id: $user->ID
-			)
+			),
+			$input['provider']
 		);
 		$context->record_change( RecordChange::viewed( 'email', 0, __( 'Test email', 'pressylo' ) ) );
 		return array( 'recipient' => $user->user_email );

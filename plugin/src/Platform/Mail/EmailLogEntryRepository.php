@@ -153,6 +153,15 @@ final class EmailLogEntryRepository extends Repository {
 	}
 
 	/**
+	 * The last email to an address came back.
+	 *
+	 * @param string $recipient_hash Fingerprint of the address.
+	 */
+	public function mark_as_returned( string $recipient_hash ): void {
+		$this->database->execute( 'UPDATE %i SET status = %s WHERE recipient_hash = %s AND status = %s ORDER BY id DESC LIMIT 1', array( $this->get_full_table_name(), EmailStatus::Bounced->value, $recipient_hash, EmailStatus::Sent->value ) );
+	}
+
+	/**
 	 * Emails that were sent since a time.
 	 *
 	 * @param int $since Unix time.

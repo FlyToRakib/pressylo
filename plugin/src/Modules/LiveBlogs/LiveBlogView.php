@@ -13,6 +13,7 @@ use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Modules\Articles\StoryFormat;
 use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Platform\Brand\DateLine;
+use Pressylo\Platform\Data\Moment;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -91,7 +92,7 @@ final class LiveBlogView {
 			'author_url'    => $author['url'] ?? '',
 			'is_key_moment' => $row['is_key_moment'],
 			'is_pinned'     => $row['is_pinned'],
-			'published_at'  => (string) mysql2date( DATE_ATOM, $row['published_at'], false ),
+			'published_at'  => Moment::format( $row['published_at'] ),
 		);
 	}
 

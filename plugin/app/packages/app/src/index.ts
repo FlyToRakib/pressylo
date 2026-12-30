@@ -51,3 +51,4 @@ export {
 	widgets,
 } from './registry';
 export { WebsiteLink } from './website-link';
+export { KeyFields, useSignInReturn } from './outside-account';

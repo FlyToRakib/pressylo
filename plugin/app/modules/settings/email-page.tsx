@@ -19,8 +19,9 @@ import {
 import { __, sprintf } from '@wordpress/i18n';
 import { Send } from 'lucide-react';
 import { useState } from 'react';
+import { sendTest } from './email-actions';
+import { EmailServicesCard } from './email-services-card';
 
-const sendTest = defineAction( 'platform.send_test_email', 'POST' );
 const checkDomain = defineAction( 'platform.check_email_domain', 'GET' );
 
 interface Email {
@@ -125,6 +126,7 @@ export default function EmailPage() {
 				}
 			/>
 			<div className="grid gap-4">
+				<EmailServicesCard />
 				<SettingsForm< Email > section="email">
 					{ ( { values, errors, change, savedSecrets } ) => (
 						<>

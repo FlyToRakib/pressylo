@@ -130,7 +130,8 @@ final class HttpClient {
 		}
 		if ( $response instanceof WP_Error ) {
 			$this->breaker->report_failure( $service );
-			throw new OutsideRequestException( esc_html__( 'The service could not be reached.', 'pressylo' ) );
+			// 6, 7, 35 and 60: there was no connection at all.
+			throw new OutsideRequestException( esc_html__( 'The service could not be reached.', 'pressylo' ), 1 !== preg_match( '/cURL error (6|7|35|60)\b/', $response->get_error_message() ) );
 		}
 		$status = (int) wp_remote_retrieve_response_code( $response );
 		if ( $status >= 500 ) {

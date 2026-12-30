@@ -98,6 +98,13 @@ final class MailServer {
 	}
 
 	/**
+	 * Whether Pressylo itself sends the next email.
+	 */
+	public function expects_own_email(): bool {
+		return $this->is_own_email;
+	}
+
+	/**
 	 * Why the last email could not use the server, or empty.
 	 */
 	public function get_problem(): string {

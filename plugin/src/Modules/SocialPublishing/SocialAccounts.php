@@ -13,6 +13,7 @@ use Pressylo\Extension\SocialNetwork;
 use Pressylo\Extension\SocialSignIn;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Data\Moment;
 use Pressylo\Platform\Http\ConnectedAccountRepository;
 use Pressylo\Platform\Newsroom\NewsroomAddress;
 
@@ -161,7 +162,7 @@ final class SocialAccounts {
 			'label'      => $network->get_label(),
 			'name'       => $row['name'],
 			'is_working' => self::CONNECTED === $row['status'],
-			'expires_at' => $row['expires_at'] ? mysql2date( DATE_ATOM, $row['expires_at'], false ) : '',
+			'expires_at' => Moment::format( $row['expires_at'] ),
 			'text_limit' => $network->get_text_limit(),
 			'options'    => $this->get_options( $row ),
 		);

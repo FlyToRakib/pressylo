@@ -30,7 +30,28 @@ final class CommentsTest extends NewsroomTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
+		self::delete_comments();
 		$this->moderator = $this->create_person( 'community_moderator' );
+	}
+
+	protected function tearDown(): void {
+		self::delete_comments();
+		parent::tearDown();
+	}
+
+	/**
+	 * WordPress has some from the beginning.
+	 */
+	private static function delete_comments(): void {
+		$ids = get_comments(
+			array(
+				'fields' => 'ids',
+				'status' => 'any',
+			)
+		);
+		foreach ( array_merge( (array) $ids, (array) get_comments( array( 'fields' => 'ids', 'status' => 'trash' ) ), (array) get_comments( array( 'fields' => 'ids', 'status' => 'spam' ) ) ) as $id ) {
+			wp_delete_comment( (int) $id, true );
+		}
 	}
 
 	/**
@@ -118,7 +139,7 @@ final class CommentsTest extends NewsroomTestCase {
 	public function test_an_editor_of_another_section_sees_nothing(): void {
 		$id     = $this->write_comment( $this->publish() );
 		$editor = $this->create_person( 'community_moderator' );
-		self::get( RoleAssignmentRepository::class )->save( $editor->ID, array( new RoleAssignment( 'community_moderator', ScopeType::Section, array( $this->section_id + 1000 ) ) ) );
+		self::get( RoleAssignmentRepository::class )->save( $editor, array( new RoleAssignment( 'community_moderator', ScopeType::Section, array( $this->section_id + 1000 ) ) ) );
 		$this->open_session( $editor );
 		self::assertSame( array(), $this->list_ids( 'waiting' ) );
 		self::assertSame( 'not_found', $this->run_refused( 'comments.approve_comment', array( 'comment_id' => $id ) )->error_code );

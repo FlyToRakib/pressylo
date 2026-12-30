@@ -14,6 +14,7 @@ use Pressylo\Platform\Accounts\StaffAccounts;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Audit\RecordChange;
+use Pressylo\Platform\Data\Moment;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -137,7 +138,7 @@ final class Corrections {
 			'type'         => (string) $row['correction_type'],
 			'label'        => CorrectionKind::tryFrom( $row['correction_type'] )?->get_label() ?? '',
 			'body_html'    => wpautop( wp_kses( $row['body'], self::get_allowed_code() ) ),
-			'published_at' => (string) mysql2date( DATE_ATOM, $row['published_at'], false ),
+			'published_at' => Moment::format( $row['published_at'] ),
 		);
 	}
 

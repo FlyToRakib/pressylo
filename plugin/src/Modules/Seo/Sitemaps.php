@@ -15,6 +15,7 @@ use Pressylo\Modules\Articles\Articles;
 use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Cache\PreparedLists;
+use Pressylo\Platform\Data\Moment;
 use Pressylo\Platform\PageCache\PageCachePolicy;
 use WP_Post;
 
@@ -112,7 +113,7 @@ final class Sitemaps {
 			if ( $post instanceof WP_Post && '' === $post->post_password ) {
 				$entries[] = array(
 					'loc'     => (string) get_permalink( $post ),
-					'lastmod' => (string) mysql2date( DATE_ATOM, max( (string) $row['updated_public_at'], (string) $row['published_at'] ), false ),
+					'lastmod' => Moment::format( max( (string) $row['updated_public_at'], (string) $row['published_at'] ) ),
 				);
 			}
 		}
@@ -149,7 +150,7 @@ final class Sitemaps {
 			if ( is_string( $url ) && '' !== $url ) {
 				$entries[] = array(
 					'loc'     => $url,
-					'lastmod' => (string) mysql2date( DATE_ATOM, $row['published_at'], false ),
+					'lastmod' => Moment::format( $row['published_at'] ),
 				);
 			}
 		}

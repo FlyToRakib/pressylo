@@ -2,10 +2,12 @@
  * Connects accounts in social networks.
  */
 import {
+	KeyFields,
 	Loaded,
 	Question,
 	SeveralChoices,
 	useSectionChoices,
+	useSignInReturn,
 } from '@pressylo/app';
 import { ActionError, formatDate, useAction, useChange } from '@pressylo/data';
 import {
@@ -16,16 +18,14 @@ import {
 	Dialog,
 	Notice,
 	PageHeader,
-	PasswordField,
 	Row,
 	SelectField,
 	showMessage,
 	Switch,
 	TextField,
 } from '@pressylo/ui';
-import { useNavigate } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
 	type Account,
 	connectAccount,
@@ -95,36 +95,12 @@ function ConnectDialog( {
 						</p>
 					</Notice>
 				) }
-				{ network.fields.map(
-					( { name, label, help, is_secret: isSecret } ) =>
-						isSecret ? (
-							<PasswordField
-								key={ name }
-								autoComplete="off"
-								label={ label }
-								help={ help }
-								value={ values[ name ] ?? '' }
-								error={ errors[ name ] }
-								isRequired
-								onChange={ ( value ) =>
-									setValues( { ...values, [ name ]: value } )
-								}
-							/>
-						) : (
-							<TextField
-								key={ name }
-								label={ label }
-								help={ help }
-								value={ values[ name ] ?? '' }
-								maxLength={ 2000 }
-								error={ errors[ name ] }
-								isRequired
-								onChange={ ( value ) =>
-									setValues( { ...values, [ name ]: value } )
-								}
-							/>
-						)
-				) }
+				<KeyFields
+					fields={ network.fields }
+					values={ values }
+					errors={ errors }
+					onChange={ setValues }
+				/>
 				<ActionRow>
 					<Button onPress={ onClose }>
 						{ __( 'Cancel', 'pressylo' ) }
@@ -229,33 +205,11 @@ function AccountDialog( {
 	);
 }
 
-/** The network has sent the person back here. */
-function useReturn() {
-	const navigate = useNavigate();
-	const isStarted = useRef( false );
-	const leave = () =>
-		void navigate( { to: '/settings/social', replace: true } );
-	const finish = useChange( finishSignIn, {
-		onFinished: () => {
-			showMessage( __( 'The account is connected.', 'pressylo' ) );
-			leave();
-		},
-	} );
-	useEffect( () => {
-		const values = new URLSearchParams( window.location.search );
-		const code = values.get( 'code' );
-		const state = values.get( 'state' );
-		if ( code && state && ! isStarted.current ) {
-			isStarted.current = true;
-			finish.mutate( { code, state }, { onError: leave } );
-		}
-	} );
-	return finish;
-}
-
 export default function SocialPage() {
 	const accounts = useAction( listAccounts, {} );
-	const finish = useReturn();
+	const problem = useSignInReturn( finishSignIn, '/settings/social', () =>
+		showMessage( __( 'The account is connected.', 'pressylo' ) )
+	);
 	const [ connecting, setConnecting ] = useState< {
 		network: Network;
 		accountId: number;
@@ -275,13 +229,7 @@ export default function SocialPage() {
 					'pressylo'
 				) }
 			/>
-			{ finish.error && (
-				<Notice tone="danger">
-					{ ( finish.error instanceof ActionError &&
-						finish.error.fields.code ) ||
-						finish.error.message }
-				</Notice>
-			) }
+			{ problem && <Notice tone="danger">{ problem }</Notice> }
 			<Loaded questions={ [ accounts ] }>
 				{ () => (
 					<div className="grid gap-4">
