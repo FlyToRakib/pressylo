@@ -211,7 +211,7 @@ final class ActionRunner {
 	 * @throws ActionException When there were too many calls.
 	 */
 	private function check_rate_limit( ActionDefinition $definition, Actor $actor ): void {
-		$caller       = match ( true ) {
+		$caller = match ( true ) {
 			null !== $actor->limits => "{$actor->surface->value}:{$actor->surface_id}",
 			$actor->user_id > 0     => "user:{$actor->user_id}",
 			default                 => 'address:' . RateLimiter::get_connection( $actor->address ),

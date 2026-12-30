@@ -101,10 +101,10 @@ final class PublicData {
 	public function describe_image( int $id ): ?array {
 		$file = $id ? wp_get_attachment_image_src( $id, 'large' ) : false;
 		return $file ? array(
-			'url'     => (string) $file[0],
-			'width'   => (int) $file[1],
-			'height'  => (int) $file[2],
-			'alt'     => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
+			'url'    => (string) $file[0],
+			'width'  => (int) $file[1],
+			'height' => (int) $file[2],
+			'alt'    => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
 		) + $this->articles->get_image_credit( $id ) : null;
 	}
 

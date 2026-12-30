@@ -126,8 +126,8 @@ final class PublicRoutes {
 	/**
 	 * Adds one route.
 	 *
-	 * @param non-falsy-string                                          $route  Its path.
-	 * @param array<string, array<string, mixed>>                       $fields What can be asked.
+	 * @param non-falsy-string                                            $route  Its path.
+	 * @param array<string, array<string, mixed>>                         $fields What can be asked.
 	 * @param callable(array<string, mixed>): (array<string, mixed>|null) $work Makes the answer. Null when there is nothing.
 	 */
 	private function add( string $route, array $fields, callable $work ): void {

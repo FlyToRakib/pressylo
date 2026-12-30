@@ -66,7 +66,7 @@ final class ProcessItemsJob extends BackgroundJob {
 			try {
 				$this->processor->process( $item );
 			} catch ( Throwable $error ) {
-				$this->give_up( $item['id'], $error );
+				$this->stop( $item['id'], $error );
 			}
 			if ( $progress->must_pause() ) {
 				return;
@@ -82,7 +82,7 @@ final class ProcessItemsJob extends BackgroundJob {
 	 * @param int       $id    The item.
 	 * @param Throwable $error What happened.
 	 */
-	private function give_up( int $id, Throwable $error ): void {
+	private function stop( int $id, Throwable $error ): void {
 		$reference = $this->errors->report( $error, self::KEY );
 		$item      = $this->items->find( $id, AccessScope::everything() );
 		if ( $item && 'working' === $item['status'] ) {

@@ -36,7 +36,7 @@ final class FeedReader {
 		if ( false !== stripos( $text, '<!ENTITY' ) ) {
 			throw new OutsideRequestException( esc_html__( 'This is not a feed.', 'pressylo' ) );
 		}
-		require_once ABSPATH . WPINC . '/class-simplepie.php';
+		require_once ABSPATH . 'wp-includes/class-simplepie.php';
 		$feed = new \SimplePie\SimplePie();
 		$feed->enable_cache( false );
 		$feed->set_raw_data( $text );

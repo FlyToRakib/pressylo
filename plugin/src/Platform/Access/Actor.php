@@ -24,15 +24,15 @@ final readonly class Actor {
 	/**
 	 * Somebody.
 	 *
-	 * @param int     $user_id            WordPress user. 0 for a visitor or the system.
-	 * @param string  $name               Name at this moment, for the audit log.
-	 * @param Surface $surface            Where the request came from.
-	 * @param int     $surface_id         Key, connection or automation that was used. 0 for none.
-	 * @param bool    $is_system          Pressylo itself.
-	 * @param bool    $is_interactive     A person who uses the Newsroom in a browser.
-	 * @param bool    $has_recent_step_up The person has just confirmed who they are.
-	 * @param string  $address            Internet address of the connection.
-	 * @param bool    $has_second_step    The person has signed in with a second step or a passkey.
+	 * @param int              $user_id            WordPress user. 0 for a visitor or the system.
+	 * @param string           $name               Name at this moment, for the audit log.
+	 * @param Surface          $surface            Where the request came from.
+	 * @param int              $surface_id         Key, connection or automation that was used. 0 for none.
+	 * @param bool             $is_system          Pressylo itself.
+	 * @param bool             $is_interactive     A person who uses the Newsroom in a browser.
+	 * @param bool             $has_recent_step_up The person has just confirmed who they are.
+	 * @param string           $address            Internet address of the connection.
+	 * @param bool             $has_second_step    The person has signed in with a second step or a passkey.
 	 * @param ActorLimits|null $limits    What a program may do at most. Null for a person.
 	 */
 	private function __construct(

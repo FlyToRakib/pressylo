@@ -194,7 +194,7 @@ The forbidden words of rule 3 are for code. Job titles of the industry, such as 
 | **Dateline** | Place of reporting | Pressylo |
 | **Embargo** | Must not be public before this time | Pressylo |
 | **Correction** | A published note about a fixed mistake | Pressylo |
-| **Photocard** | A picture with headline, photo and logo for social media | Pressylo, saved in the media library |
+| **Photocard** | A picture with headline, photo and logo for social media | Pressylo, as a file of the newspaper |
 | **Spike** | Stop a story without deleting it | Pressylo |
 | **Special coverage** | A package of articles on one event | Pressylo |
 | **Reader** | A visitor with a free account | `users`, role Reader |

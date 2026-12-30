@@ -114,7 +114,7 @@ final class AdPlacementRules {
 		$sections = self::add_parents( self::get_term_ids( $id, Terms::SECTION ) );
 		$wanted   = AdMode::tryFrom( $row['ad_mode'] ) ?? AdMode::All;
 		// Ad networks do not allow their ads beside what nobody has read.
-		$mode     = $this->get_strictest( AdMode::All === $wanted && '' !== $row['review_limits'] ? AdMode::OwnOnly : $wanted, $sections );
+		$mode = $this->get_strictest( AdMode::All === $wanted && '' !== $row['review_limits'] ? AdMode::OwnOnly : $wanted, $sections );
 		if ( AdMode::None === $mode || null !== $row['retracted_at'] || ( $row['is_sponsored'] && ! $row['sponsor_id'] ) ) {
 			return new AdPage( '' );
 		}

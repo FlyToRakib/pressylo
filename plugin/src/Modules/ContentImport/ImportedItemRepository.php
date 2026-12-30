@@ -40,7 +40,7 @@ final class ImportedItemRepository extends Repository {
 	 *
 	 * @param int          $source_id The source.
 	 * @param list<string> $hashes    Hashes of numbers.
-	 * @return array<string, int> By hash.
+	 * @return array<int|string, int> By hash.
 	 */
 	public function find_known( int $source_id, array $hashes ): array {
 		if ( ! $hashes ) {
@@ -156,7 +156,7 @@ final class ImportedItemRepository extends Repository {
 	/**
 	 * How many items of each source wait.
 	 *
-	 * @return array<int, int> By source.
+	 * @return array<int|string, int> By source.
 	 */
 	public function count_waiting(): array {
 		$rows = $this->database->select_rows( "SELECT source_id, COUNT(*) AS number FROM %i WHERE status = 'waiting' GROUP BY source_id", array( $this->get_full_table_name() ) );

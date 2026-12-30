@@ -88,6 +88,7 @@ final class ImportedItems {
 	 * @param array<string, mixed> $data    Fields of ImportFields.
 	 * @param int                  $user_id Who sends it.
 	 * @return array{0: array<string, mixed>, 1: bool} The item, and whether it is new or changed.
+	 * @throws ActionException When somebody else has deleted it.
 	 */
 	public function receive( array $source, array $data, int $user_id ): array {
 		$hash = self::hash( (string) $data['external_id'] );

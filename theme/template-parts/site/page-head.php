@@ -23,7 +23,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<h1><?php echo wp_kses_post( $args['title'] ); ?></h1>
 	<?php
 	if ( ! empty( $args['has_sponsor'] ) ) {
+		// On a line of its own, so it does not push the buttons away when it arrives.
+		echo '<div>';
 		pressylo_daily_show_ad( 'sponsor_line' );
+		echo '</div>';
 	}
 	?>
 	<?php if ( ! empty( $args['description'] ) ) : ?>

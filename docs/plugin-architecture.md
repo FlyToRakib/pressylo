@@ -442,8 +442,8 @@ The order of the checks is fixed:
 | `corrections` | `article_id`, `correction_type`, `body`, `published_at`, `approved_by` | (`article_id`, `published_at`) · `published_at` |
 | `epaper_editions` | `edition_on`, `edition_name`, `file_id`, `cover_id`, `status` | U (`edition_on`, `edition_name`) |
 | `epaper_pages` | `edition_id`, `page_number`, `image_id`, `title` | U (`edition_id`, `page_number`) |
-| `polls`, `poll_options` | Question, dates, status; option text, position, `vote_count` | `poll_id` |
-| `poll_votes` | `poll_id`, `voter_hash`, `option_id` | U (`poll_id`, `voter_hash`) |
+| `polls`, `poll_options` | `question`, `status`, `ends_at`, `published_at`; `answer`, `position`, `vote_count` | (`status`, `published_at`) · `poll_id` |
+| `poll_votes` | `poll_id`, `voter_hash`, `voted_on`. Which answer was chosen is not kept | Primary (`poll_id`, `voter_hash`) · `voted_on` |
 
 ### 9.4 Advertising
 
@@ -465,19 +465,20 @@ The order of the checks is fixed:
 
 | Table | Main columns | Keys |
 |---|---|---|
-| `newsletters` | `name`, `slug`, `schedule`, `template`, `fill_rule`, `is_active` | U `slug` |
-| `newsletter_issues` | `newsletter_id`, `subject`, `content`, `status`, `send_at`, `sent_count`, `open_count`, `click_count`, `last_subscriber_id` | (`newsletter_id`, `status`, `send_at`) |
+| `newsletters` | `name`, `slug`, `description`, `design`, `is_scheduled`, `schedule`, `fill_rule`, `is_automatic`, `counts_opens`, `is_active`, `next_issue_at` | U `slug` · (`is_active`, `next_issue_at';`) |
+| `newsletter_issues` | `newsletter_id`, `subject`, `introduction`, `article_ids`, `status`, `send_at`, `started_at`, `finished_at`, `html`, `plain_text`, `total_count`, `sent_count`, `failed_count`, `open_count`, `click_count`, `last_subscriber_id`, `retry_count`, `retry_at`, `ad_id`, `problem` | (`newsletter_id`, `status`, `send_at`) · (`status`, `send_at';`) |
 | `subscribers` | `email`, `email_hash`, `user_id`, `name`, `language`, `status`, `confirmed_at`, `consent_text` | U `email_hash` · U `user_id` · `status` |
-| `subscriptions` | `newsletter_id`, `subscriber_id`, `status` | U (`newsletter_id`, `subscriber_id`) · (`newsletter_id`, `status`, `subscriber_id`) |
+| `subscriptions` | `newsletter_id`, `subscriber_id`, `status`, `waiting_issue_id`, `changed_at` | Primary (`newsletter_id`, `subscriber_id`) · (`newsletter_id`, `status`, `subscriber_id`) |
 | `saved_articles` | `user_id`, `article_id`, `created_at` | Primary (`user_id`, `article_id`) |
+| `readers` | `user_id`, `status`, `last_visit_at` | Primary `user_id` · (`status`, `created_at`) |
 | `reader_follows` | `user_id`, `followed_type`, `followed_id` | Primary (`user_id`, `followed_type`, `followed_id`) |
 | `push_subscriptions` | `user_id` or NULL, `session_id` (a device of the staff ends with its session), `endpoint_hash`, `endpoint`, `keys_encrypted`, `audience` (staff, reader), `wants_breaking`, `language`, `sent_on`, `sent_count` (of that day), `last_seen_at`. Made with the fixed base | U `endpoint_hash` · `user_id` · (`audience`, `wants_breaking`, `id`) |
 | `push_subscription_topics` | `subscription_id`, `followed_type` (section, topic, author), `followed_id` | Primary (`followed_type`, `followed_id`, `subscription_id`) · `subscription_id` |
-| `push_messages` | `article_id` or NULL, `title`, `body`, `target_url`, `target` (breaking, followers, or chosen topics), `status`, `send_at`, `sent_count`, `click_count`, `last_subscription_id` | (`status`, `send_at`) · U (`article_id`, `target`) |
-| `photocard_templates` | `template_key`, `name`, `base_design`, `settings`, `is_active`, `lock_version` | U `template_key` |
-| `photocards` | `article_id` or NULL, `template_id`, `size`, `fields` (own headline, colored words, photo), `source_hash`, `image_id`, `status` (waiting, ready, failed, outdated), `is_automatic` | (`article_id`, `size`) · (`status`, `id`) |
-| `social_posts` | `article_id`, `account_id`, `photocard_id`, `text`, `image_id`, `status`, `send_at`, `remote_id`, `last_error` | (`status`, `send_at`) · `article_id` |
-| `news_tips` | `subject_encrypted`, `body_encrypted`, `contact_encrypted`, `status`, `assigned_to`, `assignment_id`, `delete_on` | (`status`, `created_at`) |
+| `push_messages` | `article_id`, `title`, `body`, `target_url`, `audience`, `status`, `finished_at`, `sent_count`, `click_count`, `last_subscription_id`, `problem`. `audience`: breaking, followers, everyone | U (`article_id`, `audience`) · (`status`, `id';`) |
+| `photocard_templates` | `template_key`, `name`, `design`, `settings`, `is_active` | U `template_key';` |
+| `photocards` | `article_id`, `template_key`, `size`, `fields`, `source_hash`, `file_name`, `status`, `problem`, `is_automatic`, `is_edited`. `file_name`: the picture lies in the uploads folder, not in the media library | (`article_id`, `size`) · (`status`, `id`) · `created_at';` |
+| `social_posts` | `article_id`, `account_id`, `network`, `text`, `image`, `photocard_id`, `status`, `send_at`, `attempts`, `sent_at`, `sent_headline`, `is_outdated`, `remote_id`, `remote_url`, `problem` | U (`article_id`, `account_id`) · (`status`, `send_at';`) |
+| `news_tips` | `subject_encrypted`, `body_encrypted`, `contact_encrypted`, `files_encrypted`, `file_count`, `status`, `assigned_to`, `assignment_id` | (`status`, `created_at';`) |
 
 ### 9.6 Growth and automation
 
@@ -492,16 +493,16 @@ The order of the checks is fixed:
 | `search_problems` | `article_id`, `check_key`, `found_at` | U (`article_id`, `check_key`) · (`check_key`, `article_id`) |
 | `partner_feeds` | `name`, `key_hash`, `section_id`, `has_full_text`, `last_used_on` | U `key_hash` |
 | `ai_usage` | `used_on`, `user_id`, `feature`, `provider`, `model`, input, output and request counts, `cost_micro` | U (`used_on`, `user_id`, `feature`, `model`) |
-| `api_keys` | `name`, `key_hash`, `key_hint`, `user_id`, `permissions`, `section_ids`, `allowed_addresses`, `expires_at`, `last_used_at`, `revoked_at` | U `key_hash` |
-| `webhooks` | `url`, `events`, `secret_encrypted`, `status` | – |
-| `webhook_deliveries` | `webhook_id`, `event`, `payload`, `status`, `attempts`, `next_try_at`, `response_code` | (`status`, `next_try_at`) · (`webhook_id`, `id`) |
+| `api_keys` | `name`, `key_hash`, `key_hint`, `user_id`, `permissions`, `section_ids`, `allowed_addresses`, `expires_at`, `last_used_at`, `revoked_at` | U `key_hash` · `user_id';` |
+| `webhooks` | `name`, `url`, `events`, `secret_encrypted`, `old_secret_encrypted`, `old_secret_until`, `status`, `failure_count`, `last_code`, `last_sent_at`. The old secret is valid for one more day | – |
+| `webhook_deliveries` | `webhook_id`, `event`, `delivery_key`, `payload`, `status`, `attempt_count`, `next_try_at`, `response_code`, `problem` | (`status`, `next_try_at`) · (`webhook_id`, `id`) · `created_at';` |
 | `mcp_connections` | `user_id`, `client_name`, `token_hash`, `expires_at`, `last_used_at`, `revoked_at` | U `token_hash` · `user_id` |
 | `change_requests` | `user_id`, `origin` (assistant, AI app), `action`, `input`, `preview`, `status`, `expires_at` | (`user_id`, `status`) |
 | `connected_accounts` | `service`, `name`, `credentials_encrypted`, `status`, `expires_at` | (`service`, `status`) |
-| `import_sources` | `name`, `source_type` (feed, api, file, app), `url`, `api_key_id`, `rules`, `rights`, `ai_step`, `result_mode` (draft, approval, publish), `is_indexed_before_review`, `is_trusted`, `hourly_limit`, `daily_limit`, `last_run_at`, `status` | (`status`, `last_run_at`) · `api_key_id` |
-| `imported_items` | `source_id`, `item_hash`, `title`, `original_url`, `payload`, `article_id`, `status`, `wait_reason` | U (`source_id`, `item_hash`) · (`status`, `id`) |
-| `automations` | `name`, `trigger_event`, `schedule`, `conditions`, `steps`, `created_by`, `status` | (`status`, `trigger_event`) |
-| `automation_runs` | `automation_id`, `event_key`, `object_id`, `status`, `step_results`, `created_at`. Kept 30 days | U (`automation_id`, `event_key`) · (`status`, `id`) |
+| `import_sources` | `name`, `source_type`, `url`, `secret_encrypted`, `api_key_id`, `rules`, `rights`, `result_mode`, `is_indexed_before_review`, `is_trusted`, `trusted_by`, `hourly_limit`, `daily_limit`, `minutes_between`, `next_run_at`, `last_run_at`, `last_problem`, `failure_count`, `status` | (`status`, `next_run_at`) · `api_key_id';` |
+| `imported_items` | `source_id`, `item_hash`, `title`, `original_url`, `url_hash`, `payload`, `article_id`, `article_version`, `status`, `wait_reason`, `published_at`. States: received, working, draft, idea, waiting, published, skipped | U (`source_id`, `item_hash`) · (`status`, `id`) · (`source_id`, `published_at`) · (`source_id`, `created_at`) · `article_id` · `url_hash` · `created_at';` |
+| `automations` | `name`, `trigger_event`, `schedule`, `conditions`, `steps`, `is_active`, `user_id`, `next_run_at`, `pause_reason` | (`is_active`, `next_run_at';`) |
+| `automation_runs` | `automation_id`, `event_key`, `event`, `article_id`, `status`, `results`. Kept 90 days | U (`automation_id`, `event_key`) · (`status`, `id`) · `created_at';` |
 
 ### 9.7 Platform
 
@@ -553,19 +554,19 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | **MediaLibrary** | R `list_media`, `list_media_collections`, `get_media_uses` · W `upload_media` (people use the upload of WordPress; this one takes a web address, for AI and imports), `update_media`, `crop_media`, `replace_media` · I `delete_media` |
 | **FrontPage** | R `get_front_page`, `list_front_page_versions`, `get_breaking_bar`, `list_pages`, `get_page`, `list_menus` · W `save_front_page_draft`, `discard_front_page_draft`, `update_menu`, `create_page`, `update_page` · C `publish_front_page`, `restore_front_page_version`, `update_breaking_bar`, `publish_page` · D `trash_page` · I `update_appearance` |
 | **LiveBlogs** | R `list_live_updates` · C `publish_live_update` · W `start_live_blog`, `update_live_update`, `pin_live_update`, `end_live_blog` · D `remove_live_update` |
-| **Coverage, EPaper, Polls** | `list_`, `create_`, `update_`, `publish_` and `archive_` for `coverage_package`, `epaper_edition`, `poll` · P `vote_in_poll` |
+| **Coverage, EPaper, Polls** | `list_`, `create_`, `update_`, `publish_` and `archive_` for `coverage_package`, `epaper_edition`, `poll` · R `get_poll` · P `vote_in_poll`, `get_poll_result` |
 | **Advertising** | R `list_advertisers`, `list_ad_orders`, `get_ad_order`, `list_campaigns`, `list_creatives`, `list_ad_slots`, `list_invoices`, `get_campaign`, `get_invoice`, `list_sponsors`, `get_ad_networks`, `get_ad_report`, `get_ad_availability`, `get_ad_income` · W `create_advertiser`, `update_advertiser`, `create_ad_order`, `update_ad_order`, `create_campaign`, `update_campaign`, `submit_creative`, `update_creative`, `reject_creative` · C `approve_creative`, `start_campaign`, `pause_campaign`, `end_campaign`, `cancel_ad_order`, `issue_invoice`, `send_invoice`, `record_ad_payment` · I `cancel_invoice`, `credit_invoice`, `create_ad_slot`, `update_ad_slot`, `update_ad_network`, `update_ads_txt` |
 | **Classifieds** | R `list_classifieds` · W `create_classified`, `update_classified`, `approve_classified`, `end_classified` · P `submit_classified` |
-| **Readers** | R `list_readers`, `get_own_reader_account`, `list_saved_articles`, `list_followed_articles`, `list_reader_notifications` · W `save_article`, `unsave_article`, `follow_item`, `unfollow_item`, `update_own_reader_account` · I `suspend_reader`, `delete_reader`, `delete_own_reader_account` · P `register_reader` |
-| **Comments** | R `list_comments` · W `approve_comment`, `reply_to_comment`, `edit_comment`, `mark_comment_as_spam`, `highlight_comment` · D `trash_comment` |
-| **Newsletters** | R `list_newsletters`, `list_newsletter_issues`, `list_subscribers`, `get_issue_report` · W `create_newsletter`, `update_newsletter`, `create_newsletter_issue`, `update_newsletter_issue`, `send_test_issue` · C `send_newsletter_issue` · I `import_subscribers`, `export_subscribers`, `delete_subscriber` · P `subscribe_to_newsletter`, `confirm_subscription`, `end_subscription` |
-| **WebPush, SocialPublishing** | R `list_push_messages`, `list_social_posts`, `list_connected_accounts` · C `send_push_message`, `publish_social_post` · W `schedule_social_post`, `retry_social_post`, `cancel_social_post` · I `connect_account`, `disconnect_account` · P `subscribe_to_push`, `unsubscribe_from_push` |
-| **Photocards** | R `list_photocards`, `list_photocard_templates`, `preview_photocard` · W `create_photocard`, `update_photocard`, `create_top_stories_cards`, `delete_photocard` · I `create_photocard_template`, `update_photocard_template` |
-| **NewsTips** | R `list_news_tips`, `get_news_tip` · W `assign_news_tip`, `turn_tip_into_assignment` · D `delete_news_tip` · P `submit_news_tip`. **Never available to API, AI or MCP** |
+| **Readers** | R `list_readers`, `get_reader_numbers`, `get_own_reader_account`, `list_saved_articles`, `list_followed_articles` · W `save_article`, `unsave_article`, `follow_item`, `unfollow_item`, `update_own_reader_account`, `update_own_message_choice` · I `suspend_reader`, `reactivate_reader`, `delete_reader`, `delete_own_reader_account`, `change_own_email` · P `register_reader`, `confirm_email` |
+| **Comments** | R `list_comments`, `get_comment_rules` · W `approve_comment`, `reply_to_comment`, `edit_comment`, `mark_comment_as_spam`, `highlight_comment` · D `trash_comment` · I `update_comment_rules` |
+| **Newsletters** | R `list_newsletters`, `list_newsletter_issues`, `get_newsletter_issue`, `list_subscribers`, `get_issue_report` · W `create_newsletter`, `update_newsletter`, `delete_newsletter`, `create_newsletter_issue`, `update_newsletter_issue`, `delete_newsletter_issue`, `send_test_issue`, `stop_newsletter_issue`, `update_own_subscriptions` · C `send_newsletter_issue` · I `import_subscribers`, `export_subscribers`, `delete_subscriber` · P `subscribe_to_newsletter`, `confirm_subscription`, `end_subscription` |
+| **WebPush, SocialPublishing** | R `list_push_messages`, `get_push_audience`, `list_social_posts`, `list_connected_accounts` · C `send_push_message`, `publish_social_post` · W `schedule_social_post`, `retry_social_post`, `cancel_social_post` · I `connect_account`, `finish_account_sign_in`, `update_connected_account`, `disconnect_account` · P `subscribe_to_push`, `unsubscribe_from_push` |
+| **Photocards** | R `list_photocards`, `get_photocard`, `list_photocard_templates`, `preview_photocard` · W `create_photocard`, `update_photocard`, `create_top_stories_cards`, `delete_photocard` · I `create_photocard_template`, `update_photocard_template` |
+| **NewsTips** | R `list_news_tips`, `get_news_tip`, `get_news_tip_file` · W `assign_news_tip`, `turn_tip_into_assignment` · D `delete_news_tip` · P `submit_news_tip`. **Never available to API, AI or MCP** |
 | **Seo** | R `check_article_seo`, `list_search_problems`, `list_redirects`, `list_missing_addresses`, `get_search_health`, `list_robots`, `list_partner_feeds` · W `create_redirect`, `delete_redirect`, `repair_article_seo` · C `repair_archive_seo` · I `create_partner_feed`, `delete_partner_feed`. Robots, IndexNow and `llms.txt` are settings of the section `search` |
 | **Analytics** | R `get_newsroom_overview`, `get_article_report`, `list_most_read`, `get_production_report` · P `record_visit` |
 | **Ai** | R `get_ai_usage` · W `suggest_headlines`, `write_standfirst`, `summarize_article`, `improve_text`, `translate_article`, `check_claims`, `suggest_topics`, `describe_image`, `transcribe_media`, `write_social_texts`, `write_article`, `prepare_article`, `undo_ai_change`, `ask_assistant` · I `update_ai_provider`, `test_ai_provider`, `update_ai_limits`, `update_ai_levels` |
-| **Api, Mcp** | I `list_api_keys`, `create_api_key`, `revoke_api_key`, `list_webhooks`, `create_webhook`, `update_webhook`, `delete_webhook`, `list_webhook_deliveries`, `resend_webhook_delivery`, `test_webhook`, `list_mcp_connections`, `end_mcp_connection` · I `list_change_requests`, `confirm_change_request`, `reject_change_request` |
+| **Api, Mcp** | I `list_api_keys`, `create_api_key`, `revoke_api_key`, `list_api_actions`, `list_webhooks`, `create_webhook`, `update_webhook`, `renew_webhook_secret`, `delete_webhook`, `list_webhook_deliveries`, `resend_webhook_delivery`, `test_webhook`, `list_mcp_connections`, `end_mcp_connection` · I `list_change_requests`, `confirm_change_request`, `reject_change_request` |
 | **ContentImport** | R `list_import_sources`, `list_imported_items`, `get_submitted_item` · W `submit_item`, `accept_imported_item`, `skip_imported_item`, `run_import_source` · I `create_import_source`, `update_import_source`, `delete_import_source`, `trust_import_source`, `stop_automatic_publishing` |
 | **Accounts, Access** | R `list_colleagues` (names only) · I, all others: `list_staff_accounts`, `get_staff_account`, `create_staff_account`, `update_staff_account`, `invite_staff`, `suspend_staff_account`, `reactivate_staff_account`, `reset_second_step`, `assign_role`, `list_roles`, `create_role`, `update_role`, `delete_role` · for the own account: `get_own_account`, `update_own_account`, `change_own_password`, `confirm_identity`, `add_second_step`, `confirm_second_step`, `remove_second_step`, `create_recovery_codes`, `start_passkey`, `add_passkey`, `rename_passkey`, `remove_passkey`, `list_own_sessions`, `end_own_session`, `end_other_sessions` |
 | **Platform** | R `search_records`, `list_notifications`, `get_notification_preferences`, `list_saved_views`, `list_audit_log_entries`, `list_record_history`, `list_email_log_entries`, `list_email_providers`, `get_brand`, `list_message_templates`, `preview_message_template`, `get_health`, `get_cache_status`, `test_site_cache`, `list_automations`, `list_automation_runs` · W `mark_notifications_read`, `update_notification_preferences`, `add_staff_device`, `remove_staff_device`, `save_view`, `delete_saved_view`, `resend_email`, `clear_site_cache` · I `get_setup_progress`, `save_setup_step`, `finish_setup`, `connect_cdn`, `disconnect_cdn`, `confirm_site_address`, `get_settings`, `update_settings`, `update_message_template`, `update_brand`, `connect_email_provider`, `activate_email_provider`, `disconnect_email_provider`, `send_test_email`, `check_email_domain`, `set_module_state`, `create_automation`, `update_automation`, `delete_automation`, `test_automation`, `retry_automation_run`, `get_data_retention`, `update_data_retention`, `export_audit_log`, `export_data`, `delete_all_data` · P `send_contact_message` |
@@ -818,20 +819,20 @@ The link window of the editor has a switch "Paid link". It writes `rel="sponsore
 
 | Part | How |
 |---|---|
-| **Comments** | Core comments and their hooks, so spam plugins work. Extra data in comment meta |
-| **Newsletters** | Issue is frozen when sending begins. Batches of 100 in order of id, position saved after each. One-click unsubscribe in the header and the text. Open counting only if switched on |
+| **Comments** | Core comments and their hooks, so spam plugins work. Extra data in comment meta. WordPress's own email for each comment is off while the module is on, because the Inbox tells the same |
+| **Newsletters** | Issue is frozen when sending begins. Groups of 20 in order of id, position saved after each. One-click unsubscribe in the header and the text. Open counting only if switched on |
 | **Subscribers** | Double confirmation, with time and text of consent. The same answer for known and unknown addresses |
 | **Web push** | Buttons and choices for readers. Sending is part of the fixed base (§21.1) |
 | **Social** | One adapter per network with `check`, `publish` and `delete`. Tokens encrypted. The text is made when sending, so a changed headline is right |
-| **News tips** | Text, contact and files encrypted. No address or browser stored, and none in our log. The web server's own log may still have it, and the form says so. Deleted after 180 days at first |
-| **Polls** | One vote per browser and day hash. No claim to be representative |
+| **News tips** | Text, contact and files encrypted. States: new, open, used. No address or browser stored, and none in our log. The web server's own log may still have it, and the form says so. Deleted after 180 days at first |
+| **Polls** | One vote for each connection and browser. The hash changes every day and is deleted afterwards. No claim to be representative |
 | **Classifieds** | Outsiders' entries wait for approval. Contact data disappears at the end |
 | **Contact form** | Part of `Platform`, always there. Subject (question, mistake in an article, advertising, privacy) → email to the address set for it. Not stored, except in the email log. If sending fails, the visitor is told and sees the address |
 
 ### 15.1 Photocards
 
 ```
-article_stage_changed (ready) or article_published → job → choose template → fill fields → draw → media library → event
+article_stage_changed (ready) or article_published → job → choose template → fill fields → draw → file in the uploads folder → event
 ```
 
 **Drawing**
@@ -845,7 +846,9 @@ article_stage_changed (ready) or article_published → job → choose template �
 
 **When again:** `source_hash` covers headline, photo, section, date and template. If it changes, the card is outdated and is made again. Cards changed by hand are never replaced, only marked. If a social post exists already, the editor gets a notice.
 
-**Embargo:** a card made before publishing lies in `uploads/pressylo/private/` and carries "Not published". It enters the media library only when the article is public.
+**Embargo:** the picture of an article that is not public is not drawn into the public folder. The card stays `waiting` until the article is public.
+
+**In shares:** the filter `pressylo_share_image` gives the card to social networks when an article has no own picture for them.
 
 **Preview:** the same drawing at half size, so the preview never differs from the result.
 
@@ -1088,26 +1091,30 @@ One text in Settings plus a list of words ("use, not use"). It is added to every
 
 ### 19.1 Public API
 
-`pressylo/v1/public/…`: `articles`, `articles/{id}`, `sections`, `topics`, `authors`, `front-page`, `live/{id}`, `most-read`, `search`. Only published data, cached, limited per address. Can be switched off as a whole.
+`pressylo/v1/public/…`: `articles`, `articles/{id}`, `sections`, `topics`, `authors`, `front-page`, `live/{id}`, `most-read`, `search`. Only published data, cached, limited per address. Can be switched off as a whole (`has_public_api`). At most 120 calls a minute for one connection.
 
-**The complete list of routes without sign-in:** the ones above, `visit`, `sign-in` and password reset, `register`, `newsletter` subscribe, confirm and leave, `push` subscribe and leave, `poll-vote`, `tip`, `contact`, `classified`, `preview`, incoming email events of providers, and MCP discovery. A test fails if any other route is open.
+**The complete list of routes without sign-in:** the ones above, `visit`, `ad-click`, sign-in and password reset, the forms of readers (register, newsletter, push, poll, tip, contact, classified, each with a limit for one connection), `newsletter-open`, `newsletter-leave`, `email-events`, `preview`, and MCP discovery. A form that is kept in a page cache first asks `platform.start_public_form` for its token.
 
 ### 19.2 Keys
 
 - `Authorization: Bearer pressylo_…`, 256 random bits, only the hash stored, shown once.
-- A key belongs to a person. It can do at most what the person **and** the key may do. If the person is suspended, it stops.
+- A key always belongs to the person who makes it. It can do at most what the person **and** the key may do. If the person is suspended, it stops.
 - It is accepted only on `pressylo/v1`. On `wp/v2`, the REST index, batch requests and XML-RPC it is nothing.
 - Interactive-only actions answer 403.
+- `ActorLimits` holds the rights and sections of a key. `Policy` asks it for every decision, so no action can forget it. `RequestCaller` remembers the program for this one request only.
+- `list_api_actions` describes every address with its fields. The Newsroom shows it at `/api/documentation`, so the documentation is never out of date.
 
 ### 19.3 Webhooks
 
-Signature over time and body with HMAC-SHA256, delivery id against repetition, at most 8 tries over 24 hours, then a notice. After 20 failed deliveries in a row it pauses. Private network addresses are refused, also after a redirect. Only `https`, 10 seconds at most, the answer is not kept except its code.
+Headers: `Pressylo-Event`, `Pressylo-Delivery`, `Pressylo-Signature: t={time},v1={signature}`. The signature covers `{time}.{body}` with HMAC-SHA256, delivery id against repetition, at most 8 tries over 24 hours, then a notice. After 20 failed deliveries in a row it pauses. Private network addresses are refused, also after a redirect. Only `https`, 10 seconds at most, the answer is not kept except its code.
 
 | Field | Content |
 |---|---|
 | `delivery_id` | Stays the same when repeated, so the receiver can ignore doubles |
 | `event`, `occurred_at`, `api_version` | Name of §23.2, time in UTC, `1` |
 | `data` | The public form of the record, the same as in the public API. Not public: only `id` and `stage` |
+
+`resend_webhook_delivery` sends one again. A delivery that failed for good, and a pause, raise `webhook_failed`, and the people with `manage_api` are told.
 
 The order is not promised, so receivers compare `occurred_at`. The secret is shown once and can be changed, the old one stays valid for 24 hours. `test_webhook` sends the event `webhook_tested`. Deliveries are kept for 30 days.
 
@@ -1127,30 +1134,32 @@ sent by an app      ┘   → PublishingCheck → published, or waits with a rea
 |---|---|
 | `external_id` | Number of the app. Required. The same one again updates or is ignored, as set |
 | `headline`, `body` | Finished article, HTML or plain text |
-| `material`, `instruction` | Instead of it: facts and what AI should write |
-| `standfirst`, `section`, `topics`, `language`, `story_format`, `author_name`, `publish_at` | If wanted. Section by name, slug or number |
-| `image_url`, `image_credit`, `image_licence` | If wanted. The picture is fetched and checked like an upload |
+| `standfirst`, `section`, `topics`, `story_format`, `author_name`, `original_url`, `published_at` | If wanted. Section by name, slug or number. Only topics that exist are used. `published_at` in the past keeps the old date, in the future it plans the article |
+| `image_url`, `image_credit`, `image_licence` | If wanted. The picture is fetched and checked like an upload. Without a licence, here or in the settings of the source, it is left out |
 | `source_urls` | Where the facts come from. Required for automatic publishing |
 | `is_ai_written` | Honest mark by the app. Copied to `ai_use` |
 
-- The answer comes at once: `202` with item number and state. Work follows in a job. `get_submitted_item` or the webhooks `import_item_received`, `import_item_waiting` and `article_published` tell the result.
+- The answer comes at once: `200` with item number and state. Work follows in a job. `get_submitted_item` or the webhooks `import_item_received`, `import_item_waiting` and `article_published` tell the result.
 - **Each app is an `import_sources` row** with its own key. The key has only `submit_items` and only for this source. It cannot read, change or delete anything else, so a stolen key can do little.
 - What the app wishes ("publish") never counts. **Only the setting of the source does.**
-- Other form of the message (for example of a finished service): the field names are assigned once in the Newsroom, with a received example beside them.
+- An outside API that we fetch from has other names for its fields. They are assigned once in the Newsroom (`list_path` and `paths`).
+- A source of the kind `facts_only` never fills an article with its text. It gives ideas: headline, address and name.
 - At most 60 messages a minute and 1 MB each. Pictures as address, not in the message.
 
 **`PublishingCheck`,** one class for the checks of Plan §18.4, in a fixed order, cheap ones first: permission and stop → limits → complete → not twice (`external_id`, original address, similar headline within 48 hours) → not copied → sources → sensitive → photo rights.
 
 - "Not copied" compares groups of eight words with the source text. More than 15% the same: waits. Marked quotes do not count.
 - "Sensitive" uses a word list for each language, and AI in addition if it is on. **If the check cannot run, the article waits.** AI-written articles without this AI check are never published by themselves.
-- Passed: `publish_article` runs with the rights of the person who allowed the source. `needs_review` is set, which means: AI label, `ad_mode` `own_only`, noindex and not in the news sitemap, unless `is_indexed_before_review` is on.
+- Passed: `publish_article` runs with the rights of the person who allowed the source. `needs_review` is set, and `review_limits` in `article_details`: `all` means own ads only and not in search engines, `ads` (with `is_indexed_before_review`) means own ads only. Breaking news of our own people that skipped a stage has `needs_review` but no limits. Filters: `pressylo_review_limits`, `pressylo_sensitive_words`, `pressylo_ai_text_problem`.
 - `mark_article_as_reviewed` removes all this at once and clears the page.
 - **Stop button:** `stop_automatic_publishing` for one source or all. Running jobs ask for it directly before publishing. It also stops by itself after an error or an unusual number of items, and tells the editor.
-- Person suspended or without the right: the source falls back to `draft`.
+- Allowing a source needs the password again. Another address, secret or right of the source takes the permission away.
+- Person suspended or without the right: its articles wait.
 
 **Fetching by our jobs**
 - Text is filtered, scripts and frames removed. Images are taken only with a licence that allows it, checked like an upload.
-- The original address becomes the canonical address when the full text is used.
+- Nothing older than two days is taken. After five failures in a row, `import_source_failed` tells the people who manage imports.
+- The editor sets the original as canonical address, if the contract wants it.
 
 ---
 
@@ -1171,7 +1180,7 @@ sent by an app      ┘   → PublishingCheck → published, or waits with a rea
 ## 21. Email, notifications, audit log
 
 - **Ways to send:** `EmailTransport` with `WordPressTransport` (calls `wp_mail()`), `SmtpTransport` (WordPress's own PHPMailer, no extra library) and `ProviderTransport`. For it one small `EmailProvider` class each: `amazon_ses`, `brevo`, `mailgun`, `postmark`, `resend`, `sendgrid`, `google_workspace`, `microsoft_365`. No SDK, only `wp_remote_post()`. More through the filter `pressylo_email_providers`.
-- **Connection:** a row in `connected_accounts` with encrypted access. The option `pressylo_email` says which one is main, reserve and newsletter. `activate_email_provider` needs a successful `send_test_email` with the same data.
+- **Connection:** a row in `connected_accounts` with encrypted access. The settings section `email` says which one is main, reserve and newsletter. `activate_email_provider` needs a successful `send_test_email` with the same data.
 - **When sending fails:** a wrong key or full quota goes to the reserve at once. A wrong address does not, and goes on the list of blocked addresses. The reserve is never used if it is unclear whether the first one already sent, so nobody gets an email twice.
 - **Mailer:** one class for all our emails: queue, priority (sign-in codes first, newsletters last), limit per minute, log, retry, spare provider.
 - Other plugins' emails go through our connection only if the owner wants it.
@@ -1367,6 +1376,7 @@ event or time → matching automations (from cache) → conditions → one row i
 
 - **Steps** are classes `AutomationStep`: `call_webhook`, `notify_people`, `email_team`, `create_social_post`, `send_push`, `create_photocard`, `send_newsletter`, `create_assignment`, `request_ai_draft`. A step whose module is off cannot be chosen, and is skipped with a reason if the module is switched off later.
 - **Conditions** are a fixed list of field and value. No formulas, no code.
+- Actions and tables belong to the module `automations`.
 - **Once only:** `automation_runs` is unique by automation and event. Social posts and push are also unique by article and channel, so the choice in the article and an automation never send twice. `notify_people` and `email_team` go through the `Notifier` (§21.1) and are unique by person and event.
 - **No loop:** events caused by a run carry its mark and start no automation.
 - **Rights** are checked at each run against the person who made it. Suspended or without the right: the automation pauses and the administrators are told.

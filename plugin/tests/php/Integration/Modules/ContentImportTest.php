@@ -121,7 +121,13 @@ final class ContentImportTest extends NewsroomTestCase {
 		self::assertSame( 'publish', get_post_status( $item['article_id'] ) );
 		self::assertTrue( $this->read( $item['article_id'] )['needs_review'] );
 
-		$again = $this->submit( $source, array( 'external_id' => 'a-2', 'headline' => 'A roof for the river market soon' ) );
+		$again = $this->submit(
+			$source,
+			array(
+				'external_id' => 'a-2',
+				'headline'    => 'A roof for the river market soon',
+			)
+		);
 		self::assertSame( 'waiting', $again['status'] );
 		self::assertSame( 'draft', get_post_status( $again['article_id'] ) );
 	}

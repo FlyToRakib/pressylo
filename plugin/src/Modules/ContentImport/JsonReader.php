@@ -52,7 +52,8 @@ final class JsonReader {
 	private static function read_entry( mixed $entry, array $paths ): array {
 		$data = array();
 		foreach ( ImportFields::MAPPED as $field ) {
-			$value = self::find( $entry, '' === ( $paths[ $field ] ?? '' ) ? $field : $paths[ $field ] );
+			$path  = $paths[ $field ] ?? '';
+			$value = self::find( $entry, '' === $path ? $field : $path );
 			if ( 'topics' === $field ) {
 				$words = array_filter( is_array( $value ) ? $value : explode( ',', is_string( $value ) ? $value : '' ), is_string( ... ) );
 				$words = array_values( array_filter( array_map( static fn( string $word ): string => mb_substr( trim( $word ), 0, 100 ), $words ) ) );

@@ -50,20 +50,24 @@ final class ListApiActions extends Action {
 			ActionEffect::Read,
 			'manage_api',
 			InputFields::describe( array() ),
-			InputFields::describe( array( 'items' => InputFields::describe_list(
+			InputFields::describe(
 				array(
-					'name'        => $text,
-					'label'       => $text,
-					'description' => $text,
-					'module'      => $text,
-					'method'      => $text,
-					'path'        => $text,
-					'permission'  => $text,
-					// JSON Schema as text.
-					'input'       => $text,
-					'output'      => $text,
+					'items' => InputFields::describe_list(
+						array(
+							'name'        => $text,
+							'label'       => $text,
+							'description' => $text,
+							'module'      => $text,
+							'method'      => $text,
+							'path'        => $text,
+							'permission'  => $text,
+							// JSON Schema as text.
+							'input'       => $text,
+							'output'      => $text,
+						)
+					),
 				)
-			) ) )
+			)
 		);
 	}
 

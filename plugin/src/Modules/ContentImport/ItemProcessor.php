@@ -87,6 +87,7 @@ final class ItemProcessor {
 	 * @param array<string, mixed> $item  The item.
 	 * @param Actor                $actor The person.
 	 * @return array<string, mixed> The item.
+	 * @throws ActionException When it does not exist, or the person may not.
 	 */
 	public function accept( array $item, Actor $actor ): array {
 		$source = $this->sources->find( $item['source_id'], AccessScope::everything() ) ?? throw ActionException::not_found();
@@ -210,7 +211,7 @@ final class ItemProcessor {
 		}
 		if ( '' === $reason ) {
 			try {
-				$reason = $this->database->run_transaction( fn(): string => $this->publish_now( $item ) );
+				$reason = $this->publish_now( $item );
 			} catch ( ActionException $error ) {
 				$reason = self::explain( $error );
 			}
@@ -226,33 +227,38 @@ final class ItemProcessor {
 	 *
 	 * @param array<string, mixed> $item The item.
 	 * @return string Why not, or empty.
+	 * @throws ActionException When an action refuses it.
 	 */
 	private function publish_now( array $item ): string {
-		$source = $this->sources->lock( $item['source_id'] );
-		$reason = $source ? $this->check->check_source( $source ) : __( 'This source may not publish by itself.', 'pressylo' );
-		if ( ! $source || '' !== $reason ) {
-			return $reason;
-		}
-		$input = array(
-			'article_id' => $item['article_id'],
-			'version'    => $item['article_version'],
+		return $this->database->run_transaction(
+			function () use ( $item ): string {
+				$source = $this->sources->lock( $item['source_id'] );
+				$reason = $source ? $this->check->check_source( $source ) : __( 'This source may not publish by itself.', 'pressylo' );
+				if ( ! $source || '' !== $reason ) {
+					return $reason;
+				}
+				$input = array(
+					'article_id' => $item['article_id'],
+					'version'    => $item['article_version'],
+				);
+				$when  = isset( $item['payload']['published_at'] ) ? (int) strtotime( $item['payload']['published_at'] ) : 0;
+				$actor = ImportSources::get_actor( $source );
+				if ( $when > time() + 2 * MINUTE_IN_SECONDS ) {
+					$this->actions->run( 'articles.schedule_article', $input + array( 'publish_at' => gmdate( DATE_ATOM, $when ) ), $actor );
+				} else {
+					$this->actions->run( 'articles.publish_article', $input + ( $when > 0 && $when <= time() ? array( 'first_published_at' => gmdate( DATE_ATOM, $when ) ) : array() ), $actor );
+				}
+				$this->items->update(
+					$item['id'],
+					array(
+						'status'       => 'published',
+						'published_at' => gmdate( 'Y-m-d H:i:s' ),
+					),
+					$item['lock_version']
+				);
+				return '';
+			}
 		);
-		$when  = isset( $item['payload']['published_at'] ) ? (int) strtotime( $item['payload']['published_at'] ) : 0;
-		$actor = ImportSources::get_actor( $source );
-		if ( $when > time() + 2 * MINUTE_IN_SECONDS ) {
-			$this->actions->run( 'articles.schedule_article', $input + array( 'publish_at' => gmdate( DATE_ATOM, $when ) ), $actor );
-		} else {
-			$this->actions->run( 'articles.publish_article', $input + ( $when > 0 && $when <= time() ? array( 'first_published_at' => gmdate( DATE_ATOM, $when ) ) : array() ), $actor );
-		}
-		$this->items->update(
-			$item['id'],
-			array(
-				'status'       => 'published',
-				'published_at' => gmdate( 'Y-m-d H:i:s' ),
-			),
-			$item['lock_version']
-		);
-		return '';
 	}
 
 	/**

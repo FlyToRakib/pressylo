@@ -252,7 +252,7 @@ final class Webhooks {
 	/**
 	 * Adds one message to those that wait.
 	 *
-	 * @param int                                                                                                       $webhook_id To which address.
+	 * @param int                                                                                                          $webhook_id To which address.
 	 * @param array{delivery_id: string, event: string, occurred_at: string, api_version: int, data: array<string, mixed>} $message    From WebhookMessage.
 	 */
 	public function add( int $webhook_id, array $message ): void {

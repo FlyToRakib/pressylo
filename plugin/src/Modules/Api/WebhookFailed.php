@@ -98,9 +98,9 @@ final class WebhookFailed extends NotificationType {
 	 */
 	public function get_placeholders(): array {
 		return array(
-			'name' => __( 'Name of the webhook', 'pressylo' ),
+			'name'   => __( 'Name of the webhook', 'pressylo' ),
 			'reason' => __( 'What went wrong', 'pressylo' ),
-			'state' => __( 'What happens now', 'pressylo' ),
+			'state'  => __( 'What happens now', 'pressylo' ),
 		);
 	}
 

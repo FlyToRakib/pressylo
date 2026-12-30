@@ -97,7 +97,7 @@ final class SourceFailed extends NotificationType {
 	 */
 	public function get_placeholders(): array {
 		return array(
-			'name' => __( 'Name of the source', 'pressylo' ),
+			'name'   => __( 'Name of the source', 'pressylo' ),
 			'reason' => __( 'What went wrong', 'pressylo' ),
 		);
 	}

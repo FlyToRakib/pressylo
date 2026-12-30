@@ -4,7 +4,7 @@ Decisions and gaps for the owner. Work goes on without them. Each point says wha
 
 | # | Phase | Point | Until then |
 |---|---|---|---|
-| 1 | 0 | **Photocards:** are the five templates good as they are? | They are used as they are |
+| 1 | 0 | **Photocards:** are the ten designs good as they are? | They are used as they are |
 | 2 | 0 | **AI:** test keys of two AI services are needed for proof P3 | Tested with a pretended service |
 | 3 | 0 | **Traffic** was measured in a simulation. A real test needs three kinds of hosting | The numbers count as an estimate |
 | 4 | 0 | **Repository settings** on GitHub, only the owner can set them: alerts for unsafe packages, search for secrets, private reports of security problems, and the rule that `done` must be green before a merge | Our own checks run for each part |
@@ -17,3 +17,15 @@ Decisions and gaps for the owner. Work goes on without them. Each point says wha
 | 11 | 8 | **Google ads and WordPress.org:** before the plugin is sent in, ask plugins@wordpress.org whether Google's ad script is allowed. If not, Google becomes a small extra plugin | It is built in and off |
 | 12 | 8 | **Advertisers** do not sign in. The seller uploads their pictures. The plan names no portal for them | As planned |
 | 13 | 8 | **Consent for ads** outside of Bangladesh: Europe, the UK and Switzerland need a consent plugin that Google has certified. Which one do we recommend? | Our scripts wait for every plugin that uses the WP Consent API |
+| 14 | 10 | **Photocards:** a photo whose licence is not known is allowed on a card, with a warning in the media library | It is allowed |
+| 15 | 10 | **X** takes money for each post, much more with a link. Shall posts at X go without a link? | Posts have the link. The owner connects X or not |
+| 16 | 10 | **LinkedIn** must approve the app of the newspaper, and the connection ends every 60 days. The limit of 3,000 letters is not confirmed | We tell people before it ends |
+| 17 | 10 | **Social networks and email services** were tested with pretended answers. A real test needs the accounts and keys of the owner. To look at: "leave" headers at Brevo and Microsoft, the extra link that Postmark adds. Google and Microsoft are not meant for newsletters | Built after their documentation |
+| 18 | 10 | **Automations** guess the weekend as Friday and Saturday | As in Bangladesh |
+| 19 | 10 | **Readers** have a photo only through Gravatar. Registration needs the switch "Anyone can register" of WordPress | As WordPress does it |
+| 20 | 10 | **Openings of a newsletter** count every opening, not people. More would need data about each person | Only the number |
+| 21 | 10 | **Push messages on real phones,** above all iPhones, need a test by a person | Tested with a pretended push service |
+| 22 | 10 | **Link to "Send us a tip"** is not in the menu by itself | The owner puts it there |
+| 23 | 10 | **Polls:** people behind one connection with the same browser may be refused as a second vote | Honest text beside the result |
+| 24 | 11 | **Apps that cannot change the form of their message** cannot send articles directly. Zapier, Make or n8n can translate between them | Not built |
+| 25 | 11 | **Lists of sensitive words** in English and Bangla need the eyes of an editor | A first list. More words with a filter |
