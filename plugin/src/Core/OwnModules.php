@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Core;
 
 use Pressylo\Extension\ModuleRegistry;
+use Pressylo\Modules\Taxonomy\TaxonomyModule;
 use Pressylo\Platform\AccountsModule;
 use Pressylo\Platform\MailModule;
 use Pressylo\Platform\NewsroomModule;
@@ -36,5 +37,6 @@ final class OwnModules {
 		$modules->add( new NewsroomModule() );
 		$modules->add( new MailModule() );
 		$modules->add( new NotificationsModule() );
+		$modules->add( new TaxonomyModule() );
 	}
 }
