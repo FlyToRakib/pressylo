@@ -34,12 +34,12 @@ function StepValue( {
 } ) {
 	const [ found, setFound ] = useState< Found[] >( [] );
 	const { label, help, kind, choices, is_required: isRequired } = field;
-	if ( kind === 'people' ) {
+	if ( kind === 'people' || kind === 'person' ) {
 		return (
 			<ColleagueChoice
 				label={ label }
 				{ ...( help && { help } ) }
-				most={ MOST_PEOPLE }
+				most={ kind === 'person' ? 1 : MOST_PEOPLE }
 				error={ error }
 				chosen={ value
 					.split( ',' )

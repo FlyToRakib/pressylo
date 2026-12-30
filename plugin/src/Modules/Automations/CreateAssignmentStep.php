@@ -59,8 +59,9 @@ final class CreateAssignmentStep extends AutomationStep {
 				'kind'  => 'long_text',
 			),
 			'people' => array(
-				'label' => __( 'Who', 'pressylo' ),
-				'kind'  => 'people',
+				'label'       => __( 'Who', 'pressylo' ),
+				'kind'        => 'person',
+				'is_required' => true,
 			),
 			'hours'  => array(
 				'label'   => __( 'Until when', 'pressylo' ),
@@ -97,13 +98,13 @@ final class CreateAssignmentStep extends AutomationStep {
 	 */
 	public function run( StepContext $context, array $settings ): string {
 		$hours = (int) $settings['hours'];
-		$who   = (int) $settings['people'];
 		$context->run(
 			'assignments.create_assignment',
 			array(
-				'title' => mb_substr( $settings['title'], 0, 300 ),
-				'brief' => $settings['text'],
-			) + ( $who ? array( 'assignee_id' => $who ) : array() ) + ( $hours ? array( 'due_at' => gmdate( DATE_ATOM, time() + $hours * HOUR_IN_SECONDS ) ) : array() )
+				'title'       => mb_substr( $settings['title'], 0, 300 ),
+				'brief'       => $settings['text'],
+				'assignee_id' => (int) $settings['people'],
+			) + ( $hours ? array( 'due_at' => gmdate( DATE_ATOM, time() + $hours * HOUR_IN_SECONDS ) ) : array() )
 		);
 		return __( 'The assignment was created.', 'pressylo' );
 	}

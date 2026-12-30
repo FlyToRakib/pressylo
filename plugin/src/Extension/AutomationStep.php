@@ -33,7 +33,7 @@ abstract class AutomationStep implements Registrable {
 	abstract public function get_permission(): string;
 
 	/**
-	 * What a person fills in. "kind" is "text", "long_text", "choice" or "people".
+	 * What a person fills in. "kind" is "text", "long_text", "choice", "person" or "people".
 	 *
 	 * @return array<string, array{label: string, kind: string, help?: string, choices?: list<array{value: string, label: string}>, is_required?: bool}>
 	 */

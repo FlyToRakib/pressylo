@@ -79,7 +79,7 @@ final class ListAutomations extends Action {
 								array(
 									'name'        => array( 'type' => 'string' ),
 									'label'       => array( 'type' => 'string' ),
-									'kind'        => InputFields::choice( array( 'text', 'long_text', 'choice', 'people' ) ),
+									'kind'        => InputFields::choice( array( 'text', 'long_text', 'choice', 'person', 'people' ) ),
 									'help'        => array( 'type' => 'string' ),
 									'is_required' => InputFields::flag(),
 									'choices'     => InputFields::describe_list(
@@ -130,7 +130,7 @@ final class ListAutomations extends Action {
 				'fields'        => $fields,
 			);
 		}
-		$page = $this->table->list( AccessScope::everything(), ListQuery::from_input( array( 'limit' => 100 ) ) );
+		$page = $this->table->list( AccessScope::everything(), new ListQuery( array(), 'id', true, 100 ) );
 		return array(
 			'automations' => array_map( $this->automations->describe( ... ), $page->rows ),
 			'people'      => $this->name_people( $page->rows ),

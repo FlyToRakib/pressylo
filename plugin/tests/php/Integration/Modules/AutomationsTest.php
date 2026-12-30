@@ -13,11 +13,24 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Pressylo\Modules\Automations\AutomationRunner;
 use Pressylo\Modules\Automations\Automations;
+use WP_User;
 
 /**
  * When this happens, do that.
  */
 final class AutomationsTest extends NewsroomTestCase {
+
+	/**
+	 * Makes the automations.
+	 *
+	 * @var WP_User
+	 */
+	private WP_User $owner;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->owner = $this->create_person( 'owner' );
+	}
 
 	protected function tearDown(): void {
 		delete_option( 'pressylo_automation_events' );
@@ -42,6 +55,19 @@ final class AutomationsTest extends NewsroomTestCase {
 	}
 
 	/**
+	 * Settings of the step that makes an assignment.
+	 *
+	 * @param string $title Its title.
+	 * @return array{title: string, people: string}
+	 */
+	private function describe_work( string $title ): array {
+		return array(
+			'title'  => $title,
+			'people' => (string) $this->reporter->ID,
+		);
+	}
+
+	/**
 	 * Creates an automation.
 	 *
 	 * @param array<string, mixed>                  $input Its fields.
@@ -49,7 +75,7 @@ final class AutomationsTest extends NewsroomTestCase {
 	 * @return array<string, mixed>
 	 */
 	private function create( array $input, array $steps ): array {
-		$this->sign_in();
+		$this->open_session( $this->owner );
 		$list = array();
 		foreach ( $steps as $step => $settings ) {
 			$list[] = array(
@@ -72,7 +98,7 @@ final class AutomationsTest extends NewsroomTestCase {
 	 * @return list<array<string, mixed>>
 	 */
 	private function list_runs(): array {
-		$this->sign_in();
+		$this->open_session( $this->owner );
 		return $this->run_action( 'automations.list_automation_runs' )['items'];
 	}
 
@@ -92,7 +118,7 @@ final class AutomationsTest extends NewsroomTestCase {
 					'people' => (string) $this->reporter->ID,
 					'title'  => 'Look: {headline}',
 				),
-				'create_assignment' => array( 'title' => 'Photos for {headline}' ),
+				'create_assignment' => $this->describe_work( 'Photos for {headline}' ),
 			)
 		);
 		$id = $this->publish( array( 'headline' => 'A bridge opens' ) );
@@ -120,7 +146,7 @@ final class AutomationsTest extends NewsroomTestCase {
 					),
 				),
 			),
-			array( 'create_assignment' => array( 'title' => 'Never' ) )
+			array( 'create_assignment' => $this->describe_work( 'Never' ) )
 		);
 		$this->publish();
 		$this->run_jobs();
@@ -128,19 +154,25 @@ final class AutomationsTest extends NewsroomTestCase {
 	}
 
 	public function test_what_an_automation_does_starts_no_other_one(): void {
-		$this->create( array( 'event' => 'assignment_created' ), array( 'create_assignment' => array( 'title' => 'Again' ) ) );
-		$this->run_action( 'assignments.create_assignment', array( 'title' => 'First' ) );
+		$this->create( array( 'event' => 'assignment_created' ), array( 'create_assignment' => $this->describe_work( 'Again' ) ) );
+		$this->run_action(
+			'assignments.create_assignment',
+			array(
+				'title'       => 'First',
+				'assignee_id' => $this->reporter->ID,
+			)
+		);
 		$this->run_jobs();
 		$this->run_jobs();
 		self::assertCount( 1, $this->list_runs() );
 	}
 
 	public function test_it_stops_when_its_maker_loses_the_right(): void {
-		$automation = $this->create( array( 'event' => 'article_published' ), array( 'create_assignment' => array( 'title' => 'Never' ) ) );
-		wp_get_current_user()->set_role( 'subscriber' );
+		$automation = $this->create( array( 'event' => 'article_published' ), array( 'create_assignment' => $this->describe_work( 'Never' ) ) );
+		$this->owner->set_role( 'subscriber' );
 		$this->publish();
 		$this->run_jobs();
-		$this->sign_in();
+		$this->open_session( $this->create_person( 'owner' ) );
 		$row = $this->run_action( 'automations.list_automations' )['automations'][0];
 		self::assertFalse( $row['is_active'] );
 		self::assertNotSame( '', $row['pause_reason'] );
@@ -148,7 +180,7 @@ final class AutomationsTest extends NewsroomTestCase {
 	}
 
 	public function test_wrong_input_is_refused(): void {
-		$this->sign_in();
+		$this->open_session( $this->owner );
 		$step = array(
 			'step'     => 'create_photocard',
 			'settings' => self::pack( array( 'size' => 'square' ) ),
@@ -185,7 +217,7 @@ final class AutomationsTest extends NewsroomTestCase {
 				'event'    => '',
 				'schedule' => array( 'time' => '06:30' ),
 			),
-			array( 'create_assignment' => array( 'title' => 'Plan of {date}' ) )
+			array( 'create_assignment' => $this->describe_work( 'Plan of {date}' ) )
 		);
 		global $wpdb;
 		$wpdb->query( "UPDATE {$wpdb->prefix}pressylo_automations SET next_run_at = '2026-01-01 00:30:00'" ); // phpcs:ignore WordPress.DB -- A test looks at its own table.

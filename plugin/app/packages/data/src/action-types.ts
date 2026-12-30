@@ -4851,7 +4851,7 @@ export interface ActionTypes {
 				fields: Array< {
 					name: string;
 					label: string;
-					kind: 'text' | 'long_text' | 'choice' | 'people';
+					kind: 'text' | 'long_text' | 'choice' | 'person' | 'people';
 					help: string;
 					is_required: boolean;
 					choices: Array< {
