@@ -1,0 +1,55 @@
+<?php
+/**
+ * A sitemap of pages that are no posts.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Modules\Seo;
+
+use Closure;
+use WP_Sitemaps_Provider;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * For authors and special coverage. It stands beside those of WordPress.
+ */
+final class ListSitemap extends WP_Sitemaps_Provider {
+
+	/**
+	 * A sitemap.
+	 *
+	 * @param string                              $name       Its name. Only small letters.
+	 * @param Closure(): list<array{loc: string}> $list_pages All addresses.
+	 */
+	public function __construct( string $name, private readonly Closure $list_pages ) {
+		$this->name        = $name;
+		$this->object_type = $name;
+	}
+
+	/**
+	 * Addresses of one page of it.
+	 *
+	 * @param int    $page_num       Number of the page.
+	 * @param string $object_subtype Not used.
+	 * @return list<array{loc: string}>
+	 */
+	public function get_url_list( $page_num, $object_subtype = '' ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundInExtendedClassAfterLastUsed
+		$most = wp_sitemaps_get_max_urls( $this->object_type );
+		return array_slice( ( $this->list_pages )(), ( max( 1, (int) $page_num ) - 1 ) * $most, $most );
+	}
+
+	/**
+	 * How many pages it has.
+	 *
+	 * @param string $object_subtype Not used.
+	 */
+	public function get_max_num_pages( $object_subtype = '' ): int { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+		return (int) ceil( count( ( $this->list_pages )() ) / wp_sitemaps_get_max_urls( $this->object_type ) );
+	}
+}
