@@ -73,7 +73,7 @@ final class SetupTest extends IntegrationTestCase {
 	public function test_pages_are_made_once_and_legal_ones_stay_drafts(): void {
 		update_option( 'wp_page_for_privacy_policy', 0 );
 		delete_option( 'pressylo_publication_settings' );
-		$count = static fn(): int => count(
+		$count  = static fn(): int => count(
 			get_posts(
 				array(
 					'post_type'   => 'page',

@@ -53,7 +53,8 @@ final class EpaperEditionRepository extends Repository {
 	 * @return list<string> E.g. "2026-12".
 	 */
 	public function list_months(): array {
-		return array_column( $this->database->select_rows( 'SELECT DISTINCT LEFT( edition_on, 7 ) AS edition_month FROM %i WHERE status = %s ORDER BY edition_month DESC LIMIT 600', array( $this->get_full_table_name(), self::PUBLISHED ) ), 'edition_month' );
+		$rows = $this->database->select_rows( 'SELECT DISTINCT LEFT( edition_on, 7 ) AS edition_month FROM %i WHERE status = %s ORDER BY edition_month DESC LIMIT 600', array( $this->get_full_table_name(), self::PUBLISHED ) );
+		return array_map( strval( ... ), array_column( $rows, 'edition_month' ) );
 	}
 
 	/**

@@ -113,7 +113,7 @@ final class EPaperTest extends NewsroomTestCase {
 
 	public function test_a_day_has_several_editions_only_with_names(): void {
 		$this->run_action( 'epaper.create_epaper_edition', array( 'edition_on' => '2026-12-30' ) );
-		self::assertArrayHasKey( 'edition_name', $this->run_refused( 'epaper.create_epaper_edition', array( 'edition_on' => '2026-12-30' ) )->details['fields'] );
+		self::assertArrayHasKey( 'edition_name', $this->run_refused( 'epaper.create_epaper_edition', array( 'edition_on' => '2026-12-30' ) )->details['field_errors'] );
 		$city = $this->run_action(
 			'epaper.create_epaper_edition',
 			array(

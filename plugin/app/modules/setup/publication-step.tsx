@@ -117,6 +117,8 @@ function Questions( { brand }: { brand: Brand } ) {
 				values: { currency },
 			} );
 		}
+		// The menu shows the new name at once.
+		getStart().publication_name = name;
 		if ( language !== oldLanguage ) {
 			// All texts come in the new language.
 			window.setTimeout( reloadPage, 600 );

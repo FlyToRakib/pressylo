@@ -19,7 +19,6 @@
 	area.setAttribute( 'aria-labelledby', title.id );
 	const picture = document.createElement( 'img' );
 	picture.alt = '';
-	area.append( picture );
 	let place = 0;
 
 	const setZoom = ( isLarge ) => {
@@ -29,6 +28,7 @@
 	const show = ( number ) => {
 		place = Math.min( links.length - 1, Math.max( 0, number ) );
 		picture.src = links[ place ].href;
+		area.replaceChildren( picture );
 		title.textContent = links[ place ].textContent.trim();
 		previous.disabled = place === 0;
 		next.disabled = place === links.length - 1;

@@ -16,7 +16,7 @@ $pressylo_daily_links  = array_map(
 	static fn( array $category ): array => array(
 		'name'       => $category['label'],
 		'url'        => $category['url'],
-		'is_current' => $category['key'] === ( $pressylo_daily_notice['category'] ?? $pressylo_daily_page['category'] ),
+		'is_current' => ( $pressylo_daily_notice['category'] ?? $pressylo_daily_page['category'] ) === $category['key'],
 	),
 	$pressylo_daily_page['categories']
 );
@@ -39,7 +39,7 @@ pressylo_daily_show_ad( 'section_top' );
 		do_action( 'pressylo_classified_form' );
 		?>
 	<?php elseif ( $pressylo_daily_notice ) : ?>
-		<div class="pressylo-daily-text">
+		<div class="pressylo-daily-notice">
 			<?php echo wp_kses_post( wpautop( esc_html( $pressylo_daily_notice['text'] ) ) ); ?>
 			<?php if ( $pressylo_daily_notice['price'] ) : ?>
 				<p><strong><?php echo esc_html( $pressylo_daily_notice['price'] ); ?></strong></p>
@@ -49,12 +49,12 @@ pressylo_daily_show_ad( 'section_top' );
 			<p class="pressylo-daily-meta">
 				<?php
 				/* translators: %s: a date. */
-				echo esc_html( sprintf( __( 'Until %s', 'pressylo-daily' ), (string) mysql2date( (string) get_option( 'date_format' ), "{$pressylo_daily_notice['ends_on']} 12:00:00" ) ) );
+				echo esc_html( sprintf( __( 'Until %s', 'pressylo-daily' ), pressylo_daily_write_digits( (string) mysql2date( (string) get_option( 'date_format' ), "{$pressylo_daily_notice['ends_on']} 12:00:00" ) ) ) );
 				?>
 			</p>
 		</div>
 	<?php else : ?>
-		<p><a class="pressylo-daily-button" href="<?php echo esc_url( $pressylo_daily_page['new_url'] ); ?>"><?php esc_html_e( 'Place a notice', 'pressylo-daily' ); ?></a></p>
+		<p class="pressylo-daily-place"><a class="pressylo-daily-button" href="<?php echo esc_url( $pressylo_daily_page['new_url'] ); ?>"><?php esc_html_e( 'Place a notice', 'pressylo-daily' ); ?></a></p>
 		<ul class="pressylo-daily-grid pressylo-daily-plain-list">
 			<?php foreach ( $pressylo_daily_page['notices'] as $pressylo_daily_item ) : ?>
 				<li class="pressylo-daily-service">

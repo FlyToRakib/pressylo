@@ -13,6 +13,7 @@ use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
+use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 
 if ( ! defined( 'ABSPATH' ) ) {

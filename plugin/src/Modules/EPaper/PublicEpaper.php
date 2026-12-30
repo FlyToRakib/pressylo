@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\EPaper;
 
+use Pressylo\Platform\Brand\DateLine;
 use Pressylo\Platform\Data\PublicFiles;
 use Pressylo\Theme\PublicPages;
 
@@ -63,7 +64,7 @@ final class PublicEpaper {
 	 * @param array<string, mixed> $row The edition.
 	 */
 	public function write_title( array $row ): string {
-		$day = (string) mysql2date( (string) get_option( 'date_format' ), "{$row['edition_on']} 12:00:00" );
+		$day = DateLine::write_digits( (string) mysql2date( (string) get_option( 'date_format' ), "{$row['edition_on']} 12:00:00" ) );
 		return '' === $row['edition_name'] ? $day : "{$day} – {$row['edition_name']}";
 	}
 
@@ -107,7 +108,7 @@ final class PublicEpaper {
 			fn( string $month ): array => array(
 				'key'   => $month,
 				'label' => (string) mysql2date( 'F', "{$month}-01 12:00:00" ),
-				'year'  => (string) mysql2date( 'Y', "{$month}-01 12:00:00" ),
+				'year'  => DateLine::write_digits( substr( $month, 0, 4 ) ),
 				'url'   => $this->places->get_url( 'epaper', $month ),
 			),
 			$this->editions->list_months()

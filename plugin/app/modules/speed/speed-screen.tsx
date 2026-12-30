@@ -97,7 +97,7 @@ export function InUse( { status }: { status: Status } ) {
 								'pressylo'
 							)
 						: __(
-								'None. The website works, but it is slower when many readers come at once. Connect Cloudflare below, or install one of these free plugins: WP Super Cache, WP Fastest Cache, WP-Optimize or W3 Total Cache.',
+								'None. The website works, but it is slower when many readers come at once. Connect Cloudflare on the page “Speed”, or install one of these free plugins: WP Super Cache, WP Fastest Cache, WP-Optimize or W3 Total Cache.',
 								'pressylo'
 							) }
 				</p>

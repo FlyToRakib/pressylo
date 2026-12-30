@@ -638,7 +638,7 @@ test( 'the printed newspaper comes to the website', async ( { page } ) => {
 		.first()
 		.click();
 	await library.getByRole( 'button', { name: 'Use it' } ).click();
-	await page.getByLabel( 'Page 2' ).fill( 'Sport' );
+	await page.getByLabel( 'Page 2', { exact: true } ).fill( 'Sport' );
 	await page.getByRole( 'button', { name: 'Move page 2 forward' } ).click();
 	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
 	await page.getByRole( 'button', { name: 'Publish' } ).click();
@@ -965,6 +965,7 @@ test( 'an AI app is connected and leaves again', async ( { page } ) => {
 test( 'a notice of a reader comes to the website', async ( { page } ) => {
 	const problems = watchProblems( page );
 	await page.goto( '/classifieds/new/' );
+	await page.getByLabel( 'Other notices' ).check();
 	await page.getByLabel( 'Title' ).fill( 'Piano to give away' );
 	await page.getByLabel( 'Text' ).fill( 'Somebody must carry it.' );
 	await page.getByLabel( /How to reach you/ ).fill( '555 0199' );
@@ -1004,8 +1005,10 @@ test( 'a new newspaper is set up', async ( { page } ) => {
 	await next.click();
 	await question( 'Which sections do you have?' );
 	await page
-		.getByRole( 'checkbox', { name: 'Add “Schools”' } )
-		.locator( '..' )
+		.locator( 'label' )
+		.filter( {
+			has: page.getByRole( 'checkbox', { name: 'Add “Schools”' } ),
+		} )
 		.click();
 	await next.click();
 	await question( 'How many are you?' );

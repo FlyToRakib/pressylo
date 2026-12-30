@@ -98,8 +98,9 @@ final class EpaperEditions {
 		}
 		$place = $values + ( $row ?? array() ) + array( 'edition_name' => '' );
 		$slug  = PublicEpaper::write_path( $place );
+		$id    = $row['id'] ?? 0;
 		foreach ( $this->editions->find_by_day( $place['edition_on'] ) as $other ) {
-			if ( $other['id'] !== ( $row['id'] ?? 0 ) && PublicEpaper::write_path( $other ) === $slug ) {
+			if ( $id !== $other['id'] && PublicEpaper::write_path( $other ) === $slug ) {
 				throw ActionException::invalid_input( array( 'edition_name' => esc_html__( 'There is an edition for this day already. Give this one another name, for example "City".', 'pressylo' ) ) );
 			}
 		}

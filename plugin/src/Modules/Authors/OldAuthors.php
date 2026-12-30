@@ -113,9 +113,9 @@ final class OldAuthors {
 		);
 		$ids   = array();
 		foreach ( $terms as $term ) {
-			$term_id                       = (int) $term['term_id'];
+			$term_id                         = (int) $term['term_id'];
 			$this->profile_ids[ $term_id ] ??= $this->find_or_create( $term_id, (string) $term['name'], (string) $term['slug'], (string) $term['description'], $user_id );
-			$ids[]                         = $this->profile_ids[ $term_id ];
+			$ids[]                           = $this->profile_ids[ $term_id ];
 		}
 		$ids = array_values( array_unique( array_filter( $ids ) ) );
 		if ( ! $ids ) {

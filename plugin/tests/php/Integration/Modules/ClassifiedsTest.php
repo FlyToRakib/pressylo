@@ -96,7 +96,7 @@ final class ClassifiedsTest extends NewsroomTestCase {
 				'ends_on'   => '2027-02-01',
 			)
 		);
-		self::assertArrayHasKey( 'ends_on', $refused->details['fields'] );
+		self::assertArrayHasKey( 'ends_on', $refused->details['field_errors'] );
 		$this->open_session( $this->reporter );
 		self::assertSame( 'permission_denied', $this->run_refused( 'classifieds.create_classified', self::NOTICE )->error_code );
 	}

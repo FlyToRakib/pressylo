@@ -220,7 +220,7 @@ function SectionQuestions( { sections }: { sections: Term[] } ) {
 				{ proposals.map( ( { name, isChosen }, place ) => (
 					<div
 						key={ place }
-						className="grid grid-cols-[auto_minmax(0,20rem)] items-center gap-3"
+						className="grid grid-cols-[1.75rem_minmax(0,20rem)] items-center gap-1"
 					>
 						<Checkbox
 							label={ sprintf(
