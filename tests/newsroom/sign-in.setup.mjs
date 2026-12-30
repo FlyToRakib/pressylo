@@ -52,7 +52,7 @@ test( 'an owner signs in and protects the account', async ( {
 	await checkAccess( page );
 	await takePicture( page, 'second-step-setup' );
 	await setup
-		.getByLabel( 'Code', { exact: true } )
+		.getByRole( 'textbox', { name: 'Code' } )
 		.fill( createCode( secret ) );
 	await setup.getByRole( 'button', { name: 'Switch on' } ).click();
 
@@ -84,7 +84,7 @@ test( 'an owner signs in and protects the account', async ( {
 	await checkAccess( other );
 	await takePicture( other, 'second-step' );
 	await other.getByRole( 'button', { name: 'Use a recovery code' } ).click();
-	await other.getByLabel( 'Code', { exact: true } ).fill( recoveryCode );
+	await other.getByRole( 'textbox', { name: 'Code' } ).fill( recoveryCode );
 	await other.getByRole( 'button', { name: 'Sign in', exact: true } ).click();
 	await expect( other ).toHaveURL( /\/newsroom\/people$/ );
 	await expect(
