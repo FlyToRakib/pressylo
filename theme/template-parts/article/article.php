@@ -54,6 +54,7 @@ $pressylo_daily_parts   = array( 'article' => $pressylo_daily_article );
 					'after'  => '</nav>',
 				)
 			);
+			get_template_part( 'template-parts/article/series', null, array( 'id' => $pressylo_daily_article['id'] ) );
 			pressylo_daily_show_ad( 'article_end' );
 			get_template_part( 'template-parts/article/end', null, $pressylo_daily_parts );
 			?>

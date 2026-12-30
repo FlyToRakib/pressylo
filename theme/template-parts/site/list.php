@@ -9,6 +9,7 @@
  * @var array<string, mixed> $args {
  *     @type bool   $has_lead    Whether the first five stand in a block at the top.
  *     @type bool   $has_section Whether each article names its section.
+ *     @type int[]  $without     Articles that stand above the list already.
  *     @type string $empty       What is said when there is nothing.
  * }
  */
@@ -18,6 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $pressylo_daily_ids     = array_values( array_map( 'intval', wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ) ) );
+$pressylo_daily_ids     = array_values( array_diff( $pressylo_daily_ids, $args['without'] ?? array() ) );
 $pressylo_daily_lead    = ! empty( $args['has_lead'] ) && ! is_paged() && count( $pressylo_daily_ids ) >= 5 ? array_splice( $pressylo_daily_ids, 0, 5 ) : array();
 $pressylo_daily_options = array(
 	'has_intro'   => true,
@@ -53,14 +55,14 @@ if ( $pressylo_daily_lead ) :
 			<div class="pressylo-daily-ruled" data-list>
 				<?php
 				foreach ( $pressylo_daily_ids as $pressylo_daily_number => $pressylo_daily_id ) {
-					pressylo_daily_show_card( $pressylo_daily_id, 'list', $pressylo_daily_options + array( 'is_first' => 0 === $pressylo_daily_number && ! $pressylo_daily_lead ) );
+					pressylo_daily_show_card( $pressylo_daily_id, 'list', $pressylo_daily_options + array( 'is_first' => 0 === $pressylo_daily_number && ! $pressylo_daily_lead && empty( $args['without'] ) ) );
 					if ( 5 === $pressylo_daily_number % 6 ) {
 						pressylo_daily_show_ad( 'list_inline' );
 					}
 				}
 				?>
 			</div>
-		<?php elseif ( ! $pressylo_daily_lead ) : ?>
+		<?php elseif ( ! $pressylo_daily_lead && empty( $args['without'] ) ) : ?>
 			<p><?php echo esc_html( $args['empty'] ?? __( 'There are no articles here yet. On the right you find what is new.', 'pressylo-daily' ) ); ?></p>
 		<?php endif; ?>
 		<?php

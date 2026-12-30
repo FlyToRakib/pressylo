@@ -121,13 +121,23 @@ final class Corrections {
 	 */
 	public function get_public( int $article_id ): array {
 		return array_map(
-			static fn( array $row ): array => array(
-				'type'         => (string) $row['correction_type'],
-				'label'        => CorrectionKind::tryFrom( $row['correction_type'] )?->get_label() ?? '',
-				'body_html'    => wpautop( wp_kses( $row['body'], self::get_allowed_code() ) ),
-				'published_at' => (string) mysql2date( DATE_ATOM, $row['published_at'], false ),
-			),
+			self::describe_for_readers( ... ),
 			$this->corrections->find_for_article( $article_id )
+		);
+	}
+
+	/**
+	 * One correction for readers.
+	 *
+	 * @param array<string, mixed> $row Row of the table.
+	 * @return array{type: string, label: string, body_html: string, published_at: string}
+	 */
+	public static function describe_for_readers( array $row ): array {
+		return array(
+			'type'         => (string) $row['correction_type'],
+			'label'        => CorrectionKind::tryFrom( $row['correction_type'] )?->get_label() ?? '',
+			'body_html'    => wpautop( wp_kses( $row['body'], self::get_allowed_code() ) ),
+			'published_at' => (string) mysql2date( DATE_ATOM, $row['published_at'], false ),
 		);
 	}
 

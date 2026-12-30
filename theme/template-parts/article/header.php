@@ -21,7 +21,7 @@ $pressylo_daily_article = $args['article'];
 		<div class="pressylo-daily-article-head">
 			<?php pressylo_daily_show_breadcrumbs(); ?>
 			<?php if ( '' !== $pressylo_daily_article['label'] ) : ?>
-				<strong class="pressylo-daily-kicker"><?php echo esc_html( $pressylo_daily_article['label'] ); ?></strong>
+				<strong class="pressylo-daily-kicker<?php echo empty( $pressylo_daily_article['is_live'] ) ? '' : ' pressylo-daily-label--live'; ?>"><?php echo esc_html( $pressylo_daily_article['label'] ); ?></strong>
 			<?php endif; ?>
 			<?php if ( '' !== $pressylo_daily_article['kicker'] ) : ?>
 				<span class="pressylo-daily-kicker"><?php echo esc_html( $pressylo_daily_article['kicker'] ); ?></span>

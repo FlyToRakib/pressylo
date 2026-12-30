@@ -23,5 +23,12 @@ get_template_part(
 		'can_follow'  => 'section',
 	)
 );
-get_template_part( 'template-parts/site/list', null, array( 'has_lead' => true ) );
+$pressylo_daily_top   = is_paged() ? array( 'zones' => array() ) : pressylo_daily_get_section_page( $pressylo_daily_section );
+$pressylo_daily_shown = array_merge( array(), ...array_values( array_column( $pressylo_daily_top['zones'], 'articles' ) ) );
+if ( count( $pressylo_daily_shown ) >= 4 ) {
+	get_template_part( 'template-parts/site/section-top', null, $pressylo_daily_top );
+	get_template_part( 'template-parts/site/list', null, array( 'without' => $pressylo_daily_shown ) );
+} else {
+	get_template_part( 'template-parts/site/list', null, array( 'has_lead' => true ) );
+}
 get_footer();

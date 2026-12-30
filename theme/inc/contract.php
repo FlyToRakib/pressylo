@@ -52,9 +52,46 @@ function pressylo_daily_prime( array $ids ): void {
  * @return array{layout: string, zones: array<string, array<string, mixed>>}
  */
 function pressylo_daily_get_front_page(): array {
-	$page = pressylo_daily_has_plugin() ? pressylo_get_front_page() : pressylo_daily_make_front_page();
+	return pressylo_daily_prepare_page( pressylo_daily_has_plugin() ? pressylo_get_front_page() : pressylo_daily_make_front_page() );
+}
+
+/**
+ * Zones at the top of a section page.
+ *
+ * @param int $section_id The section.
+ * @return array{layout: string, zones: array<string, array<string, mixed>>}
+ */
+function pressylo_daily_get_section_page( int $section_id ): array {
+	return pressylo_daily_has_plugin() ? pressylo_daily_prepare_page( pressylo_get_section_page( $section_id ) ) : array(
+		'layout' => '',
+		'zones'  => array(),
+	);
+}
+
+/**
+ * Loads all articles of a page together and remembers headlines that editors
+ * wrote only for this page.
+ *
+ * @param array{layout: string, zones: array<string, array<string, mixed>>} $page The page.
+ * @return array{layout: string, zones: array<string, array<string, mixed>>}
+ */
+function pressylo_daily_prepare_page( array $page ): array {
 	pressylo_daily_prime( array_values( array_merge( array(), ...array_values( array_column( $page['zones'], 'articles' ) ) ) ) );
+	pressylo_daily_get_own_headline( 0, array_replace( array(), ...array_values( array_column( $page['zones'], 'headlines' ) ) ) );
 	return $page;
+}
+
+/**
+ * Headline that an article has only on this page.
+ *
+ * @param int                $id   The article.
+ * @param array<int, string> $more New headlines to remember.
+ * @return string Empty for the normal one.
+ */
+function pressylo_daily_get_own_headline( int $id, array $more = array() ): string {
+	static $headlines = array();
+	$headlines        = array_replace( $headlines, $more );
+	return $headlines[ $id ] ?? '';
 }
 
 /**

@@ -96,6 +96,8 @@ function pressylo_daily_show_ad( string $slot ): void {
 function pressylo_daily_show_card( int $id, string $kind = 'standard', array $options = array() ): void {
 	$article = pressylo_daily_get_article( $id );
 	if ( $article ) {
+		$own                       = pressylo_daily_get_own_headline( $id );
+		$article['front_headline'] = '' === $own ? $article['front_headline'] : esc_html( $own );
 		$options['article'] = $article;
 		$options['kind']    = $kind;
 		get_template_part( 'template-parts/card/card', $kind, $options );
@@ -244,7 +246,11 @@ function pressylo_daily_group_zones( array $zones ): array {
 				'has_services' => isset( $zones['reader_service'] ),
 			);
 		} elseif ( ! empty( $zone['articles'] ) ) {
-			$blocks[] = array( 'part' => 'live_now' === $key ? 'live-now' : 'look-' . str_replace( '_', '-', $zone['look'] ) ) + $zone;
+			$own_parts = array(
+				'live_now'         => 'live-now',
+				'special_coverage' => 'special-coverage',
+			);
+			$blocks[]  = array( 'part' => $own_parts[ $key ] ?? 'look-' . str_replace( '_', '-', $zone['look'] ) ) + $zone;
 		}
 	}
 	return array( ...$blocks, ...$close( $columns ) );
@@ -350,4 +356,24 @@ function pressylo_daily_get_near_periods(): array {
 		$links[] = $link( $after, $unit );
 	}
 	return $links;
+}
+
+/**
+ * Prints links to the pages around this one, for lists that are not articles.
+ *
+ * @param bool $has_more Whether there is an older page.
+ */
+function pressylo_daily_show_page_links( bool $has_more ): void {
+	$number = max( 1, (int) get_query_var( 'paged' ) );
+	if ( 1 === $number && ! $has_more ) {
+		return;
+	}
+	echo '<nav class="navigation pagination" aria-label="' . esc_attr__( 'Pages', 'pressylo-daily' ) . '"><div class="nav-links">';
+	if ( $number > 1 ) {
+		printf( '<a class="prev page-numbers" href="%s">%s</a>', esc_url( get_pagenum_link( $number - 1 ) ), esc_html__( 'Newer', 'pressylo-daily' ) );
+	}
+	if ( $has_more ) {
+		printf( '<a class="next page-numbers" href="%s">%s</a>', esc_url( get_pagenum_link( $number + 1 ) ), esc_html__( 'Older', 'pressylo-daily' ) );
+	}
+	echo '</div></nav>';
 }

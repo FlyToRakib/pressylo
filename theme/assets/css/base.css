@@ -676,6 +676,80 @@
 		border-top: 1px solid var(--pressylo-daily-line);
 	}
 
+	/* Breaking news */
+	.pressylo-daily-breaking {
+		background: var(--pressylo-daily-accent);
+		color: var(--pressylo-daily-on-accent);
+		font-size: 0.9375rem;
+
+		> div {
+			display: flex;
+			align-items: center;
+			gap: 16px;
+		}
+
+		strong {
+			flex: none;
+			font-weight: 800;
+		}
+
+		ul {
+			display: flex;
+			flex: 1;
+			gap: 24px;
+			min-width: 0;
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+
+		li {
+			flex: none;
+			max-width: 100%;
+			padding-block: 11px;
+			font-weight: 600;
+
+			& + li {
+				padding-inline-start: 24px;
+				border-inline-start: 1px solid currentcolor;
+			}
+		}
+
+		a {
+			color: inherit;
+		}
+
+		button {
+			display: grid;
+			flex: none;
+			place-items: center;
+			width: 44px;
+			height: 44px;
+			border: 0;
+			background: none;
+		}
+
+		:focus-visible {
+			outline-color: currentcolor;
+		}
+
+		@media (max-width: 599px) {
+
+			ul {
+				display: block;
+			}
+
+			li {
+				padding-block: 8px;
+
+				& + li {
+					padding-inline-start: 0;
+					border-inline-start: 0;
+					border-top: 1px solid currentcolor;
+				}
+			}
+		}
+	}
+
 	/* Blocks of a page */
 	.pressylo-daily-block {
 		padding-block: 28px;

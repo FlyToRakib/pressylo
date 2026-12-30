@@ -78,6 +78,43 @@
 		}
 	}
 
+	// Breaking news: what has ended goes, and who has closed it sees it again
+	// only when there is something new.
+	const breaking = document.querySelector( '[data-breaking]' );
+	if ( breaking ) {
+		const readClosed = () => {
+			try {
+				return window.sessionStorage.getItem(
+					'pressylo-daily-breaking'
+				);
+			} catch {
+				return null;
+			}
+		};
+		for ( const item of breaking.querySelectorAll( '[data-ends]' ) ) {
+			if ( item.dataset.ends && Date.parse( item.dataset.ends ) < now ) {
+				item.remove();
+			}
+		}
+		breaking.hidden =
+			! breaking.querySelector( 'li' ) ||
+			readClosed() === breaking.dataset.breaking;
+		breaking
+			.querySelector( '[data-close-breaking]' )
+			.addEventListener( 'click', () => {
+				breaking.hidden = true;
+				document.getElementById( 'content' ).focus();
+				try {
+					window.sessionStorage.setItem(
+						'pressylo-daily-breaking',
+						breaking.dataset.breaking
+					);
+				} catch {
+					// Then it comes back on the next page.
+				}
+			} );
+	}
+
 	// Rows to swipe, also with buttons.
 	for ( const button of document.querySelectorAll( '[data-swipe]' ) ) {
 		const row = document.getElementById(

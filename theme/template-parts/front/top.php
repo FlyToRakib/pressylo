@@ -42,11 +42,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 			?>
 		</section>
 	<?php endif; ?>
-	<?php if ( ! empty( $args['latest']['articles'] ) ) : ?>
-		<section class="pressylo-daily-latest">
-			<h2><?php echo esc_html( $args['latest']['label'] ); ?></h2>
-			<?php pressylo_daily_show_times( $args['latest']['articles'] ); ?>
-			<?php pressylo_daily_show_ad( 'front_side' ); ?>
-		</section>
-	<?php endif; ?>
+	<?php get_template_part( 'template-parts/front/latest', null, $args ); ?>
 </div>

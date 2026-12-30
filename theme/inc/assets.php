@@ -60,6 +60,9 @@ function pressylo_daily_enqueue_assets(): void {
 	} elseif ( pressylo_daily_is_front_page() ) {
 		pressylo_daily_enqueue_style( 'front', array( 'base' ) );
 	} else {
+		if ( is_category() || 'coverage' === ( pressylo_daily_ask_plugin( 'page' )['key'] ?? '' ) ) {
+			pressylo_daily_enqueue_style( 'front', array( 'base' ) );
+		}
 		pressylo_daily_enqueue_script( 'load-more' );
 	}
 	wp_localize_script(

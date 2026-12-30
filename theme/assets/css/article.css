@@ -436,6 +436,133 @@
 		}
 	}
 
+	/* Entries of a live blog, written by the plugin */
+	.pressylo-live {
+		margin-top: 2rem;
+
+		time {
+			color: var(--pressylo-daily-accent-text);
+			font-weight: 650;
+		}
+	}
+
+	.pressylo-live__status {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		font-size: 1.125rem;
+
+		&.is-live {
+			color: var(--pressylo-daily-accent-text);
+
+			&::before {
+				content: "";
+				width: 11px;
+				height: 11px;
+				border-radius: 50%;
+				background: currentcolor;
+			}
+		}
+	}
+
+	.pressylo-live__moments {
+		margin-block: 16px;
+		padding: 14px 18px;
+		border-radius: 8px;
+		background: var(--pressylo-daily-surface);
+
+		summary {
+			font-weight: 700;
+		}
+
+		ul {
+			margin: 10px 0 0;
+			padding: 0;
+			list-style: none;
+		}
+	}
+
+	.pressylo-live__new:not(:empty) {
+		position: sticky;
+		top: 8.5rem;
+		z-index: 2;
+		margin-block: 12px;
+		text-align: center;
+
+		button {
+			min-height: 44px;
+			padding: 0 20px;
+			border: 0;
+			border-radius: 22px;
+			background: var(--pressylo-daily-accent);
+			color: var(--pressylo-daily-on-accent);
+			font-weight: 650;
+		}
+	}
+
+	.pressylo-live__entry {
+		padding: 18px 0 18px 20px;
+		border-inline-start: 3px solid var(--pressylo-daily-line);
+
+		& + & {
+			margin-top: 18px;
+		}
+
+		&:is(.is-key-moment, .is-pinned) {
+			border-color: var(--pressylo-daily-accent-text);
+		}
+
+		&.is-pinned {
+			background: var(--pressylo-daily-accent-soft);
+		}
+
+		h3 {
+			margin-block: 4px 8px;
+		}
+
+		figure {
+			margin-block: 12px;
+		}
+
+		&:dir(rtl) {
+			padding: 18px 20px 18px 0;
+		}
+	}
+
+	:is(.pressylo-live__meta, .pressylo-live__author) {
+		margin: 0;
+		color: var(--pressylo-daily-muted);
+		font: 0.875rem/1.5 var(--pressylo-daily-interface-font);
+
+		span {
+			margin-inline-start: 8px;
+			font-weight: 650;
+		}
+	}
+
+	/* Place in special coverage */
+	.pressylo-daily-series {
+
+		ul {
+			display: grid;
+			gap: 12px 24px;
+
+			@media (min-width: 600px) {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+		}
+
+		p {
+			margin: 0 0 12px;
+			font-weight: 700;
+		}
+
+		.pressylo-daily-meta {
+			display: block;
+			font-weight: 400;
+		}
+	}
+
 	.pressylo-daily-tags {
 		display: flex;
 		flex-wrap: wrap;

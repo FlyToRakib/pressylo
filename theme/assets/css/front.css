@@ -50,6 +50,114 @@
 		}
 	}
 
+	.pressylo-daily-top--broadsheet {
+
+		@media (min-width: 900px) {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+
+			.pressylo-daily-top__side {
+				order: -1;
+			}
+		}
+
+		@media (min-width: 1200px) {
+			grid-template-columns: 280px minmax(0, 1fr) 280px;
+
+			> * + * {
+				padding-inline-start: 24px;
+				border-inline-start: 1px solid var(--pressylo-daily-line);
+			}
+
+			> .pressylo-daily-top__side {
+				padding-inline-start: 0;
+				border: 0;
+			}
+
+			> .pressylo-daily-top__lead {
+				padding-inline-start: 24px;
+				border-inline-start: 1px solid var(--pressylo-daily-line);
+			}
+		}
+	}
+
+	.pressylo-daily-pair {
+		display: grid;
+		gap: 24px;
+		margin-top: 24px;
+		padding-top: 24px;
+		border-top: 1px solid var(--pressylo-daily-line);
+
+		@media (min-width: 600px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.pressylo-daily-top--magazine {
+
+		@media (min-width: 900px) {
+			grid-template-columns: minmax(0, 1fr);
+
+			.pressylo-daily-grid {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+			}
+		}
+
+		@media (min-width: 1200px) {
+			grid-template-columns: minmax(0, 1fr) 270px;
+		}
+	}
+
+	.pressylo-daily-zones--magazine .pressylo-daily-block {
+		padding-block: 44px;
+	}
+
+	.pressylo-daily-top--local {
+
+		@media (min-width: 900px) {
+			grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+
+			.pressylo-daily-latest {
+				grid-column: auto;
+
+				ul {
+					columns: 1;
+				}
+			}
+
+			.pressylo-daily-grid {
+				grid-column: 1 / -1;
+			}
+		}
+	}
+
+	.pressylo-daily-coverage {
+		background: var(--pressylo-daily-surface);
+	}
+
+	.pressylo-daily-coverage__about {
+		display: grid;
+		gap: 14px 24px;
+		margin-bottom: 24px;
+
+		img {
+			border-radius: 4px;
+		}
+
+		h2 {
+			margin-block: 4px 8px;
+			font-size: clamp(1.5rem, 2.4vw, 2rem);
+		}
+
+		@media (min-width: 900px) {
+			grid-template-columns: auto minmax(0, 1fr);
+			align-items: center;
+
+			img {
+				width: 300px;
+			}
+		}
+	}
+
 	.pressylo-daily-live {
 		background: var(--pressylo-daily-accent-soft);
 

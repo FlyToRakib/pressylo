@@ -51,6 +51,15 @@ final class ArticlesModule extends Module {
 	}
 
 	/**
+	 * Its own pages.
+	 *
+	 * @return list<class-string<PublicPage>>
+	 */
+	public function get_public_pages(): array {
+		return array( CorrectionsPage::class );
+	}
+
+	/**
 	 * Its tables.
 	 *
 	 * @return Migration[]

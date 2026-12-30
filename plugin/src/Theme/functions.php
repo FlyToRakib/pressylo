@@ -200,7 +200,38 @@ function pressylo_get_section_page( int $section_id ): array {
  * @return array<string, mixed> "status", "label" and "updates".
  */
 function pressylo_get_live_updates( int $article_id, int $limit = 50 ): array {
-	return class_exists( LiveBlogView::class ) ? Plugin::get_container()->get( LiveBlogView::class )->get( $article_id, $limit ) : array();
+	return Plugin::get_container()->get( LiveBlogView::class )->get( $article_id, $limit );
+}
+
+/**
+ * Special coverage, the newest first: "title", "url", "introduction",
+ * "cover_id", "is_running" and "live_article_id".
+ *
+ * @param array<string, mixed> $args "limit" (4).
+ * @return list<array<string, mixed>>
+ */
+function pressylo_get_coverage( array $args = array() ): array {
+	return '' !== pressylo_get_page_url( 'coverage' ) ? Plugin::get_container()->get( PublicCoverage::class )->find_all( min( 24, max( 1, (int) ( $args['limit'] ?? 4 ) ) ) ) : array();
+}
+
+/**
+ * Where an article stands in its special coverage: "title", "url", "number",
+ * "previous", "next" and "articles". Empty when it belongs to none.
+ *
+ * @param WP_Post|int $post The article. 0 for the present one.
+ * @return array<string, mixed>
+ */
+function pressylo_get_article_series( WP_Post|int $post = 0 ): array {
+	/**
+	 * The module for special coverage answers here.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param array<string, mixed>|null $series Null for none.
+	 * @param int                       $id     The article.
+	 */
+	$series = apply_filters( 'pressylo_article_series', null, pressylo_get_article_id( $post ) );
+	return is_array( $series ) ? $series : array();
 }
 
 /**

@@ -24,7 +24,7 @@ $pressylo_daily_kind    = $args['kind'];
 $pressylo_daily_level   = 'h2' === ( $args['level'] ?? '' ) ? 'h2' : 'h3';
 $pressylo_daily_picture = 'headline' === $pressylo_daily_kind ? 0 : $pressylo_daily_article['image_id'];
 $pressylo_daily_badge   = in_array( $pressylo_daily_article['format'], array( 'video', 'audio', 'gallery' ), true );
-$pressylo_daily_is_live = 'live_blog' === $pressylo_daily_article['format'];
+$pressylo_daily_is_live = ! empty( $pressylo_daily_article['is_live'] );
 $pressylo_daily_sizes   = array(
 	'lead'     => '(min-width: 1200px) 680px, (min-width: 900px) 62vw, 100vw',
 	'standard' => '(min-width: 1200px) 400px, (min-width: 600px) 50vw, 116px',

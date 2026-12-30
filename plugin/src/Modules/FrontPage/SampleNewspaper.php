@@ -189,6 +189,16 @@ final class SampleNewspaper {
 				),
 			)
 		);
+		/**
+		 * An article of the sample newspaper was added. Modules add what belongs to its format.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param int    $id       The article.
+		 * @param string $format   Its format.
+		 * @param string $language "bn" or "en".
+		 */
+		do_action( 'pressylo_sample_article_added', $id, $article['format'], $language );
 		$this->lists->mark_as_old();
 	}
 

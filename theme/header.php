@@ -27,6 +27,7 @@ pressylo_daily_show_ad( 'header_top' );
 do_action( 'pressylo_daily_before_header' );
 
 get_template_part( 'template-parts/site/masthead' );
+get_template_part( 'template-parts/site/breaking' );
 
 /** After the header of the website. */
 do_action( 'pressylo_daily_after_header' );

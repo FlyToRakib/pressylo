@@ -14,24 +14,4 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$pressylo_daily_zones = $args['zones'];
-$pressylo_daily_count = 0;
-$pressylo_daily_ads   = array(
-	2 => 'front_1',
-	5 => 'front_2',
-	9 => 'front_3',
-);
-
-if ( isset( $pressylo_daily_zones['topics_line'] ) ) {
-	get_template_part( 'template-parts/front/topics-line' );
-}
-echo '<div class="pressylo-daily-zones">';
-get_template_part( 'template-parts/front/top', null, $pressylo_daily_zones );
-foreach ( pressylo_daily_group_zones( array_diff_key( $pressylo_daily_zones, array_flip( array( 'topics_line', 'lead_story', 'top_stories', 'latest' ) ) ) ) as $pressylo_daily_block ) {
-	get_template_part( 'template-parts/front/' . $pressylo_daily_block['part'], null, $pressylo_daily_block );
-	++$pressylo_daily_count;
-	if ( isset( $pressylo_daily_ads[ $pressylo_daily_count ] ) ) {
-		pressylo_daily_show_ad( $pressylo_daily_ads[ $pressylo_daily_count ] );
-	}
-}
-echo '</div>';
+get_template_part( 'template-parts/front/zones', null, array( 'top' => null ) + $args );
