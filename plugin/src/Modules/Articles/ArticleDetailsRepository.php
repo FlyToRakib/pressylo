@@ -150,8 +150,15 @@ final class ArticleDetailsRepository extends Repository {
 			array_push( $values, $wpdb->term_relationships, $wpdb->term_taxonomy, $wanted );
 			return true;
 		}
-		if ( 'published_from' === $filter || 'published_until' === $filter ) {
-			$conditions[] = 'published_from' === $filter ? 'published_at >= %s' : 'published_at <= %s';
+		$comparisons = array(
+			'published_from'  => 'published_at >= %s',
+			'published_until' => 'published_at <= %s',
+			'due_from'        => 'due_at >= %s',
+			'due_until'       => 'due_at <= %s',
+			'not_author_id'   => 'author_id <> %d',
+		);
+		if ( isset( $comparisons[ $filter ] ) ) {
+			$conditions[] = $comparisons[ $filter ];
 			$values[]     = $wanted;
 			return true;
 		}

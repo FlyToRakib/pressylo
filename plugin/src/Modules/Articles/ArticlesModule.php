@@ -64,6 +64,7 @@ final class ArticlesModule extends Module {
 					'article_terms'   => ArticleTermRepository::get_table_definition(),
 					'article_search'  => ArticleSearchRepository::get_table_definition(),
 					'preview_links'   => PreviewLinkRepository::get_table_definition(),
+					'corrections'     => CorrectionRepository::get_table_definition(),
 				)
 			),
 		);
@@ -77,6 +78,7 @@ final class ArticlesModule extends Module {
 	public function start( Container $container ): void {
 		PublicationGuard::register( $container );
 		PreviewPage::register( $container );
+		add_filter( 'the_content', static fn( mixed $content ): string => $container->get( Corrections::class )->replace_retracted( (string) $content ), 100 );
 		// A draft may lose its last word, and an empty one can be thrown away.
 		add_filter( 'wp_insert_post_empty_content', static fn( bool $is_empty, array $post ): bool => $is_empty && ( empty( $post['ID'] ) || 'post' !== ( $post['post_type'] ?? '' ) ), 10, 2 );
 		add_action( 'wp_after_insert_post', static fn( int $id, WP_Post $post, bool $is_old, ?WP_Post $before ) => $container->get( ArticleSync::class )->on_saved( $id, $post, $before ), 10, 4 );
@@ -100,6 +102,7 @@ final class ArticlesModule extends Module {
 			static function ( int $id, WP_Post $post ) use ( $container ): void {
 				if ( 'post' === $post->post_type ) {
 					$container->get( ArticleSync::class )->on_deleted( $id );
+					$container->get( CorrectionRepository::class )->forget( $id );
 				}
 			},
 			10,
@@ -143,6 +146,7 @@ final class ArticlesModule extends Module {
 			new Permission( 'unpublish_articles', __( 'Unpublish articles', 'pressylo' ), 'articles' ),
 			new Permission( 'delete_articles', __( 'Delete articles', 'pressylo' ), 'articles' ),
 			new Permission( 'share_previews', __( 'Share drafts by a link', 'pressylo' ), 'articles' ),
+			new Permission( 'manage_corrections', __( 'Correct and retract articles', 'pressylo' ), 'articles' ),
 			new Permission( 'set_embargo', __( 'Set an embargo', 'pressylo' ), 'articles' ),
 		);
 		$registries->record_types->add( new RecordType( 'post', __( 'Articles', 'pressylo' ), 'articles', 'access_newsroom', static fn( int $id ): ?array => self::find_scope( $container, $id ) ) );
@@ -170,6 +174,9 @@ final class ArticlesModule extends Module {
 			ScheduleArticle::class,
 			UnpublishArticle::class,
 			MarkArticleAsReviewed::class,
+			ListCorrections::class,
+			PublishCorrection::class,
+			RetractArticle::class,
 			ListPreviewLinks::class,
 			CreatePreviewLink::class,
 			RevokePreviewLink::class,

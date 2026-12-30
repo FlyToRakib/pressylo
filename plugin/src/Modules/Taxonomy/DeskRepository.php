@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Taxonomy;
 
+use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Data\Repository;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,6 +46,17 @@ final class DeskRepository extends Repository {
 	 */
 	public function forget_user( int $user_id ): void {
 		$this->database->execute( 'UPDATE %i SET lead_user_id = 0 WHERE lead_user_id = %d', array( $this->get_full_table_name(), $user_id ) );
+	}
+
+	/**
+	 * Head of a desk.
+	 *
+	 * @param int $id The desk. 0 for none.
+	 * @return list<int> One person or nobody.
+	 */
+	public function find_leads( int $id ): array {
+		$desk = $id ? $this->find( $id, AccessScope::everything() ) : null;
+		return array_values( array_filter( array( $desk['lead_user_id'] ?? 0 ) ) );
 	}
 
 	/**

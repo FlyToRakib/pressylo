@@ -251,6 +251,16 @@ final class StaffAccounts {
 	}
 
 	/**
+	 * Name of a person. Empty when the account is gone.
+	 *
+	 * @param int $user_id The person.
+	 */
+	public static function get_name( int $user_id ): string {
+		$user = $user_id ? get_userdata( $user_id ) : false;
+		return $user ? $user->display_name : '';
+	}
+
+	/**
 	 * An account as the app sees it.
 	 *
 	 * @param WP_User $user A user.

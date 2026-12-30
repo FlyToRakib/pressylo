@@ -83,7 +83,7 @@ abstract class IntegrationTestCase extends TestCase {
 		foreach ( array_diff( $database->list_tables(), array( 'database_migrations' ) ) as $table ) {
 			$database->execute( 'DELETE FROM %i', array( $database->get_table( $table ) ) );
 		}
-		foreach ( array( 'pressylo_retention', 'pressylo_sample_settings', 'pressylo_emptied_addresses', 'pressylo_recent_errors' ) as $option ) {
+		foreach ( array( 'pressylo_retention', 'pressylo_sample_settings', 'pressylo_emptied_addresses', 'pressylo_recent_errors', 'pressylo_workflow_settings', 'pressylo_workflow_last_look' ) as $option ) {
 			delete_option( $option );
 		}
 		// Most tests are not about the second step.

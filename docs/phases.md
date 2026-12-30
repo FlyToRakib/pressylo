@@ -83,3 +83,18 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | **Events** | `article_created`, `article_updated`, `article_scheduled`, `article_published`, `article_unpublished`, `section_created`, `section_updated`, `section_deleted`, `topic_created`, `topic_updated`, `topic_deleted`, `author_profile_updated`, `author_profile_merged`, `media_updated`, `media_licence_ending` |
 
 **Proof P7, doors of WordPress: passed.** The editor of wp-admin, quick edit, the REST API, XML-RPC and direct calls cannot publish, move or delete what the Newsroom would refuse, and nobody gets around an embargo.
+
+## Phase 5: Workflow
+
+**Built:** four workflows for all or for single sections, approvals, checklists, sending back with a reason, putting aside, comments of colleagues with mentions, suggested changes for published articles, the board, the Inbox, pitches, assignments, the calendar, corrections and retractions, and all messages about them. The approvals hold on every way into WordPress.
+
+| Kind | Names |
+|---|---|
+| **Screens** | `/inbox`, `/calendar`, `/articles/board`, `/articles/{id}/changes/{id}`, `/assignments`, `/pitches`, `/corrections`, `/settings/workflow` |
+| **Actions, workflow** | `workflow.list_inbox_items`, `get_workflow_board`, `get_article_progress`, `send_to_stage`, `return_article`, `spike_article`, `check_checklist_item`, `list_editorial_comments`, `create_editorial_comment`, `resolve_editorial_comment`, `get_pending_edit`, `submit_pending_edit`, `approve_pending_edit`, `reject_pending_edit`, `list_workflows`, `update_workflow` |
+| **Actions, assignments** | `assignments.list_assignments`, `submit_pitch`, `accept_pitch`, `decline_pitch`, `create_assignment`, `update_assignment`, `accept_assignment`, `decline_assignment`, `complete_assignment`, `cancel_assignment`, `get_calendar`, `move_calendar_item` |
+| **Actions, other** | `articles.list_corrections`, `publish_correction`, `retract_article`, `accounts.list_colleagues` |
+| **Tables** | `stage_changes`, `checklist_items`, `editorial_comments`, `pending_edits`, `assignments`, `corrections` |
+| **Permissions** | `approve_section_edit`, `approve_copy_edit`, `approve_fact_check`, `approve_legal_review`, `spike_articles`, `manage_workflows`, `submit_pitches`, `manage_assignments`, `manage_corrections` |
+| **Events** | `article_stage_changed`, `approval_waited_too_long`, `deadline_approached`, `deadline_missed`, `publishing_failed`, `breaking_news_published`, `editorial_comment_created`, `pending_edit_submitted`, `pending_edit_decided`, `pitch_submitted`, `pitch_decided`, `assignment_created`, `assignment_updated`, `assignment_answered`, `assignment_completed`, `correction_published`, `article_retracted` |
+| **For add-ons** | `InboxSource` puts own work into the Inbox. Filters `pressylo_publishing_problems` and `pressylo_needs_review_after_publishing` have a say when something is published |

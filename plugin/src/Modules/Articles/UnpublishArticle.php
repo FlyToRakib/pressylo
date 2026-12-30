@@ -68,7 +68,7 @@ final class UnpublishArticle extends Action {
 		if ( ! in_array( $post->post_status, ArticleAccess::PUBLIC_STATES, true ) ) {
 			throw new ActionException( 'wrong_state', esc_html__( 'This article is not published.', 'pressylo' ), 409 );
 		}
-		$context->record_change( $this->writer->save( $post, $row, $input['version'], array(), $context->actor, core: array( 'post_status' => 'draft' ), reason: sanitize_textarea_field( $input['reason'] ) ) );
+		$context->record_change( $this->writer->save( $post, $row, $input['version'], array(), $context->actor, state: array( 'retracted_at' => null ), core: array( 'post_status' => 'draft' ), reason: sanitize_textarea_field( $input['reason'] ) ) );
 		return $this->articles->describe( $post->ID, $context->actor );
 	}
 }

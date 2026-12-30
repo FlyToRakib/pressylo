@@ -11,9 +11,11 @@ namespace Pressylo\Core;
 
 use Pressylo\Extension\ModuleRegistry;
 use Pressylo\Modules\Articles\ArticlesModule;
+use Pressylo\Modules\Assignments\AssignmentsModule;
 use Pressylo\Modules\Authors\AuthorsModule;
 use Pressylo\Modules\MediaLibrary\MediaLibraryModule;
 use Pressylo\Modules\Taxonomy\TaxonomyModule;
+use Pressylo\Modules\Workflow\WorkflowModule;
 use Pressylo\Platform\AccountsModule;
 use Pressylo\Platform\MailModule;
 use Pressylo\Platform\NewsroomModule;
@@ -44,5 +46,7 @@ final class OwnModules {
 		$modules->add( new AuthorsModule() );
 		$modules->add( new MediaLibraryModule() );
 		$modules->add( new ArticlesModule() );
+		$modules->add( new WorkflowModule() );
+		$modules->add( new AssignmentsModule() );
 	}
 }

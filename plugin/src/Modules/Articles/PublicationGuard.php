@@ -186,6 +186,7 @@ final class PublicationGuard {
 		if ( $this->runner->is_running() || ( $old && in_array( $old->post_status, ArticleAccess::PUBLIC_STATES, true ) ) || ! $user instanceof WP_User || 0 === $user->ID || ! $this->access->is_limited( $user ) ) {
 			return true;
 		}
-		return $this->access->can( Actor::for_user( $user->ID, Surface::WordPressAdmin ), 'publish_articles', $row );
+		$actor = Actor::for_user( $user->ID, Surface::WordPressAdmin );
+		return $this->access->can( $actor, 'publish_articles', $row ) && ! PublishingRules::find_problems( $row, $actor );
 	}
 }

@@ -56,6 +56,10 @@ final class ArticlePublisher {
 		if ( ArticleVisibility::is_under_embargo( $row, $time ? gmdate( 'Y-m-d H:i:s', $time ) : '' ) ) {
 			throw new ActionException( 'under_embargo', esc_html__( 'This article is under embargo and cannot be published yet.', 'pressylo' ), 409 );
 		}
+		$problems = PublishingRules::find_problems( $row, $actor );
+		if ( $problems ) {
+			throw new ActionException( 'not_approved', esc_html( implode( ' ', $problems ) ), 409 );
+		}
 		// Something that was public before keeps its day.
 		$keeps_date = ! $time && 'future' !== $post->post_status && '0000-00-00 00:00:00' !== $post->post_date_gmt && $post->post_date_gmt <= gmdate( 'Y-m-d H:i:s' );
 		$date       = gmdate( 'Y-m-d H:i:s', $time ? $time : time() );
@@ -64,6 +68,7 @@ final class ArticlePublisher {
 			'post_date'     => get_date_from_gmt( $date ),
 			'post_date_gmt' => $date,
 		) );
-		return $this->writer->save( $post, $row, $version, array(), $actor, core: $core );
+		$state      = array( 'retracted_at' => null ) + ( PublishingRules::needs_review( $row, $actor ) ? array( 'needs_review' => true ) : array() );
+		return $this->writer->save( $post, $row, $version, array(), $actor, state: $state, core: $core );
 	}
 }

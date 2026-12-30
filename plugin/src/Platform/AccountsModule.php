@@ -35,6 +35,7 @@ use Pressylo\Platform\Accounts\GetOwnAccount;
 use Pressylo\Platform\Accounts\GetStaffAccount;
 use Pressylo\Platform\Accounts\InviteStaff;
 use Pressylo\Platform\Accounts\ListOwnSessions;
+use Pressylo\Platform\Accounts\ListColleagues;
 use Pressylo\Platform\Accounts\ListStaffAccounts;
 use Pressylo\Platform\Accounts\ReactivateStaffAccount;
 use Pressylo\Platform\Accounts\RemovePasskey;
@@ -150,6 +151,7 @@ final class AccountsModule extends Module {
 			ListOwnSessions::class,
 			EndOwnSession::class,
 			EndOtherSessions::class,
+			ListColleagues::class,
 			ListStaffAccounts::class,
 			GetStaffAccount::class,
 			CreateStaffAccount::class,

@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Articles;
 
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Events\Events;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -42,6 +44,7 @@ final class ArticleClock {
 			// WordPress looks at the status again, so nothing is published twice.
 			if ( 'future' === get_post_status( $id ) ) {
 				wp_publish_post( $id );
+				self::report_failure( $id );
 			}
 		}
 		foreach ( $this->details->find_expired( self::PORTION ) as $row ) {
@@ -60,5 +63,27 @@ final class ArticleClock {
 				$this->sync->sync( $post );
 			}
 		}
+	}
+
+	/**
+	 * Tells people when a planned article is still not on the website.
+	 *
+	 * @param int $id The article.
+	 */
+	private static function report_failure( int $id ): void {
+		clean_post_cache( $id );
+		$key = "pressylo_publishing_failed_{$id}";
+		if ( 'publish' === get_post_status( $id ) || get_transient( $key ) ) {
+			return;
+		}
+		set_transient( $key, 1, DAY_IN_SECONDS );
+		Events::send(
+			'publishing_failed',
+			array(
+				'article_id' => $id,
+				'failed_on'  => gmdate( 'Y-m-d' ),
+			),
+			Actor::for_system()
+		);
 	}
 }

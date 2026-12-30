@@ -75,17 +75,20 @@ final class ArticleSync {
 			$is_public                  => 'article_updated',
 			default                     => '',
 		};
+		$is_breaking = 'article_published' === $event && ( $this->details->find( $id, AccessScope::everything() )['is_breaking'] ?? false );
 		if ( '' !== $event ) {
 			$actor = $is_outside && 0 === get_current_user_id() ? Actor::for_system() : Actor::from_request( Surface::WordPressAdmin );
 			$this->database->after_commit(
-				static fn() => Events::send(
-					$event,
-					array(
+				static function () use ( $id, $event, $actor, $is_breaking ): void {
+					$payload = array(
 						'article_id' => $id,
 						'section_id' => self::read_section( $id ),
-					),
-					$actor
-				)
+					);
+					Events::send( $event, $payload, $actor );
+					if ( $is_breaking ) {
+						Events::send( 'breaking_news_published', $payload, $actor );
+					}
+				}
 			);
 		}
 	}

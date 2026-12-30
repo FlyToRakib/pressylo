@@ -1,0 +1,137 @@
+<?php
+/**
+ * Tests of pitches, assignments and the calendar.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Tests\Integration\Modules;
+
+/**
+ * From the idea to the published article.
+ */
+final class AssignmentsTest extends NewsroomTestCase {
+
+	private static function point( array $row, array $more = array() ): array {
+		return $more + array(
+			'assignment_id' => $row['id'],
+			'version'       => $row['version'],
+		);
+	}
+
+	public function test_an_idea_becomes_an_article(): void {
+		$this->open_session( $this->reporter );
+		$pitch = $this->run_action(
+			'assignments.submit_pitch',
+			array(
+				'title'      => 'Why is the bridge late?',
+				'section_id' => $this->section_id,
+			)
+		);
+		self::assertSame( array( 'pitched', array( 'withdraw' ) ), array( $pitch['status'], $pitch['allowed_actions'] ) );
+		self::assertSame( 'permission_denied', $this->run_refused( 'assignments.accept_pitch', self::point( $pitch ) )->error_code );
+
+		$this->open_session( $this->editor );
+		self::assertSame( array( 'assignments.pitches' => array( $pitch['id'] ) ), $this->read_inbox() );
+		$due        = gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS );
+		$assignment = $this->run_action( 'assignments.accept_pitch', self::point( $pitch, array( 'due_at' => $due . 'Z' ) ) );
+		self::assertSame( 'accepted', $assignment['status'] );
+		self::assertSame( array( 'assignments.pitch_decided' ), self::list_messages( $this->reporter ) );
+		self::assertSame( array(), self::list_messages( $this->editor ) );
+		$article = $this->read( $assignment['article_id'] );
+		self::assertSame( array( $this->reporter->ID, 'Why is the bridge late?', $this->section_id, $due ), array( $article['author_id'], $article['headline'], $article['main_section_id'], $article['due_at'] ) );
+
+		$this->act( 'articles.update_article', $article['id'], array( 'content' => '<p>Because of rain.</p>' ) );
+		$this->act( 'articles.publish_article', $article['id'] );
+		self::assertSame( 'completed', self::read_rows( 'assignments' )[0]['status'] );
+	}
+
+	public function test_a_person_is_asked_and_may_say_no(): void {
+		$this->open_session( $this->editor );
+		$assignment = $this->run_action(
+			'assignments.create_assignment',
+			array(
+				'title'       => 'Council meeting',
+				'assignee_id' => $this->reporter->ID,
+				'section_id'  => $this->section_id,
+			)
+		);
+		self::assertSame( array( 'offered', 0 ), array( $assignment['status'], $assignment['article_id'] ) );
+		self::assertSame( 'permission_denied', $this->run_refused( 'assignments.accept_assignment', self::point( $assignment ) )->error_code );
+
+		$this->open_session( $this->create_person( 'reporter' ) );
+		self::assertSame( 'not_found', $this->run_refused( 'assignments.accept_assignment', self::point( $assignment ) )->error_code );
+		self::assertSame( array(), $this->read_inbox() );
+
+		$this->open_session( $this->reporter );
+		self::assertSame( array( 'assignments.assignment_given' ), self::list_messages( $this->reporter ) );
+		self::assertSame( array( 'assignments.offers' => array( $assignment['id'] ) ), $this->read_inbox() );
+		$assignment = $this->run_action( 'assignments.decline_assignment', self::point( $assignment, array( 'reason' => 'I am on holiday.' ) ) );
+		self::assertSame( array( 'declined', 'I am on holiday.' ), array( $assignment['status'], $assignment['decision_reason'] ) );
+		self::assertSame( array( 'assignments.assignment_answered' ), self::list_messages( $this->editor ) );
+		self::assertSame( 'wrong_state', $this->run_refused( 'assignments.accept_assignment', self::point( $assignment ) )->error_code );
+	}
+
+	public function test_an_assignment_changes_and_is_cancelled(): void {
+		$this->open_session( $this->editor );
+		$photographer = $this->create_person( 'photographer', '', false );
+		$assignment   = $this->run_action(
+			'assignments.create_assignment',
+			array(
+				'title'           => 'Pictures of the harbour',
+				'photographer_id' => $photographer->ID,
+			)
+		);
+		$this->open_session( $photographer );
+		$assignment = $this->run_action( 'assignments.accept_assignment', self::point( $assignment ) );
+		self::assertSame( array( 'accepted', 0 ), array( $assignment['status'], $assignment['article_id'] ), 'Pictures need no text.' );
+		$this->open_session( $this->editor );
+		$assignment = $this->run_action( 'assignments.update_assignment', self::point( $assignment, array( 'place_name' => 'North harbour' ) ) );
+		self::assertSame( array( 'accepted', 'North harbour' ), array( $assignment['status'], $assignment['place_name'] ) );
+		$this->run_action( 'assignments.cancel_assignment', self::point( $assignment, array( 'reason' => 'Fog' ) ) );
+		self::assertSame( array( 'assignments.assignment_changed' ), self::list_messages( $photographer ), 'The older message is gone.' );
+		$list = static fn( string $state ): array => array(
+			'filter' => array(
+				'kind'  => 'assignment',
+				'state' => $state,
+			),
+		);
+		self::assertCount( 0, $this->run_action( 'assignments.list_assignments', $list( 'open' ) )['items'] );
+		self::assertCount( 1, $this->run_action( 'assignments.list_assignments', $list( 'closed' ) )['items'] );
+	}
+
+	public function test_the_calendar_shows_and_moves(): void {
+		$this->open_session( $this->editor );
+		$soon    = gmdate( 'c', time() + HOUR_IN_SECONDS );
+		$later   = gmdate( 'c', time() + 2 * DAY_IN_SECONDS );
+		$planned = $this->write()['id'];
+		$this->act( 'articles.schedule_article', $planned, array( 'publish_at' => $soon ) );
+		$due  = $this->write( array( 'due_at' => $soon ) )['id'];
+		$work = $this->run_action(
+			'assignments.create_assignment',
+			array(
+				'title'       => 'Council meeting',
+				'assignee_id' => $this->reporter->ID,
+				'due_at'      => $soon,
+			)
+		)['id'];
+		$span = array(
+			'from'  => gmdate( 'c' ),
+			'until' => gmdate( 'c', time() + 7 * DAY_IN_SECONDS ),
+		);
+		$items = $this->run_action( 'assignments.get_calendar', $span )['items'];
+		self::assertEqualsCanonicalizing( array( "publication {$planned}", "deadline {$due}", "assignment {$work}" ), array_map( static fn( array $item ): string => "{$item['kind']} {$item['record_id']}", $items ) );
+		foreach ( $items as $item ) {
+			self::assertTrue( $item['may_move'], $item['kind'] );
+			$this->run_action( 'assignments.move_calendar_item', array( 'moment' => $later ) + array_intersect_key( $item, array_flip( array( 'kind', 'record_id', 'version' ) ) ) );
+		}
+		$moments = array_unique( array_column( $this->run_action( 'assignments.get_calendar', $span )['items'], 'moment' ) );
+		self::assertSame( array( gmdate( 'Y-m-d H:i:s', (int) strtotime( $later ) ) ), array_values( $moments ) );
+
+		$this->open_session( $this->reporter );
+		$items = $this->run_action( 'assignments.get_calendar', $span )['items'];
+		self::assertSame( array( array( $work ), array( false ) ), array( array_column( $items, 'record_id' ), array_column( $items, 'may_move' ) ), 'Only what belongs to the reporter.' );
+	}
+}

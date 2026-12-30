@@ -1,0 +1,77 @@
+<?php
+/**
+ * People who work together on articles.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Tests\Integration\Modules;
+
+use Pressylo\Tests\Integration\IntegrationTestCase;
+use WP_User;
+
+/**
+ * For the tests of the workflow, assignments and corrections.
+ */
+abstract class NewsroomTestCase extends IntegrationTestCase {
+
+	protected WP_User $reporter;
+
+	protected WP_User $editor;
+
+	protected int $section_id;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->reporter   = $this->create_person( 'reporter' );
+		$this->editor     = $this->create_person( 'editor_in_chief' );
+		$this->section_id = (int) wp_insert_term( 'City ' . bin2hex( random_bytes( 3 ) ), 'category' )['term_id'];
+	}
+
+	protected function write( array $input = array() ): array {
+		return $this->run_action(
+			'articles.create_article',
+			$input + array(
+				'headline'        => 'New bridge opens',
+				'content'         => '<!-- wp:paragraph --><p>It is ready.</p><!-- /wp:paragraph -->',
+				'main_section_id' => $this->section_id,
+			)
+		);
+	}
+
+	protected function read( int $article_id ): array {
+		return $this->run_action( 'articles.get_article', array( 'article_id' => $article_id ) );
+	}
+
+	/**
+	 * Runs an action for the present version of an article.
+	 */
+	protected function act( string $name, int $article_id, array $input = array() ): array {
+		return $this->run_action( $name, $input + $this->refer( $article_id ) );
+	}
+
+	protected function refer( int $article_id ): array {
+		return array(
+			'article_id' => $article_id,
+			'version'    => $this->read( $article_id )['version'],
+		);
+	}
+
+	/**
+	 * Types of the open messages of a person.
+	 */
+	protected static function list_messages( WP_User $user ): array {
+		$rows = array_filter( self::read_rows( 'notifications' ), static fn( array $row ): bool => (int) $row['user_id'] === $user->ID && null === $row['closed_at'] );
+		return array_values( array_column( $rows, 'type' ) );
+	}
+
+	/**
+	 * What waits for the person who is signed in, by group.
+	 */
+	protected function read_inbox(): array {
+		$groups = $this->run_action( 'workflow.list_inbox_items' )['groups'];
+		return array_map( static fn( array $items ): array => array_column( $items, 'record_id' ), array_column( $groups, 'items', 'key' ) );
+	}
+}

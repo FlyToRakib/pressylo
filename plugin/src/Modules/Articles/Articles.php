@@ -146,6 +146,7 @@ final class Articles {
 			'needs_review'    => $flag,
 			'due_at'          => $moment,
 			'published_at'    => $moment,
+			'retracted_at'    => $moment,
 			'updated_at'      => $text,
 		);
 	}
@@ -280,6 +281,8 @@ final class Articles {
 				'edit'      => $this->access->can_edit( $actor, $row ),
 				'publish'   => $this->access->can( $actor, 'publish_articles', $row ),
 				'unpublish' => $this->access->can( $actor, 'unpublish_articles', $row ),
+				'correct'   => 'publish' === $row['post_status'] && $this->access->can( $actor, 'manage_corrections', $row ),
+				'suggest'   => 'publish' === $row['post_status'] && ! $this->access->can_edit( $actor, $row ) && $this->access->can( $actor, 'create_articles', $row ),
 				'share'     => $this->access->can( $actor, 'share_previews', $row ),
 				'trash'     => $this->access->can_delete( $actor, $row ),
 				'delete'    => $this->access->can( $actor, 'delete_articles', $row ),
@@ -319,6 +322,7 @@ final class Articles {
 			'needs_review'    => $row['needs_review'],
 			'due_at'          => $row['due_at'],
 			'published_at'    => $row['published_at'],
+			'retracted_at'    => $row['retracted_at'],
 			'updated_at'      => $row['updated_at'],
 		);
 	}

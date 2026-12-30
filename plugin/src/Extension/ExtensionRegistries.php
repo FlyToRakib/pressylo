@@ -95,6 +95,13 @@ final readonly class ExtensionRegistries {
 	public Registry $notification_types;
 
 	/**
+	 * See InboxSource.
+	 *
+	 * @var Registry<InboxSource>
+	 */
+	public Registry $inbox_sources;
+
+	/**
 	 * Lets the modules add their parts, once.
 	 *
 	 * @var Closure(): void
@@ -133,6 +140,7 @@ final readonly class ExtensionRegistries {
 		$this->retention_rules    = new Registry( RetentionRule::class, $this->load );
 		$this->search_providers   = new Registry( SearchProvider::class, $this->load );
 		$this->notification_types = new Registry( NotificationType::class, $this->load );
+		$this->inbox_sources      = new Registry( InboxSource::class, $this->load );
 	}
 
 	/**

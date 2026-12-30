@@ -1,0 +1,158 @@
+<?php
+/**
+ * Where an article is, and what comes next.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Modules\Workflow;
+
+use Pressylo\Modules\Articles\ArticleAccess;
+use Pressylo\Modules\Articles\ArticleStage;
+use Pressylo\Platform\Access\Actor;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * One place for the rules, so the buttons, the actions and wp-admin always
+ * agree.
+ */
+final class ArticleProgress {
+
+	/**
+	 * What is needed.
+	 *
+	 * @param Workflows        $workflows Which stages there are.
+	 * @param ArticleChecklist $checklist What must be done.
+	 * @param ArticleAccess    $access    Who may do what.
+	 */
+	public function __construct(
+		private readonly Workflows $workflows,
+		private readonly ArticleChecklist $checklist,
+		private readonly ArticleAccess $access,
+	) {
+	}
+
+	/**
+	 * What stands in the way of a person who wants to send an article on.
+	 *
+	 * @param array<string, mixed> $row       The article.
+	 * @param Actor                $actor     The person.
+	 * @param ArticleStage|null    $until     Where it goes. Null for publishing.
+	 * @param bool                 $is_strict Count also what breaking news may skip.
+	 * @return list<string> Sentences.
+	 */
+	public function find_problems( array $row, Actor $actor, ?ArticleStage $until = null, bool $is_strict = false ): array {
+		$workflow = $this->workflows->find_for_section( $row['main_section_id'] );
+		// Breaking news cannot wait. It is marked for editing afterwards.
+		$is_fast = ! $is_strict && ! $until && ! empty( $row['is_breaking'] ) && $this->access->can( $actor, 'publish_breaking_news', $row );
+		if ( ArticleStage::Writing === $until || $workflow->is_free() || $actor->is_system || $is_fast ) {
+			return array();
+		}
+		$stages = array();
+		foreach ( $workflow->get_stages_from( ArticleStage::from( $row['stage'] ) ) as $stage ) {
+			if ( $stage->stage === $until ) {
+				break;
+			}
+			$stages[] = $stage;
+		}
+		$problems = array();
+		foreach ( $stages as $stage ) {
+			if ( ! $this->access->can( $actor, $stage->get_permission(), $row ) ) {
+				/* translators: %s: stage of the workflow, e.g. "Copy edit". */
+				$problems[] = sprintf( __( 'Still needed: %s.', 'pressylo' ), $stage->stage->get_label() );
+			} elseif ( $stage->needs_other_person && $row['author_id'] === $actor->user_id ) {
+				/* translators: %s: stage of the workflow, e.g. "Copy edit". */
+				$problems[] = sprintf( __( 'Somebody else must do this, not the writer: %s.', 'pressylo' ), $stage->stage->get_label() );
+			}
+		}
+		foreach ( $this->checklist->get( $row['id'] ?? 0, $stages ) as $item ) {
+			if ( $item['is_required'] && ! $item['is_done'] ) {
+				/* translators: %s: something on the checklist, e.g. "Two sources confirm it". */
+				$problems[] = sprintf( __( 'Not done yet: %s.', 'pressylo' ), $item['label'] );
+			}
+		}
+		return $problems;
+	}
+
+	/**
+	 * Stage after the present one. Null when only publishing is left.
+	 *
+	 * @param array<string, mixed> $row The article.
+	 */
+	public function find_next( array $row ): ?ArticleStage {
+		$stage = ArticleStage::from( $row['stage'] );
+		if ( ArticleStage::Spiked === $stage ) {
+			return ArticleStage::Writing;
+		}
+		foreach ( $this->workflows->find_for_section( $row['main_section_id'] )->get_stages_from( $stage ) as $next ) {
+			if ( $next->stage !== $stage ) {
+				return $next->stage;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Whether the person may send it on from where it is.
+	 *
+	 * @param array<string, mixed> $row   The article.
+	 * @param Actor                $actor The person.
+	 */
+	public function may_send( array $row, Actor $actor ): bool {
+		$stage      = ArticleStage::from( $row['stage'] );
+		$permission = WorkflowStage::get_permission_for( $stage );
+		return match ( true ) {
+			ArticleStage::Spiked === $stage                                        => $this->access->can( $actor, 'spike_articles', $row ),
+			in_array( $row['post_status'], ArticleAccess::PUBLIC_STATES, true ) => false,
+			'' === $permission                                                     => $this->access->can_edit( $actor, $row ),
+			default                                                                => $this->access->can( $actor, $permission, $row ),
+		};
+	}
+
+	/**
+	 * Stages to which the person may send it back.
+	 *
+	 * @param array<string, mixed> $row   The article.
+	 * @param Actor                $actor The person.
+	 * @return list<ArticleStage> The first one is the usual one.
+	 */
+	public function get_ways_back( array $row, Actor $actor ): array {
+		$stage      = ArticleStage::from( $row['stage'] );
+		$permission = WorkflowStage::get_permission_for( $stage );
+		if ( '' === $permission ) {
+			return array();
+		}
+		if ( $this->access->can( $actor, $permission, $row ) ) {
+			$before = $this->workflows->find_for_section( $row['main_section_id'] )->get_stages_before( $stage );
+			return array( ArticleStage::Returned, ...array_map( static fn( WorkflowStage $one ): ArticleStage => $one->stage, $before ) );
+		}
+		// The writer has noticed something and takes it back.
+		return $row['author_id'] === $actor->user_id && $this->access->can_edit( $actor, $row ) ? array( ArticleStage::Writing ) : array();
+	}
+
+	/**
+	 * Whether the person may put it aside.
+	 *
+	 * @param array<string, mixed> $row   The article.
+	 * @param Actor                $actor The person.
+	 */
+	public function may_spike( array $row, Actor $actor ): bool {
+		return ArticleStage::Spiked->value !== $row['stage'] && ! in_array( $row['post_status'], array( ...ArticleAccess::PUBLIC_STATES, 'trash' ), true ) && $this->access->can( $actor, 'spike_articles', $row );
+	}
+
+	/**
+	 * The workflow and the checklist of an article.
+	 *
+	 * @param array<string, mixed> $row The article.
+	 * @return array{Workflow, list<array<string, mixed>>}
+	 */
+	public function describe( array $row ): array {
+		$workflow = $this->workflows->find_for_section( $row['main_section_id'] );
+		return array( $workflow, $this->checklist->get( $row['id'], $workflow->is_free() ? array() : $workflow->get_stages_from( ArticleStage::from( $row['stage'] ) ) ) );
+	}
+}
