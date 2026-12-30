@@ -49,33 +49,33 @@ final class MediaItems {
 		$text   = array( 'type' => 'string' );
 		$number = array( 'type' => 'integer' );
 		return array(
-			'id'              => $number,
-			'media_type'      => $text,
-			'mime_type'       => $text,
-			'file_name'       => $text,
-			'byte_size'       => $number,
-			'width'           => $number,
-			'height'          => $number,
-			'url'             => $text,
-			'preview_url'     => $text,
-			'title'           => $text,
-			'alt_text'        => $text,
-			'caption'         => $text,
-			'credit'          => $text,
-			'source_name'     => $text,
-			'licence'         => $text,
-			'licence_ends_on' => array( 'type' => array( 'string', 'null' ) ),
-			'focal_x'         => $number,
-			'focal_y'         => $number,
-			'collections'     => InputFields::describe_list(
+			'id'               => $number,
+			'media_type'       => $text,
+			'mime_type'        => $text,
+			'file_name'        => $text,
+			'byte_size'        => $number,
+			'width'            => $number,
+			'height'           => $number,
+			'url'              => $text,
+			'preview_url'      => $text,
+			'title'            => $text,
+			'alt_text'         => $text,
+			'caption'          => $text,
+			'credit'           => $text,
+			'source_name'      => $text,
+			'licence'          => $text,
+			'licence_ends_on'  => array( 'type' => array( 'string', 'null' ) ),
+			'focal_x'          => $number,
+			'focal_y'          => $number,
+			'collections'      => InputFields::describe_list(
 				array(
 					'id'   => $number,
 					'name' => $text,
 				)
 			),
-			'uploaded_by'     => $number,
+			'uploaded_by'      => $number,
 			'uploaded_by_name' => $text,
-			'uploaded_at'     => $text,
+			'uploaded_at'      => $text,
 		);
 	}
 

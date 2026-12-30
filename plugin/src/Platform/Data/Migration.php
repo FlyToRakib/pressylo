@@ -48,7 +48,7 @@ final readonly class Migration {
 		foreach ( explode( "\n", $definition ) as $line ) {
 			if ( 1 === preg_match( '/^\s*PRIMARY KEY/', $line ) ) {
 				$parts['indexes'][] = 'PRIMARY';
-			} elseif ( 1 === preg_match( '/^\s*(?:UNIQUE )?KEY (\w+)/', $line, $found ) ) {
+			} elseif ( 1 === preg_match( '/^\s*(?:UNIQUE |FULLTEXT )?KEY (\w+)/', $line, $found ) ) {
 				$parts['indexes'][] = $found[1];
 			} elseif ( 1 === preg_match( '/^\s*(\w+) /', $line, $found ) ) {
 				$parts['columns'][] = $found[1];

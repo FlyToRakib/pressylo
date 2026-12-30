@@ -33,12 +33,8 @@ final class CropMedia extends Action {
 	 * What is needed.
 	 *
 	 * @param MediaItems $items Reads and saves files.
-	 * @param MediaScope $scope Who may change which.
 	 */
-	public function __construct(
-		private readonly MediaItems $items,
-		private readonly MediaScope $scope,
-	) {
+	public function __construct( private readonly MediaItems $items ) {
 	}
 
 	/**

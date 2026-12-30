@@ -51,6 +51,18 @@ final readonly class AccessScope {
 	}
 
 	/**
+	 * What one of two scopes allows.
+	 *
+	 * @param self $other Another one.
+	 */
+	public function merge( self $other ): self {
+		if ( $this->is_everything || $other->is_everything ) {
+			return self::everything();
+		}
+		return new self( false, array_merge_recursive( $this->allowed, $other->allowed ) );
+	}
+
+	/**
 	 * Whether nothing at all may be seen.
 	 */
 	public function is_empty(): bool {
