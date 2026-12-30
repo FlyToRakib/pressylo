@@ -9,13 +9,13 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Accounts;
 
-use use Pressylo\Platform\Actions\ActionContext;;
-use use Pressylo\Platform\Actions\ActionDefinition;;
-use use Pressylo\Platform\Actions\ActionEffect;;
-use use Pressylo\Platform\Actions\InputFields;;
-use use Pressylo\Platform\Audit\RecordChange;;
-use use Pressylo\Platform\Auth\StepUp;;
-use use Pressylo\Platform\Auth\TwoFactorMethodType;;
+use Pressylo\Platform\Actions\ActionContext;
+use Pressylo\Platform\Actions\ActionDefinition;
+use Pressylo\Platform\Actions\ActionEffect;
+use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Audit\RecordChange;
+use Pressylo\Platform\Auth\StepUp;
+use Pressylo\Platform\Auth\TwoFactorMethodType;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -53,8 +53,8 @@ final class ConfirmIdentity extends OwnAccountAction {
 				'is_confirmed' => array( 'type' => 'boolean' ),
 			),
 			works_without_second_step: true,
-			// Counted before the transaction, so many at once do not help.
-			calls_per_minute: 10
+			calls_per_minute: 10,
+			saves_itself: true
 		);
 	}
 

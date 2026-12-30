@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Access;
 
-use use Pressylo\Platform\Data\Database;;
-use use WP_User;;
-use use WP_User_Query;;
+use Pressylo\Platform\Data\Database;
+use WP_User;
+use WP_User_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

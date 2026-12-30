@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Access;
 
-use use Pressylo\Extension\ExtensionRegistries;;
-use use Pressylo\Platform\Accounts\AccountStatus;;
-use use WP_User;;
+use Pressylo\Extension\ExtensionRegistries;
+use Pressylo\Platform\Accounts\AccountStatus;
+use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

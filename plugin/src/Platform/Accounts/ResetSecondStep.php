@@ -9,13 +9,13 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Accounts;
 
-use use Pressylo\Platform\Actions\ActionContext;;
-use use Pressylo\Platform\Actions\ActionDefinition;;
-use use Pressylo\Platform\Actions\InputFields;;
-use use Pressylo\Platform\Audit\RecordChange;;
-use use Pressylo\Platform\Auth\PasskeyRepository;;
-use use Pressylo\Platform\Auth\TwoFactorMethodRepository;;
-use use Pressylo\Platform\Auth\UserSessionRepository;;
+use Pressylo\Platform\Actions\ActionContext;
+use Pressylo\Platform\Actions\ActionDefinition;
+use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Audit\RecordChange;
+use Pressylo\Platform\Auth\PasskeyRepository;
+use Pressylo\Platform\Auth\TwoFactorMethodRepository;
+use Pressylo\Platform\Auth\UserSessionRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

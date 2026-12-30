@@ -9,14 +9,14 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Accounts;
 
-use use Pressylo\Platform\Actions\Action;;
-use use Pressylo\Platform\Actions\ActionContext;;
-use use Pressylo\Platform\Actions\ActionDefinition;;
-use use Pressylo\Platform\Actions\ActionEffect;;
-use use Pressylo\Platform\Actions\ActionException;;
-use use Pressylo\Platform\Actions\InputFields;;
-use use Pressylo\Platform\Audit\AuditGroup;;
-use use WP_User;;
+use Pressylo\Platform\Actions\Action;
+use Pressylo\Platform\Actions\ActionContext;
+use Pressylo\Platform\Actions\ActionDefinition;
+use Pressylo\Platform\Actions\ActionEffect;
+use Pressylo\Platform\Actions\ActionException;
+use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Audit\AuditGroup;
+use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -39,8 +39,9 @@ abstract class OwnAccountAction extends Action {
 	 * @param bool                                $needs_step_up             The person must confirm who they are.
 	 * @param bool                                $works_without_second_step Also for somebody who still has to set up the second step.
 	 * @param int                                 $calls_per_minute          Limit, 0 for none.
+	 * @param bool                                $saves_itself              Runs outside of a transaction, so a wrong try stays counted.
 	 */
-	protected static function describe( string $name, string $label, string $description, ActionEffect $effect, array $fields, array $output, bool $needs_step_up = false, bool $works_without_second_step = false, int $calls_per_minute = 0 ): ActionDefinition {
+	protected static function describe( string $name, string $label, string $description, ActionEffect $effect, array $fields, array $output, bool $needs_step_up = false, bool $works_without_second_step = false, int $calls_per_minute = 0, bool $saves_itself = false ): ActionDefinition {
 		return new ActionDefinition(
 			$name,
 			$label,
@@ -54,6 +55,7 @@ abstract class OwnAccountAction extends Action {
 			is_interactive_only: true,
 			is_about_own_account: true,
 			calls_per_minute: $calls_per_minute,
+			saves_itself: $saves_itself,
 			works_without_second_step: $works_without_second_step
 		);
 	}

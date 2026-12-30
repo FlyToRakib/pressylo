@@ -58,12 +58,22 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --no-progress
       - run: composer install --working-dir=plugin --no-interaction --no-progress --no-dev
-      - run: vendor/bin/phpcs
+      - id: phpcs
+        run: vendor/bin/phpcs
       # All three report, also when one finds something.
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
         if: ${{ ! cancelled() }}
       - run: vendor/bin/phpunit
         if: ${{ ! cancelled() }}
+      # A ready repair for everything that can be repaired by itself.
+      - run: vendor/bin/phpcbf -q > /dev/null || true; git diff > style.patch
+        if: ${{ ! cancelled() && steps.phpcs.outcome == 'failure' }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ ! cancelled() && steps.phpcs.outcome == 'failure' }}
+        with:
+          name: style
+          path: style.patch
+          retention-days: 1
 
   wordpress:
     if: ${{ ! github.event.pull_request.draft }}

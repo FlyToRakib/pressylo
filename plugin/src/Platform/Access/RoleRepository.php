@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Access;
 
-use use Pressylo\Platform\Actions\ActionException;;
-use use Pressylo\Platform\Data\Database;;
-use use Pressylo\Platform\Settings\OptionCreator;;
+use Pressylo\Platform\Actions\ActionException;
+use Pressylo\Platform\Data\Database;
+use Pressylo\Platform\Settings\OptionCreator;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

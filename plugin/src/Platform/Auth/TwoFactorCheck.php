@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Auth;
 
-use use Pressylo\Platform\Accounts\AccountMailer;;
-use use Pressylo\Platform\Actions\ActionException;;
-use use Pressylo\Platform\Limits\RateLimiter;;
-use use WP_User;;
+use Pressylo\Platform\Accounts\AccountMailer;
+use Pressylo\Platform\Actions\ActionException;
+use Pressylo\Platform\Limits\RateLimiter;
+use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

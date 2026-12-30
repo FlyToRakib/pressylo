@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Accounts;
 
-use use WP_User;;
+use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

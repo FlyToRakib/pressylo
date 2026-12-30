@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform;
 
-use use Pressylo\Core\Plugin;;
-use use Pressylo\Platform\Access\RoleRepository;;
-use use Pressylo\Platform\Data\Migration;;
+use Pressylo\Core\Plugin;
+use Pressylo\Platform\Access\RoleRepository;
+use Pressylo\Platform\Data\Migration;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Accounts;
 
-use use Pressylo\Platform\Jobs\BackgroundJob;;
-use use Pressylo\Platform\Jobs\JobProgress;;
-use use RuntimeException;;
+use Pressylo\Platform\Jobs\BackgroundJob;
+use Pressylo\Platform\Jobs\JobProgress;
+use RuntimeException;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

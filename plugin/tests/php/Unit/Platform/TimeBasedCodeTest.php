@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Unit\Platform;
 
-use use PHPUnit\Framework\TestCase;;
-use use Pressylo\Platform\Auth\TimeBasedCode;;
-use use Pressylo\Platform\Auth\TwoFactorCheck;;
+use PHPUnit\Framework\TestCase;
+use Pressylo\Platform\Auth\TimeBasedCode;
+use Pressylo\Platform\Auth\TwoFactorCheck;
 
 /**
  * The examples of RFC 6238.

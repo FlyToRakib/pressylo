@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Auth;
 
-use use Pressylo\Platform\Access\Policy;;
-use use Pressylo\Platform\Actions\InputFields;;
-use use Pressylo\Platform\Settings\SettingsRepository;;
-use use WP_User;;
+use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Settings\SettingsRepository;
+use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

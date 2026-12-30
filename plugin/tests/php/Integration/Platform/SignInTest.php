@@ -9,19 +9,18 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Platform;
 
-use use Pressylo\Platform\Access\RoleAssignment;;
-use use Pressylo\Platform\Access\RoleAssignmentRepository;;
-use use Pressylo\Platform\Access\ScopeType;;
-use use Pressylo\Platform\Accounts\AccountStatus;;
-use use Pressylo\Platform\Auth\PasskeyChallenge;;
-use use Pressylo\Platform\Auth\SignInLimiter;;
-use use Pressylo\Platform\Auth\TimeBasedCode;;
-use use Pressylo\Platform\Auth\UserSession;;
-use use Pressylo\Tests\Integration\IntegrationTestCase;;
-use use Pressylo\Tests\Integration\SoftwarePasskey;;
-use use WP_Error;;
-use use WP_Session_Tokens;;
-use use WP_User;;
+use Pressylo\Platform\Access\RoleAssignment;
+use Pressylo\Platform\Access\RoleAssignmentRepository;
+use Pressylo\Platform\Access\ScopeType;
+use Pressylo\Platform\Accounts\AccountStatus;
+use Pressylo\Platform\Auth\SignInLimiter;
+use Pressylo\Platform\Auth\TimeBasedCode;
+use Pressylo\Platform\Auth\UserSession;
+use Pressylo\Tests\Integration\IntegrationTestCase;
+use Pressylo\Tests\Integration\SoftwarePasskey;
+use WP_Error;
+use WP_Session_Tokens;
+use WP_User;
 
 /**
  * Who comes in, who does not, and what a stranger can learn.
@@ -304,6 +303,11 @@ final class SignInTest extends IntegrationTestCase {
 		self::assertSame( 'wrong_password', $this->run_refused( 'accounts.confirm_identity', array( 'proof' => 'wrong' ) )->error_code );
 		$this->run_action( 'accounts.confirm_identity', array( 'proof' => self::PASSWORD ) );
 		self::assertNotSame( '', $this->run_action( 'accounts.add_second_step', array( 'method' => 'authenticator_app' ) )['secret'] );
+		// Wrong tries stay counted.
+		for ( $try = 1; $try <= 5; $try++ ) {
+			self::assertSame( 'wrong_password', $this->run_refused( 'accounts.confirm_identity', array( 'proof' => 'wrong' ) )->error_code );
+		}
+		self::assertSame( 429, $this->run_refused( 'accounts.confirm_identity', array( 'proof' => self::PASSWORD ) )->http_status );
 	}
 
 	public function test_a_new_password_ends_other_sessions(): void {

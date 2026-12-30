@@ -1,6 +1,6 @@
 # Pressylo: Project Plan
 
-> **Status:** version 20, 30 December 2026. **Approved by the owner**, with all decisions of Section 27. New in version 4: search and AI search in depth (Section 16), photocards (Section 15.1), work on GitHub (Section 24.6). New in version 5: addresses (Section 16.10). New in version 6: nine additions for security, speed, scale and stability (Section 24), automatic SEO (Section 16.11). New in version 7: eight compliance additions (Section 25) and a file with the official theme rules. New in version 8: full check of plugin and theme together (Section 5.4), advertising with Google's rules and every way to earn (Section 14). New in version 9: screen sizes, touch, zoom and rules of use for every screen (Sections 8.4 to 8.8). New in version 10: AI from help to fully automatic (Section 18), publishing from other apps (Section 19.3), AI repairs SEO (Section 16.12), Google News (Section 16.5), setup wizard (Section 22.1), cache and Cloudflare (Section 24.7). New in version 11: native support for LiteSpeed Cache and four more cache plugins (Section 24.8). New in version 12: full tests only before a release (Section 24.6). New in version 13: rules for a long life and safe packages (Section 24.9). New in version 14: PHP 8.3 as minimum (D6). New in version 15: complete modern newspaper theme, ready after installation (Section 23), Docker only where GitHub cannot test, authors of commits (Section 24.6). New in version 16: automations for every event (Section 19.4), webhooks in detail (Section 19.2). New in version 17: brand (Section 22.3), light and dark everywhere (Section 8.9), email providers in detail (Section 21.1). New in version 18: child themes for developers (Section 23.6) and a [developer guide](developer-guide.md). New in version 20: notifications for staff and readers in one system (Section 21.2), audit log and how long data is kept (Sections 22.4 and 22.5).
+> **Status:** version 21, 30 December 2026. **Approved by the owner**, with all decisions of Section 27. New in version 4: search and AI search in depth (Section 16), photocards (Section 15.1), work on GitHub (Section 24.6). New in version 5: addresses (Section 16.10). New in version 6: nine additions for security, speed, scale and stability (Section 24), automatic SEO (Section 16.11). New in version 7: eight compliance additions (Section 25) and a file with the official theme rules. New in version 8: full check of plugin and theme together (Section 5.4), advertising with Google's rules and every way to earn (Section 14). New in version 9: screen sizes, touch, zoom and rules of use for every screen (Sections 8.4 to 8.8). New in version 10: AI from help to fully automatic (Section 18), publishing from other apps (Section 19.3), AI repairs SEO (Section 16.12), Google News (Section 16.5), setup wizard (Section 22.1), cache and Cloudflare (Section 24.7). New in version 11: native support for LiteSpeed Cache and four more cache plugins (Section 24.8). New in version 12: full tests only before a release (Section 24.6). New in version 13: rules for a long life and safe packages (Section 24.9). New in version 14: PHP 8.3 as minimum (D6). New in version 15: complete modern newspaper theme, ready after installation (Section 23), Docker only where GitHub cannot test, authors of commits (Section 24.6). New in version 16: automations for every event (Section 19.4), webhooks in detail (Section 19.2). New in version 17: brand (Section 22.3), light and dark everywhere (Section 8.9), email providers in detail (Section 21.1). New in version 18: child themes for developers (Section 23.6) and a [developer guide](developer-guide.md). New in version 20: notifications for staff and readers in one system (Section 21.2), audit log and how long data is kept (Sections 22.4 and 22.5).
 > **This file is the project blueprint:** the single source of truth for what Pressylo is and what it contains.
 > **How it is built** is in [plugin-architecture.md](plugin-architecture.md) and [theme-architecture.md](theme-architecture.md). This plan says what is built. If they differ on a technical detail, the architecture documents apply.
 
@@ -1750,7 +1750,7 @@ First targets, confirmed by measuring in Phase 0 and then checked before each re
 | Database queries per request | 15, test fails above 25 |
 | Save a draft, 95% of cases | 400 ms |
 | Publish, until the answer, 95% of cases | 1 s. Social, email and photocards follow in jobs |
-| Slowest single database query, with 1 million articles | 50 ms, and never a search through a whole large table |
+| Slowest single database query, with 1 million articles | 50 ms, and never a search through a whole large table. Full-text search: 1 s, with the result in the cache |
 | Memory of a request, WordPress included | 128 MB |
 | One job | 30 s and 128 MB, then it continues in the next one |
 
@@ -1796,7 +1796,7 @@ Third-party ad networks add their own weight, which we cannot limit. We load the
 | Live blog, one file every 20 seconds | 500 a second | Web server, without PHP |
 | Counting messages | 170 a second | PHP. Sampled when the server is too small (P5) |
 
-This is a first target. Phase 0 measures what small, medium and large hosting really reach, and the documentation says it honestly. A small shared host will not reach it.
+A simulation with 1, 2 and 3 processor cores reached it (Phase 0). Real hosting is measured before the release, and the documentation says honestly what it reaches. A small shared host will not reach it.
 
 | Possible bottleneck | Answer |
 |---|---|
@@ -2118,9 +2118,7 @@ The theme starts in Phase 6 and grows with the plugin, so the contract is tested
 | P7 | Do core and Pressylo permissions always agree? | No article can be published through core without the right |
 | P8 | Can the server draw good photocards in Bangla? | Five templates approved by the owner, letters correct, under 2 seconds and 128 MB on normal hosting |
 
-If P8 fails, the card is drawn in the editor's browser instead, and automatic articles get theirs when somebody opens the Newsroom.
-
-If P1 fails, the fallback is the editor library Tiptap, limited to a fixed set of blocks.
+**Results:** P1, P2 and P8 are passed, P5 holds in a simulation. The numbers, and when the other proofs follow, are in [phases.md](phases.md).
 
 ---
 
@@ -2174,5 +2172,5 @@ Not yet checked against the original source. Each is settled in the phase named,
 ## Next steps
 
 1. The owner reads [plugin-architecture.md](plugin-architecture.md) and [theme-architecture.md](theme-architecture.md). For other developers there is [developer-guide.md](developer-guide.md).
-2. The owner gives the start.
-3. Phase 0 begins.
+2. Phases 0 to 2 are built. The work goes on phase after phase, see [phases.md](phases.md).
+3. Points that wait for the owner are in [open-points.md](open-points.md).

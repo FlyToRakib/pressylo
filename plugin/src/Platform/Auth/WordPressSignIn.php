@@ -9,13 +9,13 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Auth;
 
-use use Pressylo\Core\Container;;
-use use Pressylo\Platform\Access\Policy;;
-use use Pressylo\Platform\Accounts\AccountStatus;;
-use use Pressylo\Platform\Actions\ActionException;;
-use use WP_Error;;
-use use WP_REST_Request;;
-use use WP_User;;
+use Pressylo\Core\Container;
+use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Accounts\AccountStatus;
+use Pressylo\Platform\Actions\ActionException;
+use WP_Error;
+use WP_REST_Request;
+use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

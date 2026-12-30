@@ -9,17 +9,17 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Auth;
 
-use use Pressylo\Platform\Access\Actor;;
-use use Pressylo\Platform\Access\Policy;;
-use use Pressylo\Platform\Accounts\AccountStatus;;
-use use Pressylo\Platform\Actions\ActionException;;
-use use Pressylo\Platform\Audit\AuditGroup;;
-use use Pressylo\Platform\Audit\AuditLog;;
-use use Pressylo\Platform\Audit\RecordChange;;
-use use Pressylo\Platform\Data\Database;;
-use use Pressylo\Platform\Limits\RateLimiter;;
-use use WP_Error;;
-use use WP_User;;
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Accounts\AccountStatus;
+use Pressylo\Platform\Actions\ActionException;
+use Pressylo\Platform\Audit\AuditGroup;
+use Pressylo\Platform\Audit\AuditLog;
+use Pressylo\Platform\Audit\RecordChange;
+use Pressylo\Platform\Data\Database;
+use Pressylo\Platform\Limits\RateLimiter;
+use WP_Error;
+use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -1,6 +1,6 @@
 # Pressylo Plugin: Architecture
 
-> **Status:** version 18, 30 December 2026. New: notifications (§21.1), audit log (§21.2).
+> **Status:** version 19, 30 December 2026. New: results of Phases 0 to 2 (§5, §6.5, §8, §9, §26.1, §31). Names and fields of finished phases are in [phases.md](phases.md).
 > **What** Pressylo does is in [pressylo.md](pressylo.md). This document says **how the plugin is built**. The theme is in [theme-architecture.md](theme-architecture.md).
 > "Plan §" means a section of pressylo.md. "§" alone means a section of this document.
 
@@ -213,8 +213,8 @@ All other modules have the same name everywhere. `names-and-secrets` (§29.1) ch
 ### 5.2 Order of every call
 
 ```
-who is asking → rate limit → permission and scope → validate
-→ step-up → transaction( run + audit entry ) → events → answer
+who is asking → rate limit → permission → second step → validate
+→ step-up → transaction( run with scope + audit entry ) → events → answer
 ```
 
 - Emails, webhooks and jobs start only after the transaction is saved.
@@ -285,7 +285,7 @@ One class, `ArticleVisibility`, answers "may this person or the public see this 
 - WordPress's `@wordpress/block-editor` inside our screen, with core blocks and news blocks, loaded only there. WordPress documents this use of the package.
 - Saves the same block text as wp-admin. Editing in both places works and uses WordPress's own post lock.
 - Drafts save every few seconds after a change. Published articles save as a WordPress autosave until somebody presses Update.
-- **Proof P1** must also show: image upload, paste from Word and Google Docs, undo, Bangla input, phones, and the strict security policy of the page. The editor shows its text in an inner frame with its own styles, so the policy of this one screen may need more than the rest. It never allows foreign scripts.
+- **Proof P1 is passed.** The editor shows its text in an inner frame with its own styles, so this one screen needs a little more in its security policy (§26.1). It never allows foreign scripts.
 
 ---
 
@@ -410,7 +410,9 @@ The order of the checks is fixed:
 
 | Table | Main columns | Keys |
 |---|---|---|
-| `article_details` | `article_id`, `stage`, `story_format`, `main_section_id`, `desk_id`, `post_status` and `published_at` (copies for lists), `author_id`, `priority`, `due_at`, `embargo_until`, `expires_at`, `is_breaking`, `is_exclusive`, `is_sponsored`, `sponsor_id`, `ad_mode` (all, own_only, none), `has_paid_links`, `lead_media`, `format_fields`, `search_settings`, `place_name`, `kicker`, `dateline`, `source_name`, `front_headline`, `social_headline`, `label`, `word_count`, `push_mode` (auto, off), `ai_use` (none, assisted, written), `ai_fields`, `needs_review`, `reviewed_by`, `reviewed_at`, `updated_public_at`, `retracted_at`, `lock_version` | U `article_id` · (`stage`, `due_at`) · (`post_status`, `published_at`, `article_id`) · (`main_section_id`, `post_status`, `published_at`) · (`author_id`, `stage`) · (`needs_review`, `published_at`) · (`embargo_until`) · (`expires_at`) |
+| `article_details` | `article_id`, `stage`, `story_format`, `main_section_id`, `desk_id`, `post_status` and `published_at` (copies for lists), `author_id`, `priority`, `due_at`, `embargo_until`, `expires_at`, `is_breaking`, `is_exclusive`, `is_sponsored`, `sponsor_id`, `ad_mode` (all, own_only, none), `has_paid_links`, `lead_media`, `format_fields`, `search_settings`, `place_name`, `kicker`, `dateline`, `source_name`, `front_headline`, `social_headline`, `label`, `word_count`, `push_mode` (auto, off), `ai_use` (none, assisted, written), `ai_fields`, `needs_review`, `reviewed_by`, `reviewed_at`, `updated_public_at`, `retracted_at`, `lock_version` | U `article_id` · (`stage`, `due_at`) · (`post_status`, `published_at`, `article_id`) · (`main_section_id`, `post_status`, `published_at`, `article_id`) · (`author_id`, `stage`, `published_at`, `article_id`) · (`updated_at`, `article_id`) · (`needs_review`, `published_at`) · (`embargo_until`) · (`expires_at`) |
+| `article_terms` | Copy for public lists of sections and topics: `term_id`, `published_at`, `article_id`. Only published articles | Primary (`term_id`, `published_at`, `article_id`) · `article_id` |
+| `article_search` | `article_id`, `published_at`, `search_text` (title, short text, content, names). Only published articles | Primary `article_id` · (`published_at`, `article_id`) · FULLTEXT `search_text` |
 | `media_details` | `attachment_id`, `credit`, `source_name`, `licence`, `licence_ends_on`, `focal_x`, `focal_y` | U `attachment_id` · (`licence_ends_on`) |
 | `media_uses` | `attachment_id`, `article_id` | Primary (`attachment_id`, `article_id`) · `article_id` |
 | `article_bylines` | `article_id`, `author_profile_id`, `credit_role`, `position` | U (`article_id`, `author_profile_id`, `credit_role`) · (`author_profile_id`, `article_id`) |
@@ -425,6 +427,7 @@ The order of the checks is fixed:
 | `preview_links` | `article_id`, `token_hash`, `expires_at`, `revoked_at` | U `token_hash` · `article_id` |
 
 - `lead_media` (video, audio or gallery), `format_fields` (rating, claim and verdict, person) and `search_settings` (own title, description, index rule, excerpt rule, original address) are JSON. They are read only with their article, and no list filters by them.
+- **Search:** first the newest 5,000 articles, then the newest 20,000, and only when there are still too few hits the full-text index over all. So frequent words, which are slow in every full-text index, never reach it. Rare words are found in a few milliseconds. In between, a word in about 3,000 of a million articles took 0.3–0.85 s (P2), so results are kept in the cache and searches are limited per visitor.
 - `media_uses` is filled when an article is saved. It answers "where is this picture used?", and warns before a licence ends or a file is deleted. Collections are a private WordPress taxonomy, `pressylo_collection`.
 
 ### 9.3 Publishing
@@ -508,11 +511,11 @@ The order of the checks is fixed:
 | `email_suppressions` | `address_hash`, `reason` (bounce, complaint, left), `created_at` | U (`address_hash`, `reason`) |
 | `access_scopes` | `user_id`, `role_key`, `scope_type`, `scope_id`, `ends_at` | U (`user_id`, `role_key`, `scope_type`, `scope_id`) · (`scope_type`, `scope_id`) |
 | `two_factor_methods` | `user_id`, `method_type`, `secret_encrypted`, `code_hash` for recovery codes, `last_time_step`, so a code works once | (`user_id`, `method_type`) |
-| `passkeys` | `user_id`, `credential_id_hash`, `public_key`, `counter`, `name`, `last_used_at` | U `credential_id_hash` · `user_id` |
-| `access_tokens` | Invitations, reset and sign-in codes: `purpose`, `token_hash`, `subject_type`, `subject_id`, `details_encrypted`, `expires_at`, `used_at`, `revoked_at` | U `token_hash` · (`subject_type`, `subject_id`) · `expires_at` |
-| `rate_limits` | `bucket_hash`, `hit_count`, `resets_at` | U `bucket_hash` · `resets_at` |
+| `passkeys` | `user_id`, `credential_id_hash`, `credential_id`, `public_key`, `algorithm`, `signature_counter`, `name`, `last_used_at` | U `credential_id_hash` · `user_id` |
+| `access_tokens` | Codes by email, sign-ins that wait for the second step, passkey challenges: `purpose`, `token_hash`, `subject_type`, `subject_id`, `details_encrypted`, `expires_at`, `used_at` | U `token_hash` · (`purpose`, `subject_type`, `subject_id`) · `expires_at` |
+| `rate_limits` | `bucket_hash`, `hit_count`, `resets_at` | Primary `bucket_hash` · `resets_at` |
 | `idempotency_keys` | A repeated request gets the first answer again: `key_hash`, `request_hash`, `result_encrypted`, `expires_at` (7 days) | U `key_hash` · `expires_at` |
-| `background_jobs` | State of long work: `job_type`, `arguments`, `position`, `progress`, `status`, `attempts`, `last_error`, `run_after` | (`status`, `run_after`) · (`job_type`, `status`) |
+| `background_jobs` | State of long work: `job_type`, `arguments`, `position`, `done_count`, `total_count`, `status`, `priority`, `attempt_count`, `run_after`, `claim`, `claimed_until`, `error_reference` | (`status`, `run_after`) · (`job_type`, `status`) |
 | `stored_files` | Private files: `record_type`, `record_id`, `original_name`, random `storage_key`, `mime_type`, `byte_size`, `sha256`, `status`, `expires_at` | U `storage_key` · (`record_type`, `record_id`) · `expires_at` |
 | `saved_views` | `user_id`, `screen`, `name`, `filters`, `is_shared` | (`user_id`, `screen`) |
 | `database_migrations` | `migration_key`, `applied_at` | U `migration_key` |
@@ -560,8 +563,8 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | **Ai** | R `get_ai_usage` · W `suggest_headlines`, `write_standfirst`, `summarize_article`, `improve_text`, `translate_article`, `check_claims`, `suggest_topics`, `describe_image`, `transcribe_media`, `write_social_texts`, `write_article`, `prepare_article`, `undo_ai_change`, `ask_assistant` · I `update_ai_provider`, `test_ai_provider`, `update_ai_limits`, `update_ai_levels` |
 | **Api, Mcp** | I `list_api_keys`, `create_api_key`, `revoke_api_key`, `list_webhooks`, `create_webhook`, `update_webhook`, `delete_webhook`, `list_webhook_deliveries`, `resend_webhook_delivery`, `test_webhook`, `list_mcp_connections`, `end_mcp_connection` · I `list_change_requests`, `confirm_change_request`, `reject_change_request` |
 | **ContentImport** | R `list_import_sources`, `list_imported_items`, `get_submitted_item` · W `submit_item`, `accept_imported_item`, `skip_imported_item`, `run_import_source` · I `create_import_source`, `update_import_source`, `delete_import_source`, `trust_import_source`, `stop_automatic_publishing` |
-| **Accounts, Access** | I, all: `list_staff_accounts`, `create_staff_account`, `update_staff_account`, `invite_staff`, `suspend_staff_account`, `reactivate_staff_account`, `assign_role`, `list_roles`, `create_role`, `update_role`, `delete_role` |
-| **Platform** | R `search_records`, `list_notifications`, `get_notification_preferences`, `list_saved_views`, `list_audit_log_entries`, `list_record_history`, `list_email_log_entries`, `list_email_providers`, `get_brand`, `preview_message_template`, `get_health`, `get_cache_status`, `list_automations`, `list_automation_runs` · W `update_own_account`, `mark_notifications_read`, `update_notification_preferences`, `add_staff_device`, `remove_staff_device`, `save_view`, `delete_saved_view`, `resend_email`, `clear_site_cache` · I `get_setup_progress`, `save_setup_step`, `finish_setup`, `connect_cdn`, `disconnect_cdn`, `get_settings`, `update_settings`, `update_message_template`, `update_brand`, `connect_email_provider`, `activate_email_provider`, `disconnect_email_provider`, `send_test_email`, `check_email_domain`, `set_module_state`, `create_automation`, `update_automation`, `delete_automation`, `test_automation`, `retry_automation_run`, `update_data_retention`, `export_audit_log`, `export_data`, `delete_all_data` · P `send_contact_message` |
+| **Accounts, Access** | I, all: `list_staff_accounts`, `create_staff_account`, `update_staff_account`, `invite_staff`, `suspend_staff_account`, `reactivate_staff_account`, `reset_second_step`, `assign_role`, `list_roles`, `create_role`, `update_role`, `delete_role` · for the own account: `get_own_account`, `update_own_account`, `change_own_password`, `confirm_identity`, `add_second_step`, `confirm_second_step`, `remove_second_step`, `create_recovery_codes`, `start_passkey`, `add_passkey`, `rename_passkey`, `remove_passkey`, `list_own_sessions`, `end_own_session`, `end_other_sessions` |
+| **Platform** | R `search_records`, `list_notifications`, `get_notification_preferences`, `list_saved_views`, `list_audit_log_entries`, `list_record_history`, `list_email_log_entries`, `list_email_providers`, `get_brand`, `preview_message_template`, `get_health`, `get_cache_status`, `list_automations`, `list_automation_runs` · W `mark_notifications_read`, `update_notification_preferences`, `add_staff_device`, `remove_staff_device`, `save_view`, `delete_saved_view`, `resend_email`, `clear_site_cache` · I `get_setup_progress`, `save_setup_step`, `finish_setup`, `connect_cdn`, `disconnect_cdn`, `get_settings`, `update_settings`, `update_message_template`, `update_brand`, `connect_email_provider`, `activate_email_provider`, `disconnect_email_provider`, `send_test_email`, `check_email_domain`, `set_module_state`, `create_automation`, `update_automation`, `delete_automation`, `test_automation`, `retry_automation_run`, `get_data_retention`, `update_data_retention`, `export_audit_log`, `export_data`, `delete_all_data` · P `send_contact_message` |
 
 **`delete_section`** wants another section for the articles first, never deletes an article, and makes one redirect for the section page. `delete_topic` does the same if a topic is chosen, otherwise the address answers 410.
 
@@ -1021,7 +1024,7 @@ browser → one row in metric_events → every minute: check, add up, delete →
 - **No cookie, no id.** To avoid double counting, a hash of address, browser and a secret of the day is kept until the row is processed, at most 24 hours. The secret is deleted each day, so nobody can be followed to the next day.
 - Signed-in staff are not counted.
 - **Large sites:** sampling can be set, for example every tenth visit, and numbers are multiplied and marked as estimates. Ads sold by impression are never sampled.
-- **Limit to measure (P5):** each message still starts WordPress once. This is the most frequent PHP request of a well-cached site. The proof tells from which traffic sampling or an outside service is better.
+- **Measured in P5:** the message is answered early, on `plugins_loaded`, before theme and other plugins do their work. That is about three to five times as fast as a REST route: about 285, 300–430 and 500 messages a second with 1, 2 and 3 processor cores. 10,000 readers send about 170. So sampling is needed only on very small or very busy sites.
 - "Most read" is a prepared list, renewed every 5 minutes.
 
 ---
@@ -1217,7 +1220,7 @@ event (after saving) → NotificationType → who? → without the actor → rig
 
 ### 21.2 Audit log
 
-One class, `AuditLog`, with one method, `add_entry()`. There is no method to change or delete an entry, only `AuditRetentionJob` removes old ones.
+One class, `AuditLog`, with one method, `add_entries()`. There is no method to change or delete an entry, only the job `platform.remove_old_data` removes old ones.
 
 - **From actions:** the action layer (§5.2) writes the entry inside the same transaction. An action of effect `write` or `destructive` without `audit_group` in its description does not pass the tests, so none is forgotten. Exceptions with `is_audited: false`: `autosave_article`, `lock_article`, `release_article_lock`, `save_view`, `mark_notifications_read` and what readers do with their own lists.
 - **From outside our actions:** listeners on core hooks for posts, terms, users, roles, sign-in, plugins, themes and the site options we show. They write only when no action of ours is running, with `surface` `wp_admin`, `api` or `system`. Tested with proof P7.
@@ -1228,7 +1231,7 @@ One class, `AuditLog`, with one method, `add_entry()`. There is no method to cha
 - **Wrong sign-ins** are counted in `rate_limits`. The log gets one line when an account or address is locked, not one for each attempt, so an attack cannot fill the table. Writing a security line never stops a sign-in.
 - **Reading:** `list_audit_log_entries` needs `view_audit_log`, and for the group also its right: `manage_people` for security and administration, `manage_ad_money` for money, `edit_published_articles` for editorial. `list_record_history` needs the right to open the record, and leaves out address and security. Pages by `id`, never by page number.
 - **Times** are in the option `pressylo_retention`, all of Plan §22.5 together. `update_data_retention` is interactive only with second step. A shorter time gets `starts_at` in 7 days.
-- **`AuditRetentionJob`,** every night: 5,000 rows at a time by (`entry_group`, `created_at`), at most 10 minutes, then one entry with number and period. Addresses older than 90 days are emptied in the same run. This is the only change ever made to a row, together with the replaced name at a legal erasure.
+- **`platform.remove_old_data`,** every night: 5,000 rows at a time by (`entry_group`, `created_at`), at most 10 minutes, then one entry with number and period. Addresses older than 90 days are emptied in the same run. This is the only change ever made to a row, together with the replaced name at a legal erasure.
 - **Not the log:** `stage_changes`, revisions and corrections belong to the article and stay with it.
 - WordPress's personal data export contains the entries of the person. Its erasure replaces `actor_name` and empties the address.
 
@@ -1560,7 +1563,7 @@ Each phase has a report in the format of the security document.
 | `Cache-Control` | `no-store` | `no-store` | `no-store`, except public routes |
 | `X-Robots-Tag` | `noindex` | `noindex` | `noindex` |
 
-- Pictures and players from outside are allowed in the editor by name, never scripts. What the editor needs in addition is found in P1 and written here.
+- Pictures and players from outside are allowed in the editor by name, never scripts. **The editor screen** needs in addition (P1): the two inline scripts of WordPress's inner frame by their `sha256`, the import map with the nonce, `frame-src blob:`, `style-src 'unsafe-inline'`, and `base-uri` and `frame-ancestors` with `'self'`.
 - **Public pages:** we set no Content Security Policy, because it would break ads, embeds and other plugins. The site or host decides.
 - **HTTPS:** without it, the Newsroom shows a red notice and passkeys do not work. `Strict-Transport-Security` belongs to the host. Health says if it is missing.
 - Headers are checked by a test for each kind of address.
@@ -1631,7 +1634,7 @@ One class, `ServicePause`, stands before every outside service: AI, email, socia
 
 | Moment | What happens |
 |---|---|
-| **Activation** | Requirements, tables of active modules, roles, jobs, rewrite rules. No output, no outside request. Then a notice with the link to setup |
+| **Activation** | Requirements, jobs, rewrite rules. Tables and roles are made at the next request, with a lock, in the same way as after an update. No output, no outside request. Then a notice with the link to setup |
 | **Setup** | The first WordPress administrator becomes Owner. Wizard can be left at any time |
 | **Update** | Numbered steps with a lock, repeatable, checked column by column. New columns first, old ones removed a release later |
 | **Deactivation** | Jobs and rewrite rules end. Data stays. Published articles stay public, drafts stay drafts. Pressylo roles stay, but only with their core rights |
@@ -1777,14 +1780,14 @@ Phases are in Plan §26. Each begins with the exact list of names, fields and sc
 
 | Proof | Decides |
 |---|---|
-| **P1** Block editor in our page | §6.5. Otherwise the editor Tiptap with a fixed set of blocks |
-| **P2** One million articles | §9.2 indexes |
+| **P1** Block editor in our page | §6.5. **Passed** |
+| **P2** One million articles | §9.2 indexes. **Passed for lists**, the limit of the search is in §9.2 |
 | **P3** AI connections with real services | §18.1. Needs test keys from the owner |
 | **P4** Ads with LiteSpeed Cache and two other cache plugins | §14.2 |
-| **P5** Counting at a peak | §17 sampling |
+| **P5** Counting at a peak | §17 sampling. **Holds in a simulation**, real hosting is still to be measured |
 | **P6** Speed of the public page | Plan §24.2 budgets |
 | **P7** All core doors | §6.3 |
-| **P8** Photocards in Bangla | §15.1. Otherwise drawn in the browser |
+| **P8** Photocards in Bangla | §15.1. **Passed.** Drawn on the server |
 
 **Known limits, said openly**
 - Numbers of ads and views are our own, not certified.

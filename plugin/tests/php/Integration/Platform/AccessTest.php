@@ -9,15 +9,15 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Platform;
 
-use use Pressylo\Platform\Access\Actor;;
-use use Pressylo\Platform\Access\Policy;;
-use use Pressylo\Platform\Access\RoleAssignmentRepository;;
-use use Pressylo\Platform\Access\RoleRepository;;
-use use Pressylo\Platform\Access\Surface;;
-use use Pressylo\Platform\Accounts\AccountStatus;;
-use use Pressylo\Tests\Integration\IntegrationTestCase;;
-use use WP_Session_Tokens;;
-use use WP_User;;
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Access\RoleAssignmentRepository;
+use Pressylo\Platform\Access\RoleRepository;
+use Pressylo\Platform\Access\Surface;
+use Pressylo\Platform\Accounts\AccountStatus;
+use Pressylo\Tests\Integration\IntegrationTestCase;
+use WP_Session_Tokens;
+use WP_User;
 
 /**
  * Nobody gets more than somebody with that right has given.

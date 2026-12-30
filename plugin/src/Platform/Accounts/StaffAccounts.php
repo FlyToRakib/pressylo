@@ -9,17 +9,18 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Accounts;
 
-use use Pressylo\Platform\Access\Actor;;
-use use Pressylo\Platform\Access\DefaultRoles;;
-use use Pressylo\Platform\Access\Policy;;
-use use Pressylo\Platform\Access\Role;;
-use use Pressylo\Platform\Access\RoleAssignment;;
-use use Pressylo\Platform\Access\RoleAssignmentRepository;;
-use use Pressylo\Platform\Access\RoleRepository;;
-use use Pressylo\Platform\Actions\ActionException;;
-use use Pressylo\Platform\Actions\InputFields;;
-use use WP_User;;
-use use WP_User_Query;;
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Access\DefaultRoles;
+use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Access\Role;
+use Pressylo\Platform\Access\RoleAssignment;
+use Pressylo\Platform\Access\RoleAssignmentRepository;
+use Pressylo\Platform\Access\RoleRepository;
+use Pressylo\Platform\Access\ScopeType;
+use Pressylo\Platform\Actions\ActionException;
+use Pressylo\Platform\Actions\InputFields;
+use WP_User;
+use WP_User_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

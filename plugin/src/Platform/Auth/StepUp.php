@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Auth;
 
-use use Pressylo\Platform\Actions\ActionException;;
+use Pressylo\Platform\Actions\ActionException;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

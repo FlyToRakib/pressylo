@@ -9,13 +9,13 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Access;
 
-use use Pressylo\Extension\ExtensionRegistries;;
-use use Pressylo\Platform\Actions\Action;;
-use use Pressylo\Platform\Actions\ActionDefinition;;
-use use Pressylo\Platform\Actions\ActionEffect;;
-use use Pressylo\Platform\Actions\ActionException;;
-use use Pressylo\Platform\Actions\InputFields;;
-use use Pressylo\Platform\Audit\AuditGroup;;
+use Pressylo\Extension\ExtensionRegistries;
+use Pressylo\Platform\Actions\Action;
+use Pressylo\Platform\Actions\ActionDefinition;
+use Pressylo\Platform\Actions\ActionEffect;
+use Pressylo\Platform\Actions\ActionException;
+use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Audit\AuditGroup;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

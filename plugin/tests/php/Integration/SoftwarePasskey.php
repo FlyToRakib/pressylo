@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration;
 
+use OpenSSLAsymmetricKey;
 use Pressylo\Platform\Auth\CosePublicKey;
 use Pressylo\Platform\Auth\SignInOrigin;
 use Pressylo\Platform\Crypto\Base64Url;
-use OpenSSLAsymmetricKey;
 
 /**
  * Answers like a browser with a good device (algorithm ES256).

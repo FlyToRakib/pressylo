@@ -9,11 +9,11 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Auth;
 
-use use Pressylo\Platform\Access\Actor;;
-use use Pressylo\Platform\Actions\ActionDefinition;;
-use use Pressylo\Platform\Actions\ActionException;;
-use use WeakMap;;
-use use WP_User;;
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Actions\ActionDefinition;
+use Pressylo\Platform\Actions\ActionException;
+use WeakMap;
+use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -4,3 +4,10 @@ Decisions and gaps for the owner. Work goes on without them. Each point says wha
 
 | # | Phase | Point | Until then |
 |---|---|---|---|
+| 1 | 0 | **Photocards:** are the five templates good as they are? | They are used as they are |
+| 2 | 0 | **AI:** test keys of two AI services are needed for proof P3 | Tested with a pretended service |
+| 3 | 0 | **Traffic** was measured in a simulation. A real test needs three kinds of hosting | The numbers count as an estimate |
+| 4 | 0 | **Repository settings** on GitHub, only the owner can set them: alerts for unsafe packages, search for secrets, private reports of security problems, and the rule that `done` must be green before a merge | Our own checks run for each part |
+| 5 | 0 | **Search** for a word of medium frequency takes up to 0.85 s with a million articles and little memory. A separate search service would be faster, but is one more thing to run | WordPress's database with cached results |
+| 6 | 1 | A background job that was given up can only be started again with a command. No screen for it is planned | Health shows the number |
+| 7 | 2 | **Second step:** at first it is needed for people who publish, manage people, settings, money or keys. Should it be for all staff? | `important` is the start value. Can be changed in the settings |

@@ -9,23 +9,23 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Rest;
 
-use use Pressylo\Platform\Access\Actor;;
-use use Pressylo\Platform\Access\Policy;;
-use use Pressylo\Platform\Accounts\SendAccountEmailJob;;
-use use Pressylo\Platform\Actions\ActionException;;
-use use Pressylo\Platform\Actions\InputFields;;
-use use Pressylo\Platform\Actions\InputValidator;;
-use use Pressylo\Platform\Auth\PasskeyChallenge;;
-use use Pressylo\Platform\Auth\SignIn;;
-use use Pressylo\Platform\Auth\SignInOrigin;;
-use use Pressylo\Platform\Auth\TwoFactorMethodType;;
-use use Pressylo\Platform\Errors\ErrorReporter;;
-use use Pressylo\Platform\Jobs\JobRunner;;
-use use Pressylo\Platform\Limits\RateLimiter;;
-use use Throwable;;
-use use WP_Error;;
-use use WP_REST_Request;;
-use use WP_REST_Response;;
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Accounts\SendAccountEmailJob;
+use Pressylo\Platform\Actions\ActionException;
+use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Actions\InputValidator;
+use Pressylo\Platform\Auth\PasskeyChallenge;
+use Pressylo\Platform\Auth\SignIn;
+use Pressylo\Platform\Auth\SignInOrigin;
+use Pressylo\Platform\Auth\TwoFactorMethodType;
+use Pressylo\Platform\Errors\ErrorReporter;
+use Pressylo\Platform\Jobs\JobRunner;
+use Pressylo\Platform\Limits\RateLimiter;
+use Throwable;
+use WP_Error;
+use WP_REST_Request;
+use WP_REST_Response;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
