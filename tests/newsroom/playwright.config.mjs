@@ -3,6 +3,7 @@
  * see tools/wordpress/check-newsroom.sh.
  */
 import { defineConfig } from '@playwright/test';
+import { NOBODY } from './tools.mjs';
 
 const STATE = 'test-results/owner.json';
 const computer = { viewport: { width: 1440, height: 900 } };
@@ -29,7 +30,7 @@ export default defineConfig( {
 		{
 			name: 'sign-in',
 			testMatch: 'sign-in.setup.mjs',
-			use: { ...computer, storageState: undefined },
+			use: { ...computer, storageState: NOBODY },
 		},
 		{ name: 'light', ...screens, use: computer },
 		{

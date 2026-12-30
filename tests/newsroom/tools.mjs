@@ -3,6 +3,9 @@ import { expect } from '@playwright/test';
 import { createHmac } from 'node:crypto';
 
 export const NEWSROOM = '/newsroom';
+/** A browser in which nobody has signed in. */
+export const NOBODY = { cookies: [], origins: [] };
+
 export const PASSWORD = process.env.PRESSYLO_TEST_PASSWORD;
 
 /**

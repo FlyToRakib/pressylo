@@ -7,6 +7,7 @@ import {
 	checkAccess,
 	createCode,
 	NEWSROOM,
+	NOBODY,
 	PASSWORD,
 	takePicture,
 	watchProblems,
@@ -69,7 +70,10 @@ test( 'an owner signs in and protects the account', async ( {
 	expect( problems ).toEqual( [] );
 
 	// Another device is asked for the second step.
-	const other = await browser.newPage( { baseURL: 'http://127.0.0.1:8080' } );
+	const other = await browser.newPage( {
+		baseURL: 'http://127.0.0.1:8080',
+		storageState: NOBODY,
+	} );
 	await other.goto( `${ NEWSROOM }/people` );
 	await other.getByLabel( 'Email or username' ).fill( 'anna' );
 	await other.getByLabel( 'Password', { exact: true } ).fill( PASSWORD );

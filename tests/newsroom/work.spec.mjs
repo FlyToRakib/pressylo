@@ -2,7 +2,13 @@
  * What people do in the Newsroom, from the first click to the saved result.
  */
 import { expect, test } from '@playwright/test';
-import { NEWSROOM, PASSWORD, takePicture, watchProblems } from './tools.mjs';
+import {
+	NEWSROOM,
+	NOBODY,
+	PASSWORD,
+	takePicture,
+	watchProblems,
+} from './tools.mjs';
 
 test.describe.configure( { mode: 'serial' } );
 
@@ -158,7 +164,7 @@ test( 'a reporter sees only what belongs to the role', async ( {
 } ) => {
 	const page = await browser.newPage( {
 		baseURL: 'http://127.0.0.1:8080',
-		storageState: undefined,
+		storageState: NOBODY,
 	} );
 	await page.goto( `${ NEWSROOM }/login` );
 	await page.getByLabel( 'Email or username' ).fill( 'rafi' );
