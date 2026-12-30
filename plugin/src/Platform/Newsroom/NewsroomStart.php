@@ -16,6 +16,7 @@ use Pressylo\Extension\ModuleRegistry;
 use Pressylo\Extension\SettingsSection;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Access\Role;
 use Pressylo\Platform\Access\RoleRepository;
 use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Actions\ActionRunner;
@@ -85,7 +86,7 @@ final class NewsroomStart {
 			'account'           => $this->runner->run( 'accounts.get_own_account', array(), $actor ),
 			'is_copy'           => ! $this->installation->is_original_site(),
 			'preferences'       => UserPreferences::get( $actor->user_id ),
-			'role_labels'       => array_map( static fn( object $role ): string => $role->label, $this->roles->get_all() ),
+			'role_labels'       => array_map( static fn( Role $role ): string => $role->get_label(), $this->roles->get_all() ),
 			'settings_sections' => $this->describe_settings( $actor ),
 			'modules'           => array_keys( $this->modules->get_enabled() ),
 			'admin_url'         => current_user_can( 'edit_posts' ) ? admin_url() : '',

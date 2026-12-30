@@ -179,7 +179,7 @@ test( 'a reporter sees only what belongs to the role', async ( {
 		page.getByText( 'You have no access to this page' )
 	).toBeVisible();
 	await takePicture( page, 'work-reporter' );
-	await page.getByRole( 'button', { name: 'Your menu' } ).click();
+	await page.getByRole( 'button', { name: /^Your menu/ } ).click();
 	await page.getByRole( 'menuitem', { name: 'Sign out' } ).click();
 	await expect( page ).toHaveURL( /\/login/ );
 } );

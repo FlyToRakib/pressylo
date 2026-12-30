@@ -25,7 +25,7 @@ export const Badge = ( {
 );
 
 /** Letters of a name: "Amina Diallo" gives "AD". Works in every script. */
-const getInitials = ( name: string ) => {
+export const getInitials = ( name: string ) => {
 	const words = name.trim().split( /\s+/ );
 	const first = ( word = '' ) =>
 		[ ...new Intl.Segmenter().segment( word ) ][ 0 ]?.segment ?? '';

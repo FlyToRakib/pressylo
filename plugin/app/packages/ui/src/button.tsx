@@ -77,11 +77,12 @@ export function IconButton( {
 	className,
 	...props
 }: IconButtonProps ) {
+	const shownCount = count > 99 ? '99+' : String( count );
 	return (
 		<TooltipTrigger delay={ 500 }>
 			<AriaButton
 				{ ...props }
-				aria-label={ count ? `${ label } (${ count })` : label }
+				aria-label={ count ? `${ label }: ${ shownCount }` : label }
 				className={ joinClasses(
 					'relative grid size-11 flex-none! place-items-center rounded-md text-muted transition-colors hover:bg-sunken disabled:opacity-50 md:size-9',
 					className
@@ -90,7 +91,7 @@ export function IconButton( {
 				<Icon size={ 18 } aria-hidden />
 				{ count > 0 && (
 					<span className="absolute end-0.5 top-0.5 min-w-4 rounded-full bg-accent px-1 text-[11px] leading-4 font-semibold text-white">
-						{ count > 99 ? '99+' : count }
+						{ shownCount }
 					</span>
 				) }
 			</AriaButton>

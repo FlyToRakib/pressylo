@@ -17,7 +17,8 @@ server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 cd ..
 result=0
-npm run test:browser || result=$?
+npm run test:browser -- --project=light --project=dark --project=phone || result=$?
+npm run test:browser -- --project=work --output=../../test-results/work-traces || result=$?
 if [ -s site/wp-content/debug.log ]; then
 	cat site/wp-content/debug.log
 	exit 1

@@ -9,6 +9,7 @@ export type { Choice } from './choices';
 export { FileButton } from './file-button';
 export {
 	Avatar,
+	getInitials,
 	Badge,
 	Card,
 	Facts,
