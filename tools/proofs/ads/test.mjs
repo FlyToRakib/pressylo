@@ -31,6 +31,9 @@ const browser = await chromium.launch();
 const userAgent =
 	'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
 
+/** What the website said to the messages of the browsers. */
+const answers = [];
+
 async function look( page ) {
 	await page.goto( SITE );
 	const ad = page.locator( '[data-slot="header_top"].is-filled' );
@@ -46,6 +49,11 @@ async function lookOften( times ) {
 		Array.from( { length: PEOPLE }, async () => {
 			const context = await browser.newContext( { userAgent } );
 			const page = await context.newPage();
+			context.on( 'response', ( answer ) => {
+				if ( answer.request().method() === 'POST' ) {
+					answers.push( answer.status() );
+				}
+			} );
 			const views = [];
 			for ( let turn = 0; turn < times / PEOPLE; turn++ ) {
 				views.push( await look( page ) );
@@ -80,11 +88,12 @@ report(
 	heavy >= RANGE[ 0 ] && heavy <= RANGE[ 1 ],
 	`${ heavy } to ${ VIEWS - heavy }`
 );
-const counted = Number( readNumbers().loaded );
+const numbers = readNumbers();
+const counted = Number( numbers.loaded );
 report(
 	'Every ad is counted',
 	counted === VIEWS,
-	`${ counted } of ${ VIEWS }`
+	`${ counted } of ${ VIEWS }, ${ answers.length } messages sent (${ [ ...new Set( answers ) ] }), ${ numbers.messages } kept`
 );
 
 const context = await browser.newContext( { userAgent } );
@@ -121,7 +130,8 @@ const newsroom = await fetch( `${ SITE }/newsroom/login` );
 const rule = newsroom.headers.get( 'cache-control' ) ?? '';
 report(
 	'The Newsroom is never kept',
-	rule.includes( 'no-store' ) &&
+	// LiteSpeed's server writes its own words for "private".
+	/no-store|private.*no-cache/.test( rule ) &&
 		! /hit/i.test( newsroom.headers.get( 'x-litespeed-cache' ) ?? '' ),
 	rule
 );

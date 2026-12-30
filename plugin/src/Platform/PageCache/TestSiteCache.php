@@ -91,7 +91,7 @@ final class TestSiteCache extends Action {
 				default => 'not_kept',
 			},
 			'server'              => self::is_hit( $second['headers']['x-litespeed-cache'] ?? '' ) || 1 === preg_match( self::SIGNATURES, substr( $second['body'], -2000 ) ) ? 'kept' : 'not_kept',
-			'is_newsroom_private' => str_contains( $newsroom['headers']['cache-control'] ?? '', 'no-store' ) && ! self::is_hit( $newsroom['headers']['cf-cache-status'] ?? '' ) && ! self::is_hit( $newsroom['headers']['x-litespeed-cache'] ?? '' ),
+			'is_newsroom_private' => 1 === preg_match( '/no-store|private.*no-cache/', $newsroom['headers']['cache-control'] ?? '' ) && ! self::is_hit( $newsroom['headers']['cf-cache-status'] ?? '' ) && ! self::is_hit( $newsroom['headers']['x-litespeed-cache'] ?? '' ),
 			'milliseconds'        => $duration,
 		);
 	}

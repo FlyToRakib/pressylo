@@ -643,7 +643,10 @@ test( 'an ad is sold, billed and paid', async ( { page } ) => {
 	await page.keyboard.press( 'Tab' );
 	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
 	await expect(
-		page.locator( 'main' ).getByText( /5,000/ ).last()
+		page
+			.locator( 'main' )
+			.getByText( /5,000|৫,০০০/ )
+			.last()
 	).toBeVisible();
 	await page.getByRole( 'button', { name: 'Confirm', exact: true } ).click();
 	await page.getByRole( 'button', { name: 'Write an invoice' } ).click();
@@ -701,6 +704,9 @@ test( 'a page is written and enters a menu', async ( { page } ) => {
 	await expect(
 		sheet.locator( '.wp-block-pressylo-key-points h3' )
 	).toHaveText( 'Key points' );
+	const point = sheet.locator( '.wp-block-pressylo-key-points li' ).first();
+	await point.click();
+	await hasCursor( point );
 	await page.keyboard.type( 'Every day a new newspaper' );
 	await takePicture( page, 'work-page' );
 	await page.getByRole( 'button', { name: 'Publish' } ).click();
