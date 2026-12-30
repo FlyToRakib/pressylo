@@ -1,0 +1,63 @@
+<?php
+/**
+ * Two campaigns for one place. One has three times the weight of the other.
+ * Used by "wp eval-file".
+ *
+ * @package Pressylo
+ */
+
+use Pressylo\Core\Plugin;
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Actions\ActionRunner;
+use Pressylo\Platform\Actions\Surface;
+
+wp_set_current_user( 1 );
+$run = static fn( string $name, array $input ): array => Plugin::get_container()->get( ActionRunner::class )->run( $name, $input, Actor::from_request( Surface::Newsroom ) );
+
+$run(
+	'platform.update_settings',
+	array(
+		'section' => 'analytics',
+		'values'  => array( 'is_counting' => true ),
+	)
+);
+$made = array();
+foreach ( array( 'heavy' => 30, 'light' => 10 ) as $name => $weight ) {
+	$campaign = $run(
+		'advertising.create_campaign',
+		array(
+			'name'          => $name,
+			'priority_tier' => 'house',
+			'weight'        => $weight,
+			'slot_keys'     => array( 'header_top' ),
+		)
+	);
+	$creative = $run(
+		'advertising.submit_creative',
+		array(
+			'campaign_id'   => $campaign['id'],
+			'creative_type' => 'text',
+			'headline'      => $name,
+			'target_url'    => 'https://example.com/',
+		)
+	);
+	$run(
+		'advertising.approve_creative',
+		array(
+			'creative_id' => $creative['id'],
+			'version'     => $creative['version'],
+		)
+	);
+	$started       = $run(
+		'advertising.start_campaign',
+		array(
+			'campaign_id' => $campaign['id'],
+			'version'     => $run( 'advertising.get_campaign', array( 'campaign_id' => $campaign['id'] ) )['version'],
+		)
+	);
+	$made[ $name ] = array(
+		'campaign_id' => $campaign['id'],
+		'version'     => $started['version'],
+	);
+}
+echo wp_json_encode( $made );

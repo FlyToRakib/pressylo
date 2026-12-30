@@ -1,0 +1,67 @@
+# Ads with pages from a cache. Started by hand, or by a change on its branch.
+name: "Proof: ads and caches"
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase-8-advertising]
+    paths: ['tools/proofs/ads/**', '.github/workflows/proof-ads.yml']
+
+permissions:
+  contents: read
+
+# Without this, an error before a pipe stays hidden.
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: [litespeed-cache, w3-total-cache, wp-super-cache]
+    env:
+      LITESPEED_IMAGE: litespeedtech/openlitespeed:1.9.6-lsphp83@sha256:e5c2a4a49e837bc4a3804bff7426758f7395d801901f2215dc0177a7b3f45182
+    services:
+      database:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: mysqli, gd, intl
+          coverage: none
+          tools: wp-cli
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: sh tools/release/package.sh
+      - run: sh tools/wordpress/install.sh latest
+      - run: npx playwright install --with-deps chromium
+        timeout-minutes: 5
+      - run: sh tools/proofs/ads/prepare.sh ${{ matrix.plugin }}
+      - run: node tools/proofs/ads/test.mjs ${{ matrix.plugin == 'litespeed-cache' && 'http://127.0.0.1' || 'http://127.0.0.1:8080' }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          curl -sD - -o page.html http://127.0.0.1$([ -f server.log ] && echo :8080) | head -30
+          tail -5 page.html
+          tail -20 server.log site/wp-content/debug.log || true
+          docker logs web 2>&1 | tail -20 || true
+        if: failure()
+        continue-on-error: true
