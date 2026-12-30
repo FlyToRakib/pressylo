@@ -11,6 +11,7 @@ namespace Pressylo\Core;
 
 use Pressylo\Extension\ModuleRegistry;
 use Pressylo\Modules\Advertising\AdvertisingModule;
+use Pressylo\Modules\Ai\AiModule;
 use Pressylo\Modules\Analytics\AnalyticsModule;
 use Pressylo\Modules\Api\ApiModule;
 use Pressylo\Modules\Articles\ArticlesModule;
@@ -84,5 +85,6 @@ final class OwnModules {
 		$modules->add( new PollsModule() );
 		$modules->add( new ApiModule() );
 		$modules->add( new ContentImportModule() );
+		$modules->add( new AiModule() );
 	}
 }

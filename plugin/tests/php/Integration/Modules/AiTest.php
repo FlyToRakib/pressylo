@@ -1,0 +1,627 @@
+<?php
+/**
+ * Tests of AI.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Tests\Integration\Modules;
+
+/**
+ * The service is only pretended. What counts is what we send, what we accept
+ * and what we save.
+ */
+final class AiTest extends NewsroomTestCase {
+
+	private const TEXT = '<!-- wp:paragraph --><p>The old bridge over the river opened again on Monday after three years of work. Mayor Karim Uddin cut a red ribbon while about two hundred people watched from both sides of the water.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>The city paid four million for the work. Cars may use it from Tuesday, and buses follow one week later when the new stops are ready.</p><!-- /wp:paragraph -->';
+
+	/**
+	 * What the service answers next. The last one stays.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $answers = array();
+
+	/**
+	 * What was sent.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $requests = array();
+
+	/**
+	 * Pages of the internet.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $pages = array();
+
+	protected function setUp(): void {
+		parent::setUp();
+		add_filter( 'pre_http_request', array( $this, 'answer' ), 10, 3 );
+		$this->open_session( $this->create_person( 'owner' ), true );
+		$this->change_session( array( 'confirmed_at' => time() ) );
+	}
+
+	protected function tearDown(): void {
+		remove_filter( 'pre_http_request', array( $this, 'answer' ) );
+		delete_option( 'pressylo_ai_settings' );
+		delete_option( 'pressylo_ai_archive_repair' );
+		parent::tearDown();
+	}
+
+	/**
+	 * Answers like the service, or like a website.
+	 *
+	 * @param mixed                $unused  Nothing.
+	 * @param array<string, mixed> $request The request.
+	 * @param string               $url     Its address.
+	 * @return array<string, mixed>
+	 */
+	public function answer( mixed $unused, array $request, string $url ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundInExtendedClassBeforeLastUsed -- The filter gives it.
+		$code = 200;
+		if ( str_starts_with( $url, 'https://api.anthropic.com/' ) ) {
+			$this->requests[] = json_decode( $request['body'], true ) + array( 'key' => $request['headers']['x-api-key'] ?? '' );
+			$answer           = count( $this->answers ) > 1 ? array_shift( $this->answers ) : ( $this->answers[0] ?? array() );
+			$code             = $answer['code'] ?? 200;
+			$body             = (string) wp_json_encode( $answer['body'] ?? self::say( 'Hello' ) );
+		} else {
+			$body = $this->pages[ $url ] ?? '';
+			$code = isset( $this->pages[ $url ] ) ? 200 : 404;
+		}
+		return array(
+			'response' => array(
+				'code'    => $code,
+				'message' => '',
+			),
+			'headers'  => array(),
+			'body'     => $body,
+			'cookies'  => array(),
+		);
+	}
+
+	/**
+	 * An answer with words.
+	 *
+	 * @param string $text The words.
+	 * @return array<string, mixed>
+	 */
+	private static function say( string $text ): array {
+		return array(
+			'model'       => 'claude-sonnet-5-6',
+			'stop_reason' => 'end_turn',
+			'content'     => array(
+				array(
+					'type' => 'text',
+					'text' => $text,
+				),
+			),
+			'usage'       => array(
+				'input_tokens'  => 1000,
+				'output_tokens' => 100,
+			),
+		);
+	}
+
+	/**
+	 * What the service will answer.
+	 *
+	 * @param array<string, mixed> ...$data Values, one for each question.
+	 */
+	private function expect( array ...$data ): void {
+		$this->requests = array();
+		$this->answers  = array_map( static fn( array $values ): array => array( 'body' => self::say( (string) wp_json_encode( $values ) ) ), $data );
+	}
+
+	/**
+	 * The service wants to use a tool.
+	 *
+	 * @param string               $name  The tool.
+	 * @param array<string, mixed> $input Its input.
+	 * @return array<string, mixed>
+	 */
+	private static function use_tool( string $name, array $input ): array {
+		return array(
+			'body' => array(
+				'stop_reason' => 'tool_use',
+				'content'     => array(
+					array(
+						'type'  => 'tool_use',
+						'id'    => 'call_' . $name,
+						'name'  => $name,
+						'input' => $input,
+					),
+				),
+			) + self::say( '' ),
+		);
+	}
+
+	/**
+	 * Connects the service.
+	 *
+	 * @param array<string, mixed> $settings Decisions of the owner.
+	 */
+	private function connect( array $settings = array() ): void {
+		$this->run_action(
+			'ai.connect_ai_provider',
+			array(
+				'provider' => 'anthropic',
+				'keys'     => array(
+					array(
+						'name'  => 'key',
+						'value' => 'example-key',
+					),
+				),
+			)
+		);
+		if ( $settings ) {
+			$this->run_action(
+				'platform.update_settings',
+				array(
+					'section' => 'ai',
+					'values'  => $settings,
+				)
+			);
+		}
+		$this->requests = array();
+	}
+
+	/**
+	 * A draft with a real text.
+	 *
+	 * @param array<string, mixed> $input Other values.
+	 * @return array<string, mixed>
+	 */
+	private function write_text( array $input = array() ): array {
+		return $this->write(
+			$input + array(
+				'headline' => 'Bridge opens after three years',
+				'content'  => self::TEXT,
+			)
+		);
+	}
+
+	public function test_the_key_is_checked_and_never_shown(): void {
+		$this->answers = array(
+			array(
+				'code' => 401,
+				'body' => array( 'error' => array( 'message' => 'invalid x-api-key' ) ),
+			),
+		);
+		$wrong         = array(
+			'provider' => 'anthropic',
+			'keys'     => array(
+				array(
+					'name'  => 'key',
+					'value' => 'wrong-key',
+				),
+			),
+		);
+		self::assertSame( 'invalid_input', $this->run_refused( 'ai.connect_ai_provider', $wrong )->error_code );
+		self::assertFalse( $this->run_action( 'ai.get_ai_state' )['is_connected'] );
+		self::assertSame( 'ai_not_connected', $this->run_refused( 'ai.suggest_headlines', array( 'article_id' => $this->write_text()['id'] ) )->error_code );
+
+		$this->answers = array();
+		$this->connect();
+		$all = (string) wp_json_encode( $this->run_action( 'ai.list_ai_providers' ) );
+		self::assertStringNotContainsString( 'example-key', $all );
+		self::assertStringNotContainsString( 'example-key', (string) wp_json_encode( self::read_rows( 'connected_accounts' ) ) );
+		self::assertTrue( $this->run_action( 'ai.get_ai_state' )['is_connected'] );
+		self::assertTrue( $this->run_action( 'ai.test_ai_provider' )['is_working'] );
+
+		$this->run_action( 'ai.disconnect_ai_provider' );
+		self::assertFalse( $this->run_action( 'ai.get_ai_state' )['is_connected'] );
+	}
+
+	public function test_help_with_writing_changes_nothing(): void {
+		$this->connect(
+			array(
+				'house_style' => 'Write numbers up to twelve as words.',
+				'word_rules'  => array(
+					array(
+						'use'   => 'climate crisis',
+						'avoid' => 'climate change',
+					),
+				),
+			)
+		);
+		$article = $this->write_text();
+		$this->expect( array( 'headlines' => array( 'Old bridge carries cars again', '<b>Bridge</b> is back', '' ) ) );
+		$found = $this->run_action( 'ai.suggest_headlines', array( 'article_id' => $article['id'] ) );
+		self::assertSame( array( 'Old bridge carries cars again', 'Bridge is back' ), $found['headlines'] );
+		$sent = $this->requests[0];
+		self::assertSame( 'example-key', $sent['key'] );
+		self::assertArrayNotHasKey( 'temperature', $sent );
+		$text = (string) wp_json_encode( $sent );
+		self::assertStringContainsString( 'cut a red ribbon', $text );
+		self::assertStringContainsString( 'Write numbers up to twelve as words.', $text );
+		self::assertStringContainsString( 'climate crisis', $text );
+		self::assertSame( $article['headline'], $this->read( $article['id'] )['headline'] );
+		self::assertSame( $article['lock_version'], $this->read( $article['id'] )['lock_version'] );
+
+		$usage = $this->run_action( 'ai.get_ai_usage' );
+		self::assertGreaterThan( 0, $usage['spent'] );
+		self::assertSame( 20.0, $usage['limit'] );
+
+		// An answer in the wrong form is asked for once more, then we say so.
+		$this->expect( array( 'something' => 'else' ) );
+		self::assertSame( 'ai_unusable', $this->run_refused( 'ai.suggest_headlines', array( 'article_id' => $article['id'] ) )->error_code );
+		self::assertCount( 2, $this->requests );
+	}
+
+	public function test_limits_and_embargo_hold(): void {
+		$this->connect( array( 'levels' => array( 'writing_help' => 'off' ) ) );
+		$id = $this->write_text()['id'];
+		self::assertSame( 'ai_off', $this->run_refused( 'ai.suggest_headlines', array( 'article_id' => $id ) )->error_code );
+		self::assertNotContains( 'writing_help', $this->run_action( 'ai.get_ai_state' )['tasks'] );
+
+		$secret = $this->write_text( array( 'embargo_until' => gmdate( 'Y-m-d\TH:i:s\Z', time() + DAY_IN_SECONDS ) ) )['id'];
+		$this->run_refused( 'ai.prepare_article', array( 'article_id' => $secret ) );
+		self::assertSame( array(), $this->requests, 'A text under embargo was sent.' );
+
+		$this->run_action(
+			'platform.update_settings',
+			array(
+				'section' => 'ai',
+				'values'  => array( 'monthly_limit' => 0.001 ),
+			)
+		);
+		$this->expect( array( 'social_headline' => 'A' ) + array_fill_keys( array( 'facebook', 'x', 'push_text', 'newsletter' ), 'B' ) );
+		$this->run_action( 'ai.write_social_texts', array( 'article_id' => $id ) );
+		self::assertSame( 'ai_limit', $this->run_refused( 'ai.write_social_texts', array( 'article_id' => $id ) )->error_code );
+		self::assertCount( 1, $this->requests );
+	}
+
+	public function test_suggestions_are_real_and_can_be_undone(): void {
+		$this->connect();
+		$old     = $this->publish( array( 'headline' => 'Bridge closes for repairs' ) );
+		$topic   = self::factory()->tag->create( array( 'name' => 'Traffic' ) );
+		$article = $this->write_text(
+			array(
+				'main_section_id' => $this->section_id,
+				'content'         => str_repeat( self::TEXT, 5 ),
+			)
+		);
+		$this->expect(
+			array(
+				'topic_ids'          => array( $topic, 999999 ),
+				'slug'               => 'Bridge Opens Again',
+				'search_title'       => 'City bridge open for cars again',
+				'search_description' => 'The bridge over the river is open again after three years. Cars may use it from Tuesday, buses follow a week later.',
+				'front_headline'     => 'The bridge is back',
+				'social_headline'    => 'Finally: the bridge is back',
+				'push_text'          => 'Cars may use it from Tuesday.',
+				'ad_mode'            => 'all',
+				'key_points'         => array( 'Cars may use the bridge from Tuesday.', 'The city paid four million.' ),
+				'links'              => array(
+					array(
+						'article_id' => $old,
+						'words'      => 'three years of work',
+					),
+					array(
+						'article_id' => 999999,
+						'words'      => 'red ribbon',
+					),
+					array(
+						'article_id' => $old,
+						'words'      => 'words that are not there',
+					),
+				),
+				'new_topics'         => array( 'Bridges', 'traffic' ),
+				'photo_words'        => 'bridge river',
+				'sensitive_reason'   => '',
+			)
+		);
+		$found = $this->run_action( 'ai.prepare_article', array( 'article_id' => $article['id'] ) );
+		self::assertSame( array( $topic ), $found['values']['topic_ids'] );
+		self::assertSame( 'bridge-opens-again', $found['values']['slug'] );
+		self::assertCount( 1, $found['values']['links'] );
+		self::assertArrayNotHasKey( 'ad_mode', $found['values'] );
+		self::assertSame( array( 'Bridges' ), $found['new_topics'] );
+		self::assertSame( array(), $this->read( $article['id'] )['topic_ids'], 'A suggestion was saved by itself.' );
+
+		$saved = $this->run_action(
+			'ai.accept_suggestions',
+			array(
+				'article_id' => $article['id'],
+				'version'    => $article['lock_version'],
+				'task'       => 'preparation',
+				'values'     => $found['values'],
+			)
+		);
+		self::assertSame( array( $topic ), $saved['topic_ids'] );
+		self::assertSame( 'assisted', $saved['ai_use'] );
+		self::assertStringContainsString( '<!-- wp:pressylo/key-points', $saved['content'] );
+		self::assertStringContainsString( 'three years of work</a>', $saved['content'] );
+		self::assertSame( 'City bridge open for cars again', $saved['search_settings']['title'] );
+
+		// What a person changes later stays, the rest goes back.
+		$changed = $this->run_action(
+			'articles.update_article',
+			array(
+				'article_id'     => $article['id'],
+				'version'        => $saved['lock_version'],
+				'front_headline' => 'My own words',
+			)
+		);
+		$work    = $this->run_action( 'ai.get_ai_work', array( 'article_id' => $article['id'] ) );
+		self::assertCount( 1, $work['changes'] );
+		$back = $this->run_action(
+			'ai.undo_ai_change',
+			array(
+				'article_id' => $article['id'],
+				'version'    => $changed['lock_version'],
+				'change_id'  => $work['changes'][0]['id'],
+			)
+		);
+		self::assertSame( 'My own words', $back['front_headline'] );
+		self::assertSame( array(), $back['topic_ids'] );
+		self::assertSame( '', $back['search_settings']['title'] ?? '' );
+		self::assertSame( $article['content'], $back['content'] );
+		self::assertSame( array(), $this->run_action( 'ai.get_ai_work', array( 'article_id' => $article['id'] ) )['changes'] );
+	}
+
+	public function test_a_whole_article_needs_facts_and_a_person(): void {
+		$this->connect();
+		$this->pages['https://example.com/bridge'] = '<html><head><title>City news</title></head><body><nav>Menu</nav><article><p>The bridge opened on Monday. It cost four million.</p></article></body></html>';
+		$this->expect(
+			array(
+				'facts'         => array(
+					array(
+						'text'   => 'The bridge opened on Monday.',
+						'source' => 1,
+					),
+					array(
+						'text'   => 'Invented.',
+						'source' => 7,
+					),
+				),
+				'found_sources' => array(),
+			),
+			array(
+				'headline'   => 'Bridge opens',
+				'standfirst' => 'Cars can cross the river again.',
+				'parts'      => array(
+					array(
+						'kind' => 'paragraph',
+						'text' => 'The bridge opened on Monday. <script>alert(1)</script>',
+					),
+					array(
+						'kind' => 'heading',
+						'text' => 'What comes next',
+					),
+					array(
+						'kind' => 'paragraph',
+						'text' => 'About nine hundred people came to see it.',
+					),
+				),
+			),
+			array(
+				'claims' => array(
+					array(
+						'text'   => 'About nine hundred people came to see it.',
+						'reason' => 'No source gives this number.',
+					),
+				),
+			)
+		);
+		$id = $this->run_action(
+			'ai.write_article',
+			array(
+				'topic'   => 'The bridge is open',
+				'sources' => array( 'https://example.com/bridge' ),
+			)
+		)['article_id'];
+		$this->run_jobs();
+		$work = $this->run_action( 'ai.get_ai_work', array( 'article_id' => $id ) );
+		self::assertSame( array( 'finished', '' ), array( $work['status'], $work['problem'] ) );
+		self::assertStringNotContainsString( 'Menu', (string) wp_json_encode( $this->requests[0] ) );
+		self::assertStringNotContainsString( 'Invented.', (string) wp_json_encode( $this->requests[1] ), 'A fact without a source was used.' );
+		$article = $this->read( $id );
+		self::assertSame( array( 'Bridge opens', 'written', 'writing' ), array( $article['headline'], $article['ai_use'], $article['stage'] ) );
+		self::assertStringContainsString( '<h2 class="wp-block-heading">What comes next</h2>', $article['content'] );
+		self::assertStringNotContainsString( '<script', $article['content'] );
+		self::assertCount( 1, $work['claims'] );
+
+		$refused = $this->run_refused( 'articles.publish_article', $this->refer( $id ) );
+		self::assertStringContainsString( 'must be checked by a person', (string) wp_json_encode( array( $refused->getMessage(), $refused->details ) ) );
+		$this->run_action(
+			'ai.confirm_ai_claim',
+			array(
+				'article_id' => $id,
+				'number'     => $work['claims'][0]['number'],
+			)
+		);
+		self::assertSame( 'published', $this->run_action( 'articles.publish_article', $this->refer( $id ) )['stage'] );
+	}
+
+	public function test_a_stopped_draft_goes_on_where_it_was(): void {
+		$this->connect();
+		$this->expect( array( 'facts' => array(), 'found_sources' => array() ) );
+		$this->answers[] = array(
+			'code' => 400,
+			'body' => array( 'error' => array( 'message' => 'Something is wrong.' ) ),
+		);
+		$id              = $this->run_action(
+			'ai.write_article',
+			array(
+				'topic'    => 'The bridge is open',
+				'material' => 'The bridge opened on Monday.',
+			)
+		)['article_id'];
+		$this->run_jobs();
+		$work = $this->run_action( 'ai.get_ai_work', array( 'article_id' => $id ) );
+		self::assertSame( 'failed', $work['status'] );
+		self::assertStringContainsString( 'Something is wrong.', $work['problem'] );
+		$count = count( $this->requests );
+
+		$this->expect(
+			array(
+				'headline'   => 'Bridge opens',
+				'standfirst' => 'Cars can cross the river again.',
+				'parts'      => array(
+					array(
+						'kind' => 'paragraph',
+						'text' => 'The bridge is open.',
+					),
+				),
+			)
+		);
+		$this->run_action( 'ai.continue_ai_draft', array( 'article_id' => $id ) );
+		$this->run_jobs();
+		self::assertGreaterThan( 1, $count );
+		$work = $this->run_action( 'ai.get_ai_work', array( 'article_id' => $id ) );
+		self::assertSame( 'finished', $work['status'] );
+		self::assertSame( 'Written without sources. Check every fact.', $work['claims'][0]['reason'] );
+	}
+
+	public function test_a_translation_keeps_the_form(): void {
+		$this->connect();
+		$source = $this->write_text( array( 'standfirst' => 'Cars can cross the river again.' ) );
+		$texts  = array( 'Le pont rouvre', 'Les voitures passent de nouveau.', '<p>Premier paragraphe.</p>', '<p>Second paragraphe.</p>' );
+		$this->expect( array( 'texts' => array_map( static fn( int $number, string $text ): array => compact( 'number', 'text' ), array_keys( $texts ), $texts ) ) );
+		$id = $this->run_action(
+			'ai.translate_article',
+			array(
+				'article_id' => $source['id'],
+				'language'   => 'French',
+			)
+		)['article_id'];
+		$this->run_jobs();
+		$article = $this->read( $id );
+		self::assertSame( array( 'Le pont rouvre', 'Les voitures passent de nouveau.' ), array( $article['headline'], $article['standfirst'] ) );
+		self::assertSame( '<!-- wp:paragraph --><p>Premier paragraphe.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Second paragraphe.</p><!-- /wp:paragraph -->', preg_replace( '/\n+/', '', $article['content'] ) );
+		self::assertSame( self::TEXT, preg_replace( '/\n+/', '', $this->read( $source['id'] )['content'] ) );
+	}
+
+	public function test_automatic_work_fills_only_what_is_empty(): void {
+		$this->connect(
+			array(
+				'levels' => array(
+					'preparation'    => 'automatic',
+					'sensitive_news' => 'automatic',
+				),
+			)
+		);
+		$article = $this->write_text( array( 'front_headline' => 'My own words' ) );
+		$this->expect(
+			array(
+				'main_section_id'    => 0,
+				'topic_ids'          => array(),
+				'slug'               => 'bridge-opens',
+				'search_title'       => '',
+				'search_description' => 'The bridge over the river is open again after three years of work.',
+				'ad_mode'            => 'own_only',
+				'new_topics'         => array(),
+				'photo_words'        => '',
+				'sensitive_reason'   => 'People were hurt.',
+			)
+		);
+		$this->act( 'workflow.send_to_stage', $article['id'] );
+		$this->run_jobs();
+		$after = $this->read( $article['id'] );
+		self::assertSame( array( 'My own words', 'own_only' ), array( $after['front_headline'], $after['ad_mode'] ) );
+		self::assertStringStartsWith( 'The bridge over', $after['search_settings']['description'] );
+		$schema = (string) wp_json_encode( $this->requests[0]['output_config']['format'] );
+		self::assertStringNotContainsString( 'front_headline', $schema );
+		self::assertStringNotContainsString( 'push_text', $schema, 'A task was done that is not automatic.' );
+		self::assertTrue( $this->run_action( 'ai.get_ai_work', array( 'article_id' => $article['id'] ) )['changes'][0]['is_automatic'] );
+	}
+
+	public function test_the_assistant_only_prepares_changes(): void {
+		$this->connect();
+		$article       = $this->write_text();
+		$this->answers = array(
+			self::use_tool( 'find_actions', array( 'words' => 'change article' ) ),
+			self::use_tool(
+				'read_data',
+				array(
+					'action' => 'articles.get_article',
+					'input'  => (string) wp_json_encode( array( 'article_id' => $article['id'] ) ),
+				)
+			),
+			self::use_tool(
+				'read_data',
+				array(
+					'action' => 'accounts.list_staff_accounts',
+					'input'  => '{}',
+				)
+			),
+			self::use_tool(
+				'prepare_change',
+				array(
+					'action' => 'articles.update_article',
+					'input'  => (string) wp_json_encode(
+						array(
+							'article_id' => $article['id'],
+							'version'    => $article['lock_version'],
+							'headline'   => 'The bridge is back',
+						)
+					),
+					'reason' => 'A shorter headline.',
+				)
+			),
+			array( 'body' => self::say( 'I have prepared the new headline.' ) ),
+		);
+		$answer        = $this->run_action( 'ai.ask_assistant', array( 'question' => 'Please make the headline shorter.' ) );
+		self::assertSame( 'I have prepared the new headline.', $answer['text'] );
+		self::assertCount( 1, $answer['changes'] );
+		self::assertSame( $article['headline'], $this->read( $article['id'] )['headline'], 'The assistant changed something by itself.' );
+		$sent = (string) wp_json_encode( $this->requests );
+		self::assertStringContainsString( 'articles.update_article', $sent );
+		self::assertStringContainsString( 'There is no such action for this person', $sent, 'The assistant can read data about people.' );
+		self::assertStringNotContainsString( '@example.', $sent, 'An email address was sent.' );
+
+		$change = $answer['changes'][0]['id'];
+		$owner  = wp_get_current_user();
+		$this->open_session( $this->create_person( 'owner' ), true );
+		$this->run_refused( 'ai.confirm_change_request', array( 'change_id' => $change ) );
+		$this->open_session( $owner, true );
+		self::assertSame( 'done', $this->run_action( 'ai.confirm_change_request', array( 'change_id' => $change ) )['status'] );
+		self::assertSame( 'The bridge is back', $this->read( $article['id'] )['headline'] );
+		$this->run_refused( 'ai.confirm_change_request', array( 'change_id' => $change ) );
+	}
+
+	public function test_old_articles_are_repaired_once(): void {
+		$this->connect();
+		$id = $this->publish(
+			array(
+				'headline'   => 'Bridge opens',
+				'standfirst' => '',
+				'content'    => '<!-- wp:paragraph --><p>Open again.</p><!-- /wp:paragraph -->' . str_repeat( '<!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li>A stop of the bus</li><!-- /wp:list-item --></ul><!-- /wp:list -->', 30 ),
+			)
+		);
+		global $wpdb;
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prefix . 'pressylo_search_problems',
+			array(
+				'article_id' => $id,
+				'check_key'  => 'description',
+				'found_at'   => gmdate( 'Y-m-d H:i:s' ),
+			)
+		);
+		$plan = $this->run_action( 'ai.get_archive_repair' );
+		self::assertGreaterThanOrEqual( 1, $plan['article_count'] );
+		self::assertGreaterThan( 0, $plan['cost'] );
+		$this->expect(
+			array(
+				'search_title'       => '',
+				'search_description' => 'The bridge is open again for cars and buses. These are the stops.',
+				'new_topics'         => array(),
+				'photo_words'        => '',
+				'sensitive_reason'   => '',
+			)
+		);
+		$this->run_action( 'ai.start_archive_repair', array( 'most_articles' => 1 ) );
+		$this->run_jobs();
+		self::assertFalse( $this->run_action( 'ai.get_archive_repair' )['is_running'] );
+		$count = count( $this->requests );
+		self::assertGreaterThan( 0, $count );
+		$this->run_action( 'ai.start_archive_repair', array( 'most_articles' => 50 ) );
+		$this->run_jobs();
+		$sent = array_filter( $this->requests, static fn( array $request ): bool => str_contains( (string) wp_json_encode( $request ), 'A stop of the bus' ) );
+		self::assertCount( 1, $sent, 'An article was repaired twice.' );
+	}
+}

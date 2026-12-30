@@ -177,8 +177,9 @@ final class PublicArticles {
 		 * @since 0.1.0
 		 *
 		 * @param array<string, mixed> $article Everything but the text.
+		 * @param array<string, mixed> $row     What the newsroom knows about it.
 		 */
-		$changed = apply_filters( 'pressylo_public_article', $article );
+		$changed = apply_filters( 'pressylo_public_article', $article, $row );
 		$article = is_array( $changed ) ? $changed : $article;
 		unset( $article['sponsor_id'] );
 		return $article;
