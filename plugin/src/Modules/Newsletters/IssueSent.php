@@ -62,8 +62,8 @@ final class IssueSent extends NotificationType {
 			"newsletters/issues/{$payload['issue_id']}",
 			array(
 				'subject' => $payload['subject'],
-				'sent' => $payload['sent_count'],
-				'failed' => $payload['failed_count'],
+				'sent'    => $payload['sent_count'],
+				'failed'  => $payload['failed_count'],
 			),
 			'newsletter_issue',
 			$payload['issue_id']
@@ -101,8 +101,8 @@ final class IssueSent extends NotificationType {
 	public function get_placeholders(): array {
 		return array(
 			'subject' => __( 'Subject of the email', 'pressylo' ),
-			'sent' => __( 'How many people got it', 'pressylo' ),
-			'failed' => __( 'How many did not', 'pressylo' ),
+			'sent'    => __( 'How many people got it', 'pressylo' ),
+			'failed'  => __( 'How many did not', 'pressylo' ),
 		);
 	}
 }

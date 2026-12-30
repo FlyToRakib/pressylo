@@ -23,6 +23,7 @@ use Pressylo\Platform\Actions\ActionRunner;
 use Pressylo\Platform\Errors\ErrorReporter;
 use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Jobs\JobRunner;
+use Pressylo\Platform\Jobs\WeekPlan;
 use Pressylo\Platform\Limits\RateLimiter;
 use Throwable;
 use WP_Post;
@@ -106,7 +107,7 @@ final class AutomationRunner {
 	public function run_minute(): void {
 		$this->runs->end_stuck( gmdate( 'Y-m-d H:i:s', time() - self::STUCK_SECONDS ) );
 		foreach ( $this->table->find_due() as $automation ) {
-			$next = Automations::find_next( $automation['schedule'], new DateTimeImmutable( 'now', wp_timezone() ) );
+			$next = WeekPlan::find_next( $automation['schedule'], new DateTimeImmutable( 'now', wp_timezone() ) );
 			if ( $this->table->move_time( $automation['id'], $automation['next_run_at'], $next ) ) {
 				$this->runs->add( $automation['id'], "time:{$automation['next_run_at']}", '', 0 );
 			}

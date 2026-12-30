@@ -48,9 +48,9 @@ final class CreateNewsletterIssue extends Action {
 			InputFields::describe(
 				array(
 					'newsletter_id' => InputFields::id(),
-					'subject'      => InputFields::text( 200 ),
-					'introduction' => InputFields::text( 3000 ),
-					'article_ids'  => array_diff_key( InputFields::ids( NewsletterIssues::MOST_ARTICLES ), array( 'default' => true ) ),
+					'subject'       => InputFields::text( 200 ),
+					'introduction'  => InputFields::text( 3000 ),
+					'article_ids'   => array_diff_key( InputFields::ids( NewsletterIssues::MOST_ARTICLES ), array( 'default' => true ) ),
 				),
 				array( 'newsletter_id' )
 			),

@@ -47,15 +47,15 @@ final class AnalyticsTest extends NewsroomTestCase {
 			array(
 				'ads'  => array(),
 				'view' => $more + array(
-					'article' => $article_id,
-					'first'   => true,
-					'seconds' => 40,
-					'depth'   => 80,
-					'device'  => 'phone',
-					'host'    => 'www.google.co.uk',
-					'medium'  => '',
+					'article'  => $article_id,
+					'first'    => true,
+					'seconds'  => 40,
+					'depth'    => 80,
+					'device'   => 'phone',
+					'host'     => 'www.google.co.uk',
+					'medium'   => '',
 					'campaign' => '',
-					'term'    => '',
+					'term'     => '',
 				),
 			)
 		);

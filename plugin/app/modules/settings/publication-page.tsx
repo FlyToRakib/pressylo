@@ -38,6 +38,11 @@ export default function PublicationPage() {
 		[ 'phone', __( 'Phone', 'pressylo' ), 50 ],
 		[ 'email', __( 'Email', 'pressylo' ), 190 ],
 	];
+	const addresses: Array< [ string, string ] > = [
+		[ 'mistake_email', __( 'Mistakes in articles', 'pressylo' ) ],
+		[ 'advertising_email', __( 'Advertising', 'pressylo' ) ],
+		[ 'privacy_email', __( 'Privacy', 'pressylo' ) ],
+	];
 	const places: Array< [ string, string ] > = [
 		[ 'about_page_id', __( 'About us', 'pressylo' ) ],
 		[ 'contact_page_id', __( 'Contact', 'pressylo' ) ],
@@ -96,6 +101,37 @@ export default function PublicationPage() {
 												} )
 											}
 										/>
+									</div>
+								</Card>
+								<Card
+									title={ __( 'Contact form', 'pressylo' ) }
+								>
+									<p className="mb-4 text-muted">
+										{ __(
+											'Put the block “Contact form” on your contact page. Messages go to these email addresses. An empty one takes the address above.',
+											'pressylo'
+										) }
+									</p>
+									<div className="grid gap-4 sm:grid-cols-2">
+										{ addresses.map(
+											( [ name, label ] ) => (
+												<TextField
+													key={ name }
+													label={ label }
+													type="email"
+													value={ String(
+														values[ name ] ?? ''
+													) }
+													error={ errors[ name ] }
+													maxLength={ 190 }
+													onChange={ ( text ) =>
+														change( {
+															[ name ]: text,
+														} )
+													}
+												/>
+											)
+										) }
 									</div>
 								</Card>
 								<Card title={ __( 'Pages', 'pressylo' ) }>

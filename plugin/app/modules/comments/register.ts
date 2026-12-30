@@ -4,12 +4,16 @@ import {
 	registerRoutes,
 	registerSettingsPages,
 } from '@pressylo/app';
+import { isModuleOn } from '@pressylo/data';
 import { __ } from '@wordpress/i18n';
 import { MessageCircle } from 'lucide-react';
 
 const PERMISSION = 'moderate_comments';
 
 export function registerComments() {
+	if ( ! isModuleOn( 'comments' ) ) {
+		return;
+	}
 	registerRoutes( {
 		path: 'comments',
 		permission: PERMISSION,

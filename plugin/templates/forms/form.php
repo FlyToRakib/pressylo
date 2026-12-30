@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $pressylo_id = wp_unique_id( 'pressylo-form-' );
 ?>
-<form class="pressylo-form" method="post" action="#" data-action="<?php echo esc_attr( $action ); ?>" data-form="<?php echo esc_attr( $form ); ?>" data-done="<?php echo esc_attr( $done ); ?>" <?php echo '' === $form ? 'data-nonce="' . esc_attr( wp_create_nonce( 'wp_rest' ) ) . '"' : ''; ?>>
+<form class="pressylo-form" method="post" action="#" data-action="<?php echo esc_attr( $action ); ?>" data-form="<?php echo esc_attr( $form ); ?>" data-done="<?php echo esc_attr( $done ); ?>" <?php echo '' === $form && is_user_logged_in() ? 'data-nonce="' . esc_attr( wp_create_nonce( 'wp_rest' ) ) . '"' : ''; ?>>
 	<?php
 	foreach ( $fields as $pressylo_name => $pressylo_field ) :
 		$pressylo_kind   = $pressylo_field['kind'] ?? 'text';
@@ -71,7 +71,9 @@ $pressylo_id = wp_unique_id( 'pressylo-form-' );
 					}
 					?>
 				</label>
-				<?php if ( 'long_text' === $pressylo_kind ) : ?>
+				<?php if ( 'files' === $pressylo_kind ) : ?>
+					<input id="<?php echo esc_attr( $pressylo_input ); ?>" type="file" name="<?php echo esc_attr( $pressylo_name ); ?>" multiple accept="<?php echo esc_attr( '.' . implode( ',.', $pressylo_field['endings'] ) ); ?>" data-most="<?php echo absint( $pressylo_field['most'] ); ?>" aria-describedby="<?php echo esc_attr( $pressylo_input ); ?>-help">
+				<?php elseif ( 'long_text' === $pressylo_kind ) : ?>
 					<textarea id="<?php echo esc_attr( $pressylo_input ); ?>" name="<?php echo esc_attr( $pressylo_name ); ?>" rows="6" maxlength="<?php echo absint( $pressylo_field['most'] ); ?>" aria-describedby="<?php echo esc_attr( $pressylo_input ); ?>-help"<?php echo $pressylo_field['is_required'] ? ' required' : ''; ?>><?php echo esc_textarea( (string) $pressylo_field['value'] ); ?></textarea>
 				<?php else : ?>
 					<input id="<?php echo esc_attr( $pressylo_input ); ?>" type="<?php echo esc_attr( $pressylo_kind ); ?>" name="<?php echo esc_attr( $pressylo_name ); ?>" value="<?php echo esc_attr( (string) $pressylo_field['value'] ); ?>" maxlength="<?php echo absint( $pressylo_field['most'] ); ?>" autocomplete="<?php echo esc_attr( $pressylo_field['autocomplete'] ); ?>" aria-describedby="<?php echo esc_attr( $pressylo_input ); ?>-help"<?php echo $pressylo_field['is_required'] ? ' required' : ''; ?>>

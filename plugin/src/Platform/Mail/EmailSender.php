@@ -60,6 +60,7 @@ final class EmailSender {
 	 *
 	 * @param string        $way   Key of a service, "website" or empty.
 	 * @param OutgoingEmail $email The email.
+	 * @throws MailFailure When it was refused.
 	 */
 	private function send_through( string $way, OutgoingEmail $email ): void {
 		if ( in_array( $way, array( '', EmailAccounts::WEBSITE ), true ) ) {

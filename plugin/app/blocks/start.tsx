@@ -11,7 +11,7 @@ type Change = ( changes: Values ) => void;
 interface Field {
 	type: string;
 	default: string | number;
-	control: 'article' | 'section' | 'number' | 'text';
+	control: keyof typeof SOURCES | 'number' | 'text';
 	label: string;
 	most?: number;
 }
@@ -134,6 +134,25 @@ const SOURCES = {
 			( await readAdSlots() ).filter( ( { label } ) =>
 				label.toLowerCase().includes( text.toLowerCase() )
 			),
+	},
+	poll: {
+		one: async ( id: number ): Promise< Choice > => {
+			const poll = await apiFetch< { question: string } >( {
+				path: `/pressylo/v1/polls/get-poll?poll_id=${ id }`,
+			} );
+			return { value: id, label: poll.question };
+		},
+		search: async ( text: string ): Promise< Choice[] > =>
+			(
+				await apiFetch< {
+					items: Array< { id: number; question: string } >;
+				} >( {
+					path: `/pressylo/v1/polls/list-polls?filter[search]=${ encodeURIComponent( text ) }`,
+				} )
+			).items.map( ( { id, question } ) => ( {
+				value: id,
+				label: question,
+			} ) ),
 	},
 	section: {
 		one: async ( id: number ): Promise< Choice > => {

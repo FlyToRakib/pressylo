@@ -114,5 +114,4 @@ final class GoogleWorkspace extends EmailSignIn {
 		}
 		return null;
 	}
-
 }

@@ -220,7 +220,7 @@ final class NewsletterSender {
 	/**
 	 * The email for one person.
 	 *
-	 * @param array<string, mixed>           $issue  The issue.
+	 * @param array<string, mixed>          $issue  The issue.
 	 * @param array{id: int, email: string} $person Who.
 	 * @return array{address: string, html: string, text: string, headers: array<string, string>}
 	 */

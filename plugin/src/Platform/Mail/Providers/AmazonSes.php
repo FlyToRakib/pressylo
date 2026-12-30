@@ -96,7 +96,7 @@ final class AmazonSes extends EmailProvider {
 	 * @return array{url: string, headers: array<string, string>, body: array<string, mixed>|string}
 	 */
 	protected function prepare( OutgoingEmail $email, array $keys ): array {
-		$body   = (string) wp_json_encode( array( 'Content' => array( 'Raw' => array( 'Data' => base64_encode( MimeWriter::write( $email ) ) ) ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Amazon wants emails in this form.
+		$body = (string) wp_json_encode( array( 'Content' => array( 'Raw' => array( 'Data' => base64_encode( MimeWriter::write( $email ) ) ) ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Amazon wants emails in this form.
 		return $this->sign( 'POST', '/v2/email/outbound-emails', $keys, $body );
 	}
 

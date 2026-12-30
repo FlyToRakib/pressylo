@@ -87,7 +87,7 @@ final class SendGrid extends EmailProvider {
 	 * @return array{url: string, headers: array<string, string>, body: array<string, mixed>|string}
 	 */
 	protected function prepare( OutgoingEmail $email, array $keys ): array {
-		$list = static fn( array $addresses ): array => array_map( static fn( string $address ): array => array( 'email' => $address ), $addresses );
+		$list    = static fn( array $addresses ): array => array_map( static fn( string $address ): array => array( 'email' => $address ), $addresses );
 		$content = array();
 		foreach ( array(
 			'text/plain' => $email->text,

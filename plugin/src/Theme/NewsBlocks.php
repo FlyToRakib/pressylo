@@ -184,13 +184,13 @@ final class NewsBlocks {
 			),
 		);
 		return array(
-			'related-story' => array(
+			'related-story'   => array(
 				'title'       => __( 'Related story', 'pressylo' ),
 				'description' => __( 'Leads to one other article. It disappears when that article is taken away.', 'pressylo' ),
 				'icon'        => 'admin-links',
 				'fields'      => $article,
 			),
-			'article-list'  => array(
+			'article-list'    => array(
 				'title'       => __( 'List of articles', 'pressylo' ),
 				'description' => __( 'The newest articles, of all sections or of one.', 'pressylo' ),
 				'icon'        => 'list-view',
@@ -203,19 +203,19 @@ final class NewsBlocks {
 					),
 				) + $count( 5, 20 ),
 			),
-			'live-updates'  => array(
+			'live-updates'    => array(
 				'title'       => __( 'Live entries', 'pressylo' ),
 				'description' => __( 'The newest entries of a live blog.', 'pressylo' ),
 				'icon'        => 'rss',
 				'fields'      => $article + $count( 3, 10 ),
 			),
-			'author-list'   => array(
+			'author-list'     => array(
 				'title'       => __( 'Our team', 'pressylo' ),
 				'description' => __( 'All authors with a public page.', 'pressylo' ),
 				'icon'        => 'groups',
 				'fields'      => $title,
 			),
-			'ad-slot'       => array(
+			'ad-slot'         => array(
 				'title'       => __( 'Ad slot', 'pressylo' ),
 				'description' => __( 'A place for ads that your ad team made. Without an ad nobody sees it.', 'pressylo' ),
 				'icon'        => 'money-alt',
@@ -228,22 +228,40 @@ final class NewsBlocks {
 					),
 				),
 			),
+			'poll'          => array(
+				'title'       => __( 'Poll', 'pressylo' ),
+				'description' => __( 'One question to readers. Make it under “Polls” first.', 'pressylo' ),
+				'icon'        => 'chart-bar',
+				'fields'      => array(
+					'pollId' => array(
+						'type'    => 'integer',
+						'default' => 0,
+						'control' => 'poll',
+						'label'   => __( 'Poll', 'pressylo' ),
+					),
+				),
+			),
+			'contact-form'  => array(
+				'title'       => __( 'Contact form', 'pressylo' ),
+				'description' => __( 'Readers write to you. It comes as an email.', 'pressylo' ),
+				'icon'        => 'format-chat',
+			),
 			'newsletter-form' => array(
 				'title'       => __( 'Newsletter', 'pressylo' ),
 				'description' => __( 'The form to sign up. Without a newsletter nobody sees it.', 'pressylo' ),
 				'icon'        => 'email',
 			),
-			'breaking-bar'  => array(
+			'breaking-bar'    => array(
 				'title'       => __( 'Breaking news', 'pressylo' ),
 				'description' => __( 'What is breaking now, for themes without a place for it.', 'pressylo' ),
 				'icon'        => 'megaphone',
 			),
-			'byline'        => array(
+			'byline'          => array(
 				'title'       => __( 'Names of the authors', 'pressylo' ),
 				'description' => __( 'Who wrote this article, for themes that show only the account.', 'pressylo' ),
 				'icon'        => 'admin-users',
 			),
-			'correction'    => array(
+			'correction'      => array(
 				'title'       => __( 'Corrections of this article', 'pressylo' ),
 				'description' => __( 'For themes without a place for corrections.', 'pressylo' ),
 				'icon'        => 'edit-page',

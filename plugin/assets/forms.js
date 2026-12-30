@@ -3,7 +3,7 @@
  * is asked for when somebody begins to write.
  */
 {
-	const { url, failed } = window.pressyloForms;
+	const { url, failed, tooLarge } = window.pressyloForms;
 	const tokens = new WeakMap();
 
 	const send = async ( action, input, { nonce, method = 'POST' } = {} ) => {
@@ -55,14 +55,40 @@
 		return tokens.get( form );
 	};
 
-	const readInput = ( form ) => {
+	// A file travels as text inside of the message.
+	const readFile = ( file ) =>
+		new Promise( ( resolve, reject ) => {
+			const reader = new window.FileReader();
+			reader.addEventListener( 'load', () =>
+				resolve( {
+					name: file.name,
+					content: reader.result.split( ',' )[ 1 ] ?? '',
+				} )
+			);
+			reader.addEventListener( 'error', () => reject( reader.error ) );
+			reader.readAsDataURL( file );
+		} );
+
+	const readInput = async ( form ) => {
 		const input = {};
 		for ( const field of form.elements ) {
 			const { name, type, value, checked } = field;
 			if ( ! name || field.tagName === 'FIELDSET' ) {
 				continue;
 			}
-			if ( 'flag' in field.dataset ) {
+			if ( type === 'file' ) {
+				const files = [ ...field.files ];
+				const size = files.reduce(
+					( sum, file ) => sum + file.size,
+					0
+				);
+				if ( size > Number( field.dataset.most ) ) {
+					throw Object.assign( new Error( tooLarge ), {
+						fields: { [ name ]: tooLarge },
+					} );
+				}
+				input[ name ] = await Promise.all( files.map( readFile ) );
+			} else if ( 'flag' in field.dataset ) {
 				input[ name ] = checked;
 			} else if ( type === 'checkbox' ) {
 				input[ name ] ??= [];
@@ -103,15 +129,18 @@
 		message.textContent = '';
 		showErrors( form, {} );
 		try {
-			const input = readInput( form );
+			const input = await readInput( form );
 			if ( name ) {
 				Object.assign( input, await askForToken( form ) );
 			}
-			await send( action, input, { nonce } );
+			const answer = await send( action, input, { nonce } );
 			form.classList.add( 'is-done' );
 			message.textContent = done;
 			form.dispatchEvent(
-				new window.CustomEvent( 'pressylo-sent', { bubbles: true } )
+				new window.CustomEvent( 'pressylo-sent', {
+					bubbles: true,
+					detail: answer,
+				} )
 			);
 		} catch ( { message: text, fields } ) {
 			if ( ! fields || ! showErrors( form, fields ) ) {

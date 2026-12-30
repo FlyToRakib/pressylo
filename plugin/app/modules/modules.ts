@@ -18,16 +18,19 @@ import { registerHome } from './home/register';
 import { registerLiveBlogs } from './live-blogs/register';
 import { registerMediaLibrary } from './media-library/register';
 import { registerMyAccount } from './my-account/register';
+import { registerNewsTips } from './news-tips/register';
 import { registerNotifications } from './notifications/register';
 import { registerPeople } from './people/register';
 import { registerPhotocards } from './photocards/register';
 import { registerNewsletters } from './newsletters/register';
+import { registerPolls } from './polls/register';
 import { registerReaders } from './readers/register';
 import { registerSeo } from './seo/register';
 import { registerSettings } from './settings/register';
 import { registerSocialPublishing } from './social-publishing/register';
 import { registerSpeed } from './speed/register';
 import { registerTaxonomy } from './taxonomy/register';
+import { registerWebPush } from './web-push/register';
 import { registerWorkflow } from './workflow/register';
 
 export function registerModules() {
@@ -45,6 +48,9 @@ export function registerModules() {
 	registerAccess();
 	registerReaders();
 	registerNewsletters();
+	registerWebPush();
+	registerNewsTips();
+	registerPolls();
 	registerComments();
 	registerPhotocards();
 	registerSocialPublishing();

@@ -4,12 +4,16 @@ import {
 	registerRoutes,
 	registerSettingsPages,
 } from '@pressylo/app';
+import { isModuleOn } from '@pressylo/data';
 import { __ } from '@wordpress/i18n';
 import { UserRound } from 'lucide-react';
 
 const PERMISSION = 'manage_readers';
 
 export function registerReaders() {
+	if ( ! isModuleOn( 'readers' ) ) {
+		return;
+	}
 	registerRoutes( {
 		path: 'reader-accounts',
 		permission: PERMISSION,

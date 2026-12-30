@@ -85,9 +85,9 @@ final class HttpClient {
 	/**
 	 * Sends several requests at the same time. Redirects are not followed.
 	 *
-	 * @param string                                                                                             $service      Short name for the pause.
+	 * @param string                                                                                       $service      Short name for the pause.
 	 * @param array<int, array{method: string, url: string, headers: array<string, string>, body: string}> $requests     Only addresses on the internet.
-	 * @param int                                                                                                $most_seconds Longest time to wait.
+	 * @param int                                                                                          $most_seconds Longest time to wait.
 	 * @return array<int, array{status: int, headers: array<string, string>, body: string}|OutsideRequestException> With the same keys.
 	 */
 	public function request_many( string $service, array $requests, int $most_seconds = self::MOST_SECONDS ): array {
@@ -103,9 +103,9 @@ final class HttpClient {
 					continue;
 				}
 				$this->check_service( $service );
-				$host            = $this->get_checked_host( $request['url'] );
+				$host             = $this->get_checked_host( $request['url'] );
 				$known[ $host ] ??= $this->find_address( $host, false );
-				$ready[ $key ]   = array(
+				$ready[ $key ]    = array(
 					'url'     => $request['url'],
 					'type'    => $request['method'],
 					'headers' => $request['headers'],
@@ -119,7 +119,7 @@ final class HttpClient {
 		if ( ! $ready ) {
 			return $results;
 		}
-		$options = array(
+		$options    = array(
 			'timeout'          => (float) $most_seconds,
 			'useragent'        => 'Pressylo/' . PRESSYLO_VERSION,
 			'verify'           => ABSPATH . 'wp-includes/certificates/ca-bundle.crt',

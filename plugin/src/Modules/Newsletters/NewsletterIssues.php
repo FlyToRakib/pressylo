@@ -303,7 +303,7 @@ final class NewsletterIssues {
 				) : array(),
 			)
 		);
-		$newest = $this->keep_public( array_map( intval( ... ), $search->posts ) );
+		$newest = $this->keep_public( self::read_ids( $search ) );
 		if ( 'most_read' === $rule['source'] ) {
 			/** This filter is documented in src/Theme/functions.php */
 			$read   = apply_filters(
@@ -317,6 +317,16 @@ final class NewsletterIssues {
 			$newest = array_values( array_unique( array( ...array_intersect( is_array( $read ) ? $read : array(), $newest ), ...$newest ) ) );
 		}
 		return array_slice( $newest, 0, max( 1, min( self::MOST_ARTICLES, (int) $rule['count'] ) ) );
+	}
+
+	/**
+	 * Ids of articles that were found.
+	 *
+	 * @param WP_Query $search A search with only "ids".
+	 * @return list<int>
+	 */
+	private static function read_ids( WP_Query $search ): array {
+		return array_values( array_filter( $search->posts ?? array(), is_int( ... ) ) );
 	}
 
 	/**

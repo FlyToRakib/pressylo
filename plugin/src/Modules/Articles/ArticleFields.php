@@ -24,7 +24,7 @@ final class ArticleFields {
 	/**
 	 * Fields that lie in our own row under the same name.
 	 */
-	public const DETAILS = array( 'story_format', 'desk_id', 'priority', 'due_at', 'embargo_until', 'expires_at', 'expiry_action', 'is_breaking', 'is_exclusive', 'is_sponsored', 'sponsor_id', 'ad_mode', 'has_paid_links', 'lead_media', 'format_fields', 'search_settings', 'related_ids', 'place_name', 'kicker', 'dateline', 'source_name', 'front_headline', 'social_headline', 'label', 'push_mode', 'ai_use' );
+	public const DETAILS = array( 'story_format', 'desk_id', 'priority', 'due_at', 'embargo_until', 'expires_at', 'expiry_action', 'is_breaking', 'is_exclusive', 'is_sponsored', 'sponsor_id', 'ad_mode', 'has_paid_links', 'lead_media', 'format_fields', 'search_settings', 'related_ids', 'place_name', 'kicker', 'dateline', 'source_name', 'front_headline', 'social_headline', 'label', 'push_mode', 'push_text', 'ai_use' );
 
 	/**
 	 * Fields with a moment.
@@ -131,6 +131,7 @@ final class ArticleFields {
 			'social_headline' => self::text( 300 ),
 			'label'           => self::text( 20 ),
 			'push_mode'       => InputFields::choice( array( 'auto', 'off' ) ),
+			'push_text'       => self::text( 150 ),
 			'ai_use'          => InputFields::choice( array( 'none', 'assisted', 'written' ) ),
 		);
 	}

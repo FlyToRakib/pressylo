@@ -287,7 +287,7 @@ final class EmailAccounts {
 			}
 			throw $failure;
 		}
-		if ( array_filter( $results, static fn( ?MailFailure $failure ): bool => $failure?->is_key_wrong ?? false ) ) {
+		if ( array_filter( $results, static fn( ?MailFailure $failure ): bool => $failure && $failure->is_key_wrong ) ) {
 			$this->mark_as_broken( $row['id'], $key );
 		}
 		return $results;

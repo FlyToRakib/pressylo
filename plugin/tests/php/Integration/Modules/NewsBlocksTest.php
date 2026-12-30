@@ -69,7 +69,7 @@ final class NewsBlocksTest extends NewsroomTestCase {
 
 	public function test_every_block_is_known_and_prints_without_a_choice(): void {
 		$names = array_filter( array_keys( WP_Block_Type_Registry::get_instance()->get_all_registered() ), static fn( string $name ): bool => str_starts_with( $name, 'pressylo/' ) );
-		self::assertCount( 13, $names );
+		self::assertCount( 16, $names );
 		foreach ( $names as $name ) {
 			self::assertIsString( self::show( substr( $name, 9 ) ) );
 		}

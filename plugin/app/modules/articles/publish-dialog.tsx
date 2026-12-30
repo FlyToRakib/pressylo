@@ -2,7 +2,14 @@
  * The last look before an article is on the website.
  */
 import { MomentField } from '@pressylo/app';
-import { ActionError, useChange } from '@pressylo/data';
+import {
+	ActionError,
+	defineAction,
+	formatNumber,
+	isModuleOn,
+	useAction,
+	useChange,
+} from '@pressylo/data';
 import {
 	ActionRow,
 	Button,
@@ -11,7 +18,7 @@ import {
 	RadioField,
 	showMessage,
 } from '@pressylo/ui';
-import { __ } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState } from 'react';
 import {
 	type Article,
@@ -21,6 +28,8 @@ import {
 import { nameArticle } from './article-names';
 import type { Draft } from './use-draft';
 
+const getPushAudience = defineAction( 'web_push.get_push_audience', 'GET' );
+
 /** What most articles have. It is only a hint. */
 const findGaps = ( article: Article ) =>
 	[
@@ -28,6 +37,41 @@ const findGaps = ( article: Article ) =>
 		! article.standfirst && __( 'It has no introduction.', 'pressylo' ),
 		! article.topics.length && __( 'It has no topics.', 'pressylo' ),
 	].filter( Boolean ) as string[];
+
+/** How many devices get a message, before it is too late. */
+function PushReach( { article }: { article: Article } ) {
+	const { data } = useAction( getPushAudience, { article_id: article.id } );
+	if ( ! data ) {
+		return null;
+	}
+	const count =
+		( data.sends_articles ? data.followers : 0 ) +
+		( article.is_breaking ? data.breaking : 0 );
+	return (
+		<>
+			<p className="text-muted">
+				{ sprintf(
+					/* translators: %s: number of devices. */
+					_n(
+						'A push message goes to %s device.',
+						'A push message goes to %s devices.',
+						count,
+						'pressylo'
+					),
+					formatNumber( count )
+				) }
+			</p>
+			{ article.is_breaking && data.breaking_today >= 3 && (
+				<Notice tone="warning">
+					{ __(
+						'You have sent breaking news three times or more today. Readers switch it off when it comes too often.',
+						'pressylo'
+					) }
+				</Notice>
+			) }
+		</>
+	);
+}
 
 export function PublishDialog( {
 	draft,
@@ -99,6 +143,9 @@ export function PublishDialog( {
 					error={ errors.publish_at }
 					onChange={ setMoment }
 				/>
+			) }
+			{ isModuleOn( 'web_push' ) && article.push_mode !== 'off' && (
+				<PushReach article={ article } />
 			) }
 			<ActionRow>
 				<Button onPress={ onClose }>

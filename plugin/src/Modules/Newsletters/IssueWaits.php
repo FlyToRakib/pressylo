@@ -61,7 +61,7 @@ final class IssueWaits extends NotificationType {
 			"newsletter_issue_waits:{$payload['issue_id']}",
 			"newsletters/issues/{$payload['issue_id']}",
 			array(
-				'name' => $payload['name'],
+				'name'    => $payload['name'],
 				'subject' => $payload['subject'],
 			),
 			'newsletter_issue',
@@ -99,7 +99,7 @@ final class IssueWaits extends NotificationType {
 	 */
 	public function get_placeholders(): array {
 		return array(
-			'name' => __( 'Name of the newsletter', 'pressylo' ),
+			'name'    => __( 'Name of the newsletter', 'pressylo' ),
 			'subject' => __( 'Subject of the email', 'pressylo' ),
 		);
 	}

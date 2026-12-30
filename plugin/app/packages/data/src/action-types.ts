@@ -2593,6 +2593,7 @@ export interface ActionTypes {
 			social_headline?: string;
 			label?: string;
 			push_mode?: 'auto' | 'off';
+			push_text?: string;
 			ai_use?: 'none' | 'assisted' | 'written';
 		};
 		output: {
@@ -2705,6 +2706,7 @@ export interface ActionTypes {
 			social_headline?: string;
 			label?: string;
 			push_mode?: 'auto' | 'off';
+			push_text?: string;
 			ai_use?: 'none' | 'assisted' | 'written';
 		};
 		output: {
@@ -2797,6 +2799,7 @@ export interface ActionTypes {
 			social_headline: string;
 			label: string;
 			push_mode: 'auto' | 'off';
+			push_text: string;
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
@@ -2915,6 +2918,7 @@ export interface ActionTypes {
 			social_headline: string;
 			label: string;
 			push_mode: 'auto' | 'off';
+			push_text: string;
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
@@ -3025,6 +3029,7 @@ export interface ActionTypes {
 			social_headline: string;
 			label: string;
 			push_mode: 'auto' | 'off';
+			push_text: string;
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
@@ -3264,6 +3269,7 @@ export interface ActionTypes {
 			social_headline: string;
 			label: string;
 			push_mode: 'auto' | 'off';
+			push_text: string;
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
@@ -3363,6 +3369,7 @@ export interface ActionTypes {
 			social_headline: string;
 			label: string;
 			push_mode: 'auto' | 'off';
+			push_text: string;
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
@@ -3489,6 +3496,7 @@ export interface ActionTypes {
 			social_headline: string;
 			label: string;
 			push_mode: 'auto' | 'off';
+			push_text: string;
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
@@ -3589,6 +3597,7 @@ export interface ActionTypes {
 			social_headline: string;
 			label: string;
 			push_mode: 'auto' | 'off';
+			push_text: string;
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
@@ -3689,6 +3698,7 @@ export interface ActionTypes {
 			social_headline: string;
 			label: string;
 			push_mode: 'auto' | 'off';
+			push_text: string;
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
@@ -3799,6 +3809,7 @@ export interface ActionTypes {
 			social_headline: string;
 			label: string;
 			push_mode: 'auto' | 'off';
+			push_text: string;
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
@@ -3909,6 +3920,7 @@ export interface ActionTypes {
 			social_headline: string;
 			label: string;
 			push_mode: 'auto' | 'off';
+			push_text: string;
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
@@ -4015,6 +4027,7 @@ export interface ActionTypes {
 			social_headline?: string;
 			label?: string;
 			push_mode?: 'auto' | 'off';
+			push_text?: string;
 			ai_use?: 'none' | 'assisted' | 'written';
 		};
 		output: {
@@ -4107,6 +4120,7 @@ export interface ActionTypes {
 			social_headline: string;
 			label: string;
 			push_mode: 'auto' | 'off';
+			push_text: string;
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
@@ -6317,6 +6331,99 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'news_tips.assign_news_tip': {
+		method: 'POST';
+		input: { tip_id: number; version: number; user_id: number };
+		output: {
+			id: number;
+			version: number;
+			subject: string;
+			status: 'new' | 'open' | 'used';
+			assigned_to: number;
+			assigned_name: string;
+			assignment_id: number;
+			file_count: number;
+			created_at: string;
+			text: string;
+			contact: string;
+			files: Array< { name: string; size: number } >;
+		};
+	};
+	'news_tips.delete_news_tip': {
+		method: 'POST';
+		input: { tip_id: number };
+		output: { is_deleted: boolean };
+	};
+	'news_tips.get_news_tip': {
+		method: 'GET';
+		input: { tip_id: number };
+		output: {
+			id: number;
+			version: number;
+			subject: string;
+			status: 'new' | 'open' | 'used';
+			assigned_to: number;
+			assigned_name: string;
+			assignment_id: number;
+			file_count: number;
+			created_at: string;
+			text: string;
+			contact: string;
+			files: Array< { name: string; size: number } >;
+		};
+	};
+	'news_tips.get_news_tip_file': {
+		method: 'GET';
+		input: { tip_id: number; number?: number };
+		output: { name: string; content: string };
+	};
+	'news_tips.list_news_tips': {
+		method: 'GET';
+		input: {
+			filter?: { status?: 'new' | 'open' | 'used' };
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				subject: string;
+				status: 'new' | 'open' | 'used';
+				assigned_to: number;
+				assigned_name: string;
+				assignment_id: number;
+				file_count: number;
+				created_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'news_tips.turn_tip_into_assignment': {
+		method: 'POST';
+		input: {
+			tip_id: number;
+			version: number;
+			title: string;
+			brief?: string;
+			assignee_id: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			subject: string;
+			status: 'new' | 'open' | 'used';
+			assigned_to: number;
+			assigned_name: string;
+			assignment_id: number;
+			file_count: number;
+			created_at: string;
+			text: string;
+			contact: string;
+			files: Array< { name: string; size: number } >;
+		};
+	};
 	'newsletters.create_newsletter': {
 		method: 'POST';
 		input: {
@@ -8010,6 +8117,143 @@ export interface ActionTypes {
 			set_secrets: Array< string >;
 		};
 	};
+	'polls.archive_poll': {
+		method: 'POST';
+		input: { poll_id: number; version: number };
+		output: {
+			id: number;
+			version: number;
+			question: string;
+			status: 'draft' | 'published' | 'archived';
+			is_open: boolean;
+			ends_at: string | null;
+			published_at: string | null;
+			vote_count: number;
+			options: Array< {
+				id: number;
+				text: string;
+				vote_count: number;
+				percent: number;
+			} >;
+		};
+	};
+	'polls.create_poll': {
+		method: 'POST';
+		input: { question: string; answers: string[]; ends_at?: string | null };
+		output: {
+			id: number;
+			version: number;
+			question: string;
+			status: 'draft' | 'published' | 'archived';
+			is_open: boolean;
+			ends_at: string | null;
+			published_at: string | null;
+			vote_count: number;
+			options: Array< {
+				id: number;
+				text: string;
+				vote_count: number;
+				percent: number;
+			} >;
+		};
+	};
+	'polls.get_poll': {
+		method: 'GET';
+		input: { poll_id: number };
+		output: {
+			id: number;
+			version: number;
+			question: string;
+			status: 'draft' | 'published' | 'archived';
+			is_open: boolean;
+			ends_at: string | null;
+			published_at: string | null;
+			vote_count: number;
+			options: Array< {
+				id: number;
+				text: string;
+				vote_count: number;
+				percent: number;
+			} >;
+		};
+	};
+	'polls.list_polls': {
+		method: 'GET';
+		input: {
+			filter?: {
+				status?: 'draft' | 'published' | 'archived';
+				search?: string;
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				question: string;
+				status: 'draft' | 'published' | 'archived';
+				is_open: boolean;
+				ends_at: string | null;
+				published_at: string | null;
+				vote_count: number;
+				options: Array< {
+					id: number;
+					text: string;
+					vote_count: number;
+					percent: number;
+				} >;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'polls.publish_poll': {
+		method: 'POST';
+		input: { poll_id: number; version: number };
+		output: {
+			id: number;
+			version: number;
+			question: string;
+			status: 'draft' | 'published' | 'archived';
+			is_open: boolean;
+			ends_at: string | null;
+			published_at: string | null;
+			vote_count: number;
+			options: Array< {
+				id: number;
+				text: string;
+				vote_count: number;
+				percent: number;
+			} >;
+		};
+	};
+	'polls.update_poll': {
+		method: 'POST';
+		input: {
+			poll_id: number;
+			version: number;
+			question: string;
+			answers: string[];
+			ends_at?: string | null;
+		};
+		output: {
+			id: number;
+			version: number;
+			question: string;
+			status: 'draft' | 'published' | 'archived';
+			is_open: boolean;
+			ends_at: string | null;
+			published_at: string | null;
+			vote_count: number;
+			options: Array< {
+				id: number;
+				text: string;
+				vote_count: number;
+				percent: number;
+			} >;
+		};
+	};
 	'readers.change_own_email': {
 		method: 'POST';
 		input: {
@@ -8915,6 +9159,68 @@ export interface ActionTypes {
 			url: string;
 			is_default: boolean;
 			is_being_removed: boolean;
+		};
+	};
+	'web_push.get_push_audience': {
+		method: 'GET';
+		input: {
+			article_id?: number;
+		};
+		output: {
+			everyone: number;
+			breaking: number;
+			followers: number;
+			breaking_today: number;
+			is_quiet: boolean;
+			sends_articles: boolean;
+		};
+	};
+	'web_push.list_push_messages': {
+		method: 'GET';
+		input: {
+			sort?: '-id';
+			filter?: { audience?: 'breaking' | 'followers' | 'everyone' };
+			limit?: number;
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				article_id: number;
+				title: string;
+				text: string;
+				url: string;
+				audience: 'breaking' | 'followers' | 'everyone';
+				status: 'sending' | 'sent' | 'stopped';
+				created_at: string;
+				sent_count: number;
+				click_count: number;
+				problem: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'web_push.send_push_message': {
+		method: 'POST';
+		input: {
+			audience: 'breaking' | 'followers' | 'everyone';
+			article_id?: number;
+			title?: string;
+			text?: string;
+			url?: string;
+		};
+		output: {
+			id: number;
+			article_id: number;
+			title: string;
+			text: string;
+			url: string;
+			audience: 'breaking' | 'followers' | 'everyone';
+			status: 'sending' | 'sent' | 'stopped';
+			created_at: string;
+			sent_count: number;
+			click_count: number;
+			problem: string;
 		};
 	};
 	'workflow.approve_pending_edit': {

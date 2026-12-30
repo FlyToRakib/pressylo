@@ -42,6 +42,14 @@ function pressylo_uninstall_site() {
 	}
 	// phpcs:enable
 
+	// Files that it has made. Pictures of the media library stay.
+	$folder = wp_upload_dir( null, false )['basedir'] . '/pressylo';
+	if ( is_dir( $folder ) ) {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+		( new WP_Filesystem_Direct( null ) )->delete( $folder, true );
+	}
+
 	foreach ( array_keys( wp_roles()->roles ) as $role ) {
 		if ( str_starts_with( $role, 'pressylo_' ) ) {
 			remove_role( $role );

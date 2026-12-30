@@ -58,7 +58,7 @@ final class AbilityRegistrar {
 	public function register_abilities(): void {
 		foreach ( $this->registries->actions->get_all() as $action ) {
 			$definition = $action->get_definition();
-			if ( $definition->is_interactive_only || $definition->needs_step_up ) {
+			if ( $definition->is_interactive_only || $definition->needs_step_up || $definition->is_public ) {
 				continue;
 			}
 			wp_register_ability(

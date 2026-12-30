@@ -47,7 +47,9 @@ export function watchProblems( page ) {
 		// Refused requests come with their address below.
 		if (
 			message.type() === 'error' &&
-			! message.text().startsWith( 'Failed to load resource' )
+			! message.text().startsWith( 'Failed to load resource' ) &&
+			// The preview of an email refuses scripts, also those of this test.
+			! message.text().includes( "in 'about:srcdoc'" )
 		) {
 			problems.push( message.text() );
 		}

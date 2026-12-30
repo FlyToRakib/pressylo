@@ -26,6 +26,8 @@ use Pressylo\Platform\Audit\ListRecordHistory;
 use Pressylo\Platform\Audit\WordPressChanges;
 use Pressylo\Platform\Crypto\EncryptionKey;
 use Pressylo\Platform\Data\DatabaseUpdater;
+use Pressylo\Platform\Forms\ContactForm;
+use Pressylo\Platform\Forms\SendContactMessage;
 use Pressylo\Platform\Forms\StartPublicForm;
 use Pressylo\Platform\Health\GetHealth;
 use Pressylo\Platform\Jobs\JobRepository;
@@ -101,6 +103,7 @@ final class PlatformModule extends Module {
 			add_action( $hook, static fn() => $container->get( RecurringJobs::class )->run( $interval ) );
 		}
 		WordPressChanges::register( $container );
+		ContactForm::start();
 	}
 
 	/**
@@ -118,6 +121,7 @@ final class PlatformModule extends Module {
 		$registries->actions->add_classes(
 			$container,
 			StartPublicForm::class,
+			SendContactMessage::class,
 			GetSettings::class,
 			UpdateSettings::class,
 			ListModules::class,

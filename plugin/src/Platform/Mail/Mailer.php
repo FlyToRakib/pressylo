@@ -176,7 +176,7 @@ final class Mailer {
 			}
 		}
 		try {
-			$this->sender->send( $this->create_email( $message->recipient, $message->subject, $html, $text ), $way );
+			$this->sender->send( $this->create_email( $message->recipient, $message->subject, $html, $text, reply_address: $message->reply_address ), $way );
 		} catch ( MailFailure $failure ) {
 			if ( $failure->is_address_wrong ) {
 				$this->suppressions->add( $message->recipient, EmailSuppressionRepository::BOUNCE );
@@ -251,8 +251,9 @@ final class Mailer {
 	 * @param string                $text      The same as plain text.
 	 * @param array<string, string> $headers   More headers.
 	 * @param bool                  $is_bulk   Whether it is a newsletter.
+	 * @param string                $reply_address Who gets the answer. Empty for the usual one.
 	 */
-	private function create_email( string $recipient, string $subject, string $html, string $text, array $headers = array(), bool $is_bulk = false ): OutgoingEmail {
+	private function create_email( string $recipient, string $subject, string $html, string $text, array $headers = array(), bool $is_bulk = false, string $reply_address = '' ): OutgoingEmail {
 		$from = $this->settings->get_from_address();
 		return new OutgoingEmail(
 			array( $recipient ),
@@ -261,7 +262,7 @@ final class Mailer {
 			$text,
 			$this->settings->get_sender_name(),
 			'' === $from ? self::get_standard_address() : $from,
-			$this->settings->get_reply_address(),
+			'' === $reply_address ? $this->settings->get_reply_address() : $reply_address,
 			$headers,
 			$is_bulk
 		);

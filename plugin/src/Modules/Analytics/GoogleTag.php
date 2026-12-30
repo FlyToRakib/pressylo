@@ -37,6 +37,10 @@ final class GoogleTag {
 		if ( '' === $id || is_user_logged_in() || is_preview() || is_customize_preview() ) {
 			return;
 		}
+		/** This filter is documented in src/Modules/Analytics/VisitCounting.php */
+		if ( true !== apply_filters( 'pressylo_may_count_visit', true ) ) {
+			return;
+		}
 		wp_enqueue_script(
 			self::HANDLE,
 			plugins_url( 'assets/google-tag.js', PRESSYLO_FILE ),

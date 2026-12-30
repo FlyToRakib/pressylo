@@ -11,7 +11,10 @@ module.exports = [
 		rules: { 'import/no-extraneous-dependencies': 'off' },
 	},
 	{
-		files: [ 'plugin/assets/service-worker.js' ],
+		files: [
+			'plugin/assets/service-worker.js',
+			'plugin/assets/push-worker.js',
+		],
 		languageOptions: {
 			globals: { self: 'readonly', caches: 'readonly' },
 		},

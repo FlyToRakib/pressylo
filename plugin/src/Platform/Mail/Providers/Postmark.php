@@ -117,7 +117,7 @@ final class Postmark extends EmailProvider {
 	 * @return MailFailure|null Null when it has taken it.
 	 */
 	protected function find_refusal( array $answer ): ?MailFailure {
-		$code   = (int) ( $answer['body']['ErrorCode'] ?? 0 );
+		$code = (int) ( $answer['body']['ErrorCode'] ?? 0 );
 		if ( 200 !== $answer['status'] || 0 !== $code ) {
 			// 406: Postmark has stopped the address. 412 and 413: the account may not send yet.
 			return $this->refuse( $answer['status'], $answer['body']['Message'] ?? '', 406 === $code, in_array( $code, array( 405, 412, 413 ), true ), 401 === $answer['status'] );

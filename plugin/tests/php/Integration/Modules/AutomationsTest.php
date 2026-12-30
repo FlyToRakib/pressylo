@@ -12,7 +12,7 @@ namespace Pressylo\Tests\Integration\Modules;
 use DateTimeImmutable;
 use DateTimeZone;
 use Pressylo\Modules\Automations\AutomationRunner;
-use Pressylo\Modules\Automations\Automations;
+use Pressylo\Platform\Jobs\WeekPlan;
 use WP_User;
 
 /**
@@ -234,11 +234,11 @@ final class AutomationsTest extends NewsroomTestCase {
 		$zone = new DateTimeZone( 'Asia/Dhaka' );
 		// A Thursday.
 		$now = new DateTimeImmutable( '2026-12-31 08:00', $zone );
-		self::assertSame( '2027-01-01 01:00:00', Automations::find_next( array( 'time' => '07:00' ), $now ) );
-		self::assertSame( '2026-12-31 03:00:00', Automations::find_next( array( 'time' => '09:00' ), $now ) );
+		self::assertSame( '2027-01-01 01:00:00', WeekPlan::find_next( array( 'time' => '07:00' ), $now ) );
+		self::assertSame( '2026-12-31 03:00:00', WeekPlan::find_next( array( 'time' => '09:00' ), $now ) );
 		self::assertSame(
 			'2027-01-04 01:00:00',
-			Automations::find_next(
+			WeekPlan::find_next(
 				array(
 					'time'    => '07:00',
 					'days'    => 'once_a_week',

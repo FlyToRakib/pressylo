@@ -832,6 +832,16 @@ function RulesGroup( { fields, errors, set }: GroupProps ) {
 				value={ fields.push_mode }
 				onChange={ ( value ) => set( { push_mode: value as 'auto' } ) }
 			/>
+			{ isModuleOn( 'web_push' ) && fields.push_mode !== 'off' && (
+				<TextField
+					label={ __( 'Words of the message', 'pressylo' ) }
+					help={ __( 'Empty takes the headline.', 'pressylo' ) }
+					value={ fields.push_text }
+					maxLength={ 150 }
+					error={ errors.push_text }
+					onChange={ ( text ) => set( { push_text: text } ) }
+				/>
+			) }
 			<SelectField
 				label={ __( 'Help of an AI', 'pressylo' ) }
 				choices={ [

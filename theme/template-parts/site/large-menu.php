@@ -22,6 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</button>
 		</div>
 		<?php get_search_form(); ?>
+		<?php
+		/** The plugin Pressylo prints "Get news" here. */
+		do_action( 'pressylo_push_button' );
+		?>
 		<nav class="pressylo-daily-menu__columns" aria-label="<?php esc_attr_e( 'Sections with their parts', 'pressylo-daily' ); ?>">
 			<?php foreach ( pressylo_daily_get_sections( 40 ) as $pressylo_daily_section ) : ?>
 				<div>

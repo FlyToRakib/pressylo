@@ -80,7 +80,7 @@ final class Brevo extends EmailProvider {
 			'headers' => array( 'api-key' => $keys['api_key'] ),
 			'body'    => array_filter(
 				array(
-					'sender' => array_filter(
+					'sender'      => array_filter(
 						array(
 							'email' => $email->from_address,
 							'name'  => $email->from_name,

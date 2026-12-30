@@ -192,9 +192,11 @@ final class Newsletters {
 		$base = mb_substr( sanitize_title( $name ), 0, 60 );
 		// Other letters would be long codes in an address.
 		$base = '' === $base || str_contains( $base, '%' ) ? 'newsletter' : $base;
-		$slug = $base;
-		for ( $number = 2; in_array( $slug, array( 'confirm', 'leave' ), true ) || $this->newsletters->find_by_slug( $slug ); $number++ ) {
+		$slug   = $base;
+		$number = 2;
+		while ( in_array( $slug, array( 'confirm', 'leave' ), true ) || $this->newsletters->find_by_slug( $slug ) ) {
 			$slug = "{$base}-{$number}";
+			++$number;
 		}
 		return $slug;
 	}

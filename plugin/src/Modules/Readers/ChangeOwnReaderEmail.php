@@ -87,8 +87,7 @@ final class ChangeOwnReaderEmail extends Action {
 	 * @param array<string, mixed> $input   Checked input.
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
-	 * @throws ActionException When the password is wrong.
-	 * @throws ActionException When there were too many tries.
+	 * @throws ActionException When the password is wrong, or there were too many tries.
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$user = get_userdata( $context->actor->user_id );
@@ -98,7 +97,10 @@ final class ChangeOwnReaderEmail extends Action {
 		try {
 			$this->step_up->confirm( $user->ID, 'password', $input['password'] );
 		} catch ( ActionException $error ) {
-			throw 'wrong_password' === $error->error_code ? ActionException::invalid_input( array( 'password' => esc_html( $error->getMessage() ) ) ) : $error;
+			if ( 'wrong_password' === $error->error_code ) {
+				throw ActionException::invalid_input( array( 'password' => esc_html( $error->getMessage() ) ) );
+			}
+			throw $error;
 		}
 		$context->record_change( RecordChange::viewed( 'user', $user->ID, $user->display_name ) );
 		if ( email_exists( $input['email'] ) ) {

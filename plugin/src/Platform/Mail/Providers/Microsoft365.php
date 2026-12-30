@@ -121,5 +121,4 @@ final class Microsoft365 extends EmailSignIn {
 		}
 		return null;
 	}
-
 }

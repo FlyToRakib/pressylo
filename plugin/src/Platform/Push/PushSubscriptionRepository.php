@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Platform\Push;
 
 use Pressylo\Platform\Crypto\Encryptor;
+use Pressylo\Platform\Crypto\Base64Url;
 use Pressylo\Platform\Data\Database;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -55,15 +56,7 @@ final class PushSubscriptionRepository {
 	 * @param string $secret     Secret of the browser, encoded.
 	 */
 	public function save_for_staff( int $user_id, string $session_id, string $endpoint, string $key, string $secret ): void {
-		$keys  = $this->encryptor->encrypt(
-			(string) wp_json_encode(
-				array(
-					'key'    => $key,
-					'secret' => $secret,
-				)
-			),
-			self::PURPOSE
-		);
+		$keys  = $this->seal( $key, $secret );
 		$now   = gmdate( 'Y-m-d H:i:s' );
 		$table = $this->get_table();
 		$this->database->execute(
@@ -91,15 +84,54 @@ final class PushSubscriptionRepository {
 				$this->delete( (int) $row['id'] );
 				continue;
 			}
-			$keys      = json_decode( $this->encryptor->decrypt( (string) $row['keys_encrypted'], self::PURPOSE ), true );
-			$devices[] = array(
-				'id'       => (int) $row['id'],
-				'endpoint' => (string) $row['endpoint'],
-				'key'      => (string) ( $keys['key'] ?? '' ),
-				'secret'   => (string) ( $keys['secret'] ?? '' ),
-			);
+			$devices[] = $this->open( $row );
 		}
 		return $devices;
+	}
+
+	/**
+	 * Protects the keys of a device.
+	 *
+	 * @param string $key    Key of the browser, encoded.
+	 * @param string $secret Secret of the browser, encoded.
+	 */
+	public function seal( string $key, string $secret ): string {
+		return $this->encryptor->encrypt(
+			(string) wp_json_encode(
+				array(
+					'key'    => $key,
+					'secret' => $secret,
+				)
+			),
+			self::PURPOSE
+		);
+	}
+
+	/**
+	 * A device as PushSender wants it.
+	 *
+	 * @param array<string, mixed> $row "id", "endpoint" and "keys_encrypted".
+	 * @return array{id: int, endpoint: string, key: string, secret: string}
+	 */
+	public function open( array $row ): array {
+		$keys = json_decode( $this->encryptor->decrypt( (string) $row['keys_encrypted'], self::PURPOSE ), true );
+		return array(
+			'id'       => (int) $row['id'],
+			'endpoint' => (string) $row['endpoint'],
+			'key'      => (string) ( $keys['key'] ?? '' ),
+			'secret'   => (string) ( $keys['secret'] ?? '' ),
+		);
+	}
+
+	/**
+	 * Whether this can be a device.
+	 *
+	 * @param string $endpoint Address of the push service.
+	 * @param string $key      Key of the browser, encoded.
+	 * @param string $secret   Secret of the browser, encoded.
+	 */
+	public static function is_device( string $endpoint, string $key, string $secret ): bool {
+		return str_starts_with( $endpoint, 'https://' ) && false !== wp_http_validate_url( $endpoint ) && 65 === strlen( (string) Base64Url::decode( $key ) ) && 16 === strlen( (string) Base64Url::decode( $secret ) );
 	}
 
 	/**

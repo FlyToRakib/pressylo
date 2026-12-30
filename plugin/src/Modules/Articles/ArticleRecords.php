@@ -126,6 +126,7 @@ final class ArticleRecords {
 			'social_headline'   => '',
 			'label'             => '',
 			'push_mode'         => 'auto',
+			'push_text'         => '',
 			'ai_use'            => 'none',
 			'ai_fields'         => array(),
 			'needs_review'      => false,

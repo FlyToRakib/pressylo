@@ -37,6 +37,7 @@ final readonly class EmailMessage {
 	 * @param int                   $record_id    Its id.
 	 * @param int                   $priority     Small numbers are sent first, see JobRunner.
 	 * @param string                $log_subject  Words for the log when the subject holds a secret.
+	 * @param string                $reply_address Who gets the answer. Only when it is sent at once.
 	 */
 	public function __construct(
 		public string $recipient,
@@ -53,6 +54,7 @@ final readonly class EmailMessage {
 		public int $record_id = 0,
 		public int $priority = JobRunner::PRIORITY_NORMAL,
 		public string $log_subject = '',
+		public string $reply_address = '',
 	) {
 	}
 }

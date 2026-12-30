@@ -116,6 +116,7 @@ final class PublicForms {
 		);
 		$data = array(
 			'url'    => rest_url( ActionRoutes::REST_NAMESPACE . '/' ),
+			'tooLarge' => __( 'These files are too large.', 'pressylo' ),
 			'failed' => __( 'This did not work. Please check your connection and try again.', 'pressylo' ),
 		);
 		wp_add_inline_script( self::SCRIPT, 'window.pressyloForms=' . wp_json_encode( $data, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';', 'before' );
@@ -126,7 +127,7 @@ final class PublicForms {
 	 * Prints a form. It says itself what is wrong and that it was sent.
 	 *
 	 * @param string                                                                                                                                                                                                                       $action Name of the action, e.g. "readers.register_reader".
-	 * @param array<string, array{label: string, kind?: string, help?: string, is_required?: bool, most?: int, autocomplete?: string, value?: string|int|bool, choices?: list<array{value: string|int, label: string, is_chosen?: bool}>}> $fields By name. "kind" is "text", "email", "password", "long_text", "choice", "checkbox", "checkboxes", "number" or "hidden".
+	 * @param array<string, array{label: string, kind?: string, help?: string, is_required?: bool, most?: int, autocomplete?: string, value?: string|int|bool, choices?: list<array{value: string|int, label: string, is_chosen?: bool}>, endings?: list<string>}> $fields By name. "kind" is "text", "email", "password", "long_text", "choice", "checkbox", "checkboxes", "number", "files" or "hidden".
 	 * @param string                                                                                                                                                                                                                       $submit Words on the button.
 	 * @param string                                                                                                                                                                                                                       $done   What it says afterwards.
 	 * @param string                                                                                                                                                                                                                       $form   Name for the token. Empty for people who are signed in.

@@ -58,6 +58,21 @@ final class Publication {
 	}
 
 	/**
+	 * Where the contact form sends a message.
+	 *
+	 * @param string $subject "question", "mistake", "advertising" or "privacy".
+	 */
+	public function get_contact_address( string $subject ): string {
+		$values = $this->settings->get( self::SECTION );
+		foreach ( array( $values[ "{$subject}_email" ] ?? '', $values['email'] ?? '', get_option( 'admin_email' ) ) as $address ) {
+			if ( is_string( $address ) && is_email( $address ) ) {
+				return $address;
+			}
+		}
+		return '';
+	}
+
+	/**
 	 * The settings.
 	 */
 	public static function get_settings_section(): SettingsSection {
@@ -73,6 +88,9 @@ final class Publication {
 			'registration_number' => $text( 100 ),
 			'phone'               => $text( 50 ),
 			'email'               => $text( 190 ),
+			'mistake_email'       => $text( 190 ),
+			'advertising_email'   => $text( 190 ),
+			'privacy_email'       => $text( 190 ),
 			'second_calendar'     => array(
 				'type'    => 'string',
 				'enum'    => array( 'none', 'bangla', 'hijri' ),
@@ -158,12 +176,12 @@ final class Publication {
 			if ( str_ends_with( $key, '_url' ) && '' !== $value && ! wp_http_validate_url( (string) $value ) ) {
 				$problems[ $key ] = __( 'Please check this address. It begins with https://', 'pressylo' );
 			}
+			if ( str_ends_with( $key, 'email' ) && '' !== $value && ! is_email( (string) $value ) ) {
+				$problems[ $key ] = __( 'Please check this email address.', 'pressylo' );
+			}
 			if ( str_ends_with( $key, '_page_id' ) && $value && 'page' !== get_post_type( (int) $value ) ) {
 				$problems[ $key ] = __( 'This page does not exist any more.', 'pressylo' );
 			}
-		}
-		if ( ! empty( $values['email'] ) && ! is_email( (string) $values['email'] ) ) {
-			$problems['email'] = __( 'Please check this email address.', 'pressylo' );
 		}
 		if ( $problems ) {
 			throw ActionException::invalid_input( $problems ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Encoded by REST.

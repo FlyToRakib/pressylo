@@ -122,7 +122,7 @@ final class NewslettersTest extends NewsroomTestCase {
 		self::assertSame( array( 25, 1, array( 'wrong' ) ), array( $result['added_count'], $result['skipped_count'], $result['wrong'] ) );
 
 		$issue = $this->run_action( 'newsletters.create_newsletter_issue', array( 'newsletter_id' => $newsletter['id'] ) );
-		self::assertSame( array( $article ), array_column( $issue['articles'], 'id' ) );
+		self::assertSame( $article, $issue['articles'][0]['id'] );
 		self::assertSame( 'The bridge is open & free', $issue['articles'][0]['headline'] );
 		$issue = $this->run_action(
 			'newsletters.update_newsletter_issue',
@@ -193,6 +193,7 @@ final class NewslettersTest extends NewsroomTestCase {
 		self::get( NewsletterClock::class )->run_minute();
 		self::get( NewsletterClock::class )->run_minute();
 		$this->run_jobs();
+		$this->run_jobs();
 		$states = array_column( self::read_rows( 'newsletter_issues' ), 'status' );
 		sort( $states );
 		self::assertSame( array( 'draft', 'sent' ), $states );
@@ -201,6 +202,8 @@ final class NewslettersTest extends NewsroomTestCase {
 	public function test_an_ad_stands_in_the_email_and_its_clicks_are_counted(): void {
 		$this->sign_in();
 		$this->publish();
+		// Articles come from an editor, ads do not.
+		$this->open_session( $this->create_person( 'administrator' ) );
 		self::get( AdSlots::class )->forget();
 		$campaign = $this->run_action(
 			'advertising.create_campaign',

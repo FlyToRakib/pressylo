@@ -23,6 +23,7 @@ enum VisitSource: string {
 	case Social     = 'social';
 	case Ai         = 'ai';
 	case Newsletter = 'newsletter';
+	case Push       = 'push';
 	case Direct     = 'direct';
 	case Other      = 'other';
 
@@ -46,6 +47,7 @@ enum VisitSource: string {
 			self::Social     => __( 'Social networks', 'pressylo' ),
 			self::Ai         => __( 'AI services', 'pressylo' ),
 			self::Newsletter => __( 'Newsletter', 'pressylo' ),
+			self::Push       => __( 'Push messages', 'pressylo' ),
 			self::Direct     => __( 'Direct', 'pressylo' ),
 			self::Other      => __( 'Other websites', 'pressylo' ),
 		};
@@ -60,6 +62,9 @@ enum VisitSource: string {
 	public static function find( string $host, string $medium ): self {
 		if ( in_array( $medium, array( 'email', 'newsletter' ), true ) ) {
 			return self::Newsletter;
+		}
+		if ( 'push' === $medium ) {
+			return self::Push;
 		}
 		if ( '' === $host ) {
 			return self::Direct;

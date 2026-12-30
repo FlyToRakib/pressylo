@@ -4,10 +4,14 @@ import {
 	registerRoutes,
 	registerSettingsPages,
 } from '@pressylo/app';
+import { isModuleOn } from '@pressylo/data';
 import { __ } from '@wordpress/i18n';
 import { Images } from 'lucide-react';
 
 export function registerPhotocards() {
+	if ( ! isModuleOn( 'photocards' ) ) {
+		return;
+	}
 	registerRoutes(
 		{
 			path: 'photocards',

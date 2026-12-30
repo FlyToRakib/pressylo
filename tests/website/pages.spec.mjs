@@ -249,7 +249,7 @@ test( 'a reader makes an account', async ( { page } ) => {
 test( 'a reader signs up for a newsletter', async ( { page } ) => {
 	test.skip( STATE !== 'both' );
 	await page.goto( PAGES.newsletters );
-	await page.getByLabel( /^Morning news/ ).check();
+	await page.getByRole( 'checkbox', { name: /^Morning news/ } ).check();
 	await page.getByLabel( 'Email address' ).fill( 'nila@example.com' );
 	await page
 		.getByLabel( /agree|emails/i )
@@ -261,4 +261,45 @@ test( 'a reader signs up for a newsletter', async ( { page } ) => {
 	await expect(
 		page.getByText( 'Please look into your emails' )
 	).toBeVisible();
+} );
+
+test( 'a reader votes and sees the result', async ( { page } ) => {
+	test.skip( STATE !== 'both' );
+	await page.goto( PAGES.blocks );
+	const poll = page.locator( 'main .pressylo-poll' );
+	await poll.getByRole( 'radio', { name: 'Only at the weekend' } ).check();
+	await poll.getByRole( 'button', { name: 'Vote' } ).click();
+	await expect( poll.locator( '.pressylo-poll-result' ) ).toBeVisible();
+	await expect( poll.getByRole( 'button' ) ).toHaveCount( 0 );
+	await page.reload();
+	await expect( poll.locator( '.pressylo-poll-result' ) ).toBeVisible();
+} );
+
+test( 'a reader sends a tip with a file', async ( { page } ) => {
+	test.skip( STATE !== 'both' );
+	await page.goto( PAGES.tips );
+	await page.getByLabel( 'What is it about?' ).fill( 'A bridge' );
+	await page.getByLabel( /What do you know/ ).fill( 'It has cracks.' );
+	await page.getByLabel( /Pictures or documents/ ).setInputFiles( {
+		name: 'cracks.txt',
+		mimeType: 'text/plain',
+		buffer: Buffer.from( 'Third arch' ),
+	} );
+	// People need longer than a program.
+	await page.waitForTimeout( 2500 );
+	await page.getByRole( 'button', { name: 'Send', exact: true } ).click();
+	await expect( page.getByText( 'We have got your tip' ) ).toBeVisible();
+} );
+
+test( 'a reader chooses what comes to the phone', async ( { page } ) => {
+	test.skip( STATE !== 'both' );
+	await page.goto( PAGES.page );
+	await page
+		.getByRole( 'contentinfo' )
+		.getByRole( 'button', { name: 'Get news' } )
+		.click();
+	const dialog = page.getByRole( 'dialog' );
+	await expect( dialog.getByLabel( 'Breaking news' ) ).toBeChecked();
+	await dialog.getByRole( 'button', { name: 'Close' } ).click();
+	await expect( dialog ).toBeHidden();
 } );

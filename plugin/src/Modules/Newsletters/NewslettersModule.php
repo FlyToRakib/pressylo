@@ -16,6 +16,7 @@ use Pressylo\Extension\Permission;
 use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
+use Pressylo\Modules\Analytics\CampaignVisits;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Theme\PublicPage;
 use WP_User;
@@ -103,7 +104,11 @@ final class NewslettersModule extends Module {
 		add_action( 'pressylo_newsletter_panel', static fn() => $container->get( NewslettersPage::class )->print_panel() );
 		add_action( 'pressylo_newsletter_form', static fn( mixed $args = array() ) => $container->get( NewslettersPage::class )->print_form( (int) ( is_array( $args ) ? $args['newsletter_id'] ?? 0 : 0 ) ) );
 		add_action( 'pressylo_reader_messages_panel', static fn( WP_User $user ) => $container->get( NewslettersPage::class )->print_choice( $user ) );
-		add_action( 'pressylo_visits_counted', static fn( array $visits ) => self::count_visits( $container->get( NewsletterIssueRepository::class ), $visits ) );
+		add_action( 'pressylo_visits_counted', static function ( array $visits ) use ( $container ): void {
+			foreach ( CampaignVisits::count( $visits, NewsletterIssues::CAMPAIGN ) as $id => $count ) {
+				$container->get( NewsletterIssueRepository::class )->add( $id, 'click_count', $count );
+			}
+		} );
 		add_action(
 			'deleted_user',
 			static function ( int $id, ?int $reassign, WP_User $user ) use ( $container ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- WordPress decides their order.
@@ -128,27 +133,6 @@ final class NewslettersModule extends Module {
 			)
 		);
 		$container->get( SubscriberPrivacy::class )->start();
-	}
-
-	/**
-	 * Visits of the website that came from an issue.
-	 *
-	 * @param NewsletterIssueRepository               $issues All issues.
-	 * @param array<array-key, array<string, mixed>> $visits Of the part that counts visits.
-	 */
-	private static function count_visits( NewsletterIssueRepository $issues, array $visits ): void {
-		$counts = array();
-		foreach ( $visits as $visit ) {
-			$view = $visit['payload']['view'] ?? array();
-			$name = (string) ( $view['campaign'] ?? '' );
-			if ( ( $view['first'] ?? false ) && str_starts_with( $name, NewsletterIssues::CAMPAIGN ) ) {
-				$counts[ $name ] = ( $counts[ $name ] ?? 0 ) + 1;
-			}
-		}
-		ksort( $counts );
-		foreach ( $counts as $name => $count ) {
-			$issues->add( (int) substr( $name, strlen( NewsletterIssues::CAMPAIGN ) ), 'click_count', $count );
-		}
 	}
 
 	/**

@@ -41,6 +41,8 @@ wp_insert_post(
 					$printed( 'live-updates', array( 'articleId' => $live->ID ) ),
 					$printed( 'article-list', array( 'title' => 'The newest' ) ),
 					$printed( 'breaking-bar' ),
+					$printed( 'poll' ),
+					$printed( 'contact-form' ),
 					$printed( 'author-list', array( 'title' => 'Our team' ) ),
 				)
 			),

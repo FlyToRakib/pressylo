@@ -27,6 +27,10 @@ $pressylo_daily_imprint     = array_filter(
 				<?php if ( '' !== $pressylo_daily_publication['tagline'] ) : ?>
 					<p><?php echo esc_html( $pressylo_daily_publication['tagline'] ); ?></p>
 				<?php endif; ?>
+				<?php
+				/** The plugin Pressylo prints "Get news" here. */
+				do_action( 'pressylo_push_button' );
+				?>
 			</div>
 			<nav id="all-sections" aria-label="<?php esc_attr_e( 'All sections', 'pressylo-daily' ); ?>">
 				<h2><?php esc_html_e( 'Sections', 'pressylo-daily' ); ?></h2>

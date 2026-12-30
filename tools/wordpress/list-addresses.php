@@ -53,6 +53,7 @@ $pages  = array(
 	'corrections' => function_exists( 'pressylo_get_page_url' ) ? pressylo_get_page_url( 'corrections' ) : '',
 	'account'     => function_exists( 'pressylo_get_page_url' ) ? pressylo_get_page_url( 'account' ) : '',
 	'newsletters' => function_exists( 'pressylo_get_page_url' ) ? pressylo_get_page_url( 'newsletters' ) : '',
+	'tips'        => function_exists( 'pressylo_get_page_url' ) ? pressylo_get_page_url( 'tips' ) : '',
 );
 // Only some of them, e.g. "front,section".
 $wanted = getenv( 'PRESSYLO_PAGES' );

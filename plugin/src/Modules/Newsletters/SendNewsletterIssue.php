@@ -73,22 +73,31 @@ final class SendNewsletterIssue extends Action {
 	 * @param array<string, mixed> $input   Checked input.
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
-	 * @throws ActionException When there is nothing to send.
+	 * @throws ActionException       When nobody gets it.
+	 * @throws EditConflictException When somebody else changed it.
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$old = $this->issues->find( $input['issue_id'] );
 		if ( $old['lock_version'] !== $input['version'] ) {
-			throw new EditConflictException( $old );
+			throw new EditConflictException( $old ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Data for the app, not text of a page.
 		}
 		if ( ! ( $this->people->count_by_newsletter()[ $old['newsletter_id'] ] ?? 0 ) ) {
 			throw new ActionException( 'no_subscribers', esc_html__( 'Nobody gets this newsletter yet.', 'pressylo' ), 409 );
 		}
 		$time = isset( $input['send_at'] ) ? (int) strtotime( $input['send_at'] ) : 0;
 		$new  = $this->issues->plan( $old, $time > time() ? gmdate( 'Y-m-d H:i:s', $time ) : '' );
-		$context->record_change( RecordChange::create( 'newsletter_issue', $new['id'], $new['subject'], array( 'status' => $old['status'] ), array(
+		$context->record_change(
+			RecordChange::create(
+				'newsletter_issue',
+				$new['id'],
+				$new['subject'],
+				array( 'status' => $old['status'] ),
+				array(
 					'status'  => $new['status'],
 					'send_at' => $new['send_at'],
-				) ) );
+				)
+			)
+		);
 		return $this->issues->describe( $new );
 	}
 }
