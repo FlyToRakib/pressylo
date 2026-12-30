@@ -254,9 +254,9 @@ final class Articles {
 			),
 			'bylines'         => array_map( static fn( array $byline ): array => array_intersect_key( $byline, array_flip( array( 'author_profile_id', 'display_name', 'credit_role' ) ) ), $bylines ),
 			'related'         => array_map(
-				static fn( int $other ): array => array(
+				fn( int $other ): array => array(
 					'id'       => $other,
-					'headline' => get_post( $other )->post_title ?? '',
+					'headline' => $this->read_headline( $other, $actor ),
 				),
 				$details['related_ids']
 			),
@@ -266,6 +266,21 @@ final class Articles {
 			'autosave_id'     => $autosave && $autosave->post_modified_gmt > $post->post_modified_gmt ? $autosave->ID : 0,
 			'allowed_actions' => $this->list_allowed_actions( $actor, $row ),
 		) + self::describe_for_list( $post, $row, $bylines ) + $details;
+	}
+
+	/**
+	 * Headline of another article, when the person may know it.
+	 *
+	 * @param int   $id    The other article.
+	 * @param Actor $actor Who is asking.
+	 */
+	private function read_headline( int $id, Actor $actor ): string {
+		$post = get_post( $id );
+		if ( ! $post instanceof WP_Post || 'post' !== $post->post_type ) {
+			return '';
+		}
+		$row = $this->records->get( $post );
+		return ArticleVisibility::is_public( $post, $row ) || $this->access->get_visible_scope( $actor )->contains( ArticleAccess::get_record_scope( $row ) ) ? $post->post_title : '';
 	}
 
 	/**

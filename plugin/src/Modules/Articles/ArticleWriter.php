@@ -115,8 +115,15 @@ final class ArticleWriter {
 	public function save( WP_Post $post, array $row, int $version, array $input, Actor $actor, bool $keeps_version = true, array $state = array(), array $core = array(), string $reason = '' ): RecordChange {
 		$id      = $post->ID;
 		$old     = $this->describe_for_log( $post, $row );
+		$before  = $row;
 		$changes = $state + $this->read_details( $input, $row, $actor );
 		$core   += $this->read_core( $input );
+		$stage   = isset( $state['stage'] ) ? ArticleStage::from( $row['stage'] ) : self::find_stage( $post, $row, $changes, $core, $input, $actor );
+		$is_lost = $stage->value !== $row['stage'] && ! isset( $state['stage'] );
+		if ( $is_lost ) {
+			$changes['stage'] = $stage->value;
+			$core            += array( 'post_status' => $stage->get_post_status() );
+		}
 		$this->details->update( $id, $changes, $version );
 		$this->records->forget( $id );
 		if ( isset( $input['bylines'] ) ) {
@@ -146,8 +153,44 @@ final class ArticleWriter {
 		if ( $input && ! $this->access->can_edit( $actor, $row ) ) {
 			throw ActionException::invalid_input( array( 'main_section_id' => esc_html__( 'You may not move an article there.', 'pressylo' ) ) );
 		}
+		if ( $is_lost ) {
+			/**
+			 * Runs when a change has ended approvals.
+			 *
+			 * @since 0.1.0
+			 *
+			 * @param int                  $id    The article.
+			 * @param array<string, mixed> $row   It before the change.
+			 * @param ArticleStage         $stage Its new stage.
+			 * @param Actor                $actor Who has changed it.
+			 */
+			do_action( 'pressylo_article_lost_approval', $id, $before, $stage, $actor );
+		}
 		$versions = $keeps_version ? wp_get_latest_revision_id_and_total_count( $id ) : array();
 		return RecordChange::create( 'post', $id, $post->post_title, $old, $this->describe_for_log( $post, $row ), $reason, is_array( $versions ) ? (int) ( $versions['latest_id'] ?? 0 ) : 0 );
+	}
+
+	/**
+	 * Its stage after this change.
+	 *
+	 * @param WP_Post              $post    As it is.
+	 * @param array<string, mixed> $row     Its row.
+	 * @param array<string, mixed> $changes New columns.
+	 * @param array<string, mixed> $core    New fields of WordPress.
+	 * @param array<string, mixed> $input   What was sent.
+	 * @param Actor                $actor   Who does it.
+	 */
+	private static function find_stage( WP_Post $post, array $row, array $changes, array $core, array $input, Actor $actor ): ArticleStage {
+		$section_id = $changes['main_section_id'] ?? $row['main_section_id'];
+		$sections   = $core['post_category'] ?? array();
+		if ( $sections && ! in_array( $section_id, $sections, true ) ) {
+			$section_id = $sections[0];
+		}
+		$is_changed = isset( $input['main_image_id'] ) && (int) get_post_thumbnail_id( $post ) !== $input['main_image_id'];
+		foreach ( array( 'post_title', 'post_excerpt', 'post_content' ) as $field ) {
+			$is_changed = $is_changed || ( isset( $core[ $field ] ) && $core[ $field ] !== $post->$field );
+		}
+		return PublishingRules::find_stage( $row, (int) $section_id, $is_changed, $actor );
 	}
 
 	/**

@@ -116,6 +116,7 @@ final class AdvertisingModule extends Module {
 		add_filter( 'pressylo_newsletter_ad', static fn( mixed $ad ): array => is_array( $ad ) && $ad ? $ad : $container->get( NewsletterAds::class )->choose() );
 		add_action( 'pressylo_newsletter_sent', static fn( array $issue ) => $container->get( NewsletterAds::class )->count_sent( $issue ) );
 		add_action( 'rest_api_init', static fn() => $container->get( NewsletterAds::class )->register() );
+		add_filter( 'pressylo_media_replace_problem', static fn( mixed $reason, int $id ): string => '' === $reason && $container->get( CreativeRepository::class )->uses_media( $id ) ? __( 'This file is used in an ad. Please change the picture there, so that somebody approves it.', 'pressylo' ) : (string) $reason, 10, 2 );
 		add_filter( 'pressylo_media_delete_problem', static fn( mixed $reason, int $id ): string => '' === $reason && $container->get( CreativeRepository::class )->uses_media( $id ) ? __( 'This file is used in an ad, so it cannot be deleted.', 'pressylo' ) : (string) $reason, 10, 2 );
 		add_filter( 'pressylo_public_article', static fn( array $article ): array => self::add_sponsor( $container, $article ) );
 		foreach ( array( 'pressylo_campaign_started', 'pressylo_campaign_updated', 'pressylo_creative_decided', 'pressylo_ad_slot_updated', 'pressylo_ad_network_updated', 'update_option_pressylo_' . AdSettings::SECTION . '_settings' ) as $event ) {

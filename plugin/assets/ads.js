@@ -137,7 +137,9 @@
 
 	const makeLink = ( ad, place ) => {
 		const link = make( 'a', 'link' );
-		link.href = ad.url;
+		if ( /^https?:\/\//i.test( ad.url ) ) {
+			link.href = ad.url;
+		}
 		link.target = '_blank';
 		link.rel = 'sponsored noopener';
 		link.addEventListener( 'click', () => count( 'click', ad, place ) );

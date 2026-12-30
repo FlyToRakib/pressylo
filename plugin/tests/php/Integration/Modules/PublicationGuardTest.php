@@ -13,6 +13,7 @@ use Pressylo\Platform\Access\RoleAssignment;
 use Pressylo\Platform\Access\RoleAssignmentRepository;
 use Pressylo\Platform\Access\ScopeType;
 use Pressylo\Tests\Integration\IntegrationTestCase;
+use WP_Query;
 use WP_REST_Request;
 use WP_User;
 
@@ -42,6 +43,11 @@ final class PublicationGuardTest extends IntegrationTestCase {
 		$this->sign_in();
 		$this->own_section   = (int) wp_insert_term( 'Sport ' . bin2hex( random_bytes( 3 ) ), 'category' )['term_id'];
 		$this->other_section = (int) wp_insert_term( 'City ' . bin2hex( random_bytes( 3 ) ), 'category' )['term_id'];
+	}
+
+	protected function tearDown(): void {
+		remove_filter( 'wp_is_serving_rest_request', '__return_true' );
+		parent::tearDown();
 	}
 
 	private function write( int $section_id, string $status = 'draft', int $author_id = 0 ): int {
@@ -146,6 +152,75 @@ final class PublicationGuardTest extends IntegrationTestCase {
 		self::assertFalse( user_can( $editor, 'read_post', $draft ) );
 		self::assertFalse( wp_trash_post( $other ) );
 		self::assertSame( 'publish', get_post_status( $other ) );
+	}
+
+	public function test_drafts_of_others_stay_unseen(): void {
+		$published = $this->write( $this->other_section, 'publish' );
+		$draft     = $this->write( $this->other_section );
+		$this->open_session( $this->create_person( 'reporter' ) );
+		$own    = $this->write( $this->own_section );
+		$answer = rest_do_request( self::ask_for_drafts() );
+		self::assertSame( 1, $answer->get_headers()['X-WP-Total'] );
+		set_current_screen( 'edit-post' );
+		$query = new WP_Query(
+			array(
+				'post_type'      => 'post',
+				'post_status'    => array( 'draft', 'publish' ),
+				'post__in'       => array( $published, $draft, $own ),
+				'posts_per_page' => 10,
+				'fields'         => 'ids',
+			)
+		);
+		set_current_screen( 'front' );
+		self::assertEqualsCanonicalizing( array( $published, $own ), $query->posts );
+		$history = fn( int $id ): array => array(
+			'record_type' => 'post',
+			'record_id'   => $id,
+		);
+		self::assertSame( 'not_found', $this->run_refused( 'platform.list_record_history', $history( $draft ) )->error_code );
+		self::assertArrayHasKey( 'items', $this->run_action( 'platform.list_record_history', $history( $own ) ) );
+		$article = $this->run_action( 'articles.get_article', array( 'article_id' => $own ) );
+		$article = $this->run_action(
+			'articles.update_article',
+			array(
+				'article_id'  => $own,
+				'version'     => $article['version'],
+				'related_ids' => array( $draft, $published ),
+			)
+		);
+		self::assertSame( array( '', 'Ferry returns' ), array_column( $article['related'], 'headline' ) );
+	}
+
+	/**
+	 * All drafts, from the REST API of WordPress.
+	 *
+	 * @return WP_REST_Request<array<string, mixed>>
+	 */
+	private static function ask_for_drafts(): WP_REST_Request {
+		add_filter( 'wp_is_serving_rest_request', '__return_true' );
+		$request = new WP_REST_Request( 'GET', '/wp/v2/posts' );
+		$request->set_param( 'status', 'draft' );
+		return $request;
+	}
+
+	public function test_a_reader_page_does_not_disappear(): void {
+		$public = $this->write( $this->own_section, 'publish' );
+		$person = $this->create_person( 'copy_editor' );
+		$this->open_session( $person );
+		wp_update_post(
+			array(
+				'ID'          => $public,
+				'post_status' => 'draft',
+			)
+		);
+		self::assertSame( 'publish', get_post_status( $public ) );
+	}
+
+	public function test_guests_see_no_colleagues(): void {
+		$this->open_session( $this->create_person( 'advertiser' ) );
+		foreach ( array( 'accounts.list_colleagues', 'advertising.list_sponsors', 'authors.list_author_profiles', 'media_library.list_media' ) as $name ) {
+			self::assertSame( 'permission_denied', $this->run_refused( $name )->error_code, $name );
+		}
 	}
 
 	public function test_the_newsroom_agrees(): void {

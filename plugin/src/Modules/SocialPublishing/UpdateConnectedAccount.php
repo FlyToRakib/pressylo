@@ -52,7 +52,8 @@ final class UpdateConnectedAccount extends Action {
 				)
 			),
 			InputFields::describe( SocialAccounts::get_fields() ),
-			AuditGroup::Administration
+			AuditGroup::Administration,
+			is_interactive_only: true
 		);
 	}
 

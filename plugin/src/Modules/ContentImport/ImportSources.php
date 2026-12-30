@@ -190,6 +190,10 @@ final class ImportSources {
 	 */
 	public function update( array $row, array $input, int $version ): array {
 		$changes = $this->check( $row['source_type'], $input );
+		if ( isset( $changes['url'] ) && '' !== $row['url'] && wp_parse_url( $changes['url'], PHP_URL_HOST ) !== wp_parse_url( $row['url'], PHP_URL_HOST ) ) {
+			// The password was meant for the old server.
+			$changes += array( 'secret_encrypted' => '' );
+		}
 		foreach ( self::TRUSTED_FIELDS as $field ) {
 			if ( isset( $input[ $field ] ) && ( 'secret' === $field ? '' !== $input[ $field ] : ( $changes[ $field ] ?? '' ) !== $row[ $field ] ) ) {
 				$changes += array(

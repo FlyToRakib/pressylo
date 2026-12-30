@@ -29,7 +29,7 @@ final class SetupSuggestions {
 		return array(
 			array(
 				'key'      => 'daily',
-				'sections' => array( __( 'National', 'pressylo' ), __( 'Politics', 'pressylo' ), __( 'World', 'pressylo' ), __( 'Business', 'pressylo' ), __( 'Sport', 'pressylo' ), __( 'Entertainment', 'pressylo' ), __( 'Technology', 'pressylo' ), __( 'Health', 'pressylo' ), __( 'Opinion', 'pressylo' ) ),
+				'sections' => array( __( 'National', 'pressylo' ), __( 'Politics', 'pressylo' ), __( 'World', 'pressylo' ), __( 'Business', 'pressylo' ), __( 'Sport', 'pressylo' ), __( 'Entertainment', 'pressylo' ), __( 'Technology', 'pressylo' ), _x( 'Health', 'section of a newspaper', 'pressylo' ), __( 'Opinion', 'pressylo' ) ),
 				'look'     => array( 'style_preset' => 'classic_red' ),
 			),
 			array(
@@ -39,7 +39,7 @@ final class SetupSuggestions {
 			),
 			array(
 				'key'      => 'magazine',
-				'sections' => array( __( 'Features', 'pressylo' ), __( 'Culture', 'pressylo' ), __( 'People', 'pressylo' ), __( 'Style', 'pressylo' ), __( 'Food', 'pressylo' ), __( 'Travel', 'pressylo' ), __( 'Opinion', 'pressylo' ) ),
+				'sections' => array( __( 'Features', 'pressylo' ), __( 'Culture', 'pressylo' ), _x( 'People', 'section of a newspaper', 'pressylo' ), __( 'Style', 'pressylo' ), __( 'Food', 'pressylo' ), __( 'Travel', 'pressylo' ), __( 'Opinion', 'pressylo' ) ),
 				'look'     => array(
 					'style_preset'   => 'ink',
 					'masthead_style' => 'centered',

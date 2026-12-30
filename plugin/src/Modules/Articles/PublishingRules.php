@@ -42,6 +42,31 @@ final class PublishingRules {
 	}
 
 	/**
+	 * Where an article stands after a change. An approval counts only for what
+	 * was approved.
+	 *
+	 * @param array<string, mixed> $row             The article before.
+	 * @param int                  $main_section_id Its main section afterwards.
+	 * @param bool                 $is_text_changed Whether its words or main picture are others.
+	 * @param Actor                $actor           Who changes it.
+	 */
+	public static function find_stage( array $row, int $main_section_id, bool $is_text_changed, Actor $actor ): ArticleStage {
+		/**
+		 * The stage of an article after a change.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param string               $stage           The stage until now.
+		 * @param array<string, mixed> $row             The article before.
+		 * @param int                  $main_section_id Its main section afterwards.
+		 * @param bool                 $is_text_changed Whether its words or main picture are others.
+		 * @param Actor                $actor           Who changes it.
+		 */
+		$stage = apply_filters( 'pressylo_stage_after_change', $row['stage'], $row, $main_section_id, $is_text_changed, $actor );
+		return ArticleStage::tryFrom( is_string( $stage ) ? $stage : '' ) ?? ArticleStage::from( $row['stage'] );
+	}
+
+	/**
 	 * Whether somebody must read it after it is published.
 	 *
 	 * @param array<string, mixed> $row   The article.

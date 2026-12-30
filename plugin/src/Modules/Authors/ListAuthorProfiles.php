@@ -61,7 +61,8 @@ final class ListAuthorProfiles extends Action {
 				),
 				array()
 			),
-			InputFields::describe_page( AuthorProfiles::get_fields() )
+			InputFields::describe_page( AuthorProfiles::get_fields() ),
+			is_for_colleagues: true
 		);
 	}
 

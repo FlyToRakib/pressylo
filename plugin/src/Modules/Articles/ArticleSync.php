@@ -70,7 +70,8 @@ final class ArticleSync {
 			return;
 		}
 		$is_outside = ! $this->runner->is_running();
-		$this->sync( $post, $is_outside );
+		$is_changed = $before && ( $before->post_title !== $post->post_title || $before->post_excerpt !== $post->post_excerpt || $before->post_content !== $post->post_content );
+		$this->sync( $post, $is_outside, true, $is_changed );
 		$was_public = $before && 'publish' === $before->post_status;
 		$is_public  = 'publish' === $post->post_status;
 		$event      = match ( true ) {
@@ -139,12 +140,25 @@ final class ArticleSync {
 	 * @param WP_Post $post             The post.
 	 * @param bool    $is_edit          It was edited outside of the Newsroom.
 	 * @param bool    $may_change_stage False when only sections or topics changed. WordPress does that while it saves, before it knows the new status.
+	 * @param bool    $is_text_changed  Whether its words are others.
 	 */
-	public function sync( WP_Post $post, bool $is_edit = false, bool $may_change_stage = true ): void {
+	public function sync( WP_Post $post, bool $is_edit = false, bool $may_change_stage = true, bool $is_text_changed = false ): void {
 		$row    = $this->details->find( $post->ID, AccessScope::everything() );
 		$copies = ArticleRecords::describe_copies( $post, ArticleStage::tryFrom( $row['stage'] ?? '' ) ?? ArticleStage::Writing, $row['main_section_id'] ?? 0 );
 		if ( $row && ! $may_change_stage ) {
 			$copies['stage'] = $row['stage'];
+		}
+		if ( $row && ! $this->runner->is_running() && get_current_user_id() > 0 ) {
+			// In the Newsroom ArticleWriter does it.
+			$copies['stage'] = PublishingRules::find_stage(
+				array(
+					'stage'       => $copies['stage'],
+					'post_status' => $copies['post_status'],
+				) + $row,
+				$copies['main_section_id'],
+				$is_text_changed,
+				Actor::from_request( Surface::WordPressAdmin )
+			)->value;
 		}
 		if ( $row ) {
 			$this->details->update_copies( $post->ID, $copies, $is_edit );

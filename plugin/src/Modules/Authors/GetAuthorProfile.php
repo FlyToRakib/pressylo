@@ -43,7 +43,8 @@ final class GetAuthorProfile extends Action {
 			ActionEffect::Read,
 			'access_newsroom',
 			InputFields::describe( array( 'author_profile_id' => InputFields::id() ) ),
-			InputFields::describe( AuthorProfiles::get_fields() )
+			InputFields::describe( AuthorProfiles::get_fields() ),
+			is_for_colleagues: true
 		);
 	}
 

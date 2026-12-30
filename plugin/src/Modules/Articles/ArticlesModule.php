@@ -16,6 +16,7 @@ use Pressylo\Extension\Permission;
 use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
+use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Jobs\JobRunner;
 use Pressylo\Theme\PublicPage;
@@ -173,7 +174,16 @@ final class ArticlesModule extends Module {
 			new Permission( 'manage_corrections', __( 'Correct and retract articles', 'pressylo' ), 'articles' ),
 			new Permission( 'set_embargo', __( 'Set an embargo', 'pressylo' ), 'articles' ),
 		);
-		$registries->record_types->add( new RecordType( 'post', __( 'Articles', 'pressylo' ), 'articles', 'access_newsroom', static fn( int $id ): ?array => self::find_scope( $container, $id ) ) );
+		$registries->record_types->add(
+			new RecordType(
+				'post',
+				__( 'Articles', 'pressylo' ),
+				'articles',
+				'access_newsroom',
+				static fn( int $id ): ?array => self::find_scope( $container, $id ),
+				static fn( Actor $actor, int $id ): bool => $container->get( ArticleAccess::class )->get_visible_scope( $actor )->contains( self::find_scope( $container, $id ) ?? array() )
+			)
+		);
 		$registries->search_providers->add( $container->get( ArticleSearch::class ) );
 		$registries->background_jobs->add( $container->get( AddArticleDetailsJob::class ), $container->get( UpdateArticleListsJob::class ) );
 		$registries->recurring_tasks->add(

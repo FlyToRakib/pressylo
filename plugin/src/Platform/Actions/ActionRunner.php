@@ -247,7 +247,7 @@ final class ActionRunner {
 			throw ActionException::not_found();
 		}
 		$scope = $this->policy->get_scope( $actor, $permission );
-		if ( $scope->is_empty() ) {
+		if ( $scope->is_empty() || ( $definition->is_for_colleagues && ! $this->policy->is_colleague( $actor ) ) ) {
 			throw ActionException::permission_denied();
 		}
 		$record_scope = $action->get_record_scope( $input );

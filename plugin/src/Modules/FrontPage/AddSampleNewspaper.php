@@ -51,7 +51,8 @@ final class AddSampleNewspaper extends Action {
 			'manage_settings',
 			InputFields::describe( array() ),
 			GetSampleNewspaper::get_output_schema(),
-			AuditGroup::Administration
+			AuditGroup::Administration,
+			is_interactive_only: true
 		);
 	}
 

@@ -108,6 +108,28 @@ final class MediaLibraryTest extends IntegrationTestCase {
 		self::assertFileExists( (string) get_attached_file( $old ) );
 	}
 
+	public function test_nobody_swaps_the_picture_of_a_published_article(): void {
+		$reporter = $this->create_person( 'reporter' );
+		$this->open_session( $reporter );
+		$old   = self::create_picture( 'Boats' );
+		$new   = self::create_picture( 'Something else' );
+		$draft = wp_insert_post(
+			array(
+				'post_title'   => 'Boats',
+				'post_content' => 'Boats.',
+				'post_author'  => 1,
+			)
+		);
+		self::get( MediaUseRepository::class )->save( $draft, array( $old ) );
+		$swap = array(
+			'attachment_id'  => $old,
+			'replacement_id' => $new,
+		);
+		self::assertSame( 'media_in_use', $this->run_refused( 'media_library.replace_media', $swap )->error_code );
+		self::assertSame( array(), $this->run_action( 'media_library.get_media_uses', array( 'attachment_id' => $old ) )['items'], 'The draft stays a secret.' );
+		wp_delete_post( $draft, true );
+	}
+
 	public function test_a_file_in_an_article_stays(): void {
 		$id = self::create_picture( 'Boats' );
 		self::get( MediaUseRepository::class )->save( 77, array( $id ) );

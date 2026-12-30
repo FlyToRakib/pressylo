@@ -43,7 +43,7 @@ final class GetMediaUses extends Action {
 		return new ActionDefinition(
 			'media_library.get_media_uses',
 			__( 'Show where a file is used', 'pressylo' ),
-			__( 'Lists the articles that show a file.', 'pressylo' ),
+			__( 'Lists the articles that show a file. Drafts that you may not see are left out.', 'pressylo' ),
 			ActionEffect::Read,
 			'access_newsroom',
 			InputFields::describe(
@@ -59,7 +59,8 @@ final class GetMediaUses extends Action {
 					'title'  => array( 'type' => 'string' ),
 					'status' => array( 'type' => 'string' ),
 				)
-			)
+			),
+			is_for_colleagues: true
 		);
 	}
 
@@ -71,7 +72,7 @@ final class GetMediaUses extends Action {
 	 * @return array<string, mixed>
 	 * @throws ActionException When there is no such file.
 	 */
-	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Everybody in the Newsroom may know it.
+	public function run( array $input, ActionContext $context ): array {
 		if ( 'attachment' !== get_post_type( $input['attachment_id'] ) ) {
 			throw ActionException::not_found();
 		}
@@ -86,7 +87,7 @@ final class GetMediaUses extends Action {
 					'title'  => $post->post_title,
 					'status' => $post->post_status,
 				),
-				array_values( array_filter( array_map( get_post( ... ), $ids ), static fn( mixed $post ): bool => $post instanceof WP_Post ) )
+				array_values( array_filter( array_map( get_post( ... ), $ids ), static fn( mixed $post ): bool => $post instanceof WP_Post && ( 'publish' === $post->post_status || $context->actor->is_system || user_can( $context->actor->user_id, 'read_post', $post->ID ) ) ) )
 			),
 			'next_cursor' => $more ? (string) end( $ids ) : null,
 		);

@@ -56,7 +56,8 @@ final class SuspendStaffAccount extends StaffAction {
 				'user_id' => InputFields::id(),
 				'reason'  => InputFields::text( 500 ),
 			),
-			array( 'user_id' )
+			array( 'user_id' ),
+			needs_step_up: true
 		);
 	}
 

@@ -52,7 +52,7 @@ enum AdvertiserCategory: string {
 			self::Finance    => __( 'Banks and insurance', 'pressylo' ),
 			self::Telecom    => __( 'Telephone and internet', 'pressylo' ),
 			self::Technology => __( 'Technology', 'pressylo' ),
-			self::Health     => __( 'Health', 'pressylo' ),
+			self::Health     => _x( 'Health', 'section of a newspaper', 'pressylo' ),
 			self::Education  => __( 'Education', 'pressylo' ),
 			self::Travel     => __( 'Travel', 'pressylo' ),
 			self::Culture    => __( 'Culture and events', 'pressylo' ),

@@ -15,6 +15,7 @@ use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
+use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Data\ListPage;
 use Pressylo\Platform\Data\ListQuery;
@@ -91,8 +92,13 @@ final class ListRecordHistory extends Action {
 	 * @param array<string, mixed> $input   Checked input.
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
+	 * @throws ActionException When the person may not see the record.
 	 */
 	public function run( array $input, ActionContext $context ): array {
+		$can_see = $this->registries->record_types->find( $input['record_type'] )->can_see ?? null;
+		if ( $can_see && ! $can_see( $context->actor, $input['record_id'] ) ) {
+			throw ActionException::not_found();
+		}
 		$input['filter'] = array(
 			'record_type' => $input['record_type'],
 			'record_id'   => $input['record_id'],

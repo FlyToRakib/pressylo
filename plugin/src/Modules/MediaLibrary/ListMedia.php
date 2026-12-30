@@ -61,7 +61,8 @@ final class ListMedia extends Action {
 				),
 				array()
 			),
-			InputFields::describe_page( MediaItems::get_fields() )
+			InputFields::describe_page( MediaItems::get_fields() ),
+			is_for_colleagues: true
 		);
 	}
 

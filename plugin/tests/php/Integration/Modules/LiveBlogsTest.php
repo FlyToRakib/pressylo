@@ -61,6 +61,10 @@ final class LiveBlogsTest extends NewsroomTestCase {
 		self::assertSame( array(), self::read_live( $id )['file']['updates'] );
 	}
 
+	public function test_the_page_names_no_address_that_a_text_could_forge(): void {
+		self::assertStringNotContainsString( 'data-live', (string) file_get_contents( dirname( PRESSYLO_FILE ) . '/assets/live-blog.js' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of our own.
+	}
+
 	public function test_a_change_keeps_what_is_not_sent(): void {
 		$id    = $this->publish( array( 'story_format' => 'live_blog' ) );
 		$entry = $this->add_entry(

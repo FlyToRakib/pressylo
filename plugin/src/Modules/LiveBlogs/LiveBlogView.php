@@ -138,6 +138,16 @@ final class LiveBlogView {
 	}
 
 	/**
+	 * Where browsers look for new entries. Empty when none will come.
+	 *
+	 * @param int $article_id The article.
+	 */
+	public function get_address( int $article_id ): string {
+		$row = $this->live_blogs->find_for_article( $article_id );
+		return $row && LiveBlogStatus::Ended->value !== $row['status'] ? $this->file->get_url( $row['public_key'] ) : '';
+	}
+
+	/**
 	 * The whole live blog.
 	 *
 	 * @param int $article_id The article.
@@ -152,8 +162,7 @@ final class LiveBlogView {
 		$moments = array_values( array_filter( $live['updates'], static fn( array $update ): bool => $update['is_key_moment'] ) );
 		$html    = '<section class="pressylo-live" aria-labelledby="pressylo-live-heading"';
 		$html   .= LiveBlogStatus::Ended->value === $row['status'] ? '>' : sprintf(
-			' data-live="%1$s" data-revision="%2$d" data-one="%3$s" data-several="%4$s">',
-			esc_url( $this->file->get_url( $row['public_key'] ) ),
+			' data-revision="%1$d" data-one="%2$s" data-several="%3$s">',
 			$row['revision'],
 			esc_attr__( 'Show 1 new entry', 'pressylo' ),
 			/* translators: %s: number of new entries. */

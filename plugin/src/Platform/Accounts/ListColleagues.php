@@ -52,7 +52,8 @@ final class ListColleagues extends Action {
 						)
 					),
 				)
-			)
+			),
+			is_for_colleagues: true
 		);
 	}
 

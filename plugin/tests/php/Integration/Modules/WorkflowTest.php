@@ -118,6 +118,94 @@ final class WorkflowTest extends NewsroomTestCase {
 		self::assertSame( 'publish', get_post_status( $id ) );
 	}
 
+	public function test_a_change_after_an_approval_needs_it_again(): void {
+		$this->open_session( $this->reporter );
+		$this->choose( 'standard' );
+		$id = $this->write()['id'];
+		$this->act( 'workflow.send_to_stage', $id );
+		$this->act( 'articles.update_article', $id, array( 'headline' => 'Better words' ) );
+		self::assertSame( 'section_edit', $this->read( $id )['stage'], 'Nobody has approved it yet.' );
+		$this->open_session( $this->editor );
+		$this->act( 'workflow.send_to_stage', $id, array( 'to_stage' => 'ready' ) );
+		$this->act( 'articles.update_article', $id, array( 'headline' => 'Words of an editor' ) );
+		self::assertSame( 'ready', $this->read( $id )['stage'], 'An editor may improve it.' );
+
+		$this->open_session( $this->reporter );
+		$this->act( 'articles.update_article', $id, array( 'kicker' => 'City' ) );
+		self::assertSame( 'ready', $this->read( $id )['stage'], 'Other words are the same.' );
+		$this->act( 'articles.update_article', $id, array( 'content' => '<!-- wp:paragraph --><p>Something else.</p><!-- /wp:paragraph -->' ) );
+		self::assertSame( array( 'section_edit', 'pending' ), array( $this->read( $id )['stage'], get_post_status( $id ) ) );
+		self::assertContains( 'workflow.approval_needed', self::list_messages( $this->editor ) );
+
+		// The same through wp-admin.
+		$this->open_session( $this->editor );
+		$this->act( 'workflow.send_to_stage', $id, array( 'to_stage' => 'ready' ) );
+		$this->open_session( $this->reporter );
+		wp_update_post(
+			array(
+				'ID'           => $id,
+				'post_content' => 'Something else again.',
+			)
+		);
+		self::assertSame( 'section_edit', $this->read( $id )['stage'] );
+	}
+
+	public function test_no_way_leads_around_the_approvals_of_a_section(): void {
+		$this->open_session( $this->reporter );
+		$this->choose( 'free' );
+		$this->choose(
+			'strict',
+			array(
+				'is_start'    => false,
+				'section_ids' => array( $this->section_id ),
+			)
+		);
+		$free = (int) wp_insert_term( 'Free ' . bin2hex( random_bytes( 3 ) ), 'category' )['term_id'];
+		$id   = $this->write()['id'];
+		$this->act(
+			'articles.update_article',
+			$id,
+			array(
+				'main_section_id' => $free,
+				'section_ids'     => array( $free ),
+			)
+		);
+		$this->act( 'workflow.send_to_stage', $id );
+		self::assertSame( 'ready', $this->read( $id )['stage'] );
+		$this->act( 'articles.update_article', $id, array( 'main_section_id' => $this->section_id ) );
+		self::assertSame( array( 'writing', 'draft' ), array( $this->read( $id )['stage'], get_post_status( $id ) ) );
+	}
+
+	public function test_another_name_above_it_does_not_help(): void {
+		$this->open_session( $this->editor );
+		$this->choose( 'strict' );
+		$id     = $this->write()['id'];
+		$author = $this->run_action( 'authors.list_author_profiles', array( 'filter' => array( 'user_id' => $this->reporter->ID ) ) )['items'][0]['id'] ?? 0;
+		if ( ! $author ) {
+			$author = $this->run_action(
+				'authors.create_author_profile',
+				array(
+					'display_name' => 'Rana Das',
+					'user_id'      => $this->reporter->ID,
+				)
+			)['id'];
+		}
+		$this->act(
+			'articles.update_article',
+			$id,
+			array(
+				'bylines' => array(
+					array(
+						'author_profile_id' => $author,
+						'credit_role'       => 'reporter',
+					),
+				),
+			)
+		);
+		self::assertSame( $this->reporter->ID, (int) get_post( $id )?->post_author );
+		self::assertStringContainsString( 'not the writer', $this->run_refused( 'articles.publish_article', $this->refer( $id ) )->getMessage() );
+	}
+
 	public function test_breaking_news_does_not_wait(): void {
 		$this->open_session( $this->editor );
 		$this->choose( 'strict' );

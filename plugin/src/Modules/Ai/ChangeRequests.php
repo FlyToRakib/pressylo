@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Ai;
 
 use Pressylo\Extension\ExtensionRegistries;
+use Pressylo\Modules\Articles\Articles;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionException;
@@ -30,7 +31,7 @@ final class ChangeRequests {
 
 	private const HOURS       = 24;
 	private const MOST        = 50;
-	private const MOST_LETTER = 3000;
+	private const MOST_LETTER = 20_000;
 
 	/**
 	 * What is needed.
@@ -38,11 +39,13 @@ final class ChangeRequests {
 	 * @param ChangeRequestRepository $requests   What waits.
 	 * @param ExtensionRegistries     $registries All actions.
 	 * @param ActionRunner            $actions    Carries them out.
+	 * @param Articles                $articles   For their headlines.
 	 */
 	public function __construct(
 		private readonly ChangeRequestRepository $requests,
 		private readonly ExtensionRegistries $registries,
 		private readonly ActionRunner $actions,
+		private readonly Articles $articles,
 	) {
 	}
 
@@ -69,7 +72,7 @@ final class ChangeRequests {
 				'origin_name' => mb_substr( $name, 0, 120 ),
 				'action'      => $definition->name,
 				'input'       => $input,
-				'preview'     => self::write_preview( $input ),
+				'preview'     => $this->write_preview( $input, $actor ),
 				'reason'      => AiText::shorten( $reason, 500 ),
 				'status'      => 'waiting',
 				'result'      => '',
@@ -171,16 +174,17 @@ final class ChangeRequests {
 	 * What will change, for people.
 	 *
 	 * @param array<string, mixed> $input The input.
+	 * @param Actor                $actor For whom.
 	 * @return list<array{name: string, value: string}>
 	 */
-	private static function write_preview( array $input ): array {
+	private function write_preview( array $input, Actor $actor ): array {
 		$lines = array();
 		foreach ( $input as $name => $value ) {
 			if ( 'version' === $name || '' === $value || array() === $value || null === $value ) {
 				continue;
 			}
 			$text = match ( true ) {
-				'article_id' === $name => ( get_post( (int) $value )->post_title ?? '' ) . " ({$value})",
+				'article_id' === $name => $this->articles->find( (int) $value, $actor )[0]->post_title . " ({$value})",
 				'content' === $name && is_string( $value ) => ArticleMaterial::write_plain( $value ),
 				is_bool( $value ) => $value ? __( 'Yes', 'pressylo' ) : __( 'No', 'pressylo' ),
 				is_scalar( $value ) => (string) $value,
@@ -188,7 +192,7 @@ final class ChangeRequests {
 			};
 			$lines[] = array(
 				'name'  => ucfirst( str_replace( '_', ' ', (string) preg_replace( '/_id(s?)$/', '$1', (string) $name ) ) ),
-				'value' => mb_strlen( $text ) > self::MOST_LETTER ? mb_substr( $text, 0, self::MOST_LETTER ) . '…' : $text,
+				'value' => mb_strlen( $text ) > self::MOST_LETTER ? mb_substr( $text, 0, self::MOST_LETTER ) . '… ' . __( '(The rest is not shown here.)', 'pressylo' ) : $text,
 			);
 		}
 		return $lines;

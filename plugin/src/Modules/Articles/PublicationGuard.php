@@ -16,6 +16,7 @@ use Pressylo\Platform\Actions\ActionRunner;
 use stdClass;
 use WP_Error;
 use WP_Post;
+use WP_Query;
 use WP_REST_Request;
 use WP_User;
 
@@ -33,12 +34,14 @@ final class PublicationGuard {
 	/**
 	 * What is needed.
 	 *
-	 * @param ArticleRecords $records Rows of articles.
-	 * @param ArticleAccess  $access  Who may do what.
-	 * @param ActionRunner   $runner  An action has checked the rights itself.
+	 * @param ArticleRecords           $records Rows of articles.
+	 * @param ArticleDetailsRepository $details The same for lists.
+	 * @param ArticleAccess            $access  Who may do what.
+	 * @param ActionRunner             $runner  An action has checked the rights itself.
 	 */
 	public function __construct(
 		private readonly ArticleRecords $records,
+		private readonly ArticleDetailsRepository $details,
 		private readonly ArticleAccess $access,
 		private readonly ActionRunner $runner,
 	) {
@@ -51,10 +54,27 @@ final class PublicationGuard {
 	 */
 	public static function register( Container $container ): void {
 		add_filter( 'map_meta_cap', static fn( array $rights, string $right, int $user_id, array $values ): array => in_array( $right, array( 'edit_post', 'delete_post', 'publish_post', 'read_post' ), true ) && isset( $values[0] ) ? $container->get( self::class )->limit_rights( $rights, $right, $user_id, $values[0] ) : $rights, 10, 4 );
+		add_filter( 'posts_where', static fn( mixed $where, WP_Query $query ): string => $container->get( self::class )->limit_list( (string) $where, $query ), 10, 2 );
 		add_filter( 'wp_insert_post_data', static fn( array $data, array $post ): array => 'post' === $data['post_type'] ? $container->get( self::class )->limit_status( $data, $post ) : $data, 99, 2 );
 		add_filter( 'rest_pre_insert_post', static fn( mixed $post, WP_REST_Request $request ): mixed => $post instanceof stdClass ? $container->get( self::class )->answer_rest( $post, $request ) : $post, 10, 2 );
 		add_filter( 'pre_trash_post', static fn( mixed $answer, WP_Post $post ): mixed => $container->get( self::class )->keep( $answer, $post ), 10, 2 );
 		add_filter( 'pre_delete_post', static fn( mixed $answer, WP_Post $post ): mixed => $container->get( self::class )->keep( $answer, $post ), 10, 2 );
+	}
+
+	/**
+	 * Lists of wp-admin and of the REST API of WordPress show drafts only to
+	 * those who see them in the Newsroom.
+	 *
+	 * @param string   $where Conditions so far.
+	 * @param WP_Query $query The list.
+	 */
+	public function limit_list( string $where, WP_Query $query ): string {
+		$user = wp_get_current_user();
+		if ( 0 === $user->ID || ( ! is_admin() && ! wp_is_serving_rest_request() ) || $this->runner->is_running() || array( 'publish' ) === (array) $query->get( 'post_status' ) || ! array_intersect( array( 'post', 'any', '' ), (array) $query->get( 'post_type' ) ) || ! $this->access->is_limited( $user ) ) {
+			return $where;
+		}
+		$scope = $this->access->get_visible_scope( Actor::for_user( $user->ID, Surface::WordPressAdmin ) );
+		return $scope->is_everything ? $where : $where . $this->details->write_list_limit( $scope );
 	}
 
 	/**
@@ -86,17 +106,21 @@ final class PublicationGuard {
 
 	/**
 	 * An article that somebody may not publish waits for approval instead. One
-	 * under embargo stays inside, whoever asks.
+	 * under embargo stays inside, whoever asks. A public one stays public when
+	 * the person may not take it off the website.
 	 *
 	 * @param array<string, mixed> $data What WordPress will save.
 	 * @param array<string, mixed> $post What was sent.
 	 * @return array<string, mixed>
 	 */
 	public function limit_status( array $data, array $post ): array {
+		$old = empty( $post['ID'] ) ? null : get_post( (int) $post['ID'] );
 		if ( ! in_array( $data['post_status'], ArticleAccess::PUBLIC_STATES, true ) ) {
+			if ( $old && ! $this->may_hide( $old, (string) $data['post_status'] ) ) {
+				$data['post_status'] = $old->post_status;
+			}
 			return $data;
 		}
-		$old = empty( $post['ID'] ) ? null : get_post( (int) $post['ID'] );
 		$row = $this->read_row( $old, (int) ( $data['post_author'] ?? 0 ), (array) ( $post['post_category'] ?? array() ) );
 		if ( $this->is_too_early( $row, (string) $data['post_status'], (string) $data['post_date_gmt'] ) || ! $this->may_publish( $old, $row ) ) {
 			$data['post_status'] = 'pending';
@@ -113,10 +137,10 @@ final class PublicationGuard {
 	 */
 	public function answer_rest( stdClass $post, WP_REST_Request $request ): stdClass|WP_Error {
 		$status = $post->post_status ?? '';
+		$old    = empty( $post->ID ) ? null : get_post( (int) $post->ID );
 		if ( ! in_array( $status, ArticleAccess::PUBLIC_STATES, true ) ) {
-			return $post;
+			return ! $old || '' === $status || $this->may_hide( $old, $status ) ? $post : new WP_Error( 'pressylo_permission_denied', __( 'You do not have permission to take this article off the website.', 'pressylo' ), array( 'status' => 403 ) );
 		}
-		$old = empty( $post->ID ) ? null : get_post( (int) $post->ID );
 		$row = $this->read_row( $old, (int) ( $post->post_author ?? get_current_user_id() ), (array) ( $request['categories'] ?? array() ) );
 		if ( $this->is_too_early( $row, $status, (string) ( $post->post_date_gmt ?? $old->post_date_gmt ?? '' ) ) ) {
 			return new WP_Error( 'pressylo_embargo', __( 'This article is under embargo and cannot be published yet.', 'pressylo' ), array( 'status' => 409 ) );
@@ -139,6 +163,21 @@ final class PublicationGuard {
 			return $answer;
 		}
 		return $this->access->can_delete( Actor::for_user( $user->ID, Surface::WordPressAdmin ), $this->records->get( $post ) ) ? $answer : false;
+	}
+
+	/**
+	 * Whether whoever is signed in may take it off the website. For the trash
+	 * keep() decides.
+	 *
+	 * @param WP_Post $old    The post.
+	 * @param string  $status New state, not a public one.
+	 */
+	private function may_hide( WP_Post $old, string $status ): bool {
+		$user = wp_get_current_user();
+		if ( 'post' !== $old->post_type || 'trash' === $status || ! in_array( $old->post_status, ArticleAccess::PUBLIC_STATES, true ) || $this->runner->is_running() || 0 === $user->ID || ! $this->access->is_limited( $user ) ) {
+			return true;
+		}
+		return $this->access->can( Actor::for_user( $user->ID, Surface::WordPressAdmin ), 'unpublish_articles', $this->records->get( $old ) );
 	}
 
 	/**

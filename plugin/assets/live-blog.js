@@ -4,8 +4,10 @@
  */
 ( () => {
 	const SECONDS = 20;
-	const blog = document.querySelector( '.pressylo-live[data-live]' );
-	if ( ! blog ) {
+	const address = window.pressyloLiveBlog;
+	// The real one comes after the text of the article.
+	const blog = [ ...document.querySelectorAll( '.pressylo-live' ) ].pop();
+	if ( ! address || ! blog ) {
 		return;
 	}
 	const list = blog.querySelector( '.pressylo-live__entries' );
@@ -114,7 +116,7 @@
 	const look = async () => {
 		timer = 0;
 		try {
-			const answer = await fetch( blog.dataset.live, {
+			const answer = await fetch( address, {
 				cache: 'no-cache',
 				credentials: 'omit',
 			} );

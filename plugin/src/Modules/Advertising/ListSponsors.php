@@ -60,7 +60,8 @@ final class ListSponsors extends Action {
 						)
 					),
 				)
-			)
+			),
+			is_for_colleagues: true
 		);
 	}
 

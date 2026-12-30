@@ -29,6 +29,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class ReplaceMedia extends Action {
 
+	private const MOST_ARTICLES = 50;
+
 	/**
 	 * What is needed.
 	 *
@@ -82,6 +84,7 @@ final class ReplaceMedia extends Action {
 		if ( $id === $other || $found[ $id ]['media_type'] !== $found[ $other ]['media_type'] ) {
 			throw ActionException::invalid_input( array( 'replacement_id' => esc_html__( 'Please choose a file of the same kind.', 'pressylo' ) ) );
 		}
+		$this->check_uses( $id, $context );
 		if ( $this->uses->count_articles( $other ) > 0 ) {
 			throw new ActionException( 'media_in_use', esc_html__( 'The new file is already used in an article.', 'pressylo' ), 409 );
 		}
@@ -112,5 +115,35 @@ final class ReplaceMedia extends Action {
 			)
 		);
 		return $this->items->describe_all( array_values( $this->items->find( array( $id ), $scope ) ) )[0];
+	}
+
+	/**
+	 * Another picture is a change of every article that shows it.
+	 *
+	 * @param int           $id      The file.
+	 * @param ActionContext $context Who is asking.
+	 * @throws ActionException When it stands where the person may change nothing.
+	 */
+	private function check_uses( int $id, ActionContext $context ): void {
+		/**
+		 * Whether a file must stay as it is, for example in an approved ad.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param string $reason Why it cannot be replaced. Empty when it can.
+		 * @param int    $id     The file.
+		 */
+		$reason = (string) apply_filters( 'pressylo_media_replace_problem', '', $id );
+		if ( '' !== $reason ) {
+			throw new ActionException( 'media_in_use', esc_html( $reason ), 409 );
+		}
+		if ( $this->scope->get( $context->actor )->is_everything ) {
+			return;
+		}
+		$articles = $this->uses->get_articles( $id, self::MOST_ARTICLES + 1 );
+		$others   = array_filter( $articles, static fn( int $article_id ): bool => ! user_can( $context->actor->user_id, 'edit_post', $article_id ) );
+		if ( $others || count( $articles ) > self::MOST_ARTICLES ) {
+			throw new ActionException( 'media_in_use', esc_html__( 'This file is used in an article that you may not change. Please ask an editor.', 'pressylo' ), 409 );
+		}
 	}
 }

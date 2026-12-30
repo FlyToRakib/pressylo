@@ -38,7 +38,8 @@ final class UpdateCommentRules extends Action {
 			'manage_settings',
 			InputFields::describe( CommentRules::get_fields() ),
 			InputFields::describe( CommentRules::get_fields() ),
-			AuditGroup::Administration
+			AuditGroup::Administration,
+			is_interactive_only: true
 		);
 	}
 

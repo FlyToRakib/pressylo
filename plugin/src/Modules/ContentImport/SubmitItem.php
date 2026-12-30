@@ -75,6 +75,10 @@ final class SubmitItem extends Action {
 		// A person can send a test or the lines of a table.
 		if ( ! $source && isset( $input['source_id'] ) && $this->policy->can( $actor, 'manage_imports' ) ) {
 			$source = $this->table->find( $input['source_id'], AccessScope::everything() );
+			if ( $source && $source['is_trusted'] && ! $this->policy->can( $actor, 'trust_import_sources' ) ) {
+				// It would be published with the rights of somebody else.
+				throw ActionException::permission_denied();
+			}
 		}
 		if ( ! $source || 'active' !== $source['status'] ) {
 			throw new ActionException( 'no_source', esc_html__( 'This key belongs to no source, or the source is paused.', 'pressylo' ), 403 );

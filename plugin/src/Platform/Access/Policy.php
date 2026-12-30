@@ -24,6 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Policy {
 
 	/**
+	 * What people from outside may have.
+	 */
+	private const GUEST_PERMISSIONS = array( 'access_newsroom', 'view_own_campaigns' );
+
+	/**
 	 * What is needed.
 	 *
 	 * @param RoleAssignmentRepository $assignments Who has which role.
@@ -92,6 +97,17 @@ final class Policy {
 	public function can( Actor $actor, string $permission, ?array $record_scope = null ): bool {
 		$scope = $this->get_scope( $actor, $permission );
 		return null === $record_scope ? ! $scope->is_empty() : $scope->contains( $record_scope );
+	}
+
+	/**
+	 * Whether the person works here. Somebody who only looks at the own
+	 * campaigns, such as an advertiser, is a guest.
+	 *
+	 * @param Actor $actor Who is asking.
+	 */
+	public function is_colleague( Actor $actor ): bool {
+		$user = $actor->user_id > 0 ? get_userdata( $actor->user_id ) : false;
+		return $actor->is_system || ( $user && array() !== array_diff_key( $this->get_permissions( $user ), array_flip( self::GUEST_PERMISSIONS ) ) );
 	}
 
 	/**

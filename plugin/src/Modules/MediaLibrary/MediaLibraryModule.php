@@ -16,6 +16,7 @@ use Pressylo\Extension\Permission;
 use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Jobs\JobRunner;
@@ -107,7 +108,7 @@ final class MediaLibraryModule extends Module {
 			new Permission( 'upload_media', __( 'Upload media', 'pressylo' ), 'media_library', true ),
 			new Permission( 'manage_media', __( "Change everybody's media", 'pressylo' ), 'media_library', true ),
 		);
-		$registries->record_types->add( new RecordType( 'attachment', __( 'Media', 'pressylo' ), 'media_library', 'access_newsroom', static fn( int $id ): ?array => 'attachment' === get_post_type( $id ) ? array() : null ) );
+		$registries->record_types->add( new RecordType( 'attachment', __( 'Media', 'pressylo' ), 'media_library', 'access_newsroom', static fn( int $id ): ?array => 'attachment' === get_post_type( $id ) ? array() : null, static fn( Actor $actor ): bool => $container->get( Policy::class )->is_colleague( $actor ) ) );
 		$registries->background_jobs->add( $container->get( AddMediaDetailsJob::class ), $container->get( ReplaceMediaJob::class ) );
 		$registries->notification_types->add( $container->get( LicenceEndsSoon::class ) );
 		$registries->recurring_tasks->add(

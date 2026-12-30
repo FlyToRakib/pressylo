@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Articles;
 
+use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Data\Repository;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -133,6 +134,22 @@ final class ArticleDetailsRepository extends Repository {
 			'section' => 'main_section_id',
 			'desk'    => 'desk_id',
 		);
+	}
+
+	/**
+	 * Condition for lists of WordPress: what is published, and what somebody
+	 * may see.
+	 *
+	 * @param AccessScope $scope What the person may see.
+	 * @return string With " AND " in front.
+	 */
+	public function write_list_limit( AccessScope $scope ): string {
+		global $wpdb;
+		$conditions = array();
+		$values     = array( $wpdb->posts, $wpdb->posts, $wpdb->posts, $this->get_full_table_name() );
+		$this->add_scope( $scope, $conditions, $values );
+		$query = " AND ( %i.post_type <> 'post' OR %i.post_status = 'publish' OR %i.ID IN ( SELECT id FROM %i WHERE " . implode( ' AND ', $conditions ) . ' ) )';
+		return (string) $wpdb->prepare( $query, $values ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders.
 	}
 
 	/**

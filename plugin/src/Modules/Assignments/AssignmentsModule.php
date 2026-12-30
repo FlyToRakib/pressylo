@@ -125,7 +125,8 @@ final class AssignmentsModule extends Module {
 						'section' => $row['section_id'],
 						'desk'    => $row['desk_id'],
 					) : null;
-				}
+				},
+				static fn( Actor $actor, int $id ): bool => null !== $container->get( AssignmentRepository::class )->find( $id, $container->get( Assignments::class )->get_visible_scope( $actor ) )
 			)
 		);
 		$registries->inbox_sources->add( $container->get( AssignmentInbox::class ), $container->get( PitchInbox::class ) );

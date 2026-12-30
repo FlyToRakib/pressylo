@@ -17,7 +17,9 @@ use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Modules\Articles\ArticleStage;
 use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Data\Migration;
+use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Notifications\NotificationRepository;
 use WP_Post;
 
@@ -88,6 +90,8 @@ final class WorkflowModule extends Module {
 	public function start( Container $container ): void {
 		add_filter( 'pressylo_publishing_problems', static fn( array $problems, array $row, Actor $actor ): array => array( ...$problems, ...$container->get( ArticleProgress::class )->find_problems( $row, $actor ) ), 10, 3 );
 		add_filter( 'pressylo_needs_review_after_publishing', static fn( bool $needs_review, array $row, Actor $actor ): bool => $needs_review || ( ! empty( $row['is_breaking'] ) && array() !== $container->get( ArticleProgress::class )->find_problems( $row, $actor, null, true ) ), 10, 3 );
+		add_filter( 'pressylo_stage_after_change', static fn( string $stage, array $row, int $main_section_id, bool $is_text_changed, Actor $actor ): string => $container->get( ArticleProgress::class )->find_stage_after_change( $row, $main_section_id, $is_text_changed, $actor )->value, 10, 5 );
+		add_action( 'pressylo_article_lost_approval', static fn( int $id, array $row, ArticleStage $to, Actor $actor ) => self::tell_about_lost_approval( $container, $id, $row, $to, $actor ), 10, 4 );
 		add_filter( 'pressylo_newsroom_counters', static fn( array $counters, Actor $actor ): array => $counters + array( 'inbox' => self::count_inbox( $container, $actor ) ), 10, 2 );
 		add_action( 'pressylo_article_stage_changed', static fn( array $payload ) => self::close_messages( $container, 'post', $payload['article_id'], array( 'workflow.approval_needed', 'workflow.approval_late', 'workflow.article_decided' ) ) );
 		foreach ( array(
@@ -122,6 +126,33 @@ final class WorkflowModule extends Module {
 			},
 			10,
 			2
+		);
+	}
+
+	/**
+	 * Whoever approves hears that it is needed again.
+	 *
+	 * @param Container            $container Services.
+	 * @param int                  $id        The article.
+	 * @param array<string, mixed> $row       It before the change.
+	 * @param ArticleStage         $to        New stage.
+	 * @param Actor                $actor     Who has changed it.
+	 */
+	private static function tell_about_lost_approval( Container $container, int $id, array $row, ArticleStage $to, Actor $actor ): void {
+		$reason    = __( 'The article was changed after its approval.', 'pressylo' );
+		$change_id = $container->get( StageChangeRepository::class )->add( $id, ArticleStage::from( $row['stage'] ), $to, $actor->user_id, $reason );
+		$container->get( Database::class )->after_commit(
+			static fn() => Events::send(
+				'article_stage_changed',
+				array(
+					'article_id' => $id,
+					'section_id' => $row['main_section_id'],
+					'from_stage' => $row['stage'],
+					'to_stage'   => $to->value,
+					'change_id'  => $change_id,
+				),
+				$actor
+			)
 		);
 	}
 

@@ -46,7 +46,8 @@ final class ListMediaCollections extends Action {
 						)
 					),
 				)
-			)
+			),
+			is_for_colleagues: true
 		);
 	}
 

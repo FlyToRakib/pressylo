@@ -77,7 +77,9 @@ final class NewsroomAssets {
 	public function print_styles(): void {
 		if ( in_array( 'wp-block-library', $this->bundles, true ) ) {
 			// WordPress's rules for its own screens stay weaker than ours.
-			echo '<style>@layer properties, theme, base, wp-admin, components, utilities;</style>';
+			wp_register_style( 'pressylo-layers', false, array(), PRESSYLO_VERSION );
+			wp_add_inline_style( 'pressylo-layers', '@layer properties, theme, base, wp-admin, components, utilities;' );
+			wp_styles()->do_items( array( 'pressylo-layers' ) );
 			add_filter( 'style_loader_tag', self::put_into_layer( ... ), 10, 3 );
 		}
 		wp_styles()->do_items( array_values( array_filter( $this->bundles, static fn( string $bundle ): bool => wp_style_is( $bundle, 'registered' ) ) ) );
@@ -102,7 +104,8 @@ final class NewsroomAssets {
 	}
 
 	/**
-	 * Gives a file of WordPress its place among our rules.
+	 * Gives a file of WordPress its place among our rules. A link cannot name a
+	 * layer, so this one tag of WordPress becomes a rule.
 	 *
 	 * @param string $tag    What WordPress would print.
 	 * @param string $handle Name of the file.

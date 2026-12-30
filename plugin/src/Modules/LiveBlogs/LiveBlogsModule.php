@@ -161,8 +161,14 @@ final class LiveBlogsModule extends Module {
 		if ( ! $article || StoryFormat::LiveBlog->value !== $article['format'] || $article['is_retracted'] || str_contains( $content, 'class="pressylo-live"' ) ) {
 			return $content;
 		}
-		wp_enqueue_script( self::SCRIPT );
-		return $content . $container->get( LiveBlogView::class )->render( $id );
+		$view    = $container->get( LiveBlogView::class );
+		$address = $view->get_address( $id );
+		if ( '' !== $address ) {
+			wp_enqueue_script( self::SCRIPT );
+			// Not in the page, where the text of an article could name another one.
+			wp_add_inline_script( self::SCRIPT, 'window.pressyloLiveBlog = ' . wp_json_encode( $address, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+		}
+		return $content . $view->render( $id );
 	}
 
 	/**
