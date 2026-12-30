@@ -1,0 +1,13 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 8
+	phpVersion:
+		min: 80300
+		max: 80600
+	paths:
+		- plugin/pressylo.php
+		- plugin/src
+		- theme
+	treatPhpDocTypesAsCertain: false

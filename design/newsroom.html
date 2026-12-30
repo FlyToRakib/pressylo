@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-color-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newsroom design</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="newsroom.css">
+</head>
+<body>
+<a class="only-for-screen-readers" href="#content">Skip to content</a>
+<div class="frame">
+	<aside class="sidebar" id="sidebar"></aside>
+	<div class="work">
+		<header class="top-bar" id="top-bar"></header>
+		<main id="content" tabindex="-1"></main>
+	</div>
+</div>
+<nav class="phone-bar" id="phone-bar" aria-label="Main screens"></nav>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<div class="message" id="message" role="status"></div>
+<script src="sample-pictures.js"></script>
+<script src="sample-articles.js"></script>
+<script src="newsroom.js"></script>
+</body>
+</html>

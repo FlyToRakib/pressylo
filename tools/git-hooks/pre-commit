@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stops a commit with a secret or a wrong name. Switched on by "npm run setup".
+cd "$(git rev-parse --show-toplevel)" || exit 1
+node tools/checks/check-secrets.mjs --staged && node tools/checks/check-names.mjs

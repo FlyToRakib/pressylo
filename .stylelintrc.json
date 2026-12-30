@@ -1,0 +1,10 @@
+{
+	"extends": "@wordpress/stylelint-config",
+	"ignoreFiles": [ "**/build/**", "**/vendor/**", "dist/**" ],
+	"overrides": [
+		{
+			"files": [ "design/**/*.css" ],
+			"rules": { "no-descending-specificity": null }
+		}
+	]
+}

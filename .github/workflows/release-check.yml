@@ -1,0 +1,82 @@
+# The full test: once before a release, started by hand.
+name: Release check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  security:
+    uses: ./.github/workflows/security.yml
+    permissions:
+      contents: read
+      security-events: write
+
+  versions:
+    name: PHP ${{ matrix.php }}, WordPress ${{ matrix.wordpress }}, ${{ matrix.database }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5', '8.6']
+        wordpress: ['7.0', latest]
+        database: ['mysql:8.4', 'mariadb:11.8']
+        include:
+          - { php: '8.3', wordpress: '7.0', database: 'mysql:5.7' }
+          - { php: '8.3', wordpress: '7.0', database: 'mariadb:10.3' }
+    services:
+      database:
+        image: ${{ matrix.database }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, gd
+          coverage: none
+          tools: wp-cli
+      - name: Wait for the database
+        run: timeout 90 sh -c 'until mysqladmin ping -h127.0.0.1 -uroot -proot --silent; do sleep 2; done'
+      - run: sh tools/release/package.sh
+      - run: sh tools/wordpress/install.sh "${{ matrix.wordpress }}"
+      - run: sh tools/wordpress/check-pages.sh
+
+  directory-rules:
+    name: Plugin Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      database:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: mysqli, gd
+          coverage: none
+          tools: wp-cli
+      - run: sh tools/release/package.sh
+      - run: sh tools/wordpress/install.sh latest
+      - working-directory: site
+        run: |
+          wp plugin install plugin-check --activate
+          wp plugin check pressylo --format=table --error-severity=1 | tee result.txt
+          ! grep -q ERROR result.txt

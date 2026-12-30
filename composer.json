@@ -1,0 +1,32 @@
+{
+	"name": "degird/pressylo-tools",
+	"description": "PHP checks and tests for Pressylo and Pressylo Daily. Never shipped.",
+	"type": "project",
+	"license": "GPL-3.0-or-later",
+	"require": {
+		"php": ">=8.3"
+	},
+	"require-dev": {
+		"dealerdirect/phpcodesniffer-composer-installer": "1.2.1",
+		"php-stubs/wordpress-stubs": "7.2.0",
+		"phpstan/phpstan": "2.4.1",
+		"phpunit/phpunit": "12.5.50",
+		"szepeviktor/phpstan-wordpress": "2.0.5",
+		"wp-coding-standards/wpcs": "3.4.1"
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"Pressylo\\": "plugin/src/",
+			"Pressylo\\Tests\\": "plugin/tests/php/"
+		}
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		},
+		"platform": {
+			"php": "8.3.0"
+		},
+		"sort-packages": true
+	}
+}

@@ -1,0 +1,32 @@
+# Installed packages
+node_modules/
+vendor/
+
+# Built files
+/plugin/build/
+/dist/
+*.zip
+
+# Secrets and private notes
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+auth.json
+/private/
+*.local.md
+
+# Test results and caches
+test-results/
+playwright-report/
+.cache/
+.phpcs-cache
+.phpunit.result.cache
+
+# Editors, tools and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

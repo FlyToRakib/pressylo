@@ -1,0 +1,30 @@
+#!/bin/sh
+# Opens the main pages, looks for errors, then removes the plugin again.
+set -eu
+cd site
+wp server --host=127.0.0.1 --port=8080 >/dev/null 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+	curl -sf -o /dev/null http://127.0.0.1:8080/ && break
+	sleep 1
+done
+for page in / '/?p=1' '/?s=hello' '/?cat=1' '/?author=1'; do
+	curl -sfL -o page.html "http://127.0.0.1:8080$page"
+	grep -q 'id="content"' page.html
+	grep -q '</html>' page.html
+	echo "OK $page"
+done
+test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8080/?p=999999')" = 404
+echo 'OK not found page'
+wp eval 'if ( ! did_action( "pressylo_loaded" ) ) { WP_CLI::error( "Pressylo did not start." ); }'
+wp plugin deactivate pressylo
+curl -sf -o /dev/null http://127.0.0.1:8080/
+wp plugin delete pressylo
+curl -sf -o /dev/null http://127.0.0.1:8080/
+echo 'OK theme without the plugin'
+if [ -s wp-content/debug.log ]; then
+	cat wp-content/debug.log
+	exit 1
+fi
+echo 'OK no notice and no error'

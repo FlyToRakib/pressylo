@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/wp/7.0/theme.json",
+	"version": 3,
+	"settings": {
+		"color": {
+			"defaultPalette": false,
+			"palette": [
+				{ "slug": "accent", "name": "Accent", "color": "#B80000" },
+				{ "slug": "background", "name": "Background", "color": "#FFFFFF" },
+				{ "slug": "surface", "name": "Surface", "color": "#F7F8FA" },
+				{ "slug": "text", "name": "Text", "color": "#0F172A" },
+				{ "slug": "muted", "name": "Muted text", "color": "#475569" }
+			]
+		},
+		"layout": { "contentSize": "720px", "wideSize": "1280px" }
+	}
+}
