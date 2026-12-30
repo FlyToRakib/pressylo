@@ -13,11 +13,11 @@ use Pressylo\Core\Container;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Actions\ActionRunner;
+use stdClass;
 use WP_Error;
 use WP_Post;
 use WP_REST_Request;
 use WP_User;
-use stdClass;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

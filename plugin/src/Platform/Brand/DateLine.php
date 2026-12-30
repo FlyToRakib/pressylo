@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Platform\Brand;
 
 use DateTimeImmutable;
+use IntlDateFormatter;
 use Pressylo\Platform\Settings\SettingsRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {

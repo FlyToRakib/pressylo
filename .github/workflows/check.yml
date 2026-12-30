@@ -62,7 +62,7 @@ jobs:
       - id: phpcs
         run: vendor/bin/phpcs
       # All three report, also when one finds something.
-      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - run: vendor/bin/phpstan analyse --no-progress --no-ansi --error-format=raw --memory-limit=1G
         if: ${{ ! cancelled() }}
       - run: vendor/bin/phpunit
         if: ${{ ! cancelled() }}

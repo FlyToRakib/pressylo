@@ -12,6 +12,7 @@ namespace Pressylo\Theme;
 use Pressylo\Core\Container;
 use Pressylo\Extension\ModuleRegistry;
 use Pressylo\Platform\Newsroom\NewsroomPage;
+use WP_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

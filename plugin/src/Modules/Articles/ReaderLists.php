@@ -16,6 +16,7 @@ use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Cache\ObjectCache;
 use Pressylo\Platform\Cache\PreparedLists;
 use WP_Post;
+use WP_Query;
 use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {
