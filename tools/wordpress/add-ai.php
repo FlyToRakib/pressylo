@@ -33,7 +33,14 @@ $get( SettingsRepository::class )->update(
 		),
 	)
 );
-$article = $get( ActionRunner::class )->run( 'ai.write_article', array( 'topic' => 'New bridge over the river' ), $actor )['article_id'];
+$article = $get( ActionRunner::class )->run(
+	'ai.write_article',
+	array(
+		'topic'    => 'New bridge over the river',
+		'material' => 'The bridge opens on Friday. The work took three years.',
+	),
+	$actor
+)['article_id'];
 $get( JobRunner::class )->run_due( 60 );
 $get( ActionTools::class )->use(
 	'prepare_change',

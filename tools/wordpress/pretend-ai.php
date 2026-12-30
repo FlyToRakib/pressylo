@@ -38,7 +38,12 @@ add_action(
 					'sensitive_reason'   => '',
 					'photo_words'        => 'bridge river',
 					'new_topics'         => array( 'Bridges' ),
-					'facts'              => array(),
+					'facts'              => array(
+						array(
+							'text'   => 'The bridge opens on Friday. The work took three years.',
+							'source' => 1,
+						),
+					),
 					'found_sources'      => array(),
 					'alt_text'           => 'A river with a bridge in the evening light.',
 					'parts'              => array(
