@@ -116,8 +116,8 @@ final class AccountMailer {
 	/**
 	 * Sends one email in the language of the person.
 	 *
-	 * @param WP_User                                                                                                                  $user  Who.
-	 * @param string                                                                                                                   $type  Kind of email.
+	 * @param WP_User                                                                                                                   $user  Who.
+	 * @param string                                                                                                                    $type  Kind of email.
 	 * @param callable(): array{subject: string, lines: list<string>, log_subject?: string, button_label?: string, button_url?: string} $write Finds the words.
 	 */
 	private function send( WP_User $user, string $type, callable $write ): bool {
