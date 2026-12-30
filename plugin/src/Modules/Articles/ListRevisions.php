@@ -73,7 +73,7 @@ final class ListRevisions extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$post     = $this->articles->find( $input['article_id'], $context->actor )[0];
-		$versions = wp_get_post_revisions( $post->ID, array( 'posts_per_page' => self::MOST ) );
+		$versions = array_filter( wp_get_post_revisions( $post->ID, array( 'posts_per_page' => self::MOST ) ), static fn( mixed $version ): bool => $version instanceof WP_Post );
 		cache_users( array_map( static fn( WP_Post $version ): int => (int) $version->post_author, array_values( $versions ) ) );
 		// What somebody else has not saved yet is private.
 		$versions = array_filter( $versions, static fn( WP_Post $version ): bool => ! wp_is_post_autosave( $version ) || (int) $version->post_author === $context->actor->user_id );

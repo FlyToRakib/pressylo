@@ -101,8 +101,8 @@ final readonly class ListQuery {
 			ltrim( $sort, '-' ),
 			str_starts_with( $sort, '-' ),
 			(int) $input['limit'],
-			(string) $input['cursor'],
-			array_values( (array) $input['fields'] ),
+			(string) ( $input['cursor'] ?? '' ),
+			array_values( (array) ( $input['fields'] ?? array() ) ),
 		);
 		try {
 			$query->read_cursor();

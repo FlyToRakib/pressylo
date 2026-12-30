@@ -446,6 +446,1356 @@ export interface ActionTypes {
 			created_at: string;
 		};
 	};
+	'articles.autosave_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+			headline?: string;
+			content?: string;
+			standfirst?: string;
+			slug?: string;
+			main_image_id?: number;
+			main_section_id?: number;
+			section_ids?: Array< number >;
+			topic_ids?: Array< number >;
+			bylines?: Array< {
+				author_profile_id: number;
+				credit_role:
+					'reporter' | 'photographer' | 'translator' | 'editor';
+			} >;
+			has_comments?: boolean;
+			story_format?:
+				| 'standard'
+				| 'breaking'
+				| 'live_blog'
+				| 'video'
+				| 'audio'
+				| 'gallery'
+				| 'opinion'
+				| 'editorial'
+				| 'analysis'
+				| 'interview'
+				| 'review'
+				| 'explainer'
+				| 'fact_check'
+				| 'press_release'
+				| 'sponsored';
+			desk_id?: number;
+			priority?: number;
+			due_at?: string | null;
+			embargo_until?: string | null;
+			expires_at?: string | null;
+			expiry_action?: 'unlist' | 'unpublish';
+			is_breaking?: boolean;
+			is_exclusive?: boolean;
+			is_sponsored?: boolean;
+			ad_mode?: 'all' | 'own_only' | 'none';
+			has_paid_links?: boolean;
+			lead_media?: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields?: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings?: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids?: Array< number >;
+			place_name?: string;
+			kicker?: string;
+			dateline?: string;
+			source_name?: string;
+			front_headline?: string;
+			social_headline?: string;
+			label?: string;
+			push_mode?: 'auto' | 'off';
+			ai_use?: 'none' | 'assisted' | 'written';
+		};
+		output: {
+			version: number;
+			saved_at: string;
+			autosave_id: number;
+		};
+	};
+	'articles.compare_revisions': {
+		method: 'GET';
+		input: {
+			article_id: number;
+			from_revision_id: number;
+			to_revision_id?: number;
+		};
+		output: {
+			from: {
+				headline: string;
+				standfirst: string;
+				content: string;
+				saved_at: string;
+			};
+			to: {
+				headline: string;
+				standfirst: string;
+				content: string;
+				saved_at: string;
+			};
+		};
+	};
+	'articles.create_article': {
+		method: 'POST';
+		input: {
+			headline?: string;
+			content?: string;
+			standfirst?: string;
+			slug?: string;
+			main_image_id?: number;
+			main_section_id?: number;
+			section_ids?: Array< number >;
+			topic_ids?: Array< number >;
+			bylines?: Array< {
+				author_profile_id: number;
+				credit_role:
+					'reporter' | 'photographer' | 'translator' | 'editor';
+			} >;
+			has_comments?: boolean;
+			story_format?:
+				| 'standard'
+				| 'breaking'
+				| 'live_blog'
+				| 'video'
+				| 'audio'
+				| 'gallery'
+				| 'opinion'
+				| 'editorial'
+				| 'analysis'
+				| 'interview'
+				| 'review'
+				| 'explainer'
+				| 'fact_check'
+				| 'press_release'
+				| 'sponsored';
+			desk_id?: number;
+			priority?: number;
+			due_at?: string | null;
+			embargo_until?: string | null;
+			expires_at?: string | null;
+			expiry_action?: 'unlist' | 'unpublish';
+			is_breaking?: boolean;
+			is_exclusive?: boolean;
+			is_sponsored?: boolean;
+			ad_mode?: 'all' | 'own_only' | 'none';
+			has_paid_links?: boolean;
+			lead_media?: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields?: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings?: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids?: Array< number >;
+			place_name?: string;
+			kicker?: string;
+			dateline?: string;
+			source_name?: string;
+			front_headline?: string;
+			social_headline?: string;
+			label?: string;
+			push_mode?: 'auto' | 'off';
+			ai_use?: 'none' | 'assisted' | 'written';
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'articles.create_preview_link': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			days?: number;
+		};
+		output: {
+			url: string;
+			expires_at: string;
+		};
+	};
+	'articles.delete_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			article_id: number;
+		};
+	};
+	'articles.duplicate_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'articles.get_article': {
+		method: 'GET';
+		input: {
+			article_id: number;
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'articles.list_articles': {
+		method: 'GET';
+		input: {
+			filter?: {
+				search?: string;
+				stage?:
+					| 'writing'
+					| 'returned'
+					| 'section_edit'
+					| 'copy_edit'
+					| 'fact_check'
+					| 'legal_review'
+					| 'ready'
+					| 'scheduled'
+					| 'published'
+					| 'spiked';
+				post_status?:
+					'draft' | 'pending' | 'future' | 'publish' | 'private';
+				is_in_trash?: boolean;
+				story_format?:
+					| 'standard'
+					| 'breaking'
+					| 'live_blog'
+					| 'video'
+					| 'audio'
+					| 'gallery'
+					| 'opinion'
+					| 'editorial'
+					| 'analysis'
+					| 'interview'
+					| 'review'
+					| 'explainer'
+					| 'fact_check'
+					| 'press_release'
+					| 'sponsored';
+				section_id?: number;
+				topic_id?: number;
+				desk_id?: number;
+				author_id?: number;
+				needs_review?: boolean;
+				published_from?: string;
+				published_until?: string;
+			};
+			sort?: '-updated' | 'updated' | '-published' | 'published' | 'due';
+			limit?: number;
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				headline: string;
+				status: string;
+				stage: string;
+				story_format: string;
+				main_section_id: number;
+				section_name: string;
+				desk_id: number;
+				author_id: number;
+				author_names: Array< string >;
+				image_url: string;
+				url: string;
+				priority: number;
+				word_count: number;
+				is_breaking: boolean;
+				needs_review: boolean;
+				due_at: string | null;
+				published_at: string | null;
+				updated_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'articles.list_preview_links': {
+		method: 'GET';
+		input: {
+			article_id: number;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				expires_at: string;
+				created_at: string;
+				created_by_name: string;
+			} >;
+		};
+	};
+	'articles.list_revisions': {
+		method: 'GET';
+		input: {
+			article_id: number;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				saved_at: string;
+				author_name: string;
+				word_count: number;
+				is_autosave: boolean;
+			} >;
+		};
+	};
+	'articles.lock_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			takes_over?: boolean;
+		};
+		output: {
+			is_own: boolean;
+			locked_by_name: string;
+		};
+	};
+	'articles.mark_article_as_reviewed': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'articles.publish_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'articles.release_article_lock': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			is_released: boolean;
+		};
+	};
+	'articles.restore_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'articles.restore_revision': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+			revision_id: number;
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'articles.revoke_preview_link': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			preview_link_id: number;
+		};
+		output: {
+			preview_link_id: number;
+		};
+	};
+	'articles.schedule_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+			publish_at: string;
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'articles.trash_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+		};
+		output: {
+			article_id: number;
+		};
+	};
+	'articles.unpublish_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+			reason?: string;
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'articles.update_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+			is_public_update?: boolean;
+			headline?: string;
+			content?: string;
+			standfirst?: string;
+			slug?: string;
+			main_image_id?: number;
+			main_section_id?: number;
+			section_ids?: Array< number >;
+			topic_ids?: Array< number >;
+			bylines?: Array< {
+				author_profile_id: number;
+				credit_role:
+					'reporter' | 'photographer' | 'translator' | 'editor';
+			} >;
+			has_comments?: boolean;
+			story_format?:
+				| 'standard'
+				| 'breaking'
+				| 'live_blog'
+				| 'video'
+				| 'audio'
+				| 'gallery'
+				| 'opinion'
+				| 'editorial'
+				| 'analysis'
+				| 'interview'
+				| 'review'
+				| 'explainer'
+				| 'fact_check'
+				| 'press_release'
+				| 'sponsored';
+			desk_id?: number;
+			priority?: number;
+			due_at?: string | null;
+			embargo_until?: string | null;
+			expires_at?: string | null;
+			expiry_action?: 'unlist' | 'unpublish';
+			is_breaking?: boolean;
+			is_exclusive?: boolean;
+			is_sponsored?: boolean;
+			ad_mode?: 'all' | 'own_only' | 'none';
+			has_paid_links?: boolean;
+			lead_media?: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields?: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings?: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids?: Array< number >;
+			place_name?: string;
+			kicker?: string;
+			dateline?: string;
+			source_name?: string;
+			front_headline?: string;
+			social_headline?: string;
+			label?: string;
+			push_mode?: 'auto' | 'off';
+			ai_use?: 'none' | 'assisted' | 'written';
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
 	'authors.create_author_profile': {
 		method: 'POST';
 		input: {
@@ -601,6 +1951,183 @@ export interface ActionTypes {
 			is_public: boolean;
 			article_count: number;
 			version: number;
+		};
+	};
+	'media_library.crop_media': {
+		method: 'POST';
+		input: {
+			attachment_id: number;
+			x: number;
+			y: number;
+			width: number;
+			height: number;
+		};
+		output: {
+			id: number;
+			media_type: string;
+			mime_type: string;
+			file_name: string;
+			byte_size: number;
+			width: number;
+			height: number;
+			url: string;
+			preview_url: string;
+			title: string;
+			alt_text: string;
+			caption: string;
+			credit: string;
+			source_name: string;
+			licence: string;
+			licence_ends_on: string | null;
+			focal_x: number;
+			focal_y: number;
+			collections: Array< {
+				id: number;
+				name: string;
+			} >;
+			uploaded_by: number;
+			uploaded_by_name: string;
+			uploaded_at: string;
+		};
+	};
+	'media_library.delete_media': {
+		method: 'POST';
+		input: {
+			attachment_ids: Array< number >;
+		};
+		output: {
+			deleted_count: number;
+		};
+	};
+	'media_library.get_media_uses': {
+		method: 'GET';
+		input: {
+			attachment_id: number;
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				title: string;
+				status: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'media_library.list_media': {
+		method: 'GET';
+		input: {
+			filter?: {
+				search?: string;
+				media_type?: 'image' | 'video' | 'audio' | 'document';
+				uploaded_by?: number;
+				licence?:
+					| ''
+					| 'own'
+					| 'agency'
+					| 'permission'
+					| 'press_photo'
+					| 'creative_commons'
+					| 'public_domain';
+				collection_id?: number;
+				has_credit?: boolean;
+			};
+			sort?: '-uploaded' | 'uploaded';
+			limit?: number;
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				media_type: string;
+				mime_type: string;
+				file_name: string;
+				byte_size: number;
+				width: number;
+				height: number;
+				url: string;
+				preview_url: string;
+				title: string;
+				alt_text: string;
+				caption: string;
+				credit: string;
+				source_name: string;
+				licence: string;
+				licence_ends_on: string | null;
+				focal_x: number;
+				focal_y: number;
+				collections: Array< {
+					id: number;
+					name: string;
+				} >;
+				uploaded_by: number;
+				uploaded_by_name: string;
+				uploaded_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'media_library.list_media_collections': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			items: Array< {
+				id: number;
+				name: string;
+				file_count: number;
+			} >;
+		};
+	};
+	'media_library.update_media': {
+		method: 'POST';
+		input: {
+			attachment_ids: Array< number >;
+			title?: string;
+			alt_text?: string;
+			caption?: string;
+			credit?: string;
+			source_name?: string;
+			licence?:
+				| ''
+				| 'own'
+				| 'agency'
+				| 'permission'
+				| 'press_photo'
+				| 'creative_commons'
+				| 'public_domain';
+			licence_ends_on?: string | null;
+			focal_x?: number;
+			focal_y?: number;
+			collections?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				media_type: string;
+				mime_type: string;
+				file_name: string;
+				byte_size: number;
+				width: number;
+				height: number;
+				url: string;
+				preview_url: string;
+				title: string;
+				alt_text: string;
+				caption: string;
+				credit: string;
+				source_name: string;
+				licence: string;
+				licence_ends_on: string | null;
+				focal_x: number;
+				focal_y: number;
+				collections: Array< {
+					id: number;
+					name: string;
+				} >;
+				uploaded_by: number;
+				uploaded_by_name: string;
+				uploaded_at: string;
+			} >;
 		};
 	};
 	'platform.add_staff_device': {

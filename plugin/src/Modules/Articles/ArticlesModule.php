@@ -18,6 +18,7 @@ use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Jobs\JobRunner;
 use WP_Post;
+use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -77,7 +78,10 @@ final class ArticlesModule extends Module {
 		PublicationGuard::register( $container );
 		PreviewPage::register( $container );
 		add_action( 'wp_after_insert_post', static fn( int $id, WP_Post $post, bool $is_old, ?WP_Post $before ) => $container->get( ArticleSync::class )->on_saved( $id, $post, $before ), 10, 4 );
-		foreach ( array( 'set_object_terms' => 3, 'deleted_term_relationships' => 2 ) as $hook => $place ) {
+		foreach ( array(
+			'set_object_terms'           => 3,
+			'deleted_term_relationships' => 2,
+		) as $hook => $place ) {
 			add_action(
 				$hook,
 				static function ( int $id, mixed ...$values ) use ( $container, $place ): void {
@@ -89,13 +93,22 @@ final class ArticlesModule extends Module {
 				$place + 1
 			);
 		}
-		add_action( 'deleted_post', static fn( int $id, WP_Post $post ) => 'post' === $post->post_type ? $container->get( ArticleSync::class )->on_deleted( $id ) : null, 10, 2 );
+		add_action(
+			'deleted_post',
+			static function ( int $id, WP_Post $post ) use ( $container ): void {
+				if ( 'post' === $post->post_type ) {
+					$container->get( ArticleSync::class )->on_deleted( $id );
+				}
+			},
+			10,
+			2
+		);
 		$parents = array();
 		add_action(
 			'edit_terms',
 			static function ( int $id, string $taxonomy ) use ( &$parents ): void {
 				if ( 'category' === $taxonomy ) {
-					$parents[ $id ] = (int) get_term_field( 'parent', $id, $taxonomy );
+					$parents[ $id ] = self::get_parent( $id );
 				}
 			},
 			10,
@@ -104,7 +117,7 @@ final class ArticlesModule extends Module {
 		add_action(
 			'edited_category',
 			static function ( int $id ) use ( &$parents, $container ): void {
-				if ( isset( $parents[ $id ] ) && (int) get_term_field( 'parent', $id, 'category' ) !== $parents[ $id ] ) {
+				if ( isset( $parents[ $id ] ) && self::get_parent( $id ) !== $parents[ $id ] ) {
 					$container->get( JobRunner::class )->add( UpdateArticleListsJob::KEY, array( 'section_id' => $id ) );
 				}
 			}
@@ -162,6 +175,16 @@ final class ArticlesModule extends Module {
 			RestoreArticle::class,
 			DeleteArticle::class
 		);
+	}
+
+	/**
+	 * Section above a section, 0 for none.
+	 *
+	 * @param int $id The section.
+	 */
+	private static function get_parent( int $id ): int {
+		$section = get_term( $id, 'category' );
+		return $section instanceof WP_Term ? $section->parent : 0;
 	}
 
 	/**

@@ -61,7 +61,7 @@ final class ReleaseArticleLock extends Action {
 		$post   = $this->articles->find( $input['article_id'], $context->actor )[0];
 		$holder = (int) ( explode( ':', (string) get_post_meta( $post->ID, '_edit_lock', true ) )[1] ?? 0 );
 		$is_own = $holder > 0 && $holder === $context->actor->user_id;
-		if ( $is_own ) {
+		if ( $is_own && $post->ID > 0 ) {
 			delete_post_meta( $post->ID, '_edit_lock' );
 		}
 		return array( 'is_released' => $is_own );

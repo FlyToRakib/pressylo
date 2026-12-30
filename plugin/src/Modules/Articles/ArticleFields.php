@@ -50,15 +50,15 @@ final class ArticleFields {
 			'maxItems' => $most,
 		);
 		return array(
-			'headline'          => self::text( 300 ),
-			'content'           => self::text( 800000 ),
-			'standfirst'        => self::text( 1000 ),
-			'slug'              => self::text( 200 ),
-			'main_image_id'     => $id,
-			'main_section_id'   => $id,
-			'section_ids'       => $ids( 20 ),
-			'topic_ids'         => $ids( 50 ),
-			'bylines'           => array(
+			'headline'        => self::text( 300 ),
+			'content'         => self::text( 800000 ),
+			'standfirst'      => self::text( 1000 ),
+			'slug'            => self::text( 200 ),
+			'main_image_id'   => $id,
+			'main_section_id' => $id,
+			'section_ids'     => $ids( 20 ),
+			'topic_ids'       => $ids( 50 ),
+			'bylines'         => array(
 				'type'     => 'array',
 				'items'    => InputFields::describe(
 					array(
@@ -68,24 +68,24 @@ final class ArticleFields {
 				),
 				'maxItems' => 20,
 			),
-			'has_comments'      => $flag,
-			'story_format'      => InputFields::choice( array_column( StoryFormat::cases(), 'value' ) ),
-			'desk_id'           => $id,
-			'priority'          => array(
+			'has_comments'    => $flag,
+			'story_format'    => InputFields::choice( array_column( StoryFormat::cases(), 'value' ) ),
+			'desk_id'         => $id,
+			'priority'        => array(
 				'type'    => 'integer',
 				'minimum' => 0,
 				'maximum' => 3,
 			),
-			'due_at'            => self::moment(),
-			'embargo_until'     => self::moment(),
-			'expires_at'        => self::moment(),
-			'expiry_action'     => InputFields::choice( array_column( ExpiryAction::cases(), 'value' ) ),
-			'is_breaking'       => $flag,
-			'is_exclusive'      => $flag,
-			'is_sponsored'      => $flag,
-			'ad_mode'           => InputFields::choice( array_column( AdMode::cases(), 'value' ) ),
-			'has_paid_links'    => $flag,
-			'lead_media'        => InputFields::describe(
+			'due_at'          => self::moment(),
+			'embargo_until'   => self::moment(),
+			'expires_at'      => self::moment(),
+			'expiry_action'   => InputFields::choice( array_column( ExpiryAction::cases(), 'value' ) ),
+			'is_breaking'     => $flag,
+			'is_exclusive'    => $flag,
+			'is_sponsored'    => $flag,
+			'ad_mode'         => InputFields::choice( array_column( AdMode::cases(), 'value' ) ),
+			'has_paid_links'  => $flag,
+			'lead_media'      => InputFields::describe(
 				array(
 					'kind'           => InputFields::choice( array( 'video', 'audio', 'gallery' ) ),
 					'url'            => self::text( 2000 ),
@@ -94,7 +94,7 @@ final class ArticleFields {
 				),
 				array()
 			),
-			'format_fields'     => InputFields::describe(
+			'format_fields'   => InputFields::describe(
 				array(
 					'rating'        => array(
 						'type'    => 'number',
@@ -110,7 +110,7 @@ final class ArticleFields {
 				),
 				array()
 			),
-			'search_settings'   => InputFields::describe(
+			'search_settings' => InputFields::describe(
 				array(
 					'title'        => self::text( 200 ),
 					'description'  => self::text( 500 ),
@@ -119,16 +119,16 @@ final class ArticleFields {
 				),
 				array()
 			),
-			'related_ids'       => $ids( 10 ),
-			'place_name'        => self::text( 190 ),
-			'kicker'            => self::text( 190 ),
-			'dateline'          => self::text( 190 ),
-			'source_name'       => self::text( 190 ),
-			'front_headline'    => self::text( 300 ),
-			'social_headline'   => self::text( 300 ),
-			'label'             => self::text( 20 ),
-			'push_mode'         => InputFields::choice( array( 'auto', 'off' ) ),
-			'ai_use'            => InputFields::choice( array( 'none', 'assisted', 'written' ) ),
+			'related_ids'     => $ids( 10 ),
+			'place_name'      => self::text( 190 ),
+			'kicker'          => self::text( 190 ),
+			'dateline'        => self::text( 190 ),
+			'source_name'     => self::text( 190 ),
+			'front_headline'  => self::text( 300 ),
+			'social_headline' => self::text( 300 ),
+			'label'           => self::text( 20 ),
+			'push_mode'       => InputFields::choice( array( 'auto', 'off' ) ),
+			'ai_use'          => InputFields::choice( array( 'none', 'assisted', 'written' ) ),
 		);
 	}
 
@@ -140,7 +140,7 @@ final class ArticleFields {
 	public static function get_reference_fields(): array {
 		return array(
 			'article_id' => InputFields::id(),
-			'version'    => InputFields::id(),
+			'version'  => InputFields::id(),
 		);
 	}
 

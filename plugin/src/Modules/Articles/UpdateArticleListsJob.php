@@ -62,7 +62,7 @@ final class UpdateArticleListsJob extends BackgroundJob {
 	public function run( array $arguments, JobProgress $progress ): void {
 		global $wpdb;
 		$below    = get_term_children( (int) $arguments['section_id'], 'category' );
-		$sections = array( (int) $arguments['section_id'], ...( is_array( $below ) ? $below : array() ) );
+		$sections = array( (int) $arguments['section_id'], ...( is_array( $below ) ? array_values( $below ) : array() ) );
 		while ( ! $progress->must_pause() ) {
 			$rows = $this->database->select_rows(
 				'SELECT DISTINCT r.object_id FROM %i r JOIN %i t ON t.term_taxonomy_id = r.term_taxonomy_id WHERE t.term_id IN (' . Database::list_placeholders( count( $sections ) ) . ') AND r.object_id > %d ORDER BY r.object_id LIMIT %d',

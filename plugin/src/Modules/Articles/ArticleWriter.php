@@ -287,7 +287,7 @@ final class ArticleWriter {
 	 * Saves the names.
 	 *
 	 * @param int                        $id      The article.
-	 * @param list<array<string, mixed>> $bylines Authors in their order.
+	 * @param list<array{author_profile_id: int, credit_role: string}> $bylines Authors in their order.
 	 * @return array<string, int> The first one with an account is the author in WordPress.
 	 * @throws ActionException When one is missing.
 	 */
