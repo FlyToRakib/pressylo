@@ -45,8 +45,87 @@ const loadAll = async ( page ) => {
 	} );
 };
 
+/**
+ * Ads load shortly before a reader sees them.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ */
+const readToTheEnd = async ( page ) => {
+	const height = page.viewportSize().height;
+	let last = -1;
+	for ( let y = 0; y !== last; ) {
+		await page.waitForTimeout( 100 );
+		last = y;
+		y = await page.evaluate( ( step ) => {
+			window.scrollBy( 0, step );
+			return Math.round( window.scrollY );
+		}, height / 2 );
+	}
+};
+
 for ( const [ name, address ] of Object.entries( PAGES ) ) {
+	test( `ads on page ${ name }`, async ( { page }, { project } ) => {
+		test.skip( STATE !== 'ads' );
+		await page.addInitScript( () => {
+			window.shifts = [];
+			new window.PerformanceObserver( ( list ) => {
+				for ( const { value, sources } of list.getEntries() ) {
+					window.shifts.push( [
+						value,
+						...sources.map( ( { node } ) => node?.className ),
+					] );
+				}
+			} ).observe( { type: 'layout-shift', buffered: true } );
+		} );
+		await page.goto( address );
+		await readToTheEnd( page );
+		const places = await page
+			.locator( '.pressylo-ad' )
+			.evaluateAll( ( all ) =>
+				all
+					.filter(
+						( place ) =>
+							window.getComputedStyle( place ).display !== 'none'
+					)
+					.map( ( place ) => {
+						const image = place.querySelector( 'img' );
+						const box = image?.getBoundingClientRect();
+						return {
+							name: place.dataset.slot,
+							// The page never makes an ad smaller than it is.
+							isWhole:
+								box?.width === image?.width && box?.width > 0,
+							isInside:
+								box?.left >= 0 &&
+								box?.right <= document.body.clientWidth,
+							hasLabel: Boolean(
+								place
+									.querySelector( '.pressylo-ad-label' )
+									?.textContent.trim()
+							),
+						};
+					} )
+			);
+		expect( places.length ).toBeGreaterThan( 1 );
+		expect(
+			places.filter(
+				( { isWhole, isInside, hasLabel } ) =>
+					! isWhole || ! isInside || ! hasLabel
+			)
+		).toEqual( [] );
+		const shifts = await page.evaluate( () => window.shifts );
+		expect(
+			shifts.filter( ( [ value ] ) => value > 0.01 ),
+			'the page jumps'
+		).toEqual( [] );
+		await page.evaluate( () => window.scrollTo( 0, 0 ) );
+		await loadAll( page );
+		await takePicture( page, `ads-${ project.name }-${ name }` );
+		await checkAccess( page );
+	} );
+
 	test( `page ${ name }`, async ( { page }, { project } ) => {
+		test.skip( STATE === 'ads' );
 		const problems = watchProblems( page );
 		await page.goto( address );
 		await loadAll( page );
@@ -86,7 +165,7 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 }
 
 test.describe( 'tools of the page', () => {
-	test.skip( ! isOurTheme );
+	test.skip( ! isOurTheme || STATE === 'ads' );
 
 	test( 'large menu and search', async ( { page }, { project } ) => {
 		await page.goto( '/' );
@@ -125,7 +204,7 @@ test.describe( 'tools of the page', () => {
 } );
 
 test.describe( 'without scripts', () => {
-	test.skip( ! isOurTheme );
+	test.skip( ! isOurTheme || STATE === 'ads' );
 	test.use( { javaScriptEnabled: false } );
 
 	test( 'reading, menu, search and next page', async ( { page } ) => {

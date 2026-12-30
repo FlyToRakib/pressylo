@@ -619,6 +619,52 @@ test( 'articles become a special coverage', async ( { page } ) => {
 	expect( problems ).toEqual( [] );
 } );
 
+test( 'an ad is sold, billed and paid', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await confirmIdentity( page );
+	await page.goto( `${ NEWSROOM }/ads/advertisers?new=1` );
+	const dialog = page.getByRole( 'dialog' );
+	await dialog.getByLabel( 'Name' ).first().fill( 'River Bank' );
+	await dialog.getByRole( 'button', { name: 'Save' } ).click();
+	await expect(
+		page.getByRole( 'button', { name: 'River Bank' } )
+	).toBeVisible();
+
+	await page.goto( `${ NEWSROOM }/ads/orders?new=1` );
+	await dialog.getByLabel( 'Advertiser' ).fill( 'River' );
+	await dialog.getByRole( 'button', { name: /River Bank/ } ).click();
+	await dialog.getByRole( 'button', { name: 'Create' } ).click();
+	await expect( page ).toHaveURL( /ads\/orders\/\d+$/ );
+	await page.getByRole( 'button', { name: 'Add a line' } ).click();
+	await page
+		.getByLabel( 'Text on the invoice' )
+		.fill( 'Front page in January' );
+	await page.getByLabel( 'Price' ).fill( '5000' );
+	await page.keyboard.press( 'Tab' );
+	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
+	await expect(
+		page.locator( 'main' ).getByText( /5,000/ ).last()
+	).toBeVisible();
+	await page.getByRole( 'button', { name: 'Confirm', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Write an invoice' } ).click();
+	await takePicture( page, 'work-order' );
+	await page
+		.getByRole( 'alertdialog' )
+		.getByRole( 'button', { name: 'Write the invoice' } )
+		.click();
+	await expect( page ).toHaveURL( /ads\/invoices\/\d+$/ );
+	await expect(
+		page.locator( 'main article' ).getByText( 'Front page in January' )
+	).toBeVisible();
+	await takePicture( page, 'work-invoice' );
+	await page.getByRole( 'button', { name: 'Payment', exact: true } ).click();
+	await dialog.getByRole( 'button', { name: 'Save' } ).click();
+	await expect(
+		page.locator( 'main' ).getByText( 'Paid', { exact: true } )
+	).toBeVisible();
+	expect( problems ).toEqual( [] );
+} );
+
 test( 'a page is written and enters a menu', async ( { page } ) => {
 	const problems = watchProblems( page );
 	await page.goto( `${ NEWSROOM }/pages` );

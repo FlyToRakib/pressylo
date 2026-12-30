@@ -10,7 +10,13 @@ import {
 	useDeskChoices,
 	useSectionChoices,
 } from '@pressylo/app';
-import { can, defineAction, useAction, useChange } from '@pressylo/data';
+import {
+	can,
+	defineAction,
+	isModuleOn,
+	useAction,
+	useChange,
+} from '@pressylo/data';
 import {
 	Button,
 	IconButton,
@@ -38,6 +44,7 @@ import {
 import { PreviewLinks } from './preview-links';
 import type { Draft } from './use-draft';
 
+const listSponsors = defineAction( 'advertising.list_sponsors', 'GET' );
 const listTopics = defineAction( 'taxonomy.list_topics', 'GET' );
 const createTopic = defineAction( 'taxonomy.create_topic', 'POST' );
 const listAuthors = defineAction( 'authors.list_author_profiles', 'GET' );
@@ -680,6 +687,58 @@ function RelatedGroup( { fields, set }: GroupProps ) {
 	);
 }
 
+/** Whose name stands above a paid article. */
+function SponsorChoice( { fields, errors, set }: GroupProps ) {
+	const [ text, setText ] = useState( '' );
+	const own = useAction(
+		listSponsors,
+		{ id: fields.sponsor_id },
+		{ isEnabled: fields.sponsor_id > 0, keepsOld: true }
+	);
+	const found = useAction(
+		listSponsors,
+		{ search: text },
+		{ isEnabled: text.length > 1, keepsOld: true }
+	);
+	return (
+		<>
+			<SearchChoice
+				label={ __( 'Who paid', 'pressylo' ) }
+				help={ __( 'Readers see this name.', 'pressylo' ) }
+				onSearch={ setText }
+				found={ found.data?.sponsors ?? [] }
+				isSearching={ found.isFetching }
+				error={ found.error }
+				chosen={
+					fields.sponsor_id
+						? [
+								{
+									id: fields.sponsor_id,
+									name:
+										[
+											...( own.data?.sponsors ?? [] ),
+											...( found.data?.sponsors ?? [] ),
+										].find(
+											( { id } ) =>
+												id === fields.sponsor_id
+										)?.name ?? '…',
+								},
+							]
+						: []
+				}
+				onChange={ ( [ sponsor ] ) =>
+					set( { sponsor_id: sponsor?.id ?? 0 } )
+				}
+			/>
+			{ errors.sponsor_id && (
+				<p className="text-[13px] font-medium text-danger">
+					{ errors.sponsor_id }
+				</p>
+			) }
+		</>
+	);
+}
+
 function RulesGroup( { fields, errors, set }: GroupProps ) {
 	const flag = (
 		name:
@@ -711,6 +770,13 @@ function RulesGroup( { fields, errors, set }: GroupProps ) {
 			{ flag(
 				'is_sponsored',
 				__( 'Somebody paid for this article', 'pressylo' )
+			) }
+			{ fields.is_sponsored && isModuleOn( 'advertising' ) && (
+				<SponsorChoice
+					fields={ fields }
+					errors={ errors }
+					set={ set }
+				/>
 			) }
 			{ flag(
 				'has_paid_links',

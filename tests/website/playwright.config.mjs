@@ -34,5 +34,8 @@ export default defineConfig( {
 		baseURL: 'http://127.0.0.1:8080',
 		screenshot: 'only-on-failure',
 	},
-	projects: process.env.PRESSYLO_STATE === 'both' ? all : all.slice( 0, 2 ),
+	// Ads have other sizes on each kind of device.
+	projects: [ 'both', 'ads' ].includes( process.env.PRESSYLO_STATE )
+		? all
+		: all.slice( 0, 2 ),
 } );

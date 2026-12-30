@@ -2,6 +2,8 @@
  * All parts of the app. Each one adds its own pages, menu items and settings.
  */
 import { registerAccess } from './access/register';
+import { registerAdvertising } from './advertising/register';
+import { registerAnalytics } from './analytics/register';
 import { registerArticles } from './articles/register';
 import { registerAssignments } from './assignments/register';
 import { registerAuditLog } from './audit-log/register';
@@ -37,6 +39,8 @@ export function registerModules() {
 	registerAuditLog();
 	registerSettings();
 	registerFrontPage();
+	registerAdvertising();
+	registerAnalytics();
 	registerSpeed();
 	registerHealth();
 	registerMyAccount();

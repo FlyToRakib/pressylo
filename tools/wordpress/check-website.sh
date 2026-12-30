@@ -59,6 +59,11 @@ for layout in broadsheet magazine local; do
 done
 wp theme mod remove front_page_layout --quiet
 
+# All places filled with ads.
+wp eval-file ../tools/wordpress/add-ads.php
+PRESSYLO_PAGES=front,section,article,live look ads
+run advertising.end_campaign '{"campaign_id":1,"version":2}' > /dev/null
+
 # The child theme of the developer guide, exactly as it stands there.
 node ../tools/wordpress/write-child-theme.mjs ../docs/developer-guide.md wp-content/themes/my-newspaper
 wp theme mod set color_mode dark --quiet

@@ -134,7 +134,7 @@ export function Frame() {
 			<div className="flex min-h-dvh">
 				<aside
 					className={ joinClasses(
-						'sticky top-0 hidden h-dvh w-14 shrink-0 flex-col border-e border-line bg-card md:flex',
+						'sticky top-0 hidden h-dvh w-14 shrink-0 flex-col border-e border-line bg-card md:flex print:hidden',
 						! isSmall && 'lg:w-60'
 					) }
 				>
@@ -156,15 +156,17 @@ export function Frame() {
 					</div>
 				</aside>
 				<div className="flex min-w-0 flex-1 flex-col">
-					<PageTop
-						unreadCount={ updates?.counters.notifications ?? 0 }
-						onOpen={ setLayer }
-					/>
-					<StateNotices version={ updates?.version } />
+					<div className="contents print:hidden">
+						<PageTop
+							unreadCount={ updates?.counters.notifications ?? 0 }
+							onOpen={ setLayer }
+						/>
+						<StateNotices version={ updates?.version } />
+					</div>
 					<main
 						id="content"
 						tabIndex={ -1 }
-						className="flex-1 p-4 pb-24 outline-none md:p-6 md:pb-6"
+						className="flex-1 p-4 pb-24 outline-none md:p-6 md:pb-6 print:p-0"
 					>
 						<Outlet />
 					</main>
@@ -172,7 +174,7 @@ export function Frame() {
 			</div>
 			<nav
 				aria-label={ __( 'Phone menu', 'pressylo' ) }
-				className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+				className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
 			>
 				{ getPhoneItems( shown ).map( ( item ) => (
 					<PhoneLink key={ item.key } item={ item } />

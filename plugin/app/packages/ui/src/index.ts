@@ -6,6 +6,7 @@ export {
 	IconButton,
 } from './button';
 export type { Choice } from './choices';
+export { DayChart } from './day-chart';
 export { FileButton } from './file-button';
 export {
 	Avatar,

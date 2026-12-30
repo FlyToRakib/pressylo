@@ -49,3 +49,4 @@ export {
 	isModuleOn,
 	type Preferences,
 } from './start';
+export { saveTable } from './tables';

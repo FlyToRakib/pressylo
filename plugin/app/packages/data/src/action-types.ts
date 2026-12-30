@@ -458,6 +458,1877 @@ export interface ActionTypes {
 			created_at: string;
 		};
 	};
+	'advertising.approve_creative': {
+		method: 'POST';
+		input: {
+			creative_id: number;
+			version: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			campaign_id: number;
+			campaign_name: string;
+			advertiser_name: string;
+			review_status: 'waiting' | 'approved' | 'rejected';
+			review_note: string;
+			link_problem: string;
+			image_url: string;
+			video_url: string;
+			phone_image_url: string;
+			creative_type: 'image' | 'text' | 'native' | 'video' | 'network';
+			size: string;
+			media_id: number;
+			phone_size: string;
+			phone_media_id: number;
+			headline: string;
+			body: string;
+			target_url: string;
+			alt_text: string;
+			paid_by: string;
+			network_key: string;
+			network_unit: string;
+			weight: number;
+		};
+	};
+	'advertising.cancel_ad_order': {
+		method: 'POST';
+		input: {
+			order_id: number;
+			version: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			order_number: string;
+			advertiser_id: number;
+			advertiser_name: string;
+			sales_name: string;
+			status: 'draft' | 'confirmed' | 'cancelled';
+			starts_on: string | null;
+			ends_on: string | null;
+			currency: string;
+			net_amount: number;
+			discount_amount: number;
+			tax_rate: number;
+			tax_amount: number;
+			total_amount: number;
+			note: string;
+			created_at: string;
+			lines: Array< {
+				id: number;
+				line_type:
+					| 'campaign'
+					| 'sponsored_article'
+					| 'newsletter'
+					| 'photocard'
+					| 'notice'
+					| 'other';
+				label: string;
+				campaign_id: number;
+				campaign_name: string;
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				quantity: number;
+				unit_amount: number;
+				amount: number;
+				billed_amount: number;
+			} >;
+			open_amount: number;
+		};
+	};
+	'advertising.cancel_invoice': {
+		method: 'POST';
+		input: {
+			invoice_id: number;
+			version: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			invoice_number: string;
+			order_id: number;
+			advertiser_id: number;
+			advertiser_name: string;
+			credits_invoice_id: number;
+			status: 'issued' | 'paid' | 'credited' | 'cancelled';
+			is_overdue: boolean;
+			currency: string;
+			net_amount: number;
+			discount_amount: number;
+			tax_name: string;
+			tax_rate: number;
+			tax_amount: number;
+			total_amount: number;
+			paid_amount: number;
+			credited_amount: number;
+			open_amount: number;
+			issued_on: string;
+			due_on: string;
+			sent_at: string | null;
+			note: string;
+			from: {
+				name: string;
+				address: string;
+			};
+			to: {
+				name: string;
+				contact_name: string;
+				email: string;
+				address: string;
+				tax_number: string;
+			};
+			invoice_lines: Array< {
+				label: string;
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				quantity: number;
+				unit_amount: number;
+				amount: number;
+			} >;
+			payments: Array< {
+				id: number;
+				paid_on: string;
+				amount: number;
+				method:
+					'bank' | 'cash' | 'mobile' | 'card' | 'cheque' | 'other';
+				reference: string;
+			} >;
+		};
+	};
+	'advertising.create_ad_order': {
+		method: 'POST';
+		input: {
+			advertiser_id: number;
+			starts_on?: string;
+			ends_on?: string;
+			discount_amount?: number;
+			is_confirmed?: boolean;
+			note?: string;
+			lines?: Array< {
+				id?: number;
+				line_type:
+					| 'campaign'
+					| 'sponsored_article'
+					| 'newsletter'
+					| 'photocard'
+					| 'notice'
+					| 'other';
+				label: string;
+				campaign_id?: number;
+				price_model?: 'fixed' | 'cpm' | 'cpc';
+				quantity?: number;
+				unit_amount: number;
+			} >;
+		};
+		output: {
+			id: number;
+			version: number;
+			order_number: string;
+			advertiser_id: number;
+			advertiser_name: string;
+			sales_name: string;
+			status: 'draft' | 'confirmed' | 'cancelled';
+			starts_on: string | null;
+			ends_on: string | null;
+			currency: string;
+			net_amount: number;
+			discount_amount: number;
+			tax_rate: number;
+			tax_amount: number;
+			total_amount: number;
+			note: string;
+			created_at: string;
+			lines: Array< {
+				id: number;
+				line_type:
+					| 'campaign'
+					| 'sponsored_article'
+					| 'newsletter'
+					| 'photocard'
+					| 'notice'
+					| 'other';
+				label: string;
+				campaign_id: number;
+				campaign_name: string;
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				quantity: number;
+				unit_amount: number;
+				amount: number;
+				billed_amount: number;
+			} >;
+			open_amount: number;
+		};
+	};
+	'advertising.create_ad_slot': {
+		method: 'POST';
+		input: {
+			name: string;
+			sizes: {
+				phone: Array< string >;
+				tablet: Array< string >;
+				desktop: Array< string >;
+			};
+			is_active?: boolean;
+			is_exclusive?: boolean;
+			rate_amount?: number;
+			rate_model?: 'fixed' | 'cpm' | 'cpc';
+		};
+		output: {
+			id: number;
+			key: string;
+			name: string;
+			origin: 'theme' | 'plugin' | 'own';
+			sizes: {
+				phone: Array< string >;
+				tablet: Array< string >;
+				desktop: Array< string >;
+			};
+			largest: {
+				phone: string;
+				tablet: string;
+				desktop: string;
+			};
+			is_active: boolean;
+			is_exclusive: boolean;
+			rate_amount: number;
+			rate_model: 'fixed' | 'cpm' | 'cpc';
+			version: number;
+		};
+	};
+	'advertising.create_advertiser': {
+		method: 'POST';
+		input: {
+			name: string;
+			category?:
+				| 'general'
+				| 'food'
+				| 'retail'
+				| 'fashion'
+				| 'vehicles'
+				| 'property'
+				| 'finance'
+				| 'telecom'
+				| 'technology'
+				| 'health'
+				| 'education'
+				| 'travel'
+				| 'culture'
+				| 'jobs'
+				| 'government'
+				| 'politics'
+				| 'charity'
+				| 'alcohol'
+				| 'gambling'
+				| 'dating';
+			contact_name?: string;
+			email?: string;
+			phone?: string;
+			address?: string;
+			tax_number?: string;
+			sales_user_id?: number;
+			is_active?: boolean;
+			gets_report?: boolean;
+		};
+		output: {
+			id: number;
+			version: number;
+			name: string;
+			category:
+				| 'general'
+				| 'food'
+				| 'retail'
+				| 'fashion'
+				| 'vehicles'
+				| 'property'
+				| 'finance'
+				| 'telecom'
+				| 'technology'
+				| 'health'
+				| 'education'
+				| 'travel'
+				| 'culture'
+				| 'jobs'
+				| 'government'
+				| 'politics'
+				| 'charity'
+				| 'alcohol'
+				| 'gambling'
+				| 'dating';
+			contact_name: string;
+			email: string;
+			phone: string;
+			address: string;
+			tax_number: string;
+			sales_user_id: number;
+			sales_name: string;
+			is_active: boolean;
+			gets_report: boolean;
+		};
+	};
+	'advertising.create_campaign': {
+		method: 'POST';
+		input: {
+			name: string;
+			advertiser_id?: number;
+			priority_tier?: 'sponsorship' | 'standard' | 'network' | 'house';
+			price_model?: 'fixed' | 'cpm' | 'cpc';
+			unit_amount?: number;
+			starts_at?: string;
+			ends_at?: string;
+			impression_goal?: number;
+			click_goal?: number;
+			budget_amount?: number;
+			daily_limit?: number;
+			is_even?: boolean;
+			weight?: number;
+			frequency_cap?: number;
+			targeting?: {
+				section_ids?: Array< number >;
+				excluded_section_ids?: Array< number >;
+				topic_ids?: Array< number >;
+				excluded_topic_ids?: Array< number >;
+				pages?: Array<
+					| 'front'
+					| 'section'
+					| 'topic'
+					| 'author'
+					| 'article'
+					| 'live_blog'
+					| 'coverage'
+					| 'list'
+				>;
+				devices?: Array< 'phone' | 'tablet' | 'desktop' >;
+				days?: Array< number >;
+				hours?: Array< number >;
+				languages?: Array< string >;
+			};
+			slot_keys?: Array< string >;
+		};
+		output: {
+			id: number;
+			version: number;
+			status: 'draft' | 'running' | 'paused' | 'ended';
+			is_waiting_for_start: boolean;
+			stop_reason: string;
+			advertiser_name: string;
+			order_id: number;
+			delivered_impressions: number;
+			delivered_clicks: number;
+			percent: number | null;
+			creative_counts: {
+				waiting: number;
+				approved: number;
+				rejected: number;
+			};
+			problems: Array< string >;
+			ends_at: string | null;
+			targeting: {
+				section_ids: Array< number >;
+				excluded_section_ids: Array< number >;
+				topic_ids: Array< number >;
+				excluded_topic_ids: Array< number >;
+				pages: Array<
+					| 'front'
+					| 'section'
+					| 'topic'
+					| 'author'
+					| 'article'
+					| 'live_blog'
+					| 'coverage'
+					| 'list'
+				>;
+				devices: Array< 'phone' | 'tablet' | 'desktop' >;
+				days: Array< number >;
+				hours: Array< number >;
+				languages: Array< string >;
+			};
+			name: string;
+			advertiser_id: number;
+			priority_tier: 'sponsorship' | 'standard' | 'network' | 'house';
+			price_model: 'fixed' | 'cpm' | 'cpc';
+			unit_amount: number;
+			starts_at: string;
+			impression_goal: number;
+			click_goal: number;
+			budget_amount: number;
+			daily_limit: number;
+			is_even: boolean;
+			weight: number;
+			frequency_cap: number;
+			slot_keys: Array< string >;
+		};
+	};
+	'advertising.credit_invoice': {
+		method: 'POST';
+		input: {
+			invoice_id: number;
+			version: number;
+			amount?: number;
+			reason: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			invoice_number: string;
+			order_id: number;
+			advertiser_id: number;
+			advertiser_name: string;
+			credits_invoice_id: number;
+			status: 'issued' | 'paid' | 'credited' | 'cancelled';
+			is_overdue: boolean;
+			currency: string;
+			net_amount: number;
+			discount_amount: number;
+			tax_name: string;
+			tax_rate: number;
+			tax_amount: number;
+			total_amount: number;
+			paid_amount: number;
+			credited_amount: number;
+			open_amount: number;
+			issued_on: string;
+			due_on: string;
+			sent_at: string | null;
+			note: string;
+			from: {
+				name: string;
+				address: string;
+			};
+			to: {
+				name: string;
+				contact_name: string;
+				email: string;
+				address: string;
+				tax_number: string;
+			};
+			invoice_lines: Array< {
+				label: string;
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				quantity: number;
+				unit_amount: number;
+				amount: number;
+			} >;
+			payments: Array< {
+				id: number;
+				paid_on: string;
+				amount: number;
+				method:
+					'bank' | 'cash' | 'mobile' | 'card' | 'cheque' | 'other';
+				reference: string;
+			} >;
+		};
+	};
+	'advertising.end_campaign': {
+		method: 'POST';
+		input: {
+			campaign_id: number;
+			version: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			status: 'draft' | 'running' | 'paused' | 'ended';
+			is_waiting_for_start: boolean;
+			stop_reason: string;
+			advertiser_name: string;
+			order_id: number;
+			delivered_impressions: number;
+			delivered_clicks: number;
+			percent: number | null;
+			creative_counts: {
+				waiting: number;
+				approved: number;
+				rejected: number;
+			};
+			problems: Array< string >;
+			ends_at: string | null;
+			targeting: {
+				section_ids: Array< number >;
+				excluded_section_ids: Array< number >;
+				topic_ids: Array< number >;
+				excluded_topic_ids: Array< number >;
+				pages: Array<
+					| 'front'
+					| 'section'
+					| 'topic'
+					| 'author'
+					| 'article'
+					| 'live_blog'
+					| 'coverage'
+					| 'list'
+				>;
+				devices: Array< 'phone' | 'tablet' | 'desktop' >;
+				days: Array< number >;
+				hours: Array< number >;
+				languages: Array< string >;
+			};
+			name: string;
+			advertiser_id: number;
+			priority_tier: 'sponsorship' | 'standard' | 'network' | 'house';
+			price_model: 'fixed' | 'cpm' | 'cpc';
+			unit_amount: number;
+			starts_at: string;
+			impression_goal: number;
+			click_goal: number;
+			budget_amount: number;
+			daily_limit: number;
+			is_even: boolean;
+			weight: number;
+			frequency_cap: number;
+			slot_keys: Array< string >;
+		};
+	};
+	'advertising.get_ad_availability': {
+		method: 'GET';
+		input: {
+			from: string;
+			until: string;
+		};
+		output: {
+			bookings: Array< {
+				slot_key: string;
+				campaign_id: number;
+				name: string;
+				advertiser_name: string;
+				status: 'draft' | 'running' | 'paused' | 'ended';
+				starts_at: string;
+				ends_at: string | null;
+			} >;
+		};
+	};
+	'advertising.get_ad_income': {
+		method: 'GET';
+		input: {
+			from: string;
+			until: string;
+		};
+		output: {
+			currency: string;
+			net_amount: number;
+			tax_amount: number;
+			paid_amount: number;
+			open_amount: number;
+			months: Array< {
+				key: string;
+				label: string;
+				net_amount: number;
+			} >;
+			advertisers: Array< {
+				key: string;
+				label: string;
+				net_amount: number;
+			} >;
+			kinds: Array< {
+				key: string;
+				label: string;
+				net_amount: number;
+			} >;
+		};
+	};
+	'advertising.get_ad_networks': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			networks: Array< {
+				key: string;
+				label: string;
+				account: string;
+				account_label: string;
+				account_help: string;
+				unit_label: string;
+				unit_help: string;
+			} >;
+			ads_txt: {
+				own_text: string;
+				text: string;
+				url: string;
+				problems: Array< string >;
+			};
+		};
+	};
+	'advertising.get_ad_order': {
+		method: 'GET';
+		input: {
+			order_id: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			order_number: string;
+			advertiser_id: number;
+			advertiser_name: string;
+			sales_name: string;
+			status: 'draft' | 'confirmed' | 'cancelled';
+			starts_on: string | null;
+			ends_on: string | null;
+			currency: string;
+			net_amount: number;
+			discount_amount: number;
+			tax_rate: number;
+			tax_amount: number;
+			total_amount: number;
+			note: string;
+			created_at: string;
+			lines: Array< {
+				id: number;
+				line_type:
+					| 'campaign'
+					| 'sponsored_article'
+					| 'newsletter'
+					| 'photocard'
+					| 'notice'
+					| 'other';
+				label: string;
+				campaign_id: number;
+				campaign_name: string;
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				quantity: number;
+				unit_amount: number;
+				amount: number;
+				billed_amount: number;
+			} >;
+			open_amount: number;
+		};
+	};
+	'advertising.get_ad_report': {
+		method: 'GET';
+		input: {
+			campaign_id: number;
+			from: string;
+			until: string;
+		};
+		output: {
+			campaign: {
+				id: number;
+				version: number;
+				status: 'draft' | 'running' | 'paused' | 'ended';
+				is_waiting_for_start: boolean;
+				stop_reason: string;
+				advertiser_name: string;
+				order_id: number;
+				delivered_impressions: number;
+				delivered_clicks: number;
+				percent: number | null;
+				creative_counts: {
+					waiting: number;
+					approved: number;
+					rejected: number;
+				};
+				problems: Array< string >;
+				ends_at: string | null;
+				targeting: {
+					section_ids: Array< number >;
+					excluded_section_ids: Array< number >;
+					topic_ids: Array< number >;
+					excluded_topic_ids: Array< number >;
+					pages: Array<
+						| 'front'
+						| 'section'
+						| 'topic'
+						| 'author'
+						| 'article'
+						| 'live_blog'
+						| 'coverage'
+						| 'list'
+					>;
+					devices: Array< 'phone' | 'tablet' | 'desktop' >;
+					days: Array< number >;
+					hours: Array< number >;
+					languages: Array< string >;
+				};
+				name: string;
+				advertiser_id: number;
+				priority_tier: 'sponsorship' | 'standard' | 'network' | 'house';
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				unit_amount: number;
+				starts_at: string;
+				impression_goal: number;
+				click_goal: number;
+				budget_amount: number;
+				daily_limit: number;
+				is_even: boolean;
+				weight: number;
+				frequency_cap: number;
+				slot_keys: Array< string >;
+			};
+			total: {
+				loaded: number;
+				viewable: number;
+				clicks: number;
+			};
+			days: Array< {
+				key: string;
+				label: string;
+				loaded: number;
+				viewable: number;
+				clicks: number;
+			} >;
+			creatives: Array< {
+				key: string;
+				label: string;
+				loaded: number;
+				viewable: number;
+				clicks: number;
+			} >;
+			slots: Array< {
+				key: string;
+				label: string;
+				loaded: number;
+				viewable: number;
+				clicks: number;
+			} >;
+			devices: Array< {
+				key: string;
+				label: string;
+				loaded: number;
+				viewable: number;
+				clicks: number;
+			} >;
+		};
+	};
+	'advertising.get_campaign': {
+		method: 'GET';
+		input: {
+			campaign_id: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			status: 'draft' | 'running' | 'paused' | 'ended';
+			is_waiting_for_start: boolean;
+			stop_reason: string;
+			advertiser_name: string;
+			order_id: number;
+			delivered_impressions: number;
+			delivered_clicks: number;
+			percent: number | null;
+			creative_counts: {
+				waiting: number;
+				approved: number;
+				rejected: number;
+			};
+			problems: Array< string >;
+			ends_at: string | null;
+			targeting: {
+				section_ids: Array< number >;
+				excluded_section_ids: Array< number >;
+				topic_ids: Array< number >;
+				excluded_topic_ids: Array< number >;
+				pages: Array<
+					| 'front'
+					| 'section'
+					| 'topic'
+					| 'author'
+					| 'article'
+					| 'live_blog'
+					| 'coverage'
+					| 'list'
+				>;
+				devices: Array< 'phone' | 'tablet' | 'desktop' >;
+				days: Array< number >;
+				hours: Array< number >;
+				languages: Array< string >;
+			};
+			name: string;
+			advertiser_id: number;
+			priority_tier: 'sponsorship' | 'standard' | 'network' | 'house';
+			price_model: 'fixed' | 'cpm' | 'cpc';
+			unit_amount: number;
+			starts_at: string;
+			impression_goal: number;
+			click_goal: number;
+			budget_amount: number;
+			daily_limit: number;
+			is_even: boolean;
+			weight: number;
+			frequency_cap: number;
+			slot_keys: Array< string >;
+		};
+	};
+	'advertising.get_invoice': {
+		method: 'GET';
+		input: {
+			invoice_id: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			invoice_number: string;
+			order_id: number;
+			advertiser_id: number;
+			advertiser_name: string;
+			credits_invoice_id: number;
+			status: 'issued' | 'paid' | 'credited' | 'cancelled';
+			is_overdue: boolean;
+			currency: string;
+			net_amount: number;
+			discount_amount: number;
+			tax_name: string;
+			tax_rate: number;
+			tax_amount: number;
+			total_amount: number;
+			paid_amount: number;
+			credited_amount: number;
+			open_amount: number;
+			issued_on: string;
+			due_on: string;
+			sent_at: string | null;
+			note: string;
+			from: {
+				name: string;
+				address: string;
+			};
+			to: {
+				name: string;
+				contact_name: string;
+				email: string;
+				address: string;
+				tax_number: string;
+			};
+			invoice_lines: Array< {
+				label: string;
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				quantity: number;
+				unit_amount: number;
+				amount: number;
+			} >;
+			payments: Array< {
+				id: number;
+				paid_on: string;
+				amount: number;
+				method:
+					'bank' | 'cash' | 'mobile' | 'card' | 'cheque' | 'other';
+				reference: string;
+			} >;
+		};
+	};
+	'advertising.issue_invoice': {
+		method: 'POST';
+		input: {
+			order_id: number;
+			note?: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			invoice_number: string;
+			order_id: number;
+			advertiser_id: number;
+			advertiser_name: string;
+			credits_invoice_id: number;
+			status: 'issued' | 'paid' | 'credited' | 'cancelled';
+			is_overdue: boolean;
+			currency: string;
+			net_amount: number;
+			discount_amount: number;
+			tax_name: string;
+			tax_rate: number;
+			tax_amount: number;
+			total_amount: number;
+			paid_amount: number;
+			credited_amount: number;
+			open_amount: number;
+			issued_on: string;
+			due_on: string;
+			sent_at: string | null;
+			note: string;
+			from: {
+				name: string;
+				address: string;
+			};
+			to: {
+				name: string;
+				contact_name: string;
+				email: string;
+				address: string;
+				tax_number: string;
+			};
+			invoice_lines: Array< {
+				label: string;
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				quantity: number;
+				unit_amount: number;
+				amount: number;
+			} >;
+			payments: Array< {
+				id: number;
+				paid_on: string;
+				amount: number;
+				method:
+					'bank' | 'cash' | 'mobile' | 'card' | 'cheque' | 'other';
+				reference: string;
+			} >;
+		};
+	};
+	'advertising.list_ad_orders': {
+		method: 'GET';
+		input: {
+			filter?: {
+				status?: 'draft' | 'confirmed' | 'cancelled';
+				advertiser_id?: number;
+				search?: string;
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				order_number: string;
+				advertiser_id: number;
+				advertiser_name: string;
+				sales_name: string;
+				status: 'draft' | 'confirmed' | 'cancelled';
+				starts_on: string | null;
+				ends_on: string | null;
+				currency: string;
+				net_amount: number;
+				discount_amount: number;
+				tax_rate: number;
+				tax_amount: number;
+				total_amount: number;
+				note: string;
+				created_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'advertising.list_ad_slots': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			slots: Array< {
+				id: number;
+				key: string;
+				name: string;
+				origin: 'theme' | 'plugin' | 'own';
+				sizes: {
+					phone: Array< string >;
+					tablet: Array< string >;
+					desktop: Array< string >;
+				};
+				largest: {
+					phone: string;
+					tablet: string;
+					desktop: string;
+				};
+				is_active: boolean;
+				is_exclusive: boolean;
+				rate_amount: number;
+				rate_model: 'fixed' | 'cpm' | 'cpc';
+				version: number;
+			} >;
+			standard_sizes: Array< string >;
+			currency: string;
+		};
+	};
+	'advertising.list_advertisers': {
+		method: 'GET';
+		input: {
+			filter?: {
+				is_active?: boolean;
+				sales_user_id?: number;
+				search?: string;
+			};
+			sort?: 'name' | '-id';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				name: string;
+				category:
+					| 'general'
+					| 'food'
+					| 'retail'
+					| 'fashion'
+					| 'vehicles'
+					| 'property'
+					| 'finance'
+					| 'telecom'
+					| 'technology'
+					| 'health'
+					| 'education'
+					| 'travel'
+					| 'culture'
+					| 'jobs'
+					| 'government'
+					| 'politics'
+					| 'charity'
+					| 'alcohol'
+					| 'gambling'
+					| 'dating';
+				contact_name: string;
+				email: string;
+				phone: string;
+				address: string;
+				tax_number: string;
+				sales_user_id: number;
+				sales_name: string;
+				is_active: boolean;
+				gets_report: boolean;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'advertising.list_campaigns': {
+		method: 'GET';
+		input: {
+			filter?: {
+				status?: 'draft' | 'running' | 'paused' | 'ended';
+				advertiser_id?: number;
+				order_id?: number;
+				search?: string;
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				status: 'draft' | 'running' | 'paused' | 'ended';
+				is_waiting_for_start: boolean;
+				stop_reason: string;
+				advertiser_name: string;
+				order_id: number;
+				delivered_impressions: number;
+				delivered_clicks: number;
+				percent: number | null;
+				creative_counts: {
+					waiting: number;
+					approved: number;
+					rejected: number;
+				};
+				problems: Array< string >;
+				ends_at: string | null;
+				targeting: {
+					section_ids: Array< number >;
+					excluded_section_ids: Array< number >;
+					topic_ids: Array< number >;
+					excluded_topic_ids: Array< number >;
+					pages: Array<
+						| 'front'
+						| 'section'
+						| 'topic'
+						| 'author'
+						| 'article'
+						| 'live_blog'
+						| 'coverage'
+						| 'list'
+					>;
+					devices: Array< 'phone' | 'tablet' | 'desktop' >;
+					days: Array< number >;
+					hours: Array< number >;
+					languages: Array< string >;
+				};
+				name: string;
+				advertiser_id: number;
+				priority_tier: 'sponsorship' | 'standard' | 'network' | 'house';
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				unit_amount: number;
+				starts_at: string;
+				impression_goal: number;
+				click_goal: number;
+				budget_amount: number;
+				daily_limit: number;
+				is_even: boolean;
+				weight: number;
+				frequency_cap: number;
+				slot_keys: Array< string >;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'advertising.list_creatives': {
+		method: 'GET';
+		input: {
+			filter?: {
+				id?: number;
+				campaign_id?: number;
+				review_status?: 'waiting' | 'approved' | 'rejected';
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				campaign_id: number;
+				campaign_name: string;
+				advertiser_name: string;
+				review_status: 'waiting' | 'approved' | 'rejected';
+				review_note: string;
+				link_problem: string;
+				image_url: string;
+				video_url: string;
+				phone_image_url: string;
+				creative_type:
+					'image' | 'text' | 'native' | 'video' | 'network';
+				size: string;
+				media_id: number;
+				phone_size: string;
+				phone_media_id: number;
+				headline: string;
+				body: string;
+				target_url: string;
+				alt_text: string;
+				paid_by: string;
+				network_key: string;
+				network_unit: string;
+				weight: number;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'advertising.list_invoices': {
+		method: 'GET';
+		input: {
+			filter?: {
+				status?: 'issued' | 'paid' | 'credited' | 'cancelled';
+				advertiser_id?: number;
+				order_id?: number;
+				search?: string;
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				invoice_number: string;
+				order_id: number;
+				advertiser_id: number;
+				advertiser_name: string;
+				credits_invoice_id: number;
+				status: 'issued' | 'paid' | 'credited' | 'cancelled';
+				is_overdue: boolean;
+				currency: string;
+				net_amount: number;
+				discount_amount: number;
+				tax_name: string;
+				tax_rate: number;
+				tax_amount: number;
+				total_amount: number;
+				paid_amount: number;
+				credited_amount: number;
+				open_amount: number;
+				issued_on: string;
+				due_on: string;
+				sent_at: string | null;
+				note: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'advertising.list_sponsors': {
+		method: 'GET';
+		input: {
+			search?: string;
+			id?: number;
+		};
+		output: {
+			sponsors: Array< {
+				id: number;
+				name: string;
+			} >;
+		};
+	};
+	'advertising.pause_campaign': {
+		method: 'POST';
+		input: {
+			campaign_id: number;
+			version: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			status: 'draft' | 'running' | 'paused' | 'ended';
+			is_waiting_for_start: boolean;
+			stop_reason: string;
+			advertiser_name: string;
+			order_id: number;
+			delivered_impressions: number;
+			delivered_clicks: number;
+			percent: number | null;
+			creative_counts: {
+				waiting: number;
+				approved: number;
+				rejected: number;
+			};
+			problems: Array< string >;
+			ends_at: string | null;
+			targeting: {
+				section_ids: Array< number >;
+				excluded_section_ids: Array< number >;
+				topic_ids: Array< number >;
+				excluded_topic_ids: Array< number >;
+				pages: Array<
+					| 'front'
+					| 'section'
+					| 'topic'
+					| 'author'
+					| 'article'
+					| 'live_blog'
+					| 'coverage'
+					| 'list'
+				>;
+				devices: Array< 'phone' | 'tablet' | 'desktop' >;
+				days: Array< number >;
+				hours: Array< number >;
+				languages: Array< string >;
+			};
+			name: string;
+			advertiser_id: number;
+			priority_tier: 'sponsorship' | 'standard' | 'network' | 'house';
+			price_model: 'fixed' | 'cpm' | 'cpc';
+			unit_amount: number;
+			starts_at: string;
+			impression_goal: number;
+			click_goal: number;
+			budget_amount: number;
+			daily_limit: number;
+			is_even: boolean;
+			weight: number;
+			frequency_cap: number;
+			slot_keys: Array< string >;
+		};
+	};
+	'advertising.record_ad_payment': {
+		method: 'POST';
+		input: {
+			invoice_id: number;
+			version: number;
+			paid_on: string;
+			amount: number;
+			method: 'bank' | 'cash' | 'mobile' | 'card' | 'cheque' | 'other';
+			reference?: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			invoice_number: string;
+			order_id: number;
+			advertiser_id: number;
+			advertiser_name: string;
+			credits_invoice_id: number;
+			status: 'issued' | 'paid' | 'credited' | 'cancelled';
+			is_overdue: boolean;
+			currency: string;
+			net_amount: number;
+			discount_amount: number;
+			tax_name: string;
+			tax_rate: number;
+			tax_amount: number;
+			total_amount: number;
+			paid_amount: number;
+			credited_amount: number;
+			open_amount: number;
+			issued_on: string;
+			due_on: string;
+			sent_at: string | null;
+			note: string;
+			from: {
+				name: string;
+				address: string;
+			};
+			to: {
+				name: string;
+				contact_name: string;
+				email: string;
+				address: string;
+				tax_number: string;
+			};
+			invoice_lines: Array< {
+				label: string;
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				quantity: number;
+				unit_amount: number;
+				amount: number;
+			} >;
+			payments: Array< {
+				id: number;
+				paid_on: string;
+				amount: number;
+				method:
+					'bank' | 'cash' | 'mobile' | 'card' | 'cheque' | 'other';
+				reference: string;
+			} >;
+		};
+	};
+	'advertising.reject_creative': {
+		method: 'POST';
+		input: {
+			creative_id: number;
+			version: number;
+			reason: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			campaign_id: number;
+			campaign_name: string;
+			advertiser_name: string;
+			review_status: 'waiting' | 'approved' | 'rejected';
+			review_note: string;
+			link_problem: string;
+			image_url: string;
+			video_url: string;
+			phone_image_url: string;
+			creative_type: 'image' | 'text' | 'native' | 'video' | 'network';
+			size: string;
+			media_id: number;
+			phone_size: string;
+			phone_media_id: number;
+			headline: string;
+			body: string;
+			target_url: string;
+			alt_text: string;
+			paid_by: string;
+			network_key: string;
+			network_unit: string;
+			weight: number;
+		};
+	};
+	'advertising.send_invoice': {
+		method: 'POST';
+		input: {
+			invoice_id: number;
+			version: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			invoice_number: string;
+			order_id: number;
+			advertiser_id: number;
+			advertiser_name: string;
+			credits_invoice_id: number;
+			status: 'issued' | 'paid' | 'credited' | 'cancelled';
+			is_overdue: boolean;
+			currency: string;
+			net_amount: number;
+			discount_amount: number;
+			tax_name: string;
+			tax_rate: number;
+			tax_amount: number;
+			total_amount: number;
+			paid_amount: number;
+			credited_amount: number;
+			open_amount: number;
+			issued_on: string;
+			due_on: string;
+			sent_at: string | null;
+			note: string;
+			from: {
+				name: string;
+				address: string;
+			};
+			to: {
+				name: string;
+				contact_name: string;
+				email: string;
+				address: string;
+				tax_number: string;
+			};
+			invoice_lines: Array< {
+				label: string;
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				quantity: number;
+				unit_amount: number;
+				amount: number;
+			} >;
+			payments: Array< {
+				id: number;
+				paid_on: string;
+				amount: number;
+				method:
+					'bank' | 'cash' | 'mobile' | 'card' | 'cheque' | 'other';
+				reference: string;
+			} >;
+		};
+	};
+	'advertising.start_campaign': {
+		method: 'POST';
+		input: {
+			campaign_id: number;
+			version: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			status: 'draft' | 'running' | 'paused' | 'ended';
+			is_waiting_for_start: boolean;
+			stop_reason: string;
+			advertiser_name: string;
+			order_id: number;
+			delivered_impressions: number;
+			delivered_clicks: number;
+			percent: number | null;
+			creative_counts: {
+				waiting: number;
+				approved: number;
+				rejected: number;
+			};
+			problems: Array< string >;
+			ends_at: string | null;
+			targeting: {
+				section_ids: Array< number >;
+				excluded_section_ids: Array< number >;
+				topic_ids: Array< number >;
+				excluded_topic_ids: Array< number >;
+				pages: Array<
+					| 'front'
+					| 'section'
+					| 'topic'
+					| 'author'
+					| 'article'
+					| 'live_blog'
+					| 'coverage'
+					| 'list'
+				>;
+				devices: Array< 'phone' | 'tablet' | 'desktop' >;
+				days: Array< number >;
+				hours: Array< number >;
+				languages: Array< string >;
+			};
+			name: string;
+			advertiser_id: number;
+			priority_tier: 'sponsorship' | 'standard' | 'network' | 'house';
+			price_model: 'fixed' | 'cpm' | 'cpc';
+			unit_amount: number;
+			starts_at: string;
+			impression_goal: number;
+			click_goal: number;
+			budget_amount: number;
+			daily_limit: number;
+			is_even: boolean;
+			weight: number;
+			frequency_cap: number;
+			slot_keys: Array< string >;
+		};
+	};
+	'advertising.submit_creative': {
+		method: 'POST';
+		input: {
+			campaign_id: number;
+			creative_type: 'image' | 'text' | 'native' | 'video' | 'network';
+			size?: string;
+			media_id?: number;
+			phone_size?: string;
+			phone_media_id?: number;
+			headline?: string;
+			body?: string;
+			target_url?: string;
+			alt_text?: string;
+			paid_by?: string;
+			network_key?: string;
+			network_unit?: string;
+			weight?: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			campaign_id: number;
+			campaign_name: string;
+			advertiser_name: string;
+			review_status: 'waiting' | 'approved' | 'rejected';
+			review_note: string;
+			link_problem: string;
+			image_url: string;
+			video_url: string;
+			phone_image_url: string;
+			creative_type: 'image' | 'text' | 'native' | 'video' | 'network';
+			size: string;
+			media_id: number;
+			phone_size: string;
+			phone_media_id: number;
+			headline: string;
+			body: string;
+			target_url: string;
+			alt_text: string;
+			paid_by: string;
+			network_key: string;
+			network_unit: string;
+			weight: number;
+		};
+	};
+	'advertising.update_ad_network': {
+		method: 'POST';
+		input: {
+			network: string;
+			account: string;
+		};
+		output: {
+			networks: Array< {
+				key: string;
+				label: string;
+				account: string;
+				account_label: string;
+				account_help: string;
+				unit_label: string;
+				unit_help: string;
+			} >;
+			ads_txt: {
+				own_text: string;
+				text: string;
+				url: string;
+				problems: Array< string >;
+			};
+		};
+	};
+	'advertising.update_ad_order': {
+		method: 'POST';
+		input: {
+			order_id: number;
+			version: number;
+			starts_on?: string;
+			ends_on?: string;
+			discount_amount?: number;
+			is_confirmed?: boolean;
+			note?: string;
+			lines?: Array< {
+				id?: number;
+				line_type:
+					| 'campaign'
+					| 'sponsored_article'
+					| 'newsletter'
+					| 'photocard'
+					| 'notice'
+					| 'other';
+				label: string;
+				campaign_id?: number;
+				price_model?: 'fixed' | 'cpm' | 'cpc';
+				quantity?: number;
+				unit_amount: number;
+			} >;
+		};
+		output: {
+			id: number;
+			version: number;
+			order_number: string;
+			advertiser_id: number;
+			advertiser_name: string;
+			sales_name: string;
+			status: 'draft' | 'confirmed' | 'cancelled';
+			starts_on: string | null;
+			ends_on: string | null;
+			currency: string;
+			net_amount: number;
+			discount_amount: number;
+			tax_rate: number;
+			tax_amount: number;
+			total_amount: number;
+			note: string;
+			created_at: string;
+			lines: Array< {
+				id: number;
+				line_type:
+					| 'campaign'
+					| 'sponsored_article'
+					| 'newsletter'
+					| 'photocard'
+					| 'notice'
+					| 'other';
+				label: string;
+				campaign_id: number;
+				campaign_name: string;
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				quantity: number;
+				unit_amount: number;
+				amount: number;
+				billed_amount: number;
+			} >;
+			open_amount: number;
+		};
+	};
+	'advertising.update_ad_slot': {
+		method: 'POST';
+		input: {
+			slot_key: string;
+			version?: number;
+			name?: string;
+			sizes?: {
+				phone: Array< string >;
+				tablet: Array< string >;
+				desktop: Array< string >;
+			};
+			is_active?: boolean;
+			is_exclusive?: boolean;
+			rate_amount?: number;
+			rate_model?: 'fixed' | 'cpm' | 'cpc';
+		};
+		output: {
+			id: number;
+			key: string;
+			name: string;
+			origin: 'theme' | 'plugin' | 'own';
+			sizes: {
+				phone: Array< string >;
+				tablet: Array< string >;
+				desktop: Array< string >;
+			};
+			largest: {
+				phone: string;
+				tablet: string;
+				desktop: string;
+			};
+			is_active: boolean;
+			is_exclusive: boolean;
+			rate_amount: number;
+			rate_model: 'fixed' | 'cpm' | 'cpc';
+			version: number;
+		};
+	};
+	'advertising.update_ads_txt': {
+		method: 'POST';
+		input: {
+			text?: string;
+		};
+		output: {
+			networks: Array< {
+				key: string;
+				label: string;
+				account: string;
+				account_label: string;
+				account_help: string;
+				unit_label: string;
+				unit_help: string;
+			} >;
+			ads_txt: {
+				own_text: string;
+				text: string;
+				url: string;
+				problems: Array< string >;
+			};
+		};
+	};
+	'advertising.update_advertiser': {
+		method: 'POST';
+		input: {
+			advertiser_id: number;
+			version: number;
+			name?: string;
+			category?:
+				| 'general'
+				| 'food'
+				| 'retail'
+				| 'fashion'
+				| 'vehicles'
+				| 'property'
+				| 'finance'
+				| 'telecom'
+				| 'technology'
+				| 'health'
+				| 'education'
+				| 'travel'
+				| 'culture'
+				| 'jobs'
+				| 'government'
+				| 'politics'
+				| 'charity'
+				| 'alcohol'
+				| 'gambling'
+				| 'dating';
+			contact_name?: string;
+			email?: string;
+			phone?: string;
+			address?: string;
+			tax_number?: string;
+			sales_user_id?: number;
+			is_active?: boolean;
+			gets_report?: boolean;
+		};
+		output: {
+			id: number;
+			version: number;
+			name: string;
+			category:
+				| 'general'
+				| 'food'
+				| 'retail'
+				| 'fashion'
+				| 'vehicles'
+				| 'property'
+				| 'finance'
+				| 'telecom'
+				| 'technology'
+				| 'health'
+				| 'education'
+				| 'travel'
+				| 'culture'
+				| 'jobs'
+				| 'government'
+				| 'politics'
+				| 'charity'
+				| 'alcohol'
+				| 'gambling'
+				| 'dating';
+			contact_name: string;
+			email: string;
+			phone: string;
+			address: string;
+			tax_number: string;
+			sales_user_id: number;
+			sales_name: string;
+			is_active: boolean;
+			gets_report: boolean;
+		};
+	};
+	'advertising.update_campaign': {
+		method: 'POST';
+		input: {
+			campaign_id: number;
+			version: number;
+			name?: string;
+			advertiser_id?: number;
+			priority_tier?: 'sponsorship' | 'standard' | 'network' | 'house';
+			price_model?: 'fixed' | 'cpm' | 'cpc';
+			unit_amount?: number;
+			starts_at?: string;
+			ends_at?: string;
+			impression_goal?: number;
+			click_goal?: number;
+			budget_amount?: number;
+			daily_limit?: number;
+			is_even?: boolean;
+			weight?: number;
+			frequency_cap?: number;
+			targeting?: {
+				section_ids?: Array< number >;
+				excluded_section_ids?: Array< number >;
+				topic_ids?: Array< number >;
+				excluded_topic_ids?: Array< number >;
+				pages?: Array<
+					| 'front'
+					| 'section'
+					| 'topic'
+					| 'author'
+					| 'article'
+					| 'live_blog'
+					| 'coverage'
+					| 'list'
+				>;
+				devices?: Array< 'phone' | 'tablet' | 'desktop' >;
+				days?: Array< number >;
+				hours?: Array< number >;
+				languages?: Array< string >;
+			};
+			slot_keys?: Array< string >;
+		};
+		output: {
+			id: number;
+			version: number;
+			status: 'draft' | 'running' | 'paused' | 'ended';
+			is_waiting_for_start: boolean;
+			stop_reason: string;
+			advertiser_name: string;
+			order_id: number;
+			delivered_impressions: number;
+			delivered_clicks: number;
+			percent: number | null;
+			creative_counts: {
+				waiting: number;
+				approved: number;
+				rejected: number;
+			};
+			problems: Array< string >;
+			ends_at: string | null;
+			targeting: {
+				section_ids: Array< number >;
+				excluded_section_ids: Array< number >;
+				topic_ids: Array< number >;
+				excluded_topic_ids: Array< number >;
+				pages: Array<
+					| 'front'
+					| 'section'
+					| 'topic'
+					| 'author'
+					| 'article'
+					| 'live_blog'
+					| 'coverage'
+					| 'list'
+				>;
+				devices: Array< 'phone' | 'tablet' | 'desktop' >;
+				days: Array< number >;
+				hours: Array< number >;
+				languages: Array< string >;
+			};
+			name: string;
+			advertiser_id: number;
+			priority_tier: 'sponsorship' | 'standard' | 'network' | 'house';
+			price_model: 'fixed' | 'cpm' | 'cpc';
+			unit_amount: number;
+			starts_at: string;
+			impression_goal: number;
+			click_goal: number;
+			budget_amount: number;
+			daily_limit: number;
+			is_even: boolean;
+			weight: number;
+			frequency_cap: number;
+			slot_keys: Array< string >;
+		};
+	};
+	'advertising.update_creative': {
+		method: 'POST';
+		input: {
+			creative_id: number;
+			version: number;
+			creative_type?: 'image' | 'text' | 'native' | 'video' | 'network';
+			size?: string;
+			media_id?: number;
+			phone_size?: string;
+			phone_media_id?: number;
+			headline?: string;
+			body?: string;
+			target_url?: string;
+			alt_text?: string;
+			paid_by?: string;
+			network_key?: string;
+			network_unit?: string;
+			weight?: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			campaign_id: number;
+			campaign_name: string;
+			advertiser_name: string;
+			review_status: 'waiting' | 'approved' | 'rejected';
+			review_note: string;
+			link_problem: string;
+			image_url: string;
+			video_url: string;
+			phone_image_url: string;
+			creative_type: 'image' | 'text' | 'native' | 'video' | 'network';
+			size: string;
+			media_id: number;
+			phone_size: string;
+			phone_media_id: number;
+			headline: string;
+			body: string;
+			target_url: string;
+			alt_text: string;
+			paid_by: string;
+			network_key: string;
+			network_unit: string;
+			weight: number;
+		};
+	};
 	'articles.autosave_article': {
 		method: 'POST';
 		input: {
@@ -502,6 +2373,7 @@ export interface ActionTypes {
 			is_breaking?: boolean;
 			is_exclusive?: boolean;
 			is_sponsored?: boolean;
+			sponsor_id?: number;
 			ad_mode?: 'all' | 'own_only' | 'none';
 			has_paid_links?: boolean;
 			lead_media?: {
@@ -612,6 +2484,7 @@ export interface ActionTypes {
 			is_breaking?: boolean;
 			is_exclusive?: boolean;
 			is_sponsored?: boolean;
+			sponsor_id?: number;
 			ad_mode?: 'all' | 'own_only' | 'none';
 			has_paid_links?: boolean;
 			lead_media?: {
@@ -702,6 +2575,7 @@ export interface ActionTypes {
 			expiry_action: 'unlist' | 'unpublish';
 			is_exclusive: boolean;
 			is_sponsored: boolean;
+			sponsor_id: number;
 			ad_mode: 'all' | 'own_only' | 'none';
 			has_paid_links: boolean;
 			lead_media: {
@@ -818,6 +2692,7 @@ export interface ActionTypes {
 			expiry_action: 'unlist' | 'unpublish';
 			is_exclusive: boolean;
 			is_sponsored: boolean;
+			sponsor_id: number;
 			ad_mode: 'all' | 'own_only' | 'none';
 			has_paid_links: boolean;
 			lead_media: {
@@ -926,6 +2801,7 @@ export interface ActionTypes {
 			expiry_action: 'unlist' | 'unpublish';
 			is_exclusive: boolean;
 			is_sponsored: boolean;
+			sponsor_id: number;
 			ad_mode: 'all' | 'own_only' | 'none';
 			has_paid_links: boolean;
 			lead_media: {
@@ -1163,6 +3039,7 @@ export interface ActionTypes {
 			expiry_action: 'unlist' | 'unpublish';
 			is_exclusive: boolean;
 			is_sponsored: boolean;
+			sponsor_id: number;
 			ad_mode: 'all' | 'own_only' | 'none';
 			has_paid_links: boolean;
 			lead_media: {
@@ -1260,6 +3137,7 @@ export interface ActionTypes {
 			expiry_action: 'unlist' | 'unpublish';
 			is_exclusive: boolean;
 			is_sponsored: boolean;
+			sponsor_id: number;
 			ad_mode: 'all' | 'own_only' | 'none';
 			has_paid_links: boolean;
 			lead_media: {
@@ -1384,6 +3262,7 @@ export interface ActionTypes {
 			expiry_action: 'unlist' | 'unpublish';
 			is_exclusive: boolean;
 			is_sponsored: boolean;
+			sponsor_id: number;
 			ad_mode: 'all' | 'own_only' | 'none';
 			has_paid_links: boolean;
 			lead_media: {
@@ -1482,6 +3361,7 @@ export interface ActionTypes {
 			expiry_action: 'unlist' | 'unpublish';
 			is_exclusive: boolean;
 			is_sponsored: boolean;
+			sponsor_id: number;
 			ad_mode: 'all' | 'own_only' | 'none';
 			has_paid_links: boolean;
 			lead_media: {
@@ -1580,6 +3460,7 @@ export interface ActionTypes {
 			expiry_action: 'unlist' | 'unpublish';
 			is_exclusive: boolean;
 			is_sponsored: boolean;
+			sponsor_id: number;
 			ad_mode: 'all' | 'own_only' | 'none';
 			has_paid_links: boolean;
 			lead_media: {
@@ -1688,6 +3569,7 @@ export interface ActionTypes {
 			expiry_action: 'unlist' | 'unpublish';
 			is_exclusive: boolean;
 			is_sponsored: boolean;
+			sponsor_id: number;
 			ad_mode: 'all' | 'own_only' | 'none';
 			has_paid_links: boolean;
 			lead_media: {
@@ -1796,6 +3678,7 @@ export interface ActionTypes {
 			expiry_action: 'unlist' | 'unpublish';
 			is_exclusive: boolean;
 			is_sponsored: boolean;
+			sponsor_id: number;
 			ad_mode: 'all' | 'own_only' | 'none';
 			has_paid_links: boolean;
 			lead_media: {
@@ -1900,6 +3783,7 @@ export interface ActionTypes {
 			is_breaking?: boolean;
 			is_exclusive?: boolean;
 			is_sponsored?: boolean;
+			sponsor_id?: number;
 			ad_mode?: 'all' | 'own_only' | 'none';
 			has_paid_links?: boolean;
 			lead_media?: {
@@ -1990,6 +3874,7 @@ export interface ActionTypes {
 			expiry_action: 'unlist' | 'unpublish';
 			is_exclusive: boolean;
 			is_sponsored: boolean;
+			sponsor_id: number;
 			ad_mode: 'all' | 'own_only' | 'none';
 			has_paid_links: boolean;
 			lead_media: {
