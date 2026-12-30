@@ -19,10 +19,18 @@ module.exports = [
 		// Tests of the difficult parts: they run in Node and hand code to a browser.
 		files: [ 'tools/proofs/**' ],
 		languageOptions: {
-			globals: { DataTransfer: 'readonly', ClipboardEvent: 'readonly' },
+			globals: {
+				DataTransfer: 'readonly',
+				ClipboardEvent: 'readonly',
+				__ENV: 'readonly',
+				__VU: 'readonly',
+				__ITER: 'readonly',
+			},
 		},
 		rules: {
 			'no-console': 'off',
+			// k6 brings its own modules.
+			'import/no-unresolved': [ 'error', { ignore: [ '^k6' ] } ],
 			'@wordpress/no-global-active-element': 'off',
 		},
 	},
