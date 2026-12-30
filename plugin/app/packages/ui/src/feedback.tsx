@@ -35,6 +35,38 @@ export const TONE_ICONS: Record< Tone, LucideIcon > = {
 export const loadMessages = () =>
 	import( /* webpackChunkName: "messages" */ './messages' );
 
+const KEPT_MESSAGE = 'pressylo-kept-message';
+let lastMessage = { text: '', tone: 'success' as Tone, shownAt: 0 };
+
+/** Loads the page again. A message that was just shown stays. */
+export const reloadPage = () => {
+	if ( Date.now() - lastMessage.shownAt < 3_000 ) {
+		try {
+			sessionStorage.setItem(
+				KEPT_MESSAGE,
+				JSON.stringify( lastMessage )
+			);
+		} catch {
+			// The browser keeps nothing. Then only the message is lost.
+		}
+	}
+	window.location.reload();
+};
+
+/** Shows the message from before the page was loaded again. */
+export const showKeptMessage = () => {
+	try {
+		const kept = sessionStorage.getItem( KEPT_MESSAGE );
+		sessionStorage.removeItem( KEPT_MESSAGE );
+		if ( kept ) {
+			const { text, tone } = JSON.parse( kept );
+			showMessage( text, { tone } );
+		}
+	} catch {
+		// Nothing was kept.
+	}
+};
+
 /**
  * A short message in the corner.
  *
@@ -46,13 +78,19 @@ export const loadMessages = () =>
 export const showMessage = (
 	text: string,
 	options: { tone?: Tone; undo?: () => void } = {}
-) =>
+) => {
+	lastMessage = {
+		text,
+		tone: options.tone ?? 'success',
+		shownAt: Date.now(),
+	};
 	void loadMessages().then( ( { messages } ) =>
 		messages.add(
 			{ tone: 'success', ...options, text },
 			{ timeout: options.undo ? 10_000 : 6_000 }
 		)
 	);
+};
 
 /** Tells what did not work. */
 export const showError = ( error: unknown ) =>

@@ -1,6 +1,11 @@
 import { can, getStart, queryClient } from '@pressylo/data';
 import { NoAccess, NotFound, routes } from '@pressylo/app';
-import { ErrorState, MessageRegion, Skeleton } from '@pressylo/ui';
+import {
+	ErrorState,
+	MessageRegion,
+	showKeptMessage,
+	Skeleton,
+} from '@pressylo/ui';
 import { QueryClientProvider } from '@tanstack/react-query';
 import {
 	createBrowserHistory,
@@ -11,7 +16,7 @@ import {
 	lazyRouteComponent,
 	RouterProvider,
 } from '@tanstack/react-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import {
 	I18nProvider,
 	RouterProvider as AriaRouter,
@@ -79,6 +84,7 @@ function Providers( { children }: { children: ReactNode } ) {
 
 export function App() {
 	const [ router ] = useState( createAppRouter );
+	useEffect( showKeptMessage, [] );
 	return (
 		<Providers>
 			<AriaRouter navigate={ ( to ) => void router.navigate( { to } ) }>

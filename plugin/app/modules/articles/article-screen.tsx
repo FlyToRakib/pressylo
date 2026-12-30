@@ -11,6 +11,7 @@ import {
 	joinClasses,
 	Menu,
 	Notice,
+	reloadPage,
 	showError,
 	showMessage,
 	Skeleton,
@@ -780,7 +781,7 @@ export default function ArticleScreen() {
 	useEffect( () => {
 		// The editor of WordPress comes with the page of the article.
 		if ( isKnown && ! isReady && ! isOwnPage ) {
-			window.location.reload();
+			reloadPage();
 		}
 	}, [ isKnown, isReady, isOwnPage ] );
 	const { data } = question;
