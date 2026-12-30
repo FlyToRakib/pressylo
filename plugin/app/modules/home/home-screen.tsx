@@ -22,9 +22,14 @@ function getGreeting( name: string ) {
 
 export default function HomeScreen() {
 	const { account } = getStart();
+	// Before the second step is set up, the server shows nothing of the Newsroom.
 	const shown = widgets
 		.getAll()
-		.filter( ( { permission } ) => ! permission || can( permission ) )
+		.filter(
+			( { permission } ) =>
+				! account.must_set_up_second_step &&
+				( ! permission || can( permission ) )
+		)
 		.sort( ( a, b ) => a.order - b.order );
 	const columns = [
 		shown.filter( ( { isWide } ) => isWide ),
