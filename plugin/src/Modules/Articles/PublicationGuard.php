@@ -68,7 +68,7 @@ final class PublicationGuard {
 	 * @return string[]
 	 */
 	public function limit_rights( array $rights, string $right, int $user_id, mixed $post_id ): array {
-		$post = get_post( is_numeric( $post_id ) || $post_id instanceof WP_Post ? $post_id : 0 );
+		$post = $post_id instanceof WP_Post ? $post_id : get_post( is_numeric( $post_id ) ? (int) $post_id : 0 );
 		$user = get_userdata( $user_id );
 		if ( ! $post instanceof WP_Post || 'post' !== $post->post_type || 'auto-draft' === $post->post_status || ! $user || ! $this->access->is_limited( $user ) ) {
 			return $rights;

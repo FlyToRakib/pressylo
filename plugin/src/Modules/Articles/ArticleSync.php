@@ -82,12 +82,22 @@ final class ArticleSync {
 					$event,
 					array(
 						'article_id' => $id,
-						'section_id' => (int) ( wp_get_post_categories( $id )[0] ?? 0 ),
+						'section_id' => self::read_section( $id ),
 					),
 					$actor
 				)
 			);
 		}
+	}
+
+	/**
+	 * First section of a post. 0 for none.
+	 *
+	 * @param int $id The post.
+	 */
+	private static function read_section( int $id ): int {
+		$sections = wp_get_post_categories( $id );
+		return is_array( $sections ) ? (int) ( $sections[0] ?? 0 ) : 0;
 	}
 
 	/**

@@ -1,0 +1,189 @@
+<?php
+/**
+ * Articles, their versions and their publication.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Modules\Articles;
+
+use Pressylo\Core\Container;
+use Pressylo\Core\Module;
+use Pressylo\Extension\ExtensionRegistries;
+use Pressylo\Extension\Permission;
+use Pressylo\Extension\RecordType;
+use Pressylo\Extension\RecurringTask;
+use Pressylo\Platform\Data\Migration;
+use Pressylo\Platform\Jobs\JobRunner;
+use WP_Post;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The heart of Pressylo. Always on.
+ */
+final class ArticlesModule extends Module {
+
+	/**
+	 * Its name.
+	 */
+	public function get_key(): string {
+		return 'articles';
+	}
+
+	/**
+	 * Name that people see.
+	 */
+	public function get_label(): string {
+		return __( 'Articles', 'pressylo' );
+	}
+
+	/**
+	 * It cannot be switched off.
+	 */
+	public function is_core(): bool {
+		return true;
+	}
+
+	/**
+	 * Its tables.
+	 *
+	 * @return Migration[]
+	 */
+	public function get_migrations(): array {
+		return array(
+			new Migration(
+				'articles_0001',
+				array(
+					'article_details' => ArticleDetailsRepository::get_table_definition(),
+					'article_terms'   => ArticleTermRepository::get_table_definition(),
+					'article_search'  => ArticleSearchRepository::get_table_definition(),
+					'preview_links'   => PreviewLinkRepository::get_table_definition(),
+				)
+			),
+		);
+	}
+
+	/**
+	 * Listens to WordPress, wherever an article is changed.
+	 *
+	 * @param Container $container Services.
+	 */
+	public function start( Container $container ): void {
+		PublicationGuard::register( $container );
+		PreviewPage::register( $container );
+		add_action( 'wp_after_insert_post', static fn( int $id, WP_Post $post, bool $is_old, ?WP_Post $before ) => $container->get( ArticleSync::class )->on_saved( $id, $post, $before ), 10, 4 );
+		foreach ( array( 'set_object_terms' => 3, 'deleted_term_relationships' => 2 ) as $hook => $place ) {
+			add_action(
+				$hook,
+				static function ( int $id, mixed ...$values ) use ( $container, $place ): void {
+					if ( in_array( $values[ $place - 1 ] ?? '', array( 'category', 'post_tag' ), true ) ) {
+						$container->get( ArticleSync::class )->on_terms_changed( $id );
+					}
+				},
+				10,
+				$place + 1
+			);
+		}
+		add_action( 'deleted_post', static fn( int $id, WP_Post $post ) => 'post' === $post->post_type ? $container->get( ArticleSync::class )->on_deleted( $id ) : null, 10, 2 );
+		$parents = array();
+		add_action(
+			'edit_terms',
+			static function ( int $id, string $taxonomy ) use ( &$parents ): void {
+				if ( 'category' === $taxonomy ) {
+					$parents[ $id ] = (int) get_term_field( 'parent', $id, $taxonomy );
+				}
+			},
+			10,
+			2
+		);
+		add_action(
+			'edited_category',
+			static function ( int $id ) use ( &$parents, $container ): void {
+				if ( isset( $parents[ $id ] ) && (int) get_term_field( 'parent', $id, 'category' ) !== $parents[ $id ] ) {
+					$container->get( JobRunner::class )->add( UpdateArticleListsJob::KEY, array( 'section_id' => $id ) );
+				}
+			}
+		);
+	}
+
+	/**
+	 * Adds the parts of this module.
+	 *
+	 * @param ExtensionRegistries $registries All lists.
+	 * @param Container           $container  Services.
+	 */
+	public function register( ExtensionRegistries $registries, Container $container ): void {
+		$registries->permissions->add(
+			new Permission( 'create_articles', __( 'Write articles', 'pressylo' ), 'articles', true ),
+			new Permission( 'edit_own_articles', __( 'Change own articles', 'pressylo' ), 'articles', true ),
+			new Permission( 'edit_articles', __( 'Change articles of others', 'pressylo' ), 'articles' ),
+			new Permission( 'edit_published_articles', __( 'Change published articles', 'pressylo' ), 'articles' ),
+			new Permission( 'publish_articles', __( 'Publish articles', 'pressylo' ), 'articles' ),
+			new Permission( 'publish_breaking_news', __( 'Publish breaking news', 'pressylo' ), 'articles' ),
+			new Permission( 'unpublish_articles', __( 'Unpublish articles', 'pressylo' ), 'articles' ),
+			new Permission( 'delete_articles', __( 'Delete articles', 'pressylo' ), 'articles' ),
+			new Permission( 'share_previews', __( 'Share drafts by a link', 'pressylo' ), 'articles' ),
+			new Permission( 'set_embargo', __( 'Set an embargo', 'pressylo' ), 'articles' ),
+		);
+		$registries->record_types->add( new RecordType( 'post', __( 'Articles', 'pressylo' ), 'articles', 'access_newsroom', static fn( int $id ): ?array => self::find_scope( $container, $id ) ) );
+		$registries->search_providers->add( $container->get( ArticleSearch::class ) );
+		$registries->background_jobs->add( $container->get( AddArticleDetailsJob::class ), $container->get( UpdateArticleListsJob::class ) );
+		$registries->recurring_tasks->add(
+			new RecurringTask( 'articles.do_what_is_due', __( 'Publish and end articles in time', 'pressylo' ), 'articles', 'minute', static fn() => $container->get( ArticleClock::class )->run() ),
+			new RecurringTask( 'articles.find_old_articles', __( 'Prepare older articles', 'pressylo' ), 'articles', 'hour', static fn() => self::find_old_articles( $container ) ),
+			new RecurringTask( 'articles.delete_old_preview_links', __( 'Remove old preview links', 'pressylo' ), 'articles', 'day', static fn() => $container->get( PreviewLinkRepository::class )->delete_old() ),
+		);
+		$registries->actions->add_classes(
+			$container,
+			ListArticles::class,
+			GetArticle::class,
+			CreateArticle::class,
+			UpdateArticle::class,
+			AutosaveArticle::class,
+			DuplicateArticle::class,
+			LockArticle::class,
+			ReleaseArticleLock::class,
+			ListRevisions::class,
+			CompareRevisions::class,
+			RestoreRevision::class,
+			PublishArticle::class,
+			ScheduleArticle::class,
+			UnpublishArticle::class,
+			MarkArticleAsReviewed::class,
+			ListPreviewLinks::class,
+			CreatePreviewLink::class,
+			RevokePreviewLink::class,
+			TrashArticle::class,
+			RestoreArticle::class,
+			DeleteArticle::class
+		);
+	}
+
+	/**
+	 * Where an article belongs, for the history of a record.
+	 *
+	 * @param Container $container Services.
+	 * @param int       $id        The article.
+	 * @return array<string, int>|null
+	 */
+	private static function find_scope( Container $container, int $id ): ?array {
+		$post = get_post( $id );
+		return $post instanceof WP_Post && 'post' === $post->post_type ? ArticleAccess::get_record_scope( $container->get( ArticleRecords::class )->get( $post ) ) : null;
+	}
+
+	/**
+	 * Articles from before Pressylo, or from an import that told nobody.
+	 *
+	 * @param Container $container Services.
+	 */
+	private static function find_old_articles( Container $container ): void {
+		if ( $container->get( ArticleDetailsRepository::class )->find_without_details( 0, 1 ) ) {
+			$container->get( JobRunner::class )->add_once( AddArticleDetailsJob::KEY );
+		}
+	}
+}

@@ -67,8 +67,8 @@ final class ArticleText {
 	/**
 	 * Goes through blocks and those inside of them.
 	 *
-	 * @param array<int, array<string, mixed>> $blocks From WordPress.
-	 * @param list<int>                        $ids    Files so far.
+	 * @param array<int|string, array<string, mixed>> $blocks From WordPress.
+	 * @param list<int>                               $ids    Files so far.
 	 */
 	private static function find_in_blocks( array $blocks, array &$ids ): void {
 		foreach ( $blocks as $block ) {

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Core;
 
 use Pressylo\Extension\ModuleRegistry;
+use Pressylo\Modules\Articles\ArticlesModule;
 use Pressylo\Modules\Authors\AuthorsModule;
 use Pressylo\Modules\MediaLibrary\MediaLibraryModule;
 use Pressylo\Modules\Taxonomy\TaxonomyModule;
@@ -42,5 +43,6 @@ final class OwnModules {
 		$modules->add( new TaxonomyModule() );
 		$modules->add( new AuthorsModule() );
 		$modules->add( new MediaLibraryModule() );
+		$modules->add( new ArticlesModule() );
 	}
 }

@@ -22,6 +22,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ArticleDetailsRepository extends Repository {
 
 	/**
+	 * How far back headlines of drafts are searched, counted in ids.
+	 */
+	private const NEWEST = 100000;
+
+	/**
 	 * Changes copies without counting it as somebody's edit.
 	 *
 	 * @param int                  $id      The article.
@@ -49,14 +54,25 @@ final class ArticleDetailsRepository extends Repository {
 	}
 
 	/**
-	 * Published articles whose time is over.
+	 * Published articles whose time is over and that are still in the lists.
 	 *
 	 * @param int $limit Most articles.
 	 * @return list<array<string, mixed>>
 	 */
 	public function find_expired( int $limit ): array {
-		$rows = $this->database->select_rows( "SELECT * FROM %i WHERE expires_at <= %s AND post_status = 'publish' ORDER BY expires_at LIMIT %d", array( $this->get_full_table_name(), gmdate( 'Y-m-d H:i:s' ), $limit ) );
+		$rows = $this->database->select_rows( "SELECT d.* FROM %i d JOIN %i s ON s.article_id = d.id WHERE d.expires_at <= %s AND d.post_status = 'publish' ORDER BY d.expires_at LIMIT %d", array( $this->get_full_table_name(), $this->database->get_table( 'article_search' ), gmdate( 'Y-m-d H:i:s' ), $limit ) );
 		return array_map( $this->convert_row( ... ), $rows );
+	}
+
+	/**
+	 * Planned articles whose time was more than a minute ago.
+	 *
+	 * @param int $limit Most articles.
+	 * @return list<int>
+	 */
+	public function find_missed( int $limit ): array {
+		$rows = $this->database->select_rows( "SELECT id FROM %i WHERE post_status = 'future' AND published_at <= %s ORDER BY published_at LIMIT %d", array( $this->get_full_table_name(), gmdate( 'Y-m-d H:i:s', time() - MINUTE_IN_SECONDS ), $limit ) );
+		return array_map( intval( ... ), array_column( $rows, 'id' ) );
 	}
 
 	/**
@@ -139,11 +155,41 @@ final class ArticleDetailsRepository extends Repository {
 			$values[]     = $wanted;
 			return true;
 		}
+		if ( 'search' === $filter ) {
+			$this->add_search( trim( (string) $wanted ), $conditions, $values );
+			return true;
+		}
 		if ( 'is_in_trash' === $filter ) {
 			$conditions[] = $wanted ? "post_status = 'trash'" : "post_status <> 'trash'";
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Finds a number, words of the newest headlines, and words of all published
+	 * articles.
+	 *
+	 * @param string       $text       What was typed.
+	 * @param list<string> $conditions Conditions so far.
+	 * @param list<mixed>  $values     Values so far.
+	 */
+	private function add_search( string $text, array &$conditions, array &$values ): void {
+		global $wpdb;
+		$choices = array( "id IN ( SELECT ID FROM %i WHERE post_type = 'post' AND ID > %d AND post_title LIKE %s )" );
+		$newest  = (int) $this->database->select_value( 'SELECT MAX( ID ) FROM %i', array( $wpdb->posts ) );
+		array_push( $values, $wpdb->posts, $newest - self::NEWEST, '%' . $wpdb->esc_like( $text ) . '%' );
+		// The index has no words with less than three letters.
+		$words = array_filter( preg_split( '/[^\p{L}\p{M}\p{N}]+/u', $text ) ?: array(), static fn( string $word ): bool => mb_strlen( $word ) > 2 ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short and clear.
+		if ( $words ) {
+			$choices[] = 'id IN ( SELECT article_id FROM %i WHERE MATCH(search_text) AGAINST (%s IN BOOLEAN MODE) )';
+			array_push( $values, $this->database->get_table( 'article_search' ), implode( ' ', array_map( static fn( string $word ): string => "+{$word}*", $words ) ) );
+		}
+		if ( ctype_digit( $text ) ) {
+			$choices[] = 'id = %d';
+			$values[]  = (int) $text;
+		}
+		$conditions[] = '( ' . implode( ' OR ', $choices ) . ' )';
 	}
 
 	/**
