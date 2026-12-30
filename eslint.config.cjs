@@ -15,4 +15,15 @@ module.exports = [
 		files: [ 'tools/**/*.test.mjs' ],
 		rules: { 'vitest/no-import-node-test': 'off' },
 	},
+	{
+		// Tests of the difficult parts: they run in Node and hand code to a browser.
+		files: [ 'tools/proofs/**' ],
+		languageOptions: {
+			globals: { DataTransfer: 'readonly', ClipboardEvent: 'readonly' },
+		},
+		rules: {
+			'no-console': 'off',
+			'@wordpress/no-global-active-element': 'off',
+		},
+	},
 ];

@@ -144,6 +144,13 @@ final class IndicShaper extends Shaper {
 	/**
 	 * {@inheritDoc}
 	 */
+	protected function are_marks_without_width(): bool {
+		return false;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	protected function gpos(): array {
 		return array( array( 'kern', 'dist', 'abvm', 'blwm', 'mark', 'mkmk' ) );
 	}

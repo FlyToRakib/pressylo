@@ -1,11 +1,11 @@
-# The difficult parts of Phase 0. Started by hand, or by a change on their branch.
-name: Proofs
+# A difficult part, tested before it is built. Started by hand, or by a change on its branch.
+name: "Proof: photocards"
 
 on:
   workflow_dispatch:
   push:
     branches: [phase-0-tests]
-    paths: ['tools/proofs/**', 'plugin/lib/text/**', '.github/workflows/proofs.yml']
+    paths: ['tools/proofs/photocards/**', 'plugin/lib/text/**', '.github/workflows/proof-photocards.yml']
 
 permissions:
   contents: read
@@ -16,7 +16,7 @@ defaults:
     shell: bash
 
 concurrency:
-  group: proofs-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -66,33 +66,3 @@ jobs:
             cards
             lines
           retention-days: 14
-
-  articles:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        database: ['mysql:8.4', 'mariadb:11.4']
-    services:
-      database:
-        image: ${{ matrix.database }}
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MARIADB_ROOT_PASSWORD: root
-        ports: ['3306:3306']
-        options: --health-cmd="mysqladmin ping -proot || mariadb-admin ping -proot" --health-interval=5s --health-retries=20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
-        with:
-          php-version: '8.3'
-          extensions: mysqli, gd
-          coverage: none
-          tools: wp-cli
-      - run: sh tools/release/package.sh
-      - run: sh tools/wordpress/install.sh latest
-      - run: time php tools/proofs/articles/fill.php pressylo 1000000
-      - run: php tools/proofs/articles/measure.php pressylo | tee -a "$GITHUB_STEP_SUMMARY"

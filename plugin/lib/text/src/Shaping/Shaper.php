@@ -105,7 +105,7 @@ abstract class Shaper {
 			}
 		}
 		// Marks take no room of their own (by GDEF, after positioning).
-		if ( $face->layout->has_glyph_classes() ) {
+		if ( $this->are_marks_without_width() && $face->layout->has_glyph_classes() ) {
 			foreach ( $buffer as $glyph ) {
 				if ( Layout::MARK === $face->layout->glyph_class( $glyph->id ) ) {
 					$glyph->x_advance = 0;
@@ -113,6 +113,15 @@ abstract class Shaper {
 			}
 		}
 		return $buffer;
+	}
+
+	/**
+	 * Whether marks take no room after positioning. Indic fonts decide it themselves.
+	 *
+	 * @return bool
+	 */
+	protected function are_marks_without_width(): bool {
+		return true;
 	}
 
 	/**

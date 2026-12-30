@@ -1053,8 +1053,11 @@ final class Engine {
 		$glyph->cursive   = false;
 		$glyph->attach_dx = $base_anchor[0] - $mark_anchor[0];
 		$glyph->attach_dy = $base_anchor[1] - $mark_anchor[1];
-		$glyph->x_advance = 0;
-		$glyph->y_advance = 0;
+		// With classes in the font, the shaper decides about the width of marks.
+		if ( ! $this->layout->has_glyph_classes() ) {
+			$glyph->x_advance = 0;
+			$glyph->y_advance = 0;
+		}
 	}
 
 	/**
