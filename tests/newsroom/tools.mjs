@@ -76,6 +76,8 @@ export function watchProblems( page ) {
 export async function checkAccess( page ) {
 	const { violations } = await new AxeBuilder( { page } )
 		.withTags( [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ] )
+		// WordPress makes the blocks of the text itself.
+		.exclude( [ 'iframe[name="editor-canvas"]', '.is-root-container' ] )
 		.analyze();
 	expect
 		.soft(

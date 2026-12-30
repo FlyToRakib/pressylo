@@ -24,11 +24,15 @@ final class PublicationGuardTest extends IntegrationTestCase {
 
 	/**
 	 * Section of the section editor.
+	 *
+	 * @var int
 	 */
 	private int $own_section;
 
 	/**
 	 * A section that is not theirs.
+	 *
+	 * @var int
 	 */
 	private int $other_section;
 

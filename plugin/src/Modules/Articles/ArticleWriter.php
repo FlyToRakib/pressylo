@@ -239,7 +239,8 @@ final class ArticleWriter {
 		if ( isset( $input['main_section_id'] ) ) {
 			$details['main_section_id'] = $input['main_section_id'];
 			// WordPress put it into the default section only because there was no other.
-			$sections = $input['section_ids'] ?? array_values( array_diff( wp_get_post_categories( $row['id'] ), array( (int) get_option( 'default_category' ) ) ) );
+			$sections = wp_get_post_categories( $row['id'] );
+			$sections = $input['section_ids'] ?? array_values( array_diff( is_array( $sections ) ? $sections : array(), array( (int) get_option( 'default_category' ) ) ) );
 			// The main section is always one of the sections.
 			if ( $input['main_section_id'] && ! in_array( $input['main_section_id'], $sections, true ) ) {
 				$input['section_ids'] = array( $input['main_section_id'], ...$sections );

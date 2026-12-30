@@ -34,7 +34,8 @@ const SHEET = `
 .pressylo-words .pressylo-kicker { font-size: .9375rem; font-weight: 600; }
 .pressylo-words .pressylo-headline { font-size: clamp(1.625rem, 5vw, 2.375rem); font-weight: 700; }
 .pressylo-words .pressylo-standfirst { font-size: 1.125rem; line-height: 1.5; }
-.is-root-container { padding: 0 1rem 40vh; }
+.is-root-container.is-root-container { padding: 0 1rem 40vh; }
+.is-root-container > :where(:not(.alignwide, .alignfull)) { max-inline-size: 43rem; margin-inline: auto; }
 `;
 
 interface MediaUploadProps {

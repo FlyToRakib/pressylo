@@ -172,9 +172,11 @@ final class NewsroomPage {
 	/**
 	 * Rules for the browser: nothing from elsewhere may run on this page, and no
 	 * other website may show it inside its own.
+	 *
+	 * @param bool $has_editor Whether an article is written on this page.
 	 */
 	private function send_headers( bool $has_editor ): void {
-		$own    = implode( ' ', array( "'self'", ...$this->assets->get_origins() ) );
+		$own = implode( ' ', array( "'self'", ...$this->assets->get_origins() ) );
 		// The editor writes the text inside a frame of its own.
 		$frames = $has_editor ? "'self'" : "'none'";
 		$hashes = $has_editor ? ' ' . implode( ' ', BlockEditor::get_script_hashes() ) : '';

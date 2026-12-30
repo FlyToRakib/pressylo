@@ -53,6 +53,27 @@ final class ArticlesTest extends IntegrationTestCase {
 		return (int) wp_insert_term( $name . ' ' . bin2hex( random_bytes( 3 ) ), $taxonomy, array( 'parent' => $parent_id ) )['term_id'];
 	}
 
+	public function test_an_empty_article_can_be_saved_and_thrown_away(): void {
+		$article = $this->run_action( 'articles.create_article' );
+		$article = $this->run_action(
+			'articles.update_article',
+			array(
+				'article_id' => $article['id'],
+				'version'    => $article['version'],
+				'kicker'     => 'Ferries',
+			)
+		);
+		self::assertSame( array( '', 'Ferries' ), array( $article['headline'], $article['kicker'] ) );
+		$this->run_action(
+			'articles.trash_article',
+			array(
+				'article_id' => $article['id'],
+				'version'    => $article['version'],
+			)
+		);
+		self::assertSame( 'trash', get_post_status( $article['id'] ) );
+	}
+
 	public function test_an_article_is_written_published_and_taken_back(): void {
 		$world   = self::create_term( 'World', 'category' );
 		$asia    = self::create_term( 'Asia', 'category', $world );
