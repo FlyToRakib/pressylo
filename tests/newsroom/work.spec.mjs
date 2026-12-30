@@ -630,18 +630,23 @@ test( 'a page is written and enters a menu', async ( { page } ) => {
 	// The account reads WordPress in Bangla, so the name of this place is not in English.
 	const lines = sheet.locator( 'p[contenteditable]' );
 	// The editor gives a new line the cursor a moment after it is there.
-	const hasCursor = ( line ) =>
+	const hasCursor = ( line, timeout = 5000 ) =>
 		expect
-			.poll( () =>
-				line.evaluate( ( element ) =>
-					element.contains(
-						element.ownerDocument.getSelection().anchorNode
-					)
-				)
+			.poll(
+				() =>
+					line.evaluate( ( element ) =>
+						element.contains(
+							element.ownerDocument.getSelection().anchorNode
+						)
+					),
+				{ timeout }
 			)
 			.toBe( true );
-	await sheet.getByRole( 'document' ).last().click();
-	await hasCursor( lines.first() );
+	// A click while the editor is still loading does nothing.
+	await expect( async () => {
+		await sheet.getByRole( 'document' ).last().click();
+		await hasCursor( lines.first(), 1500 );
+	} ).toPass( { timeout: 20_000 } );
 	await page.keyboard.type( 'We report from here since 1971.' );
 	await page.keyboard.press( 'Enter' );
 	await hasCursor( lines.nth( 1 ) );
