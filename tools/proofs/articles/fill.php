@@ -131,10 +131,11 @@ $db->query(
 	'CREATE TABLE wp_pressylo_article_search (
 		article_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
 		published_at DATETIME NOT NULL,
-		search_text TEXT NOT NULL
+		search_text TEXT NOT NULL,
+		KEY published_at (published_at, article_id)
 	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci'
 );
-$db->query( "INSERT INTO wp_pressylo_article_search (article_id, published_at, search_text) SELECT ID, post_date_gmt, CONCAT(post_title, ' ', ELT(1 + ID % 9, 'কৃষক ধান বন্যা', 'শিক্ষক পরীক্ষা ফলাফল', 'মৃত্যু হাসপাতাল', 'cricket final captain', 'parliament budget debate', 'রাষ্ট্রপতি ভাষণ', 'storm warning coast', 'বাজার দাম পেঁয়াজ', 'library children books'), ' ', ELT(1 + ID % 11, 'ঢাকা', 'চট্টগ্রাম', 'রাজশাহী', 'London', 'খুলনা', 'সিলেট', 'বরিশাল', 'Paris', 'রংপুর', 'ময়মনসিংহ', 'কুমিল্লা'), ' word', ID % 50000) FROM wp_posts WHERE post_type = 'post' AND post_status = 'publish' AND ID >= 1000 ORDER BY ID" );
+$db->query( "INSERT INTO wp_pressylo_article_search (article_id, published_at, search_text) SELECT ID, post_date_gmt, CONCAT(' ', post_title, ' ', ELT(1 + ID % 9, 'কৃষক ধান বন্যা', 'শিক্ষক পরীক্ষা ফলাফল', 'মৃত্যু হাসপাতাল', 'cricket final captain', 'parliament budget debate', 'রাষ্ট্রপতি ভাষণ', 'storm warning coast', 'বাজার দাম পেঁয়াজ', 'library children books'), ' ', ELT(1 + ID % 11, 'ঢাকা', 'চট্টগ্রাম', 'রাজশাহী', 'London', 'খুলনা', 'সিলেট', 'বরিশাল', 'Paris', 'রংপুর', 'ময়মনসিংহ', 'কুমিল্লা'), ' word', ID % 50000, ' theme', ID % 333, 'x') FROM wp_posts WHERE post_type = 'post' AND post_status = 'publish' AND ID >= 1000 ORDER BY ID" );
 $started = microtime( true );
 $db->query( 'ALTER TABLE wp_pressylo_article_search ADD FULLTEXT KEY search_text (search_text)' );
 printf( "Search index made in %d s\n", microtime( true ) - $started );

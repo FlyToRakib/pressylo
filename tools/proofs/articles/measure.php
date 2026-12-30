@@ -27,6 +27,9 @@ $one_of = static function ( array $sections, string $order, int $limit ) use ( $
 $page   = static fn( int $term, int $offset ): string => "SELECT p.ID, p.post_title, p.post_date FROM (SELECT article_id FROM wp_pressylo_article_terms WHERE term_id = $term ORDER BY published_at DESC, article_id DESC LIMIT $offset, 20) ids JOIN wp_posts p ON p.ID = ids.article_id";
 $search = static fn( string $words ): string => "SELECT article_id FROM wp_pressylo_article_search WHERE MATCH(search_text) AGAINST ('$words' IN BOOLEAN MODE) ORDER BY published_at DESC LIMIT 20";
 
+// A frequent word is found among the newest articles at once. Only when they do not have 20, the full-text index is asked, and then it finds few.
+$newest = static fn( string ...$words ): string => 'SELECT article_id FROM (SELECT article_id, published_at, search_text FROM wp_pressylo_article_search ORDER BY published_at DESC, article_id DESC LIMIT 5000) newest WHERE ' . implode( ' AND ', array_map( static fn( string $word ): string => "search_text LIKE '% $word%'", $words ) ) . ' ORDER BY published_at DESC LIMIT 20';
+
 $queries = array(
 	'Published, newest'                       => fn( $n ) => $list( "post_status = 'publish'", $newest ),
 	'Published, page far back (cursor)'       => fn( $n ) => $list( "post_status = 'publish' AND (published_at < '2019-0" . ( 1 + $n % 9 ) . "-01' OR (published_at = '2019-0" . ( 1 + $n % 9 ) . "-01' AND article_id < 90000)) AND published_at <= '2019-0" . ( 1 + $n % 9 ) . "-01'", $newest ),
@@ -52,9 +55,11 @@ $queries = array(
 	'Topic page, small'                       => fn( $n ) => $page( 400 + $n, 0 ),
 	'Two topics at once (related articles)'   => fn( $n ) => "SELECT article_id, MAX(published_at) newest FROM ((SELECT article_id, published_at FROM wp_pressylo_article_terms WHERE term_id = " . ( 100 + $n ) . " ORDER BY published_at DESC LIMIT 30) UNION ALL (SELECT article_id, published_at FROM wp_pressylo_article_terms WHERE term_id = " . ( 400 + $n ) . " ORDER BY published_at DESC LIMIT 30)) both_topics GROUP BY article_id ORDER BY COUNT(*) DESC, newest DESC LIMIT 6",
 	'Search: rare word'                       => fn( $n ) => $search( '+word' . ( 100 + $n * 37 ) ),
-	'Search: frequent Bangla word'            => fn( $n ) => $search( '+' . array( 'বন্যা', 'রাষ্ট্রপতি', 'মৃত্যু', 'পেঁয়াজ' )[ $n % 4 ] ),
-	'Search: two Bangla words'                => fn( $n ) => $search( '+' . array( 'মৃত্যু', 'রাষ্ট্রপতি' )[ $n % 2 ] . ' +' . array( 'ঢাকা', 'চট্টগ্রাম', 'ময়মনসিংহ' )[ $n % 3 ] ),
-	'Search: start of a word'                 => fn( $n ) => $search( '+' . array( 'রাষ্ট্র*', 'হাসপা*', 'parl*' )[ $n % 3 ] ),
+	'Search: word in 3,000 articles'          => fn( $n ) => $search( '+theme' . ( $n * 7 ) . 'x' ),
+	'Search: frequent Bangla word'            => fn( $n ) => $newest( array( 'বন্যা', 'রাষ্ট্রপতি', 'মৃত্যু', 'পেঁয়াজ' )[ $n % 4 ] ),
+	'Search: two Bangla words'                => fn( $n ) => $newest( array( 'মৃত্যু', 'রাষ্ট্রপতি' )[ $n % 2 ], array( 'ঢাকা', 'চট্টগ্রাম', 'ময়মনসিংহ' )[ $n % 3 ] ),
+	'Search: start of a word'                 => fn( $n ) => $newest( array( 'রাষ্ট্র', 'হাসপা', 'parl' )[ $n % 3 ] ),
+	'Search: newest 5,000 without a hit'      => fn( $n ) => $newest( 'nowhere' . $n ),
 	'WordPress: front page with number of pages' => fn( $n ) => "SELECT COUNT(*) FROM wp_posts WHERE post_type = 'post' AND post_status = 'publish'",
 	'WordPress: front page'                   => fn( $n ) => "SELECT ID FROM wp_posts WHERE post_type = 'post' AND post_status = 'publish' ORDER BY post_date DESC LIMIT 0, 10",
 	'WordPress: large section'                => fn( $n ) => 'SELECT p.ID FROM wp_posts p LEFT JOIN wp_term_relationships t ON p.ID = t.object_id WHERE t.term_taxonomy_id IN (' . ( 1 + $n % 3 ) . ") AND p.post_type = 'post' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.post_date DESC LIMIT 0, 10",
