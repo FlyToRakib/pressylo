@@ -61,6 +61,7 @@ final class PollsTest extends NewsroomTestCase {
 		list( $status ) = $this->vote( $draft, 0, 'One' );
 		self::assertSame( 409, $status );
 
+		$this->sign_in();
 		$poll = $this->create();
 		$this->vote( $poll, 0, 'One' );
 		$this->vote( $poll, 1, 'One' );

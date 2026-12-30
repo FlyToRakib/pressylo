@@ -219,7 +219,7 @@
 			button.addEventListener( 'click', openDialog );
 		}
 		for ( const bell of bells ) {
-			bell.hidden = false;
+			bell.classList.remove( 'is-waiting' );
 			bell.addEventListener( 'click', () => {
 				const topic = readBell( bell );
 				const { breaking: isBreaking, topics } = getChoice();

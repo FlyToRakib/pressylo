@@ -71,6 +71,11 @@
 	cursor: pointer;
 }
 
+/* Keeps its place, so nothing jumps when the script is ready. */
+.pressylo-bell.is-waiting {
+	visibility: hidden;
+}
+
 .pressylo-bell[aria-pressed="true"] svg {
 	fill: currentcolor;
 }

@@ -68,6 +68,7 @@ final class SendContactMessage extends Action {
 			AuditGroup::Administration,
 			is_audited: false,
 			is_public: true,
+			calls_per_minute: 10,
 			saves_itself: true
 		);
 	}

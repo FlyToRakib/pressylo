@@ -116,7 +116,7 @@ final class ActionRunnerTest extends IntegrationTestCase {
 		$actions = \Pressylo\Core\Plugin::get_registries()->actions;
 		self::assertArrayHasKey( 'sample.create_note', $actions->get_all() );
 		self::assertStringContainsString( 'needs a group in the audit log', implode( ' ', $actions->get_problems() ) );
-		self::assertCount( 1, $actions->get_problems() );
+		self::assertCount( 1, $actions->get_problems(), implode( ' ', $actions->get_problems() ) );
 		self::assertFalse( self::get( ActionRunner::class )->is_running() );
 	}
 

@@ -251,10 +251,7 @@ test( 'a reader signs up for a newsletter', async ( { page } ) => {
 	await page.goto( PAGES.newsletters );
 	await page.getByRole( 'checkbox', { name: /^Morning news/ } ).check();
 	await page.getByLabel( 'Email address' ).fill( 'nila@example.com' );
-	await page
-		.getByLabel( /agree|emails/i )
-		.last()
-		.check();
+	await page.getByRole( 'checkbox', { name: /I want to get these/ } ).check();
 	// People need longer than a program.
 	await page.waitForTimeout( 2500 );
 	await page.getByRole( 'button', { name: 'Sign up' } ).click();

@@ -34,6 +34,8 @@ final class NewslettersTest extends NewsroomTestCase {
 	 * @param array<string, mixed> $input Other values.
 	 */
 	private function create( array $input = array() ): array {
+		// A test must not wait for the next minute.
+		update_option( 'pressylo_email', array( 'emails_per_minute' => 0 ) );
 		return $this->run_action( 'newsletters.create_newsletter', $input + array( 'name' => 'Morning news' ) );
 	}
 
@@ -203,7 +205,7 @@ final class NewslettersTest extends NewsroomTestCase {
 		$this->sign_in();
 		$this->publish();
 		// Articles come from an editor, ads do not.
-		$this->open_session( $this->create_person( 'administrator' ) );
+		$this->open_session( $this->create_person( 'owner' ) );
 		self::get( AdSlots::class )->forget();
 		$campaign = $this->run_action(
 			'advertising.create_campaign',

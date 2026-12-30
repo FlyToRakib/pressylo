@@ -119,7 +119,11 @@ final class NewsTips {
 	public function delete( array $row ): void {
 		$files = array_column( $this->read_files( $row ), 'file' );
 		$this->tips->delete( $row['id'] );
-		$this->database->after_commit( fn() => array_walk( $files, $this->files->delete( ... ) ) );
+		$this->database->after_commit(
+			function () use ( $files ): void {
+				array_walk( $files, $this->files->delete( ... ) );
+			}
+		);
 	}
 
 	/**

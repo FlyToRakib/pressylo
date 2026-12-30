@@ -83,7 +83,7 @@ final class PushButtons {
 		}
 		$this->enqueue();
 		printf(
-			'<button type="button" class="pressylo-mark pressylo-bell" data-pressylo-bell="%1$s" data-id="%2$d" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></svg><span class="screen-reader-text">%3$s</span></button>',
+			'<button type="button" class="pressylo-mark pressylo-bell is-waiting" data-pressylo-bell="%1$s" data-id="%2$d" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></svg><span class="screen-reader-text">%3$s</span></button>',
 			esc_attr( $type ),
 			absint( $id ),
 			esc_html__( 'Push messages on this device', 'pressylo' )

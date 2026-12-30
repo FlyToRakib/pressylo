@@ -169,7 +169,8 @@ final class SitePages {
 			'parent_id'   => $post->post_parent,
 			'url'         => (string) get_permalink( $post ),
 			'preview_url' => (string) get_preview_post_link( $post ),
-			'updated_at'  => (string) $post->post_modified_gmt,
+			// A draft that nobody has changed yet has no time in UTC.
+			'updated_at'  => get_gmt_from_date( $post->post_modified ),
 			'role'        => match ( $post->ID ) {
 				0 => '',
 				'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : -1 => 'front',

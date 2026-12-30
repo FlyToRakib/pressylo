@@ -73,7 +73,8 @@ final class SubmitNewsTip extends Action {
 			InputFields::describe( array( 'is_done' => InputFields::flag() ) ),
 			AuditGroup::Editorial,
 			is_audited: false,
-			is_public: true
+			is_public: true,
+			calls_per_minute: 10
 		);
 	}
 
