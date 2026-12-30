@@ -9,7 +9,7 @@
 use Pressylo\Core\Plugin;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Actions\ActionRunner;
-use Pressylo\Platform\Actions\Surface;
+use Pressylo\Platform\Access\Surface;
 
 wp_set_current_user( 1 );
 $run = static fn( string $name, array $input = array() ): array => Plugin::get_container()->get( ActionRunner::class )->run( "advertising.{$name}", $input, Actor::from_request( Surface::Newsroom ) );
