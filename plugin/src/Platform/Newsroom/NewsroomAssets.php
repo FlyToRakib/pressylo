@@ -77,7 +77,7 @@ final class NewsroomAssets {
 	public function print_styles(): void {
 		if ( in_array( 'wp-block-library', $this->bundles, true ) ) {
 			// WordPress's rules for its own screens stay weaker than ours.
-			echo '<style>@layer properties, theme, base, wordpress, components, utilities;</style>';
+			echo '<style>@layer properties, theme, base, wp-admin, components, utilities;</style>';
 			add_filter( 'style_loader_tag', self::put_into_layer( ... ), 10, 3 );
 		}
 		wp_styles()->do_items( array_values( array_filter( $this->bundles, static fn( string $bundle ): bool => wp_style_is( $bundle, 'registered' ) ) ) );
@@ -107,7 +107,7 @@ final class NewsroomAssets {
 	 * @param string $url    Its address.
 	 */
 	private static function put_into_layer( string $tag, string $handle, string $url ): string {
-		return str_starts_with( $handle, 'pressylo' ) ? $tag : sprintf( "<style>@import url(\"%s\") layer(wordpress);</style>\n", esc_url( $url ) );
+		return str_starts_with( $handle, 'pressylo' ) ? $tag : sprintf( "<style>@import url(\"%s\") layer(wp-admin);</style>\n", esc_url( $url ) );
 	}
 
 	/**

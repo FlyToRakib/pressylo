@@ -104,7 +104,7 @@ test( 'an article is written, saved by itself and published', async ( {
 	await sheet
 		.getByRole( 'textbox', { name: 'Introduction' } )
 		.fill( 'After three years of work the first cars may cross.' );
-	await sheet.locator( '.block-editor-default-block-appender' ).click();
+	await sheet.getByRole( 'document', { name: 'Add default block' } ).click();
 	await page.keyboard.type( 'The city has set a date.' );
 	await page.keyboard.press( 'Enter' );
 	await page.keyboard.type( 'It is the twelfth of April.' );

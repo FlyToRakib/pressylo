@@ -119,6 +119,10 @@ export function useDraft( first: Article, canWrite: boolean ) {
 						...changes,
 					} );
 					version.current = answer.version;
+					if ( ! isPublic && changes.headline !== undefined ) {
+						const { headline } = changes;
+						setArticle( ( old ) => ( { ...old, headline } ) );
+					}
 				}
 			} catch ( problem ) {
 				refuse( problem );

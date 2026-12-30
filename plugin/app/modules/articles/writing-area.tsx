@@ -27,7 +27,7 @@ import type { Draft } from './use-draft';
 
 /** Written into the frame of the text, which does not know our stylesheet. */
 const SHEET = `
-.pressylo-words { max-inline-size: 45rem; margin: 2rem auto 1.5rem; padding-inline: 1rem; display: grid; gap: .5rem; }
+.pressylo-words { box-sizing: border-box; max-inline-size: 45rem; margin: 2rem auto 1.5rem; padding-inline: 1rem; display: grid; gap: .5rem; }
 .pressylo-words textarea { inline-size: 100%; padding: .25rem 0; border: 0; border-block-end: 1px solid transparent; background: none; color: inherit; font: inherit; line-height: 1.25; resize: none; field-sizing: content; overflow: hidden; }
 .pressylo-words textarea:focus { outline: 0; border-block-end-color: currentColor; }
 .pressylo-words textarea::placeholder { color: inherit; opacity: .62; }

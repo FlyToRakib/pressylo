@@ -54,7 +54,7 @@ final class MediaFiles {
 	/**
 	 * Gives these files to another entry.
 	 *
-	 * @param int $id The entry.
+	 * @param positive-int $id The entry.
 	 */
 	public function assign_to( int $id ): void {
 		update_post_meta( $id, '_wp_attached_file', wp_slash( $this->path ) );
@@ -71,13 +71,13 @@ final class MediaFiles {
 	/**
 	 * New path for each old one. A size that is missing becomes the main file.
 	 *
-	 * @param self $new Files that come instead.
+	 * @param self $others Files that come instead.
 	 * @return array<string, string>
 	 */
-	public function map_to( self $new ): array {
-		$paths = array( $this->path => $new->path );
+	public function map_to( self $others ): array {
+		$paths = array( $this->path => $others->path );
 		foreach ( $this->sizes as $name => $path ) {
-			$paths[ $path ] = $new->sizes[ $name ] ?? $new->path;
+			$paths[ $path ] = $others->sizes[ $name ] ?? $others->path;
 		}
 		unset( $paths[''] );
 		return $paths;

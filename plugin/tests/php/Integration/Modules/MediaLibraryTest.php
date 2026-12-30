@@ -122,7 +122,7 @@ final class MediaLibraryTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( $old_url, $content );
 		self::assertFileExists( $old_path );
 		global $wpdb;
-		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET run_after = %s', $wpdb->prefix . 'pressylo_background_jobs', '2020-01-01 00:00:00' ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET run_after = %s', $wpdb->prefix . 'pressylo_background_jobs', '2020-01-01 00:00:00' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test does not wait for a day.
 		$this->run_jobs();
 		self::assertFileDoesNotExist( $old_path );
 		self::assertFileExists( (string) get_attached_file( $old ) );
