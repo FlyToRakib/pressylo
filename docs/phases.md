@@ -119,3 +119,24 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | **Filters** | `pressylo_share_services`, `pressylo_most_read`, `pressylo_daily_support` |
 
 **Tests:** 151 tests inside a real WordPress, 307 small tests, 131 tests of Newsroom pages, 11 pieces of work and 182 tests of the website in light, dark, on phones and tablets: theme and plugin together, each alone, and in Bangla. All green.
+
+## Phase 7: Front page and publishing
+
+**Built, Newsroom:** planner of the front page and of section pages with drafts, preview, publishing at a time and earlier versions, breaking bar, live blogs, special coverage, pages, menus, and the screen "Speed" with cache plugins and Cloudflare.
+
+**Built, website:** the layouts `broadsheet`, `magazine` and `local`, breaking bar, live blogs that follow by themselves, pages of special coverage, public corrections, twelve news blocks for every theme, and a tested child theme.
+
+| Kind | Names |
+|---|---|
+| **Screens** | `/front-page`, `/breaking`, `/live-blogs`, `/live-blogs/{id}`, `/coverage`, `/coverage/{id}`, `/pages`, `/pages/{id}`, `/menus`, `/speed`. Public: `/coverage`, `/coverage/{slug}`, `/corrections` |
+| **Actions, front page** | `front_page.get_front_page`, `save_front_page_draft`, `discard_front_page_draft`, `publish_front_page`, `list_front_page_versions`, `restore_front_page_version`, `get_breaking_bar`, `update_breaking_bar`, `list_pages`, `get_page`, `create_page`, `update_page`, `publish_page`, `trash_page`, `list_menus`, `update_menu` |
+| **Actions, live and coverage** | `live_blogs.start_live_blog`, `end_live_blog`, `list_live_updates`, `publish_live_update`, `update_live_update`, `pin_live_update`, `remove_live_update` · `coverage.list_coverage_packages`, `get_coverage_package`, `create_coverage_package`, `update_coverage_package`, `publish_coverage_package`, `archive_coverage_package` |
+| **Actions, speed** | `platform.get_cache_status`, `test_site_cache`, `clear_site_cache`, `connect_cdn`, `disconnect_cdn` |
+| **Tables** | `front_page_versions`, `front_page_placements`, `live_blogs`, `live_updates`, `coverage_packages`, `coverage_articles`, `connected_accounts` |
+| **Permissions** | `manage_front_page`, `manage_breaking_bar`, `manage_pages`, `manage_menus`, `manage_live_blogs`, `manage_coverage`, `manage_cache` |
+| **Events** | `front_page_published`, `appearance_updated`, `breaking_bar_updated`, `page_published`, `page_updated`, `menu_updated`, `live_blog_started`, `live_blog_ended`, `live_update_published`, `live_update_changed`, `live_update_removed`, `coverage_updated` |
+| **Blocks** | `pressylo/key-points`, `fact-box`, `speaker-quote`, `timeline`, `before-after`, `related-story`, `article-list`, `live-updates`, `author-list`, `breaking-bar`, `byline`, `correction` |
+| **Functions for themes** | `pressylo_get_section_page`, `get_live_updates`, `get_coverage`, `get_article_series`, `get_breaking_items`, `get_authors` |
+| **Hooks and filters** | `pressylo_purge_urls`, `pressylo_register_page_cache_providers`, `pressylo_register_cdn_providers`, `pressylo_article_addresses`, `pressylo_page_zones`, `pressylo_article_series`, `pressylo_running_live_blogs` |
+
+**A rule that came out of the tests:** an action that changes a record never fills missing fields with something empty (`InputFields::make_optional()`). What is not sent stays as it is.

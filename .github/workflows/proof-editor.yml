@@ -50,6 +50,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium webkit
+        timeout-minutes: 5
       - run: sh tools/release/package.sh
       - run: sh tools/wordpress/install.sh ${{ matrix.wordpress }}
       - name: Put the test page into WordPress
