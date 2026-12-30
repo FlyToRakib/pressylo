@@ -17,6 +17,7 @@ use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Jobs\JobRunner;
+use Pressylo\Theme\PublicPage;
 use WP_Post;
 use WP_Term;
 
