@@ -98,8 +98,8 @@ final class CreditInvoice extends Action {
 				'unit_amount' => -$partial,
 				'amount'      => -$partial,
 			),
-		) : array_map( static fn( array $line ): array => array( 'amount' => -(int) $line['amount'] ) + $line, array_values( $row['invoice_lines'] ) );
-		$id    = $this->invoices->issue( $order, $lines, $partial ? 0 : -(int) $row['discount_amount'], $reason, $context, $row );
+		) : array_map( static fn( array $line ): array => array( 'amount' => - (int) $line['amount'] ) + $line, array_values( $row['invoice_lines'] ) );
+		$id    = $this->invoices->issue( $order, $lines, $partial ? 0 : - (int) $row['discount_amount'], $reason, $context, $row );
 		$total = $this->invoices->find( $id, AccessScope::everything() )['total_amount'];
 		return $this->invoices->change( $row, $input['version'], array( 'credited_amount' => $row['credited_amount'] - $total ), $context );
 	}

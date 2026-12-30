@@ -86,7 +86,7 @@ final class SendInvoice extends Action {
 			$facts[ ( $number + 1 ) . '. ' . $line['label'] ] = $write( $line['amount'] );
 		}
 		if ( $row['discount_amount'] ) {
-			$facts[ __( 'Discount', 'pressylo' ) ] = $write( -(int) $row['discount_amount'] );
+			$facts[ __( 'Discount', 'pressylo' ) ] = $write( - (int) $row['discount_amount'] );
 		}
 		if ( $row['tax_amount'] ) {
 			$facts[ '' === $row['tax_name'] ? __( 'Tax', 'pressylo' ) : $row['tax_name'] ] = $write( $row['tax_amount'] );

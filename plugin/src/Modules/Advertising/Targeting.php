@@ -83,8 +83,8 @@ final class Targeting {
 	 * @return array<string, list<int|string>>
 	 */
 	public static function clean( array $input ): array {
-		$chosen = array_filter( array_intersect_key( $input, self::describe()['properties'] ), static fn( mixed $list ): bool => is_array( $list ) && array() !== $list );
-		return array_map( static fn( array $list ): array => array_values( array_unique( $list ) ), $chosen );
+		$chosen = array_filter( array_intersect_key( $input, self::describe()['properties'] ), static fn( mixed $values ): bool => is_array( $values ) && array() !== $values );
+		return array_map( static fn( array $values ): array => array_values( array_unique( $values ) ), $chosen );
 	}
 
 	/**

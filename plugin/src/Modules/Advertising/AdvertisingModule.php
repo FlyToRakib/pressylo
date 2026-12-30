@@ -190,7 +190,7 @@ final class AdvertisingModule extends Module {
 				'own'        => $row['sales_user_id'],
 				'advertiser' => $row[ $advertiser ],
 			) : null;
-		}
+		};
 		$registries->record_types->add(
 			new RecordType( 'advertiser', __( 'Advertisers', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( static fn(): Repository => $container->get( AdvertiserRepository::class ), 'id' ) ),
 			new RecordType( 'ad_campaign', __( 'Campaigns', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( static fn(): Repository => $container->get( CampaignRepository::class ), 'advertiser_id' ) ),
