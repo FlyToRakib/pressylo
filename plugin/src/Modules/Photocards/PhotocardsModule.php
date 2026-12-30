@@ -16,6 +16,7 @@ use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RetentionRule;
+use Pressylo\Modules\MediaLibrary\MediaDetailsRepository;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Data\PublicFiles;
 use Pressylo\Platform\Jobs\JobRunner;
@@ -113,8 +114,49 @@ final class PhotocardsModule extends Module {
 			10,
 			2
 		);
+		self::mark_own_photos( $container );
 		add_filter( 'pressylo_social_card', static fn( ?array $card, int $id, int $card_id ): ?array => $card ?? self::find_social_card( $id, $card_id, $container ), 10, 3 );
 		add_filter( 'pressylo_share_image', static fn( ?array $image, int $id ): ?array => self::find_share_image( $id, $container ) ?? $image, 10, 2 );
+	}
+
+	/**
+	 * Own photos in articles have the watermark, if the newspaper wants that.
+	 *
+	 * @param Container $container Services.
+	 */
+	private static function mark_own_photos( Container $container ): void {
+		add_action(
+			'pressylo_media_updated',
+			static function ( array $payload ) use ( $container ): void {
+				if ( ! empty( $payload['is_replaced'] ) ) {
+					array_map( static fn( int $id ): bool => delete_post_meta( $id, MarkedPhotos::META ), $payload['attachment_ids'] );
+				}
+				$has_mark = array_filter( $payload['attachment_ids'], static fn( int $id ): bool => '' !== MarkedPhotos::read( $id )['version'] );
+				if ( $has_mark || $container->get( Watermark::class )->is_on_photos() ) {
+					$container->get( JobRunner::class )->add( MarkPhotosJob::KEY, array( 'attachment_ids' => $payload['attachment_ids'] ) );
+				}
+			}
+		);
+		$renew_all = static function () use ( $container ): void {
+			if ( $container->get( Watermark::class )->is_on_photos() || $container->get( MediaDetailsRepository::class )->find_own_or_marked( '', MarkedPhotos::META, 0 ) ) {
+				$container->get( JobRunner::class )->add_once( MarkPhotosJob::KEY );
+			}
+		};
+		add_action( 'add_option_pressylo_brand', $renew_all );
+		add_action( 'update_option_pressylo_brand', $renew_all );
+		// Another plugin has cut all sizes again.
+		add_filter(
+			'wp_generate_attachment_metadata',
+			static function ( mixed $metadata, int $id ) use ( $container ): mixed {
+				if ( delete_post_meta( $id, MarkedPhotos::META ) ) {
+					$container->get( JobRunner::class )->add( MarkPhotosJob::KEY, array( 'attachment_ids' => array( $id ) ) );
+				}
+				return $metadata;
+			},
+			10,
+			2
+		);
+		add_filter( 'wp_calculate_image_srcset', static fn( mixed $sources, array $size, string $src, array $metadata, int $id ): mixed => MarkedPhotos::choose_sources( $sources, $id, $metadata ), 10, 5 );
 	}
 
 	/**
@@ -187,7 +229,7 @@ final class PhotocardsModule extends Module {
 			new Permission( 'manage_photocard_templates', __( 'Change templates of photocards', 'pressylo' ), 'photocards' )
 		);
 		$registries->settings_sections->add( PhotocardSettings::describe_section() );
-		$registries->background_jobs->add( $container->get( DrawPhotocardsJob::class ) );
+		$registries->background_jobs->add( $container->get( DrawPhotocardsJob::class ), $container->get( MarkPhotosJob::class ) );
 		$registries->retention_rules->add(
 			new RetentionRule(
 				'photocards.old_cards',

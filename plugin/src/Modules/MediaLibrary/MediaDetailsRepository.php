@@ -100,6 +100,20 @@ final class MediaDetailsRepository extends Repository {
 	}
 
 	/**
+	 * The next picture with one licence, or with a note of its own.
+	 *
+	 * @param string $licence  The licence. Empty: only those with the note.
+	 * @param string $meta_key Name of the note.
+	 * @param int    $after_id Only with a larger id.
+	 * @return int 0 when there is none.
+	 */
+	public function find_own_or_marked( string $licence, string $meta_key, int $after_id ): int {
+		global $wpdb;
+		$rows = $this->database->select_rows( "SELECT p.ID FROM %i p LEFT JOIN %i d ON d.attachment_id = p.ID AND d.licence = %s AND d.licence <> '' LEFT JOIN %i m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.post_type = 'attachment' AND p.ID > %d AND ( d.id IS NOT NULL OR m.meta_id IS NOT NULL ) ORDER BY p.ID LIMIT 1", array( $wpdb->posts, $this->get_full_table_name(), $licence, $wpdb->postmeta, $meta_key, $after_id ) );
+		return (int) ( $rows[0]['ID'] ?? 0 );
+	}
+
+	/**
 	 * Removes the details of a deleted file.
 	 *
 	 * @param int $attachment_id The file.

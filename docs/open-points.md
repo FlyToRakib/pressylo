@@ -29,3 +29,7 @@ Decisions and gaps for the owner. Work goes on without them. Each point says wha
 | 23 | 10 | **Polls:** people behind one connection with the same browser may be refused as a second vote | Honest text beside the result |
 | 24 | 11 | **Apps that cannot change the form of their message** cannot send articles directly. Zapier, Make or n8n can translate between them | Not built |
 | 25 | 11 | **Lists of sensitive words** in English and Bangla need the eyes of an editor | A first list. More words with a filter |
+| 26 | 12 | **AI services** were tested with a pretended service that answers in their form. The owner's test keys are needed once for Anthropic, OpenAI and Google (point 2) | Built after their documentation |
+| 27 | 12 | **AI apps** such as Claude and ChatGPT can only connect to a website with a public https address. A real test needs one | Tested with our own test program, both versions of the protocol |
+| 28 | 12 | **Web search with Google's AI** is not used, because its rules ask for a display of its own under each answer | Anthropic and OpenAI can search. With Google the person gives the sources |
+| 29 | 12 | **How much AI may do by itself:** which tasks shall start as "automatic"? | Everything starts as "suggest" |

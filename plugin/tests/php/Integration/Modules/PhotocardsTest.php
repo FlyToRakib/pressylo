@@ -11,6 +11,7 @@ namespace Pressylo\Tests\Integration\Modules;
 
 use Pressylo\Modules\Photocards\CardDesign;
 use Pressylo\Modules\Photocards\CardSize;
+use Pressylo\Platform\Brand\Brand;
 use Pressylo\Platform\Settings\SettingsRepository;
 
 /**
@@ -219,5 +220,70 @@ final class PhotocardsTest extends NewsroomTestCase {
 		$image = apply_filters( 'pressylo_share_image', null, $id );
 		self::assertIsArray( $image );
 		self::assertSame( array( 1200, 630 ), array( $image['width'], $image['height'] ) );
+	}
+
+	public function test_only_own_photos_get_the_watermark_and_lose_it_again(): void {
+		$this->open_session( $this->editor );
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		$make = static function (): int {
+			$image = imagecreatetruecolor( 1600, 900 );
+			self::assertNotFalse( $image );
+			$file = wp_upload_bits( 'field-' . bin2hex( random_bytes( 4 ) ) . '.jpg', null, '' );
+			imagefill( $image, 0, 0, 0x204060 );
+			imagejpeg( $image, $file['file'] );
+			$id = wp_insert_attachment(
+				array(
+					'post_title'     => 'Field',
+					'post_mime_type' => 'image/jpeg',
+				),
+				$file['file']
+			);
+			wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $file['file'] ) );
+			return $id;
+		};
+		$read  = static function ( int $id ): array {
+			$folder = dirname( (string) get_attached_file( $id ) );
+			return array_map( static fn( array $size ): string => (string) md5_file( "{$folder}/{$size['file']}" ), wp_get_attachment_metadata( $id )['sizes'] ) + array( 'full' => (string) md5_file( (string) get_attached_file( $id ) ) );
+		};
+		$brand = self::get( Brand::class );
+		$old   = $brand->read()['watermark'];
+		$brand->save(
+			array(
+				'watermark' => array(
+					'kind'             => 'text',
+					'is_on_own_photos' => true,
+				) + $old,
+			)
+		);
+		$ours   = $make();
+		$others = $make();
+		$first  = $read( $ours );
+		$agency = $read( $others );
+		foreach ( array(
+			'own'    => $ours,
+			'agency' => $others,
+		) as $licence => $id ) {
+			$this->run_action(
+				'media_library.update_media',
+				array(
+					'attachment_ids' => array( $id ),
+					'licence'        => $licence,
+				)
+			);
+		}
+		$this->run_jobs();
+		$now = $read( $ours );
+		self::assertNotSame( $first['large'], $now['large'] );
+		foreach ( array( 'full', 'medium', 'pressylo-wide' ) as $name ) {
+			self::assertSame( $first[ $name ], $now[ $name ], $name );
+		}
+		self::assertSame( $agency, $read( $others ) );
+		$sources = (string) wp_get_attachment_image_srcset( $ours, 'large' );
+		self::assertStringNotContainsString( wp_basename( (string) get_attached_file( $ours ) ) . ' ', $sources );
+
+		$brand->save( array( 'watermark' => $old ) );
+		$this->run_jobs();
+		self::assertSame( $first['large'], $read( $ours )['large'] );
+		self::assertSame( '', get_post_meta( $ours, '_pressylo_watermark', true ) );
 	}
 }

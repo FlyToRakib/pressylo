@@ -295,8 +295,11 @@ Functions belong in a small own plugin, not in a theme. Otherwise they are gone 
 | Want | Way |
 |---|---|
 | React when something happens | Hooks `pressylo_{event}`, for example `pressylo_article_published`. List: [plugin-architecture.md](plugin-architecture.md), Section 23.2 |
-| Another step for automations | Filter `pressylo_automation_steps` |
-| Another email provider | Filter `pressylo_email_providers` |
+| A whole own part: actions, automation steps, kinds of messages | A module, with the hook `pressylo_register_modules` |
+| Another email provider | Hook `pressylo_register_email_providers`, a class that extends `Pressylo\Extension\EmailProvider` |
+| Another AI service | Hook `pressylo_register_ai_providers`, a class that extends `Pressylo\Extension\AiProvider` |
+| Another social network | Hook `pressylo_register_social_networks` |
+| Other words for sensitive topics | Filter `pressylo_sensitive_words` |
 | Another ad network | `pressylo_register_ad_networks`: [plugin-architecture.md](plugin-architecture.md), Section 14.4 |
 | Use the counted visits | `pressylo_visits_counted` |
 | Decide whether a visit may be counted, for example with an own question for consent | Filter `pressylo_may_count_visit` |
@@ -306,6 +309,21 @@ Functions belong in a small own plugin, not in a theme. Otherwise they are gone 
 | Another sitemap | Filter `pressylo_sitemaps`: name, and a function that returns the addresses |
 | Connect another program | REST API and webhooks, Section 19 there |
 | Connect an AI app | MCP, Section 20 there |
+
+### Use the API
+
+1. The owner creates a key in the Newsroom under "API", with the rights the program needs.
+2. Send it with each request: `Authorization: Bearer <key>`.
+3. The screen "What programs can do" lists every action with an example.
+
+An app that delivers articles gets its own key from "Imports". It can only send articles:
+
+```
+POST /wp-json/pressylo/v1/content-import/submit-item
+{ "external_id": "4711", "headline": "…", "body": "<p>…</p>", "source_urls": [ "https://…" ] }
+```
+
+**Webhooks** carry a signature. Check it before you trust a message: [plugin-architecture.md](plugin-architecture.md), Section 19.3.
 
 ---
 

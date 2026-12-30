@@ -492,12 +492,14 @@ The order of the checks is fixed:
 | `redirects` | `path_hash`, `path`, `target`, `status_code`, `hit_count`, `is_missing` | U `path_hash` |
 | `search_problems` | `article_id`, `check_key`, `found_at` | U (`article_id`, `check_key`) · (`check_key`, `article_id`) |
 | `partner_feeds` | `name`, `key_hash`, `section_id`, `has_full_text`, `last_used_on` | U `key_hash` |
-| `ai_usage` | `used_on`, `user_id`, `feature`, `provider`, `model`, input, output and request counts, `cost_micro` | U (`used_on`, `user_id`, `feature`, `model`) |
+| `ai_usage` | `used_on`, `user_id`, `feature`, `provider`, `model`, `input_count`, `output_count`, `request_count`, `cost_micro` | U (`used_on`, `user_id`, `feature`, `model`) |
+| `ai_changes` | `article_id`, `task`, `old_values`, `new_values`, `is_automatic`, `undone_at`. So each change of AI can be taken back | `article_id` · `created_at` |
+| `ai_drafts` | `article_id`, `kind` (article, translation), `input`, `work` (finished steps), `claims`, `open_count`, `step`, `status`, `problem` | U `article_id` · `status` |
 | `api_keys` | `name`, `key_hash`, `key_hint`, `user_id`, `permissions`, `section_ids`, `allowed_addresses`, `expires_at`, `last_used_at`, `revoked_at` | U `key_hash` · `user_id';` |
 | `webhooks` | `name`, `url`, `events`, `secret_encrypted`, `old_secret_encrypted`, `old_secret_until`, `status`, `failure_count`, `last_code`, `last_sent_at`. The old secret is valid for one more day | – |
 | `webhook_deliveries` | `webhook_id`, `event`, `delivery_key`, `payload`, `status`, `attempt_count`, `next_try_at`, `response_code`, `problem` | (`status`, `next_try_at`) · (`webhook_id`, `id`) · `created_at';` |
-| `mcp_connections` | `user_id`, `client_name`, `token_hash`, `expires_at`, `last_used_at`, `revoked_at` | U `token_hash` · `user_id` |
-| `change_requests` | `user_id`, `origin` (assistant, AI app), `action`, `input`, `preview`, `status`, `expires_at` | (`user_id`, `status`) |
+| `mcp_connections` | `user_id`, `client_id`, `client_name`, `client_host`, `redirect_uri`, `may_save_drafts`, `may_publish`, `code_hash`, `code_challenge`, `token_hash`, `token_expires_at`, `refresh_hash`, `old_refresh_hash`, `refreshed_at`, `expires_at`, `last_used_at`, `revoked_at` | U `code_hash` · U `token_hash` · U `refresh_hash` · `old_refresh_hash` · `user_id` |
+| `change_requests` | `user_id`, `origin` (assistant, app), `origin_name`, `action`, `input`, `preview`, `reason`, `status`, `result`, `expires_at` | (`user_id`, `status`) · `created_at` |
 | `connected_accounts` | `service`, `name`, `credentials_encrypted`, `status`, `expires_at` | (`service`, `status`) |
 | `import_sources` | `name`, `source_type`, `url`, `secret_encrypted`, `api_key_id`, `rules`, `rights`, `result_mode`, `is_indexed_before_review`, `is_trusted`, `trusted_by`, `hourly_limit`, `daily_limit`, `minutes_between`, `next_run_at`, `last_run_at`, `last_problem`, `failure_count`, `status` | (`status`, `next_run_at`) · `api_key_id';` |
 | `imported_items` | `source_id`, `item_hash`, `title`, `original_url`, `url_hash`, `payload`, `article_id`, `article_version`, `status`, `wait_reason`, `published_at`. States: received, working, draft, idea, waiting, published, skipped | U (`source_id`, `item_hash`) · (`status`, `id`) · (`source_id`, `published_at`) · (`source_id`, `created_at`) · `article_id` · `url_hash` · `created_at';` |
@@ -563,10 +565,11 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | **WebPush, SocialPublishing** | R `list_push_messages`, `get_push_audience`, `list_social_posts`, `list_connected_accounts` · C `send_push_message`, `publish_social_post` · W `schedule_social_post`, `retry_social_post`, `cancel_social_post` · I `connect_account`, `finish_account_sign_in`, `update_connected_account`, `disconnect_account` · P `subscribe_to_push`, `unsubscribe_from_push` |
 | **Photocards** | R `list_photocards`, `get_photocard`, `list_photocard_templates`, `preview_photocard` · W `create_photocard`, `update_photocard`, `create_top_stories_cards`, `delete_photocard` · I `create_photocard_template`, `update_photocard_template` |
 | **NewsTips** | R `list_news_tips`, `get_news_tip`, `get_news_tip_file` · W `assign_news_tip`, `turn_tip_into_assignment` · D `delete_news_tip` · P `submit_news_tip`. **Never available to API, AI or MCP** |
-| **Seo** | R `check_article_seo`, `list_search_problems`, `list_redirects`, `list_missing_addresses`, `get_search_health`, `list_robots`, `list_partner_feeds` · W `create_redirect`, `delete_redirect`, `repair_article_seo` · C `repair_archive_seo` · I `create_partner_feed`, `delete_partner_feed`. Robots, IndexNow and `llms.txt` are settings of the section `search` |
+| **Seo** | R `check_article_seo`, `list_search_problems`, `list_redirects`, `list_missing_addresses`, `get_search_health`, `list_robots`, `list_partner_feeds` · W `create_redirect`, `delete_redirect`, `repair_article_seo` · I `create_partner_feed`, `delete_partner_feed`. Robots, IndexNow and `llms.txt` are settings of the section `search` |
 | **Analytics** | R `get_newsroom_overview`, `get_article_report`, `list_most_read`, `get_production_report` · P `record_visit` |
-| **Ai** | R `get_ai_usage` · W `suggest_headlines`, `write_standfirst`, `summarize_article`, `improve_text`, `translate_article`, `check_claims`, `suggest_topics`, `describe_image`, `transcribe_media`, `write_social_texts`, `write_article`, `prepare_article`, `undo_ai_change`, `ask_assistant` · I `update_ai_provider`, `test_ai_provider`, `update_ai_limits`, `update_ai_levels` |
-| **Api, Mcp** | I `list_api_keys`, `create_api_key`, `revoke_api_key`, `list_api_actions`, `list_webhooks`, `create_webhook`, `update_webhook`, `renew_webhook_secret`, `delete_webhook`, `list_webhook_deliveries`, `resend_webhook_delivery`, `test_webhook`, `list_mcp_connections`, `end_mcp_connection` · I `list_change_requests`, `confirm_change_request`, `reject_change_request` |
+| **Ai** | R `get_ai_state`, `get_ai_work`, `get_ai_usage`, `get_archive_repair` · W `suggest_headlines`, `write_standfirst`, `summarize_article`, `improve_text`, `check_claims`, `check_comments`, `describe_image`, `transcribe_media`, `write_social_texts`, `translate_article`, `write_article`, `continue_ai_draft`, `confirm_ai_claim`, `prepare_article`, `accept_suggestions`, `undo_ai_change`, `ask_assistant` · I `list_change_requests`, `confirm_change_request`, `reject_change_request`, `list_ai_providers`, `connect_ai_provider`, `test_ai_provider`, `disconnect_ai_provider`, `start_archive_repair`, `stop_archive_repair`. Levels, limits and house style are settings of the section `ai` |
+| **Api** | I `list_api_keys`, `create_api_key`, `revoke_api_key`, `list_api_actions`, `list_webhooks`, `create_webhook`, `update_webhook`, `renew_webhook_secret`, `delete_webhook`, `list_webhook_deliveries`, `resend_webhook_delivery`, `test_webhook` |
+| **Mcp** | I `get_app_request`, `allow_app`, `list_mcp_connections`, `end_mcp_connection`, all for the own account |
 | **ContentImport** | R `list_import_sources`, `list_imported_items`, `get_submitted_item` · W `submit_item`, `accept_imported_item`, `skip_imported_item`, `run_import_source` · I `create_import_source`, `update_import_source`, `delete_import_source`, `trust_import_source`, `stop_automatic_publishing` |
 | **Accounts, Access** | R `list_colleagues` (names only) · I, all others: `list_staff_accounts`, `get_staff_account`, `create_staff_account`, `update_staff_account`, `invite_staff`, `suspend_staff_account`, `reactivate_staff_account`, `reset_second_step`, `assign_role`, `list_roles`, `create_role`, `update_role`, `delete_role` · for the own account: `get_own_account`, `update_own_account`, `change_own_password`, `confirm_identity`, `add_second_step`, `confirm_second_step`, `remove_second_step`, `create_recovery_codes`, `start_passkey`, `add_passkey`, `rename_passkey`, `remove_passkey`, `list_own_sessions`, `end_own_session`, `end_other_sessions` |
 | **Platform** | R `search_records`, `list_notifications`, `get_notification_preferences`, `list_saved_views`, `list_audit_log_entries`, `list_record_history`, `list_email_log_entries`, `list_email_providers`, `get_brand`, `list_message_templates`, `preview_message_template`, `get_health`, `get_cache_status`, `test_site_cache`, `list_automations`, `list_automation_runs` · W `mark_notifications_read`, `update_notification_preferences`, `add_staff_device`, `remove_staff_device`, `save_view`, `delete_saved_view`, `resend_email`, `clear_site_cache` · I `get_setup_progress`, `save_setup_step`, `finish_setup`, `connect_cdn`, `disconnect_cdn`, `confirm_site_address`, `get_settings`, `update_settings`, `update_message_template`, `update_brand`, `connect_email_provider`, `activate_email_provider`, `disconnect_email_provider`, `send_test_email`, `check_email_domain`, `set_module_state`, `create_automation`, `update_automation`, `delete_automation`, `test_automation`, `retry_automation_run`, `get_data_retention`, `update_data_retention`, `export_audit_log`, `export_data`, `delete_all_data` · P `send_contact_message` |
@@ -609,20 +612,24 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | `/pages`, `/menus`, `/appearance` | List, form | Their permission |
 | `/sections`, `/topics`, `/authors`, `/media` | List, record | Their permission |
 | `/e-paper`, `/polls` | List, record | Module on |
-| `/readers`, `/comments`, `/newsletters`, `/subscribers`, `/push`, `/photocards`, `/social`, `/tips` | List, record | Their permission |
+| `/reader-accounts`, `/comments`, `/newsletters`, `/subscribers`, `/push`, `/photocards`, `/social`, `/tips` | List, record | Their permission |
 | `/ads`, `/ads/orders`, `/ads/campaigns`, `/ads/creatives`, `/ads/slots`, `/ads/advertisers`, `/ads/invoices`, `/ads/availability`, `/ads/reports`, `/ads/networks`, `/ads/rules` | Dashboard, lists, calendar | Advertising permissions |
 | `/classifieds` | List | `manage_classifieds` |
 | `/photocards/{id}`, `/photocards/templates` | Editor with live picture | Photocard permissions |
 | `/search-health` | Dashboard | `edit_seo` |
 | `/analytics`, `/analytics/articles/{id}`, `/analytics/production` | Dashboard | `view_analytics` |
-| `/ai/write` | Form, then editor | `use_ai` |
+| `/articles?ai=1` | Form, then editor | `use_ai` |
+| `/assistant`, `/changes` | Talk; list of changes that wait for a yes | `use_ai`; everyone for the own list |
 | `/automations` | List, form | `manage_automations` |
-| `/ai`, `/imports`, `/api`, `/ai-apps` | Settings, list | Automation permissions |
+| `/imports`, `/imports/{id}`, `/imports/items` | List, record | `manage_imports` |
+| `/api`, `/api/documentation`, `/api/webhooks/{id}` | List, record | `manage_api` |
+| `/settings/ai` | Settings | `manage_ai` |
 | `/speed` | Dashboard: cache, Cloudflare, last cleared pages | `manage_cache` |
 | `/people`, `/roles`, `/desks`, `/audit-log`, `/health` | List, record | Administration |
 | `/settings/{group}` | Settings | `manage_settings` |
-| `/my-account` | Settings | Everyone |
-| `/login`, `/login/second-step`, `/login/reset`, `/setup` | Sign-in, wizard | – |
+| `/my-account`, `/my-account/ai-apps` | Settings, list | Everyone |
+| `/connect-app/{id}` | Question of an AI app | Everyone |
+| `/login`, `/login/second-step`, `/login/reset`, `/login/security`, `/setup` | Sign-in, wizard | – |
 
 ### 11.4 Components
 
@@ -658,7 +665,7 @@ Each component has a page with all states, light and dark, phone width, English,
 - **Dark tone:** same color made lighter in steps until text reaches 4.5:1 on page and card. Saved, not worked out on each page.
 - **Mode:** the attribute `data-color-mode` on `html`, and `color-scheme` in CSS. All colors are variables. A tiny script in the head sets it before the first paint. The Newsroom takes it from the account.
 - **A check in `style`** refuses color values outside the token files, in plugin and theme.
-- **Watermark:** drawn with GD while WordPress makes the sizes, only on sizes from 640 px, only if `media_details` says the photo is our own. A change of the setting makes the sizes again in a job, in small batches. The sharing size stays without it.
+- **Watermark:** drawn with GD in the job `photocards.mark_photos`, only on sizes from 640 px, only if `media_details` says the photo is our own. The original and the sizes for sharing stay without it, and `srcset` leaves them out. After a change of the setting the job cuts the sizes from the original again.
 
 ---
 
@@ -1039,7 +1046,7 @@ browser → one row in metric_events → every minute: check, add up, delete →
 
 ### 18.1 Providers
 
-One interface, one service, one adapter each for Anthropic, OpenAI, Google, Azure OpenAI and OpenAI-compatible addresses.
+One class `AiProvider`, one adapter each for Anthropic, OpenAI, Google, Azure OpenAI and OpenAI-compatible addresses. Others add theirs with the hook `pressylo_register_ai_providers`. Each names two models: a quick one for small help and a strong one for whole articles. The keys lie encrypted in `connected_accounts`.
 
 **One more adapter uses WordPress's own AI Client** (`wp_ai_client_prompt()`), for sites that already have it set up. It respects WordPress's filter that can block prompts. It is not the main way: WordPress stores these keys unencrypted, readable for every plugin, and needs a separate plugin for each provider.
 
@@ -1055,13 +1062,16 @@ permission → feature on? → limit of person and site → remove what may not 
 - The assistant has tools: the same list as MCP (§20), and changes wait for confirmation.
 - News tips, subscribers, advertisers' contacts and accounts are never sent. Embargoed articles only when allowed.
 - `ai_use` of the article records: none, assisted, drafted. The label for readers is a setting.
+- **Every change of AI to an article** is a row in `ai_changes` with the old values, and `undo_ai_change` takes it back.
 - Prompts are not stored, only numbers. Limits stop politely before the money runs out.
 
 ### 18.3 Levels
 
-One setting for each task in `pressylo_ai_settings`: `off`, `suggest`, `automatic`. New tasks start with `suggest`. `automatic` is set only by somebody with `manage_ai`. Publishing without a person is not in this list. It belongs to the source (§19.4) and needs `allow_automatic_publishing`.
+One setting for each task in the section `ai`: `off`, `suggest`, `automatic`. The tasks: `writing_help`, `whole_article`, `translation`, `claim_check`, `preparation`, `seo_repair`, `sensitive_news`, `channel_texts`, `media`, `comments`, `assistant`. New tasks start with `suggest`. `automatic` is set only by somebody with `manage_ai`. Publishing without a person is not in this list. It belongs to the source (§19.4) and needs `allow_automatic_publishing`.
 
-Automatic work runs as a job with the rights of the person or source that caused it, never with more.
+Automatic work runs as a job with the rights of the person or source that caused it, never with more. It fills only what is empty.
+
+**The whole archive:** `start_archive_repair` goes through all published articles with missing data for search engines, slowly, inside the limit of money, and can be stopped. The screen names the expected cost before.
 
 ### 18.4 Writing a whole article
 
@@ -1077,7 +1087,9 @@ collect facts with source → plan → write → check against the facts → pre
 - Answers come in a fixed structure: headline, standfirst, blocks, claims with source number. Text becomes normal WordPress blocks, only from the allowed list.
 - A claim without source gets a visible mark in the editor. It must be confirmed or removed before publishing.
 - The screen shows the step and the expected cost. The person can leave, and a notice comes when the draft is ready.
-- Provider fails: the finished steps stay, and "Continue" goes on.
+- Provider fails: the finished steps stay in `ai_drafts`, and "Continue" goes on.
+- `translate_article` makes a new draft in the other language, in the same way.
+- At the end the event `ai_draft_finished` tells the person.
 
 `prepare_article` fills section, topics, address words, search data, photo description, short headline, key points and `ad_mode` in **one** call. Used by editor, `write_article` and `submit_item`.
 
@@ -1167,24 +1179,39 @@ sent by an app      ┘   → PublishingCheck → published, or waits with a rea
 ## 20. MCP
 
 - Library `wordpress/mcp-adapter`, renamed into our namespace. Its standard server is not used. Our own address: `pressylo/mcp`.
-- **Sign-in:** OAuth. The person signs in to the Newsroom, sees what the app wants and allows it. Tokens are stored as hashes and end after a time.
+- **Versions** of the protocol: 2025-11-25 with sessions, and 2026-07-28 without.
+- **Only `AiAppServer` touches the library.** It lies in `plugin/lib/mcp` with changed names and is brought in with `tools/mcp/import-mcp-library.mjs`.
+- **Sign-in:** OAuth 2.1 with PKCE. The person signs in to the Newsroom, sees at `/connect-app/{id}` which app asks and where the answer goes, and allows it.
+
+| Address below `/wp-json/pressylo/v1/ai-apps` | For |
+|---|---|
+| `/server`, `/keys` | Descriptions for the app. Also at `/.well-known/…` of the site |
+| `/register` | An app introduces itself. Nothing is stored: the number of the app is its signed description |
+| `/authorize` | Leads to the question in the Newsroom. It waits 15 minutes |
+| `/token` | Changes the code (5 minutes, once) into a token of one hour and a second one to renew it |
+
+- An app can also name an https address with its description instead of registering.
+- Only hashes of tokens are stored. A renewal token works once. If an old one comes back later than a minute, it may be stolen, and the connection ends. A connection nobody uses ends after 90 days.
+- Tokens work only for this server, never for the REST API.
 - **Few tools instead of hundreds:** `find_actions`, `read_data`, `prepare_change`, `check_change`. The app discovers actions by need, and each call runs through §5.2 with the rights of the person.
 - **Confirmation:** `prepare_change` checks everything, stores the exact input in `change_requests` with a preview, and answers "waiting". The person confirms in the Newsroom. The action then runs with the stored input and **checks rights and version again**. Requests end after 24 hours.
+- The person confirms at `/changes`, or directly in the talk with the assistant. The event `change_request_created` and the counter `changes` show that something waits.
 - Small changes to one's own drafts can be allowed without confirmation, by the person. Actions marked **C** never.
 - Publishing also needs `publish_through_ai_apps`.
-- Interactive-only actions and news tips do not appear at all.
+- Interactive-only actions, actions for visitors and news tips do not appear at all.
 - Limits per connection, and every call is in the audit log with the name of the app.
 
 ---
 
 ## 21. Email, notifications, audit log
 
-- **Ways to send:** `EmailTransport` with `WordPressTransport` (calls `wp_mail()`), `SmtpTransport` (WordPress's own PHPMailer, no extra library) and `ProviderTransport`. For it one small `EmailProvider` class each: `amazon_ses`, `brevo`, `mailgun`, `postmark`, `resend`, `sendgrid`, `google_workspace`, `microsoft_365`. No SDK, only `wp_remote_post()`. More through the filter `pressylo_email_providers`.
+- **Ways to send:** `EmailTransport` with `WordPressTransport` (calls `wp_mail()`), `SmtpTransport` (WordPress's own PHPMailer, no extra library) and `ProviderTransport`. For it one small `EmailProvider` class each: `amazon_ses`, `brevo`, `mailgun`, `postmark`, `resend`, `sendgrid`, `google_workspace`, `microsoft_365`. No SDK, only `wp_remote_post()`. More through the hook `pressylo_register_email_providers`.
 - **Connection:** a row in `connected_accounts` with encrypted access. The settings section `email` says which one is main, reserve and newsletter. `activate_email_provider` needs a successful `send_test_email` with the same data.
 - **When sending fails:** a wrong key or full quota goes to the reserve at once. A wrong address does not, and goes on the list of blocked addresses. The reserve is never used if it is unclear whether the first one already sent, so nobody gets an email twice.
 - **Mailer:** one class for all our emails: queue, priority (sign-in codes first, newsletters last), limit per minute, log, retry, spare provider.
 - Other plugins' emails go through our connection only if the owner wants it.
-- **Provider events** (bounce, complaint) are accepted only with a valid signature.
+- **Google and Microsoft** are connected by a sign-in in a window: `connect_email_provider` leads there, `finish_email_sign_in` takes the answer.
+- **Provider events** (bounce, complaint) are accepted only with a valid signature. Services without one get an address with a long secret word.
 - Links in emails use the saved site address, never the one of the request. Line breaks are removed from headers.
 
 ### 21.1 Notifications
@@ -1196,7 +1223,7 @@ event (after saving) → NotificationType → who? → without the actor → rig
    → one row per person → push now → email later, only if still unread
 ```
 
-- **`NotificationType`** is one small class for each line of the tables in Plan §21.2: `key`, event, `get_recipients()`, start channels by role, `is_urgent`, `is_required`, `needs_action`, text and target. A new message is one class, nothing else. Other plugins add types with the filter `pressylo_notification_types`.
+- **`NotificationType`** is one small class for each line of the tables in Plan §21.2: `key`, event, `get_recipients()`, start channels by role, `is_urgent`, `is_required`, `needs_action`, text and target. A new message is one class, nothing else. Other plugins add types with a module of their own (§23.4).
 - **Channels:** `InAppChannel`, `PushChannel`, `EmailChannel`. Email uses the mailer of §21, push the `PushSender` below. Texts come from `message_templates`, in the language of the person, and are made when shown. So a changed headline is right.
 - **Recipients** come from permission and scope through `Policy` (§7.4), from the article (writer, assigned people) or the desk. For one approval at most 50 people, otherwise only the desk.
 - **Once only:** U (`user_id`, `event_key`). A repeated job or an automation for the same event changes nothing.
@@ -1363,7 +1390,7 @@ Order: publishing and sign-in codes, then photocards and social, then normal, th
 
 PHP hooks `pressylo_{event}`, after the change is saved: `article_created`, `article_stage_changed`, `article_published`, `article_updated`, `article_unpublished`, `article_retracted`, `correction_published`, `breaking_news_published`, `live_update_published`, `front_page_published`, `assignment_created`, `assignment_completed`, `comment_approved`, `photocard_created`, `newsletter_sent`, `subscriber_confirmed`, `reader_registered`, `campaign_started`, `campaign_ended`, `invoice_issued`, `payment_recorded`, `campaign_end_approached`, `invoice_became_overdue`, `deadline_missed`, `publishing_failed`, `import_item_received`, `import_item_waiting`, `article_reviewed`, `cache_cleared`. Webhooks use the same names. Personal data is not in webhooks of readers and subscribers, only the id. `article_published` fires once, at the first publication. Later changes are `article_updated`. News tips have no event, to protect sources.
 
-**Only inside, never for webhooks and automations:** `pitch_submitted`, `pitch_decided`, `assignment_updated`, `assignment_answered`, `editorial_comment_created`, `pending_edit_submitted`, `pending_edit_decided`, `comment_received`, `creative_submitted`, `creative_decided`, `classified_submitted`, `deadline_approached`, `approval_waited_too_long`, `campaign_underdelivered`, `account_security_changed`, `account_locked`, `account_device_added`, `role_changed`, `service_needs_help`. They serve the notifications of §21.1.
+**Only inside, never for webhooks and automations:** `pitch_submitted`, `pitch_decided`, `assignment_updated`, `assignment_answered`, `editorial_comment_created`, `pending_edit_submitted`, `pending_edit_decided`, `comment_received`, `creative_submitted`, `creative_decided`, `classified_submitted`, `deadline_approached`, `approval_waited_too_long`, `campaign_underdelivered`, `account_security_changed`, `account_locked`, `account_device_added`, `role_changed`, `service_needs_help`, `ai_draft_finished`, `change_request_created`. They serve the notifications of §21.1.
 
 ### 23.3 Automations
 
@@ -1384,7 +1411,38 @@ event or time → matching automations (from cache) → conditions → one row i
 - **Limits:** 50 active automations, three conditions, five steps, 30 public messages an hour for each. Articles first published more than 24 hours ago start no public step.
 - **Failure:** a step repeats like every job (§23.1). A step that failed for good does not stop the others. `retry_automation_run` repeats only failed steps.
 - Events without an automation cost nothing: the list of used events is in the options WordPress loads anyway.
-- Other plugins add steps with the filter `pressylo_automation_steps`.
+- Other plugins add steps with a module of their own (§23.4).
+
+### 23.4 Places for other plugins
+
+Places in pages are in §22, networks and page data in §14.4 and §16. The others:
+
+| Hook | For |
+|---|---|
+| `pressylo_register_modules` | A whole module: actions, tables, automation steps, kinds of messages. Gets the list of modules before start |
+| `pressylo_loaded` | Everything is ready |
+| `pressylo_register_ai_providers`, `pressylo_register_email_providers`, `pressylo_register_social_networks` | One more service each. Gets the list, and our safe HTTP client for the first two |
+| `pressylo_event` | Every event of §23.2 at one place |
+| `pressylo_account_panel`, `pressylo_newsletter_panel`, `pressylo_reader_messages_panel` | Parts of the page of a reader |
+| `pressylo_push_button`, `pressylo_tips_panel` | The button for push messages and the form for tips |
+| `pressylo_newsroom_assets` | Own scripts in the Newsroom |
+| `pressylo_sample_article_added` | An example article was made |
+
+| Filter | Changes |
+|---|---|
+| `pressylo_public_article` | What everybody may see of an article. Second value: its row |
+| `pressylo_publishing_problems`, `pressylo_needs_review_after_publishing` | What stops an article, and whether somebody looks at it afterwards |
+| `pressylo_article_addresses`, `pressylo_article_series`, `pressylo_page_zones`, `pressylo_running_live_blogs` | Pages to clear with an article, its series, zones of a page, live blogs of the front page |
+| `pressylo_share_services` | Buttons for sharing |
+| `pressylo_social_card` | The picture of a social post |
+| `pressylo_newsletter_ad`, `pressylo_extra_ad_slots`, `pressylo_ad_slot_key` | Ads in newsletters, places that no theme declares, the place itself |
+| `pressylo_reader_home` | Where readers land who open the Newsroom |
+| `pressylo_push_services`, `pressylo_prints_web_app_manifest` | Allowed push services, and whether we print the manifest |
+| `pressylo_media_delete_problem` | Why a file must stay |
+| `pressylo_email_dkim_selectors`, `pressylo_private_mail_servers` | Names for the check of the domain, mail servers inside the own network |
+| `pressylo_newsroom_counters`, `pressylo_newsroom_word_folders` | Numbers in the menu, folders with translations |
+
+The theme can replace the look of newsletters with `pressylo/newsletter.php`.
 
 ---
 

@@ -70,6 +70,7 @@ final readonly class CardPhoto {
 		$full     = (string) get_attached_file( $this->id );
 		$metadata = wp_get_attachment_metadata( $this->id );
 		$sizes    = is_array( $metadata ) && is_array( $metadata['sizes'] ?? null ) ? $metadata['sizes'] : array();
+		$sizes    = array_diff_key( $sizes, array_flip( MarkedPhotos::read( $this->id )['sizes'] ) );
 		$ratio    = $this->get_ratio();
 		$best     = '';
 		$smallest = PHP_INT_MAX;

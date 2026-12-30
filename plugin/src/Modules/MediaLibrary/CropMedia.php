@@ -125,6 +125,7 @@ final class CropMedia extends Action {
 			) + array_intersect_key( $source, array_flip( array( 'credit', 'source_name', 'licence', 'licence_ends_on' ) ) )
 		);
 		$context->record_change( RecordChange::create( 'attachment', $new_id, get_the_title( $new_id ), array(), array( 'cropped_from' => $id ) ) );
+		$context->raise_event( 'media_updated', array( 'attachment_ids' => array( $new_id ) ) );
 		return $this->items->describe_all( array_values( $this->items->find( array( $new_id ), $everything ) ) )[0];
 	}
 }

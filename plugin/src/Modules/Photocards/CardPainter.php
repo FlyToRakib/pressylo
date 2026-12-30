@@ -43,9 +43,10 @@ final class CardPainter {
 	/**
 	 * What is needed.
 	 *
-	 * @param Brand $brand Name and signs of the newspaper.
+	 * @param Brand     $brand     Name and signs of the newspaper.
+	 * @param Watermark $watermark Its mark on photos.
 	 */
-	public function __construct( private readonly Brand $brand ) {
+	public function __construct( private readonly Brand $brand, private readonly Watermark $watermark ) {
 	}
 
 	/**
@@ -119,7 +120,7 @@ final class CardPainter {
 		if ( ! $placed ) {
 			return $this->draw_words( $canvas, $look, $content );
 		}
-		$this->draw_watermark( $canvas, $x, 0, $width, $height - 50 * $unit );
+		$this->watermark->draw( $canvas, $x, 0, $width, $height - 50 * $unit );
 		$this->write_credit( $canvas, $look, $content, $x, $height, $width );
 		$bottom = $this->write_footer( $canvas, $look, $content, CardLook::INK, CardLook::MUTED, false, $is_wide ? $width : (float) $canvas->width );
 		$inner  = ( $is_wide ? $width : $canvas->width ) - 2 * $margin;
@@ -150,7 +151,7 @@ final class CardPainter {
 		$text   = $this->fit_headline( $canvas, $content, $canvas->width - 2 * $margin, $canvas->height * 0.44, 4, CardLook::WHITE, CardLook::WHITE );
 		$top    = $placed ? $bottom - 45 * $unit - $text->height : ( $canvas->height - $text->height ) / 2;
 		if ( $placed ) {
-			$this->draw_watermark( $canvas, 0, 60 * $unit, $canvas->width, $top - 250 * $unit );
+			$this->watermark->draw( $canvas, 0, 60 * $unit, $canvas->width, $top - 250 * $unit );
 			$canvas->shade( $top - 330 * $unit, $top - 40 * $unit, $dark, 0.8 );
 			$this->write_credit( $canvas, $look, $content, 0, 34 * $unit + 20 * $unit, $canvas->width );
 		}
@@ -412,44 +413,6 @@ final class CardPainter {
 		$left = $x + $width - $text->ink_width - 36 * $unit;
 		$canvas->fill( $left, $bottom - $text->height - 20 * $unit, $text->ink_width + 20 * $unit, $text->height + 4 * $unit, 0x000000, 0.6 );
 		$canvas->write( $text, $left + 10 * $unit, $bottom - $text->height - 18 * $unit );
-	}
-
-	/**
-	 * The watermark of the newspaper on a photo, if it is switched on.
-	 *
-	 * @param CardCanvas $canvas The card.
-	 * @param float      $x      Start edge of the photo.
-	 * @param float      $y      Top edge.
-	 * @param float      $width  Width of the photo.
-	 * @param float      $height Height of the photo.
-	 */
-	private function draw_watermark( CardCanvas $canvas, float $x, float $y, float $width, float $height ): void {
-		$mark = $this->brand->get_watermark();
-		if ( 'off' === $mark['kind'] ) {
-			return;
-		}
-		$ids   = $this->brand->get_picture_ids();
-		$logo  = $ids['logo_dark'] ? $ids['logo_dark'] : $ids['logo'];
-		$size  = array(
-			'small'  => 0.16,
-			'medium' => 0.24,
-			'large'  => 0.34,
-		)[ $mark['size'] ] ?? 0.24;
-		$gap   = 30 * $canvas->unit;
-		$text  = $canvas->shorten( $this->brand->get_name(), $width * $size * 1.5, 1, array( 24, 44 ), CardLook::WHITE );
-		$photo = 'logo' === $mark['kind'] && $logo ? new CardPhoto( $logo ) : null;
-		$wide  = $photo ? $width * $size : $text->ink_width;
-		$high  = $photo ? $wide / $photo->get_ratio() : $text->height;
-		$left  = str_ends_with( $mark['corner'], 'left' ) !== $canvas->is_rtl ? $x + $gap : $x + $width - $gap - $wide;
-		$top   = str_starts_with( $mark['corner'], 'top' ) ? $y + $gap : $y + $height - $gap - $high;
-		$canvas->blend(
-			$mark['strength'],
-			static function () use ( $canvas, $photo, $text, $left, $top, $wide, $high ): void {
-				if ( ! $photo || ! $canvas->place_photo( $photo, $left, $top, $wide, $high ) ) {
-					$canvas->write( $text, $left, $top );
-				}
-			}
-		);
 	}
 
 	/**
