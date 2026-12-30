@@ -239,7 +239,7 @@ final class SampleNewspaper {
 			)
 		);
 		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
-			if ( $term instanceof WP_Term && 0 === $term->count && (int) get_option( 'default_category' ) !== $term->term_id && ! get_term_children( $term->term_id, $term->taxonomy ) ) {
+			if ( $term instanceof WP_Term && '' !== $term->taxonomy && 0 === $term->count && (int) get_option( 'default_category' ) !== $term->term_id && ! get_term_children( $term->term_id, $term->taxonomy ) ) {
 				wp_delete_term( $term->term_id, $term->taxonomy );
 			}
 		}
@@ -289,7 +289,7 @@ final class SampleNewspaper {
 			$taxonomy,
 			array(
 				'slug'   => $slug,
-				'parent' => $parent_id,
+				'parent' => max( 0, $parent_id ),
 			)
 		);
 		if ( is_wp_error( $made ) ) {
@@ -317,8 +317,8 @@ final class SampleNewspaper {
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		$source = dirname( PRESSYLO_FILE ) . "/samples/{$mark}.jpg";
 		$bytes  = is_readable( $source ) ? file_get_contents( $source ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of this plugin.
-		$file   = is_string( $bytes ) ? wp_upload_bits( "{$mark}.jpg", null, $bytes ) : array( 'error' => 'missing' );
-		if ( ! empty( $file['error'] ) ) {
+		$file   = is_string( $bytes ) ? wp_upload_bits( "{$mark}.jpg", null, $bytes ) : array();
+		if ( ! empty( $file['error'] ) || empty( $file['file'] ) ) {
 			return 0;
 		}
 		$title = $this->read()['pictures'][ $name ][ $language ] ?? '';

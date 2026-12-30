@@ -58,7 +58,7 @@ final class Breadcrumbs {
 			$object instanceof WP_Post && 'post' === $object->post_type => array( ...$steps, ...self::list_sections( $this->articles->describe( $object->ID )['section']['id'] ?? 0 ) ),
 			$object instanceof WP_Post => array( ...$steps, ...self::list_pages( $object ) ),
 			$object instanceof WP_Term && Terms::SECTION === $object->taxonomy => array( ...$steps, ...self::list_sections( $object->term_id ) ),
-			$object instanceof WP_Term => array( ...$steps, self::describe( Terms::get_name( $object ), (string) get_term_link( $object ) ) ),
+			$object instanceof WP_Term => array( ...$steps, self::describe( Terms::get_name( $object ), is_string( get_term_link( $object ) ) ? get_term_link( $object ) : '' ) ),
 			default => $steps,
 		};
 	}

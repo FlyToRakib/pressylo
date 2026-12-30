@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * One article after the other, because pictures need time.
  */
-final class AddSampleArticlesJob implements BackgroundJob {
+final class AddSampleArticlesJob extends BackgroundJob {
 
 	public const KEY = 'front_page.add_sample_articles';
 

@@ -72,7 +72,7 @@ function pressylo_daily_write_variables(): string {
  * @param string $attributes Attributes of the html element.
  */
 function pressylo_daily_add_color_mode( string $attributes ): string {
-	$mode = pressylo_daily_get_setting( 'color_mode' );
+	$mode = (string) pressylo_daily_get_setting( 'color_mode' );
 	return is_admin() || 'device' === $mode ? $attributes : $attributes . ' data-color-mode="' . esc_attr( $mode ) . '"';
 }
 add_filter( 'language_attributes', 'pressylo_daily_add_color_mode' );
@@ -81,8 +81,9 @@ add_filter( 'language_attributes', 'pressylo_daily_add_color_mode' );
  * What the reader has chosen counts before anything is drawn.
  */
 function pressylo_daily_print_color_mode_script(): void {
-	echo '<meta name="color-scheme" content="' . esc_attr( 'device' === pressylo_daily_get_setting( 'color_mode' ) ? 'light dark' : pressylo_daily_get_setting( 'color_mode' ) ) . "\">\n";
-	if ( 'device' === pressylo_daily_get_setting( 'color_mode' ) ) {
+	$mode = (string) pressylo_daily_get_setting( 'color_mode' );
+	echo '<meta name="color-scheme" content="' . esc_attr( 'device' === $mode ? 'light dark' : $mode ) . "\">\n";
+	if ( 'device' === $mode ) {
 		wp_print_inline_script_tag( 'try{const m=localStorage.getItem("pressylo-daily-color-mode");if(m==="light"||m==="dark")document.documentElement.dataset.colorMode=m}catch{}' );
 	}
 }

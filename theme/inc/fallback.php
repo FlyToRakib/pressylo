@@ -33,7 +33,7 @@ function pressylo_daily_find_articles( array $query ): array {
 		$ids = ( new WP_Query( $query ) )->posts;
 		wp_cache_set( $key, $ids, 'pressylo-daily', 5 * MINUTE_IN_SECONDS );
 	}
-	$ids = array_map( 'intval', $ids );
+	$ids = array_map( 'intval', (array) $ids );
 	_prime_post_caches( $ids );
 	return array_values( array_filter( $ids, static fn( int $id ): bool => 'publish' === get_post_status( $id ) ) );
 }
@@ -122,7 +122,8 @@ function pressylo_daily_make_front_page(): array {
 		if ( in_array( $key, array( 'lead_story', 'top_stories', 'latest' ), true ) ) {
 			$ids = $take( 'latest' === $key ? $newest : $top, $zone['count'] );
 		} elseif ( isset( $special[ $key ] ) ) {
-			$url = (string) get_post_format_link( $key );
+			$url = get_post_format_link( $key );
+			$url = is_string( $url ) ? $url : '';
 			$ids = $take(
 				pressylo_daily_find_articles(
 					array(

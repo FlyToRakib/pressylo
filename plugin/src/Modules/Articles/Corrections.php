@@ -122,10 +122,10 @@ final class Corrections {
 	public function get_public( int $article_id ): array {
 		return array_map(
 			static fn( array $row ): array => array(
-				'type'         => $row['correction_type'],
+				'type'         => (string) $row['correction_type'],
 				'label'        => CorrectionKind::tryFrom( $row['correction_type'] )?->get_label() ?? '',
 				'body_html'    => wpautop( wp_kses( $row['body'], self::get_allowed_code() ) ),
-				'published_at' => mysql2date( DATE_ATOM, $row['published_at'], false ),
+				'published_at' => (string) mysql2date( DATE_ATOM, $row['published_at'], false ),
 			),
 			$this->corrections->find_for_article( $article_id )
 		);

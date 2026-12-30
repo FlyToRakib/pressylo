@@ -269,8 +269,8 @@ final class ReaderLists {
 		} else {
 			list( 'ids' => $ids, 'count' => $count ) = $this->get_latest_page( '', $size, $page );
 		}
-		$query->found_posts   = $count;
-		$query->max_num_pages = (int) ceil( $count / $size );
+		$query->found_posts   = max( 0, $count );
+		$query->max_num_pages = max( 0, (int) ceil( $count / $size ) );
 		$ids                  = $this->articles->keep_listed( $ids );
 		return 'ids' === $query->get( 'fields' ) ? $ids : array_values( array_filter( array_map( get_post( ... ), $ids ), static fn( mixed $post ): bool => $post instanceof WP_Post ) );
 	}

@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Articles first, then pictures, sections and authors.
  */
-final class RemoveSampleArticlesJob implements BackgroundJob {
+final class RemoveSampleArticlesJob extends BackgroundJob {
 
 	public const KEY = 'front_page.remove_sample_articles';
 
