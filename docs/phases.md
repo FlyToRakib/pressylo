@@ -15,7 +15,7 @@
 | **P3** AI services | Waits for test keys of the owner. Done in Phase 12 at the latest |
 | **P4** Ads with cache plugins | Done in Phase 8, with the real delivery |
 | **P6** Speed of public pages | Done in Phases 6 and 7, with the real theme |
-| **P7** Doors of WordPress | Done in Phase 4, with the real rights for articles |
+| **P7** Doors of WordPress | **Passed** in Phase 4, with the real rights for articles |
 
 For comparison, WordPress alone with the same million articles needs 0.2–1.6 s for a front page with page numbers, 3–10 s for a large section, and 19–130 s for a search. So the public lists and the search of Pressylo do not use WordPress's own queries.
 
@@ -63,4 +63,23 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | **Settings** | `email`: `sender_name`, `from_address`, `reply_address`, `sending_method` (`wordpress`, `smtp`), `smtp_host`, `smtp_port`, `smtp_encryption`, `smtp_username`, `smtp_password`, `is_for_all_emails`, `emails_per_minute` · `notifications`: `quiet_from`, `quiet_to`, `summary_hour`, `start_channels` |
 | **Events** | `account_device_added`, `role_changed` |
 
-**Later, with its part:** email services with their own interface (Phase 10), "Approve" on a push message (Phase 5), the list of modules (with the first one that can be switched off).
+**Tests:** 68 tests of pages in a real browser (light, dark, phone) without a problem for people with disabilities, and 6 pieces of work from the first click to the saved result, all green.
+
+**Later, with its part:** email services with their own interface and `export_audit_log` with the other exports (Phase 10), "Approve" on a push message (Phase 5), the list of modules (with the first one that can be switched off).
+
+## Phase 4: Articles and media
+
+**Built:** articles with block editor, saving by itself, conflicts, locks, versions, publishing now or later, embargo, end dates, links for drafts, media library with credits, licences and focal points, sections, topics, desks and authors. The rules hold on every way into WordPress.
+
+| Kind | Names |
+|---|---|
+| **Screens** | `/articles`, `/articles/{id}`, `/articles/{id}/history`, `/media`, `/sections`, `/topics`, `/desks`, `/authors` |
+| **Actions, articles** | `articles.list_articles`, `get_article`, `create_article`, `update_article`, `autosave_article`, `duplicate_article`, `lock_article`, `release_article_lock`, `list_revisions`, `compare_revisions`, `restore_revision`, `publish_article`, `schedule_article`, `unpublish_article`, `mark_article_as_reviewed`, `list_preview_links`, `create_preview_link`, `revoke_preview_link`, `trash_article`, `restore_article`, `delete_article` |
+| **Actions, media** | `media_library.list_media`, `list_media_collections`, `get_media_uses`, `update_media`, `crop_media`, `replace_media`, `delete_media` |
+| **Actions, order** | `taxonomy.list_sections`, `create_section`, `update_section`, `delete_section`, `list_topics`, `create_topic`, `update_topic`, `merge_topics`, `delete_topic`, `list_desks`, `create_desk`, `update_desk`, `delete_desk` |
+| **Actions, authors** | `authors.list_author_profiles`, `get_author_profile`, `create_author_profile`, `update_author_profile`, `merge_author_profiles` |
+| **Tables** | `article_details`, `article_terms`, `article_search`, `preview_links`, `media_details`, `media_uses`, `author_profiles`, `article_bylines`, `desks`, `desk_members` |
+| **Permissions** | `create_articles`, `edit_own_articles`, `edit_articles`, `edit_published_articles`, `publish_articles`, `publish_breaking_news`, `unpublish_articles`, `delete_articles`, `set_embargo`, `share_previews`, `upload_media`, `manage_media`, `manage_sections`, `manage_topics`, `manage_desks`, `manage_authors` |
+| **Events** | `article_created`, `article_updated`, `article_scheduled`, `article_published`, `article_unpublished`, `section_created`, `section_updated`, `section_deleted`, `topic_created`, `topic_updated`, `topic_deleted`, `author_profile_updated`, `author_profile_merged`, `media_updated`, `media_licence_ending` |
+
+**Proof P7, doors of WordPress: passed.** The editor of wp-admin, quick edit, the REST API, XML-RPC and direct calls cannot publish, move or delete what the Newsroom would refuse, and nobody gets around an embargo.
