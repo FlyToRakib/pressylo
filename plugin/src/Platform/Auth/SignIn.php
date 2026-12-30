@@ -70,6 +70,7 @@ final class SignIn {
 	 * @param bool   $is_remembered The person wants to stay signed in.
 	 * @param Actor  $visitor       Address of the visitor.
 	 * @return array<string, mixed> "status", and what the second step needs.
+	 * @throws ActionException When there were too many attempts.
 	 * @throws ActionException When it is refused.
 	 */
 	public function with_password( string $identifier, #[\SensitiveParameter] string $password, bool $is_remembered, Actor $visitor ): array {

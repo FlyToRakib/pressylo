@@ -139,7 +139,9 @@ final class CreateStaffAccount extends StaffAction {
 		$beginning = mb_substr( sanitize_user( explode( '@', $email )[0], true ), 0, 50 );
 		$beginning = '' === $beginning ? 'person' : $beginning;
 		$username  = $beginning;
-		for ( $number = 2; username_exists( $username ); $number++ ) {
+		$number    = 1;
+		while ( username_exists( $username ) ) {
+			++$number;
 			$username = $beginning . $number;
 		}
 		return $username;

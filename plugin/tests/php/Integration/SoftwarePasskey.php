@@ -22,10 +22,25 @@ final class SoftwarePasskey {
 	private const PERSON_CHECKED = 0x05;
 	private const HAS_KEY        = 0x40;
 
+	/**
+	 * Private key.
+	 *
+	 * @var OpenSSLAsymmetricKey
+	 */
 	private readonly OpenSSLAsymmetricKey $key;
 
+	/**
+	 * Its name.
+	 *
+	 * @var string
+	 */
 	private readonly string $id;
 
+	/**
+	 * How often it was used.
+	 *
+	 * @var int
+	 */
 	private int $counter = 0;
 
 	public function __construct() {

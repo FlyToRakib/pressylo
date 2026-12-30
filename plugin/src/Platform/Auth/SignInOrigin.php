@@ -35,6 +35,6 @@ final class SignInOrigin {
 	 * @param string $origin Header of the request.
 	 */
 	public static function is_own( string $origin ): bool {
-		return '' === $origin || strtolower( $origin ) === self::get();
+		return strtolower( $origin ) === self::get();
 	}
 }

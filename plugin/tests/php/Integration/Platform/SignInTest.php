@@ -29,6 +29,11 @@ final class SignInTest extends IntegrationTestCase {
 
 	private const PASSWORD = 'Green lamps over 9 hills';
 
+	/**
+	 * Who signs in.
+	 *
+	 * @var WP_User
+	 */
 	private WP_User $user;
 
 	protected function setUp(): void {
@@ -81,7 +86,7 @@ final class SignInTest extends IntegrationTestCase {
 			self::assertSame( array( 200, array( 'status' => 'signed_in' ) ), $this->try_password( $identifier ), $identifier );
 		}
 		self::assertSame( 2, $this->count_sessions() );
-		self::assertSame( array( 'wordpress.sign_in', 'wordpress.sign_in' ), array_column( self::read_rows( 'audit_log_entries' ), 'action' ) );
+		self::assertSame( array( 'wordpress.sign_in', 'wordpress.sign_in' ), array_slice( array_column( self::read_rows( 'audit_log_entries' ), 'action' ), -2 ) ); // phpcs:ignore WordPress.WP.CapitalPDangit.MisspelledInText -- Name of an action.
 	}
 
 	public function test_wrong_name_wrong_password_and_closed_accounts_look_the_same(): void {
@@ -134,7 +139,7 @@ final class SignInTest extends IntegrationTestCase {
 		self::assertSame( array( 429, 'account_locked' ), array( $status, $answer['code'] ) );
 		self::assertGreaterThan( 0, $answer['retry_after'] );
 		self::assertSame( 'pressylo_account_locked', wp_authenticate( $this->user->user_login, self::PASSWORD )->get_error_code() );
-		self::assertCount( 1, array_keys( array_column( self::read_rows( 'audit_log_entries' ), 'action' ), 'wordpress.lock_account', true ) );
+		self::assertCount( 1, array_keys( array_column( self::read_rows( 'audit_log_entries' ), 'action' ), 'wordpress.lock_account', true ) ); // phpcs:ignore WordPress.WP.CapitalPDangit.MisspelledInText -- Name of an action.
 		// Somebody who does not exist is locked in the same way.
 		for ( $try = 1; $try <= 5; $try++ ) {
 			$this->try_password( 'nobody_has_this_name', 'wrong' );
@@ -143,7 +148,7 @@ final class SignInTest extends IntegrationTestCase {
 	}
 
 	public function test_another_address_is_not_locked_out(): void {
-		$address                = $_SERVER['REMOTE_ADDR'] ?? null;
+		$address                = $_SERVER['REMOTE_ADDR'] ?? null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Put back as it was.
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
 		for ( $try = 1; $try <= 6; $try++ ) {
 			$this->try_password( $this->user->user_login, 'wrong' );

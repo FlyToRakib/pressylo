@@ -1,9 +1,12 @@
 <?php
 /**
- * The few functions of WP-CLI that we use, for the static check only.
+ * The few functions of WP-CLI that we use, and constants that WordPress sets
+ * while it starts. For the static check only.
  *
  * @package Pressylo
  */
+
+define( 'SITECOOKIEPATH', '/' );
 
 /**
  * Commands of WordPress.

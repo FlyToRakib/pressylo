@@ -24,6 +24,11 @@ use WP_User;
  */
 final class AccessTest extends IntegrationTestCase {
 
+	/**
+	 * Has every right.
+	 *
+	 * @var WP_User
+	 */
 	private WP_User $owner;
 
 	protected function setUp(): void {

@@ -147,7 +147,7 @@ final class StaffAccounts {
 		foreach ( $wanted as $position => $item ) {
 			$role = $this->roles->find( $item['role'] );
 			if ( ! $role || isset( $assignments[ $role->key ] ) || DefaultRoles::READER === $role->key ) {
-				throw ActionException::invalid_input( array( "roles.{$position}.role" => esc_html__( 'This role cannot be chosen.', 'pressylo' ) ) );
+				throw ActionException::invalid_input( array( esc_html( "roles.{$position}.role" ) => esc_html__( 'This role cannot be chosen.', 'pressylo' ) ) );
 			}
 			if ( ! $this->policy->can_give_role( $actor, $role ) ) {
 				throw new ActionException( 'role_has_more_rights', esc_html__( 'You can only give roles whose rights you have yourself.', 'pressylo' ), 403 );
@@ -155,7 +155,7 @@ final class StaffAccounts {
 			$scope_ids = $item['scope_ids'] ?? array();
 			$scope     = ScopeType::tryFrom( $item['scope_type'] ?? '' ) ?? $role->scope_type;
 			if ( $scope->needs_ids() !== ( array() !== $scope_ids ) ) {
-				throw ActionException::invalid_input( array( "roles.{$position}.scope_ids" => $scope->needs_ids() ? esc_html__( 'Please choose at least one.', 'pressylo' ) : esc_html__( 'Nothing can be chosen here.', 'pressylo' ) ) );
+				throw ActionException::invalid_input( array( esc_html( "roles.{$position}.scope_ids" ) => $scope->needs_ids() ? esc_html__( 'Please choose at least one.', 'pressylo' ) : esc_html__( 'Nothing can be chosen here.', 'pressylo' ) ) );
 			}
 			$assignments[ $role->key ] = new RoleAssignment( $role->key, $scope, array_values( array_unique( $scope_ids ) ), self::read_end( $item['ends_at'] ?? null, $position ) );
 		}
@@ -175,7 +175,7 @@ final class StaffAccounts {
 		}
 		$end = date_create_immutable( "{$day} 23:59:59", wp_timezone() );
 		if ( ! $end || $end->format( 'Y-m-d' ) !== $day || $end->getTimestamp() < time() ) {
-			throw ActionException::invalid_input( array( "roles.{$position}.ends_at" => esc_html__( 'Please choose a day from today on.', 'pressylo' ) ) );
+			throw ActionException::invalid_input( array( esc_html( "roles.{$position}.ends_at" ) => esc_html__( 'Please choose a day from today on.', 'pressylo' ) ) );
 		}
 		return gmdate( 'Y-m-d H:i:s', $end->getTimestamp() );
 	}

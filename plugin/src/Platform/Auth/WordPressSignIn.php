@@ -103,11 +103,14 @@ final class WordPressSignIn {
 
 	/**
 	 * Shows the page and reads its answer.
+	 *
+	 * @throws ActionException Never leaves this function: it becomes a message.
 	 */
 	private function show_page(): void {
-		$token  = isset( $_COOKIE[ self::COOKIE ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE ] ) ) : '';
-		$errors = new WP_Error();
-		$notice = '';
+		$token   = isset( $_COOKIE[ self::COOKIE ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE ] ) ) : '';
+		$errors  = new WP_Error();
+		$notice  = '';
+		$methods = array();
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only where to go afterwards. It is checked before it is used.
 		$target     = isset( $_REQUEST['redirect_to'] ) ? sanitize_url( wp_unslash( $_REQUEST['redirect_to'] ) ) : '';
 		$is_interim = isset( $_REQUEST['interim-login'] );
@@ -136,7 +139,7 @@ final class WordPressSignIn {
 			}
 			$errors->add( $error->error_code, esc_html( wp_specialchars_decode( $error->getMessage(), ENT_QUOTES ) ) );
 		}
-		$this->render( $methods ?? array(), $errors, $notice, $target, $is_interim );
+		$this->render( $methods, $errors, $notice, $target, $is_interim );
 		exit;
 	}
 
@@ -170,8 +173,8 @@ final class WordPressSignIn {
 		$labels = array_intersect_key(
 			array(
 				TwoFactorMethodType::AuthenticatorApp->value => __( 'Code of my authenticator app', 'pressylo' ),
-				TwoFactorMethodType::EmailCode->value        => __( 'Code from the email', 'pressylo' ),
-				TwoFactorMethodType::RecoveryCode->value     => __( 'Recovery code', 'pressylo' ),
+				TwoFactorMethodType::EmailCode->value    => __( 'Code from the email', 'pressylo' ),
+				TwoFactorMethodType::RecoveryCode->value => __( 'Recovery code', 'pressylo' ),
 			),
 			array_flip( $methods )
 		);

@@ -45,7 +45,7 @@ abstract class IntegrationTestCase extends TestCase {
 		parent::setUp();
 		wp_set_current_user( 0 );
 		$GLOBALS['wp_rest_auth_cookie'] = null;
-		$this->emails = array();
+		$this->emails                   = array();
 		add_filter( 'pre_wp_mail', $this->keep_email( ... ), 10, 2 );
 		$this->sign_out();
 		$this->clean();

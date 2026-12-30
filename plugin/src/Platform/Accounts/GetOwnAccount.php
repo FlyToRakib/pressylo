@@ -60,26 +60,26 @@ final class GetOwnAccount extends OwnAccountAction {
 			ActionEffect::Read,
 			array(),
 			array(
-				'id'                  => array( 'type' => 'integer' ),
-				'username'            => array( 'type' => 'string' ),
-				'display_name'        => array( 'type' => 'string' ),
-				'email'               => array( 'type' => 'string' ),
-				'locale'              => array( 'type' => 'string' ),
-				'is_administrator'    => array( 'type' => 'boolean' ),
-				'roles'               => array(
+				'id'                      => array( 'type' => 'integer' ),
+				'username'                => array( 'type' => 'string' ),
+				'display_name'            => array( 'type' => 'string' ),
+				'email'                   => array( 'type' => 'string' ),
+				'locale'                  => array( 'type' => 'string' ),
+				'is_administrator'        => array( 'type' => 'boolean' ),
+				'roles'                   => array(
 					'type'  => 'array',
 					'items' => array( 'type' => 'string' ),
 				),
-				'permissions'         => array(
+				'permissions'             => array(
 					'type'  => 'array',
 					'items' => array( 'type' => 'string' ),
 				),
-				'second_steps'        => array(
+				'second_steps'            => array(
 					'type'  => 'array',
 					'items' => array( 'type' => 'string' ),
 				),
-				'recovery_code_count' => array( 'type' => 'integer' ),
-				'passkeys'            => InputFields::describe_list(
+				'recovery_code_count'     => array( 'type' => 'integer' ),
+				'passkeys'                => InputFields::describe_list(
 					array(
 						'id'           => array( 'type' => 'integer' ),
 						'name'         => array( 'type' => 'string' ),

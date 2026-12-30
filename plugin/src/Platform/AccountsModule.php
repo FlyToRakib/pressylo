@@ -110,7 +110,7 @@ final class AccountsModule extends Module {
 	 * @param int       $user_id   WordPress user.
 	 */
 	private static function forget_user( Container $container, int $user_id ): void {
-		$container->get( RoleAssignmentRepository::class )->forget( $user_id );
+		$container->get( RoleAssignmentRepository::class )->delete_unused( $user_id );
 		$container->get( TwoFactorMethodRepository::class )->delete( $user_id );
 		$container->get( PasskeyRepository::class )->delete( $user_id );
 	}

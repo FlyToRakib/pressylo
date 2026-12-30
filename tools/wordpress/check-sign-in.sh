@@ -12,13 +12,17 @@ for attempt in 1 2 3 4 5 6 7 8 9 10; do
 done
 password="$(openssl rand -hex 16)"
 id="$(wp user create second_step_person second_step_person@example.com --role=pressylo_reporter --user_pass="$password" --porcelain)"
-secret="$(wp eval '
+secret="$(person="$id" wp eval '
 	$secret  = \Pressylo\Platform\Auth\TimeBasedCode::create_secret();
 	$methods = \Pressylo\Core\Plugin::get_container()->get( \Pressylo\Platform\Auth\TwoFactorMethodRepository::class );
 	$type    = \Pressylo\Platform\Auth\TwoFactorMethodType::AuthenticatorApp;
-	$methods->begin( (int) $args[0], $type, $secret );
-	$methods->confirm( (int) $args[0], $type );
-	echo $secret;' "$id")"
+	$methods->begin( (int) getenv( "person" ), $type, $secret );
+	$methods->confirm( (int) getenv( "person" ), $type );
+	echo $secret;')"
+
+create_code() {
+	secret="$secret" later="$1" wp eval 'echo \Pressylo\Platform\Auth\TimeBasedCode::create_code( getenv( "secret" ), intdiv( time(), 30 ) + (int) getenv( "later" ) );'
+}
 
 sign_in() {
 	curl -s -o page.html -D headers.txt -c cookies.txt -b 'wordpress_test_cookie=WP%20Cookie%20check' \
@@ -43,7 +47,7 @@ send_code() {
 send_code 000000
 grep -q login_error page.html
 if grep -q wordpress_logged_in cookies.txt; then echo 'A wrong code was accepted.'; exit 1; fi
-send_code "$(wp eval 'echo \Pressylo\Platform\Auth\TimeBasedCode::create_code( $args[0], intdiv( time(), 30 ) );' "$secret")"
+send_code "$(create_code 0)"
 grep -qi '^location: .*/wp-admin/profile.php' headers.txt
 grep -q wordpress_logged_in cookies.txt
 test "$(curl -s -o page.html -w '%{http_code}' -b cookies.txt "$address/wp-admin/profile.php")" = 200
@@ -52,7 +56,7 @@ echo 'OK the code opens wp-admin'
 test "$(curl -s -b cookies.txt "$page" -o /dev/null -w '%{http_code}')" = 302
 sign_in "$password" 'https://evil.example/'
 page="$(tr -d '\r' < headers.txt | sed -n 's/^[Ll]ocation: //p')"
-send_code "$(wp eval 'echo \Pressylo\Platform\Auth\TimeBasedCode::create_code( $args[0], intdiv( time(), 30 ) + 1 );' "$secret")"
+send_code "$(create_code 1)"
 grep -qi '^location: ' headers.txt
 if grep -qi '^location: .*evil' headers.txt; then echo 'It leads to a strange website.'; exit 1; fi
 echo 'OK it never leads to another website'

@@ -59,7 +59,10 @@ final class DeleteRole extends RoleAction {
 		}
 		$people = $this->assignments->find_users( $role->key );
 		$new    = $people ? $this->find_replacement( $input['replacement'], $role, $context->actor ) : null;
-		foreach ( $new ? $people : array() as $user ) {
+		foreach ( $people as $user ) {
+			if ( ! $new ) {
+				break;
+			}
 			$roles = array();
 			foreach ( $this->assignments->get_for( $user ) as $assignment ) {
 				if ( $assignment->role_key !== $role->key ) {
