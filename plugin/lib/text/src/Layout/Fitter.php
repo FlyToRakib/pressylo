@@ -32,9 +32,10 @@ final class Fitter {
 	 * @param int        $smallest   Smallest size.
 	 * @param int        $largest    Largest size.
 	 * @param string     $align      Alignment.
+	 * @param array<string, int> $marked Colors of single words.
 	 * @return array<int, Line>|null
 	 */
-	public static function fit( Typesetter $typesetter, string $text, Style $style, float $width, float $height, int $most_lines, int $smallest, int $largest, string $align = 'start' ): ?array {
+	public static function fit( Typesetter $typesetter, string $text, Style $style, float $width, float $height, int $most_lines, int $smallest, int $largest, string $align = 'start', array $marked = array() ): ?array {
 		$low  = $smallest;
 		$high = $largest;
 		$size = null;
@@ -51,13 +52,14 @@ final class Fitter {
 		if ( null === $size ) {
 			return null;
 		}
-		$span  = array( array( $text, $style->with( array( 'size' => $size ) ) ) );
+		$style = $style->with( array( 'size' => $size ) );
+		$span  = self::mark_words( $text, $style, $marked );
 		$count = count( $typesetter->lines( $span, $width ) );
 		$low   = $width / 2;
 		$high  = $width;
 		for ( $step = 0; $step < 7 && $count > 1; $step++ ) {
 			$middle = ( $low + $high ) / 2;
-			if ( count( $typesetter->lines( $span, $middle ) ) > $count || ! self::keeps_words( $typesetter, $text, $span[0][1], $middle ) ) {
+			if ( count( $typesetter->lines( $span, $middle ) ) > $count || ! self::keeps_words( $typesetter, $text, $style, $middle ) ) {
 				$low = $middle;
 			} else {
 				$high = $middle;
@@ -80,6 +82,28 @@ final class Fitter {
 			}
 		}
 		return $lines;
+	}
+
+	/**
+	 * Gives single words another color.
+	 *
+	 * @param string             $text   Text.
+	 * @param Style              $style  Style of all others.
+	 * @param array<string, int> $marked Colors of words.
+	 * @return array<int, array{0: string, 1: Style}>
+	 */
+	private static function mark_words( string $text, Style $style, array $marked ): array {
+		if ( ! $marked ) {
+			return array( array( $text, $style ) );
+		}
+		$spans = array();
+		foreach ( (array) preg_split( '/(\s+)/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE ) as $word ) {
+			$word    = (string) $word;
+			$plain   = (string) preg_replace( '/^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/u', '', $word );
+			$color   = $marked[ $plain ] ?? null;
+			$spans[] = array( $word, null === $color ? $style : $style->with( array( 'color' => $color ) ) );
+		}
+		return $spans;
 	}
 
 	/**

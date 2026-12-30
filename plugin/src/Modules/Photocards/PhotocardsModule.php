@@ -1,0 +1,183 @@
+<?php
+/**
+ * Photocards.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Modules\Photocards;
+
+use Pressylo\Core\Container;
+use Pressylo\Core\Module;
+use Pressylo\Extension\ExtensionRegistries;
+use Pressylo\Extension\HealthCheck;
+use Pressylo\Extension\Permission;
+use Pressylo\Extension\RetentionRule;
+use Pressylo\Platform\Data\Migration;
+use Pressylo\Platform\Data\PublicFiles;
+use Pressylo\Platform\Jobs\JobRunner;
+use WP_Post;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Ready pictures of articles for social networks.
+ */
+final class PhotocardsModule extends Module {
+
+	/**
+	 * Name in code.
+	 */
+	public function get_key(): string {
+		return 'photocards';
+	}
+
+	/**
+	 * Name that people see.
+	 */
+	public function get_label(): string {
+		return __( 'Photocards', 'pressylo' );
+	}
+
+	/**
+	 * What it is good for.
+	 */
+	public function get_description(): string {
+		return __( 'Ready pictures with headline, photo and logo for Facebook, Instagram, WhatsApp and others. Made by themselves for each article.', 'pressylo' );
+	}
+
+	/**
+	 * Modules it cannot work without.
+	 *
+	 * @return string[]
+	 */
+	public function get_required_modules(): array {
+		return array( 'articles', 'authors', 'media_library' );
+	}
+
+	/**
+	 * Its tables.
+	 *
+	 * @return Migration[]
+	 */
+	public function get_migrations(): array {
+		return array(
+			new Migration(
+				'photocards_0001',
+				array(
+					'photocards'          => PhotocardRepository::get_table_definition(),
+					'photocard_templates' => PhotocardTemplateRepository::get_table_definition(),
+				)
+			),
+		);
+	}
+
+	/**
+	 * Connects it with WordPress.
+	 *
+	 * @param Container $container Services.
+	 */
+	public function start( Container $container ): void {
+		foreach ( array( 'article_published', 'article_updated' ) as $event ) {
+			add_action(
+				"pressylo_{$event}",
+				static function ( array $payload ) use ( $container, $event ): void {
+					$is_new = 'article_published' === $event;
+					if ( $is_new || $container->get( PhotocardRepository::class )->find_for_article( $payload['article_id'] ) ) {
+						$container->get( JobRunner::class )->add(
+							DrawPhotocardsJob::KEY,
+							array(
+								'article_id' => $payload['article_id'],
+								'is_new'     => $is_new,
+							)
+						);
+					}
+				}
+			);
+		}
+		foreach ( array( 'article_unpublished', 'article_retracted' ) as $event ) {
+			add_action( "pressylo_{$event}", static fn( array $payload ) => $container->get( Photocards::class )->hide_all( $payload['article_id'] ) );
+		}
+		add_action(
+			'deleted_post',
+			static function ( int $id, WP_Post $post ) use ( $container ): void {
+				if ( 'post' === $post->post_type ) {
+					array_map( $container->get( Photocards::class )->remove( ... ), $container->get( PhotocardRepository::class )->find_for_article( $id ) );
+				}
+			},
+			10,
+			2
+		);
+		add_filter( 'pressylo_share_image', static fn( ?array $image, int $id ): ?array => self::find_share_image( $id, $container ) ?? $image, 10, 2 );
+	}
+
+	/**
+	 * The card as picture for shared links, if the newspaper wants that.
+	 *
+	 * @param int       $article_id The article.
+	 * @param Container $container  Services.
+	 * @return array{url: string, width: int, height: int, alt: string}|null
+	 */
+	private static function find_share_image( int $article_id, Container $container ): ?array {
+		if ( ! $container->get( PhotocardSettings::class )->read()['is_share_image'] ) {
+			return null;
+		}
+		foreach ( $container->get( PhotocardRepository::class )->find_for_article( $article_id ) as $card ) {
+			if ( CardSize::Wide->value === $card['size'] && CardStatus::Ready->value === $card['status'] ) {
+				return array(
+					'url'    => $container->get( PublicFiles::class )->get_picture_url( $card['file_name'] ),
+					'width'  => CardSize::Wide->get_width(),
+					'height' => CardSize::Wide->get_height(),
+					'alt'    => get_the_title( $article_id ),
+				);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Adds the parts of this module.
+	 *
+	 * @param ExtensionRegistries $registries All lists.
+	 * @param Container           $container  Services.
+	 */
+	public function register( ExtensionRegistries $registries, Container $container ): void {
+		$registries->permissions->add(
+			new Permission( 'create_photocards', __( 'Make photocards', 'pressylo' ), 'photocards' ),
+			new Permission( 'manage_photocard_templates', __( 'Change templates of photocards', 'pressylo' ), 'photocards' )
+		);
+		$registries->settings_sections->add( PhotocardSettings::describe_section() );
+		$registries->background_jobs->add( $container->get( DrawPhotocardsJob::class ) );
+		$registries->retention_rules->add(
+			new RetentionRule(
+				'photocards.old_cards',
+				__( 'Photocards', 'pressylo' ),
+				'photocards',
+				90,
+				static fn( string $moment ): int => $container->get( PhotocardRepository::class )->count_older( $moment ),
+				static function ( string $moment, int $most ) use ( $container ): int {
+					$cards = $container->get( PhotocardRepository::class )->find_older( $moment, $most );
+					array_map( $container->get( Photocards::class )->remove( ... ), $cards );
+					return count( $cards );
+				}
+			)
+		);
+		$registries->health_checks->add( new HealthCheck( 'photocards.library', __( 'Library for pictures', 'pressylo' ), 'photocards', static fn(): array => CardPainter::can_draw() ? array() : array( CardException::describe( 'no_library' ) ) ) );
+		$registries->actions->add_classes(
+			$container,
+			ListPhotocards::class,
+			PreviewPhotocard::class,
+			CreatePhotocard::class,
+			UpdatePhotocard::class,
+			DeletePhotocard::class,
+			CreateTopStoriesCards::class,
+			ListPhotocardTemplates::class,
+			CreatePhotocardTemplate::class,
+			UpdatePhotocardTemplate::class
+		);
+	}
+}

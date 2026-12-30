@@ -39,9 +39,61 @@ final class PublicFiles {
 	 * @param array<array-key, mixed> $content What browsers get.
 	 */
 	public function write( string $name, array $content ): void {
-		$path   = $this->get_path( $name );
+		$this->write_file( $this->get_path( $name ), (string) wp_json_encode( $content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+	}
+
+	/**
+	 * Writes a picture.
+	 *
+	 * @param string $name  Its name without the ending.
+	 * @param string $type  "jpg" or "png".
+	 * @param string $bytes The picture.
+	 * @return string Name of the file. Empty when it could not be written.
+	 */
+	public function write_picture( string $name, string $type, string $bytes ): string {
+		$file = sanitize_key( $name ) . '.' . ( 'png' === $type ? 'png' : 'jpg' );
+		$path = $this->get_picture_path( $file );
+		$this->write_file( $path, $bytes );
+		return is_file( $path ) ? $file : '';
+	}
+
+	/**
+	 * Where a picture lies.
+	 *
+	 * @param string $file Name of the file, as write_picture() gave it.
+	 */
+	public function get_picture_path( string $file ): string {
+		return wp_upload_dir( null, false )['basedir'] . '/' . self::FOLDER . '/' . basename( $file );
+	}
+
+	/**
+	 * Address of a picture.
+	 *
+	 * @param string $file Name of the file.
+	 */
+	public function get_picture_url( string $file ): string {
+		return set_url_scheme( wp_upload_dir( null, false )['baseurl'] . '/' . self::FOLDER . '/' . basename( $file ) );
+	}
+
+	/**
+	 * Takes a picture away.
+	 *
+	 * @param string $file Name of the file.
+	 */
+	public function remove_picture( string $file ): void {
+		if ( '' !== $file ) {
+			wp_delete_file( $this->get_picture_path( $file ) );
+		}
+	}
+
+	/**
+	 * Writes a file in one step.
+	 *
+	 * @param string $path Where it lies.
+	 * @param string $text Its content.
+	 */
+	private function write_file( string $path, string $text ): void {
 		$folder = dirname( $path );
-		$text   = (string) wp_json_encode( $content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 		if ( is_file( $path ) && file_get_contents( $path ) === $text ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file on this server.
 			return;
 		}
