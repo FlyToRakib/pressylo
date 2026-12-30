@@ -22,6 +22,11 @@ final class VisitReceiver {
 
 	private const MOST_BYTES = 4096;
 	private const MOST_ADS   = 25;
+	/**
+	 * A page that stays open longer is not read any more.
+	 */
+	private const MOST_SECONDS = 1800;
+	private const DEVICES    = array( 'phone', 'tablet', 'desktop' );
 
 	/**
 	 * Programs that look at pages. They mostly do not run scripts anyway.
@@ -67,7 +72,7 @@ final class VisitReceiver {
 	 * Keeps only what a message may hold.
 	 *
 	 * @param mixed $message What was sent.
-	 * @return array{ads: list<array{id: int, slot: string, device: string, what: string}>}|null Null when it is no message.
+	 * @return array{ads: list<array{id: int, slot: string, device: string, what: string}>, view?: array<string, mixed>}|null Null when it is no message.
 	 */
 	public static function read( mixed $message ): ?array {
 		if ( ! is_array( $message ) || ! is_array( $message['ads'] ?? null ) || ! array_is_list( $message['ads'] ) || count( $message['ads'] ) > self::MOST_ADS * 3 ) {
@@ -75,7 +80,7 @@ final class VisitReceiver {
 		}
 		$ads = array();
 		foreach ( $message['ads'] as $ad ) {
-			if ( ! is_array( $ad ) || ! is_int( $ad['id'] ?? null ) || $ad['id'] < 1 || ! in_array( $ad['what'] ?? '', array( 'loaded', 'viewable', 'click' ), true ) || ! in_array( $ad['device'] ?? '', array( 'phone', 'tablet', 'desktop' ), true ) || ! is_string( $ad['slot'] ?? null ) || 1 !== preg_match( '/^[a-z0-9_]{1,60}$/D', $ad['slot'] ) ) {
+			if ( ! is_array( $ad ) || ! is_int( $ad['id'] ?? null ) || $ad['id'] < 1 || ! in_array( $ad['what'] ?? '', array( 'loaded', 'viewable', 'click' ), true ) || ! in_array( $ad['device'] ?? '', self::DEVICES, true ) || ! is_string( $ad['slot'] ?? null ) || 1 !== preg_match( '/^[a-z0-9_]{1,60}$/D', $ad['slot'] ) ) {
 				return null;
 			}
 			$ads[] = array(
@@ -85,6 +90,38 @@ final class VisitReceiver {
 				'what'   => $ad['what'],
 			);
 		}
-		return $ads ? array( 'ads' => $ads ) : null;
+		$view = is_array( $message['view'] ?? null ) ? self::read_view( $message['view'] ) : null;
+		return $ads || $view ? array( 'ads' => $ads ) + ( $view ? array( 'view' => $view ) : array() ) : null;
+	}
+
+	/**
+	 * Keeps only what may be known about the visit of a page.
+	 *
+	 * @param array<array-key, mixed> $view What was sent.
+	 * @return array{article: int, first: bool, seconds: int, depth: int, device: string, is_inside: bool, host: string, medium: string, term: string}|null
+	 */
+	private static function read_view( array $view ): ?array {
+		foreach ( array( 'article', 'seconds', 'depth' ) as $key ) {
+			if ( ! is_int( $view[ $key ] ?? null ) || $view[ $key ] < 0 ) {
+				return null;
+			}
+		}
+		if ( ! in_array( $view['device'] ?? '', self::DEVICES, true ) ) {
+			return null;
+		}
+		$text = static fn( string $key, int $most ): string => is_string( $view[ $key ] ?? null ) ? mb_substr( mb_strtolower( sanitize_text_field( $view[ $key ] ) ), 0, $most ) : '';
+		$term = $text( 'term', 100 );
+		return array(
+			'article'   => $view['article'],
+			'first'     => true === ( $view['first'] ?? null ),
+			'seconds'   => min( self::MOST_SECONDS, $view['seconds'] ),
+			'depth'     => min( 100, $view['depth'] ),
+			'device'    => $view['device'],
+			'is_inside' => true === ( $view['isInside'] ?? null ),
+			'host'      => $text( 'host', 100 ),
+			'medium'    => $text( 'medium', 20 ),
+			// An address or a number belongs to a person and is not kept.
+			'term'      => 1 === preg_match( '/@|\d{6}/u', $term ) ? '' : $term,
+		);
 	}
 }

@@ -44,7 +44,7 @@ $pressylo_daily_parts   = array( 'article' => $pressylo_daily_article );
 				</nav>
 			</details>
 		<?php endif; ?>
-		<div class="pressylo-daily-text">
+		<div class="pressylo-daily-text entry-content">
 			<?php
 			get_template_part( 'template-parts/article/corrections' );
 			the_content();
