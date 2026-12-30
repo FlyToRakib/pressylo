@@ -391,6 +391,9 @@ test( 'an idea becomes an article that two people have seen', async ( {
 	await reporter.getByRole( 'link', { name: 'Night on a ferry' } ).click();
 	await reporter.getByRole( 'button', { name: 'Send in' } ).click();
 	await expect( reporter.getByText( 'Now at: Section edit' ) ).toBeVisible();
+	// As long as the article is open there, nobody else can write.
+	const articleUrl = reporter.url();
+	await reporter.goto( `${ NEWSROOM }/inbox` );
 
 	await page.goto( `${ NEWSROOM }/inbox` );
 	await line.getByRole( 'button', { name: 'Approve' } ).click();
@@ -403,7 +406,7 @@ test( 'an idea becomes an article that two people have seen', async ( {
 	).toBeVisible();
 
 	// The writer may not change what is published, but suggest it.
-	await reporter.reload();
+	await reporter.goto( articleUrl );
 	await reporter.getByRole( 'button', { name: 'Suggest a change' } ).click();
 	await sheet
 		.getByRole( 'textbox', { name: 'Headline' } )
