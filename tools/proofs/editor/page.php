@@ -47,7 +47,7 @@ add_action(
 		}
 		status_header( 200 );
 		header( 'Content-Type: text/html; charset=utf-8' );
-		header( "Content-Security-Policy: default-src 'none'; script-src 'self' 'nonce-$nonce'$known; style-src $style; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" );
+		header( "Content-Security-Policy: default-src 'none'; script-src 'self' 'nonce-$nonce'$known; style-src $style; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" );
 		header( 'X-Content-Type-Options: nosniff' );
 		foreach ( array( 'wp_script_attributes', 'wp_inline_script_attributes' ) as $filter ) {
 			add_filter(
