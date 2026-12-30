@@ -89,7 +89,7 @@ final class DateLine {
 	 *
 	 * @param string $text A date.
 	 */
-	private static function write_digits( string $text ): string {
+	public static function write_digits( string $text ): string {
 		return str_starts_with( determine_locale(), 'bn' ) ? strtr( $text, self::BANGLA_DIGITS ) : $text;
 	}
 

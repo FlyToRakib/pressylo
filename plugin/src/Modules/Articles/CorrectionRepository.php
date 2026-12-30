@@ -45,6 +45,17 @@ final class CorrectionRepository extends Repository {
 	}
 
 	/**
+	 * Corrections of public articles, the newest first.
+	 *
+	 * @param int $limit  Most of them.
+	 * @param int $offset How many are left out.
+	 * @return list<array<string, mixed>>
+	 */
+	public function find_newest_public( int $limit, int $offset ): array {
+		return array_map( $this->convert_row( ... ), $this->database->select_rows( "SELECT c.* FROM %i c JOIN %i d ON d.id = c.article_id AND d.post_status = 'publish' ORDER BY c.published_at DESC, c.id DESC LIMIT %d OFFSET %d", array( $this->get_full_table_name(), $this->database->get_table( 'article_details' ), $limit, $offset ) ) );
+	}
+
+	/**
 	 * An article was deleted.
 	 *
 	 * @param int $article_id The article.

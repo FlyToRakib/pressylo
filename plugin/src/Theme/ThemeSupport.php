@@ -48,6 +48,15 @@ final class ThemeSupport {
 	}
 
 	/**
+	 * Layouts of section pages.
+	 *
+	 * @return array<string, array<string, mixed>> The same as for the front page.
+	 */
+	public static function get_section_layouts(): array {
+		return self::get( 'section_layouts' );
+	}
+
+	/**
 	 * Settings of the look.
 	 *
 	 * @return array<string, array<string, mixed>> By name: "label", "kind", "choices", "default" and "sets".

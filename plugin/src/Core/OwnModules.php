@@ -13,7 +13,9 @@ use Pressylo\Extension\ModuleRegistry;
 use Pressylo\Modules\Articles\ArticlesModule;
 use Pressylo\Modules\Assignments\AssignmentsModule;
 use Pressylo\Modules\Authors\AuthorsModule;
+use Pressylo\Modules\Coverage\CoverageModule;
 use Pressylo\Modules\FrontPage\FrontPageModule;
+use Pressylo\Modules\LiveBlogs\LiveBlogsModule;
 use Pressylo\Modules\MediaLibrary\MediaLibraryModule;
 use Pressylo\Modules\Taxonomy\TaxonomyModule;
 use Pressylo\Modules\Workflow\WorkflowModule;
@@ -50,5 +52,7 @@ final class OwnModules {
 		$modules->add( new WorkflowModule() );
 		$modules->add( new AssignmentsModule() );
 		$modules->add( new FrontPageModule() );
+		$modules->add( new LiveBlogsModule() );
+		$modules->add( new CoverageModule() );
 	}
 }

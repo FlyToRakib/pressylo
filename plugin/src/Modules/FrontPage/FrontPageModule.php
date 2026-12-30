@@ -13,7 +13,9 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Cache\PreparedLists;
+use Pressylo\Platform\Data\Migration;
 use Pressylo\Theme\PublicPage;
 use Pressylo\Theme\PublicPages;
 
@@ -57,6 +59,23 @@ final class FrontPageModule extends Module {
 	}
 
 	/**
+	 * Its tables.
+	 *
+	 * @return Migration[]
+	 */
+	public function get_migrations(): array {
+		return array(
+			new Migration(
+				'front_page_0001',
+				array(
+					'front_page_versions'   => FrontPageVersionRepository::get_table_definition(),
+					'front_page_placements' => FrontPagePlacementRepository::get_table_definition(),
+				)
+			),
+		);
+	}
+
+	/**
 	 * Its own pages.
 	 *
 	 * @return list<class-string<PublicPage>>
@@ -74,11 +93,15 @@ final class FrontPageModule extends Module {
 		require_once dirname( PRESSYLO_FILE ) . '/src/Theme/functions.php';
 		PublicPages::register( $container );
 		Appearance::register( $container );
+		FrontPage::register( $container );
 		SampleNewspaper::register();
 		foreach ( array( 'article_published', 'article_updated', 'article_unpublished', 'article_retracted', 'section_updated', 'section_deleted', 'topic_updated', 'topic_deleted' ) as $event ) {
 			add_action( "pressylo_{$event}", static fn() => $container->get( PreparedLists::class )->mark_as_old() );
 		}
 		add_action( 'switch_theme', static fn() => $container->get( PreparedLists::class )->mark_as_old() );
+		add_action( 'pressylo_breaking_news_published', static fn( array $payload ) => $container->get( BreakingBar::class )->add_article( $payload['article_id'] ) );
+		add_action( 'pressylo_section_deleted', static fn( array $payload ) => $container->get( FrontPageVersionRepository::class )->forget_page( PlannedPage::section( $payload['section_id'] )->key ) );
+		add_action( 'deleted_post', static fn( int $id ) => $container->get( FrontPagePlacementRepository::class )->forget_article( $id ) );
 	}
 
 	/**
@@ -88,10 +111,23 @@ final class FrontPageModule extends Module {
 	 * @param Container           $container  Services.
 	 */
 	public function register( ExtensionRegistries $registries, Container $container ): void {
-		$registries->permissions->add( new Permission( 'manage_appearance', __( 'Change how the website looks', 'pressylo' ), 'front_page', true ) );
+		$registries->permissions->add(
+			new Permission( 'manage_appearance', __( 'Change how the website looks', 'pressylo' ), 'front_page', true ),
+			new Permission( 'manage_front_page', __( 'Arrange the front page and section pages', 'pressylo' ), 'front_page' ),
+			new Permission( 'manage_breaking_bar', __( 'Change the breaking news bar', 'pressylo' ), 'front_page', true ),
+		);
+		$registries->recurring_tasks->add( new RecurringTask( 'front_page.do_what_is_due', __( 'Publish planned front pages in time', 'pressylo' ), 'front_page', 'minute', static fn() => $container->get( PagePlans::class )->do_what_is_due() ) );
 		$registries->background_jobs->add( $container->get( AddSampleArticlesJob::class ), $container->get( RemoveSampleArticlesJob::class ) );
 		$registries->actions->add_classes(
 			$container,
+			GetFrontPage::class,
+			SaveFrontPageDraft::class,
+			PublishFrontPage::class,
+			DiscardFrontPageDraft::class,
+			ListFrontPageVersions::class,
+			RestoreFrontPageVersion::class,
+			GetBreakingBar::class,
+			UpdateBreakingBar::class,
 			GetAppearance::class,
 			UpdateAppearance::class,
 			GetSampleNewspaper::class,

@@ -1,0 +1,179 @@
+<?php
+/**
+ * A live blog as readers see it.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Modules\LiveBlogs;
+
+use Pressylo\Modules\Articles\PublicArticles;
+use Pressylo\Modules\Authors\PublicAuthors;
+use Pressylo\Platform\Brand\DateLine;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Writes the same code for the page and for entries that arrive later, so both
+ * look alike in every theme.
+ */
+final class LiveBlogView {
+
+	/**
+	 * What is needed.
+	 *
+	 * @param LiveBlogRepository   $live_blogs Live blogs.
+	 * @param LiveUpdateRepository $updates    Their entries.
+	 * @param PublicArticles       $articles   What readers may see.
+	 * @param PublicAuthors        $authors    Who wrote an entry.
+	 * @param LiveFile             $file       Where browsers look for new entries.
+	 */
+	public function __construct(
+		private readonly LiveBlogRepository $live_blogs,
+		private readonly LiveUpdateRepository $updates,
+		private readonly PublicArticles $articles,
+		private readonly PublicAuthors $authors,
+		private readonly LiveFile $file,
+	) {
+	}
+
+	/**
+	 * Entries on the page. Older ones follow on further pages of the article.
+	 */
+	private const PER_PAGE = 100;
+
+	/**
+	 * State and entries of a public live blog.
+	 *
+	 * @param int $article_id The article.
+	 * @param int $limit      Most entries.
+	 * @param int $offset     How many are left out.
+	 * @return array{status: string, label: string, updates: list<array<string, mixed>>}
+	 */
+	public function get( int $article_id, int $limit = 50, int $offset = 0 ): array {
+		$row = $this->articles->describe( $article_id ) ? $this->live_blogs->find_for_article( $article_id ) : null;
+		if ( ! $row ) {
+			return array(
+				'status'  => '',
+				'label'   => '',
+				'updates' => array(),
+			);
+		}
+		$rows = $this->updates->find_newest( $article_id, min( 200, max( 1, $limit ) ), $offset );
+		$this->authors->prime( array_values( array_filter( array_column( $rows, 'author_profile_id' ) ) ) );
+		$this->articles->prime_pictures( array_values( array_filter( array_column( $rows, 'image_id' ) ) ) );
+		return array(
+			'status'  => $row['status'],
+			'label'   => LiveBlogStatus::from( $row['status'] )->get_label(),
+			'updates' => array_map( $this->describe( ... ), $rows ),
+		);
+	}
+
+	/**
+	 * One entry.
+	 *
+	 * @param array<string, mixed> $row The entry.
+	 * @return array<string, mixed>
+	 */
+	public function describe( array $row ): array {
+		$author = $row['author_profile_id'] ? $this->authors->find( $row['author_profile_id'] ) : null;
+		return array(
+			'id'            => $row['id'],
+			'headline'      => $row['headline'],
+			'body_html'     => LiveBlogs::write_body( $row['body'] ),
+			'image_id'      => $row['image_id'],
+			'author_name'   => $author['name'] ?? '',
+			'author_url'    => $author['url'] ?? '',
+			'is_key_moment' => $row['is_key_moment'],
+			'is_pinned'     => $row['is_pinned'],
+			'published_at'  => (string) mysql2date( DATE_ATOM, $row['published_at'], false ),
+		);
+	}
+
+	/**
+	 * The whole live blog.
+	 *
+	 * @param int $article_id The article.
+	 */
+	public function render( int $article_id ): string {
+		$row = $this->live_blogs->find_for_article( $article_id );
+		if ( ! $row ) {
+			return '';
+		}
+		$live     = $this->get( $article_id, self::PER_PAGE );
+		$is_live  = LiveBlogStatus::Live->value === $row['status'];
+		$moments  = array_values( array_filter( $live['updates'], static fn( array $update ): bool => $update['is_key_moment'] ) );
+		$html     = '<section class="pressylo-live" aria-labelledby="pressylo-live-heading"';
+		$html    .= LiveBlogStatus::Ended->value === $row['status'] ? '>' : sprintf(
+			' data-live="%1$s" data-revision="%2$d" data-one="%3$s" data-several="%4$s">',
+			esc_url( $this->file->get_url( $row['public_key'] ) ),
+			$row['revision'],
+			esc_attr__( 'Show 1 new entry', 'pressylo' ),
+			/* translators: %s: number of new entries. */
+			esc_attr__( 'Show %s new entries', 'pressylo' )
+		);
+		$html .= '<h2 class="pressylo-live__status' . ( $is_live ? ' is-live' : '' ) . '" id="pressylo-live-heading">' . esc_html( $live['label'] ) . '</h2>';
+		if ( $moments ) {
+			$html .= '<details class="pressylo-live__moments" open><summary>' . esc_html__( 'Key moments', 'pressylo' ) . '</summary><ul>';
+			foreach ( $moments as $moment ) {
+				$html .= '<li><time datetime="' . esc_attr( $moment['published_at'] ) . '">' . esc_html( self::write_time( $moment['published_at'] ) ) . '</time> <a href="#update-' . (int) $moment['id'] . '">' . esc_html( self::get_title( $moment ) ) . '</a></li>';
+			}
+			$html .= '</ul></details>';
+		}
+		$html .= '<div class="pressylo-live__new" aria-live="polite"></div><div class="pressylo-live__entries">';
+		$html .= $live['updates'] ? implode( '', array_map( $this->render_update( ... ), $live['updates'] ) ) : '<p class="pressylo-live__empty">' . esc_html__( 'The first entry appears here.', 'pressylo' ) . '</p>';
+		return $html . '</div></section>';
+	}
+
+	/**
+	 * One entry.
+	 *
+	 * @param array<string, mixed> $update From describe().
+	 */
+	public function render_update( array $update ): string {
+		$classes = 'pressylo-live__entry' . ( $update['is_key_moment'] ? ' is-key-moment' : '' ) . ( $update['is_pinned'] ? ' is-pinned' : '' );
+		$html    = '<article class="' . $classes . '" id="update-' . (int) $update['id'] . '" data-id="' . (int) $update['id'] . '">';
+		$html   .= '<p class="pressylo-live__meta"><time datetime="' . esc_attr( $update['published_at'] ) . '">' . esc_html( self::write_time( $update['published_at'] ) ) . '</time>';
+		$html   .= $update['is_pinned'] ? ' <span>' . esc_html__( 'Pinned', 'pressylo' ) . '</span>' : '';
+		$html   .= $update['is_key_moment'] ? ' <span>' . esc_html__( 'Key moment', 'pressylo' ) . '</span>' : '';
+		$html   .= '</p>';
+		$html   .= '' === $update['headline'] ? '' : '<h3>' . esc_html( $update['headline'] ) . '</h3>';
+		$html   .= $update['body_html'];
+		if ( $update['image_id'] ) {
+			$credit = $this->articles->get_image_credit( $update['image_id'] );
+			$words  = implode( ' ', array_filter( array( $credit['caption'], $credit['credit'] ) ) );
+			$html  .= '<figure>' . wp_get_attachment_image( $update['image_id'], 'large', false, array( 'loading' => 'lazy' ) ) . ( '' === $words ? '' : '<figcaption>' . esc_html( $words ) . '</figcaption>' ) . '</figure>';
+		}
+		if ( '' !== $update['author_name'] ) {
+			$html .= '<p class="pressylo-live__author">' . ( '' === $update['author_url'] ? esc_html( $update['author_name'] ) : '<a href="' . esc_url( $update['author_url'] ) . '">' . esc_html( $update['author_name'] ) . '</a>' ) . '</p>';
+		}
+		return $html . '</article>';
+	}
+
+	/**
+	 * What an entry is about in one line.
+	 *
+	 * @param array<string, mixed> $update From describe().
+	 */
+	private static function get_title( array $update ): string {
+		return '' === $update['headline'] ? wp_trim_words( $update['body_html'], 12 ) : $update['headline'];
+	}
+
+	/**
+	 * Time on the clock of the publication. The day is added when it was not today.
+	 *
+	 * @param string $moment From describe().
+	 */
+	private static function write_time( string $moment ): string {
+		$time   = (int) strtotime( $moment );
+		$format = (string) get_option( 'time_format' );
+		if ( wp_date( 'Y-m-d', $time ) !== wp_date( 'Y-m-d' ) ) {
+			$format = get_option( 'date_format' ) . ', ' . $format;
+		}
+		return DateLine::write_digits( (string) wp_date( $format, $time ) );
+	}
+}

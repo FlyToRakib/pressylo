@@ -140,7 +140,7 @@ final class PublicArticles {
 		$format    = StoryFormat::tryFrom( $row['story_format'] ) ?? StoryFormat::Standard;
 		$published = (string) get_post_time( DATE_ATOM, true, $post );
 		$updated   = $row['updated_public_at'] ? mysql2date( DATE_ATOM, $row['updated_public_at'], false ) : $published;
-		return array(
+		$article   = array(
 			'id'              => $id,
 			'url'             => (string) get_permalink( $post ),
 			'headline'        => get_the_title( $post ),
@@ -149,6 +149,7 @@ final class PublicArticles {
 			'standfirst'      => trim( $post->post_excerpt ),
 			'format'          => $format->value,
 			'label'           => self::choose_label( $row, $format ),
+			'is_live'         => false,
 			'is_breaking'     => $row['is_breaking'],
 			'is_exclusive'    => $row['is_exclusive'],
 			'is_sponsored'    => $row['is_sponsored'],
@@ -168,6 +169,15 @@ final class PublicArticles {
 			'has_paid_links'  => $row['has_paid_links'],
 			'is_ai_labelled'  => 'written' === $row['ai_use'],
 		);
+		/**
+		 * What themes know about an article.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param array<string, mixed> $article Everything but the text.
+		 */
+		$changed = apply_filters( 'pressylo_public_article', $article );
+		return is_array( $changed ) ? $changed : $article;
 	}
 
 	/**

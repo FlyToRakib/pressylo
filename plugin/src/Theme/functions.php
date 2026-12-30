@@ -19,7 +19,9 @@ use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Modules\Articles\ReaderLists;
 use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Modules\FrontPage\Appearance;
+use Pressylo\Modules\FrontPage\BreakingBar;
 use Pressylo\Modules\FrontPage\FrontPage;
+use Pressylo\Modules\FrontPage\PlannedPage;
 use Pressylo\Platform\Brand\Brand;
 use Pressylo\Platform\Brand\DateLine;
 use Pressylo\Platform\Brand\Publication;
@@ -176,7 +178,38 @@ function pressylo_get_most_read( array $args = array() ): array {
  * @return array<string, mixed>
  */
 function pressylo_get_front_page(): array {
-	return Plugin::get_container()->get( FrontPage::class )->get();
+	return Plugin::get_container()->get( FrontPage::class )->get( PlannedPage::front() );
+}
+
+/**
+ * Zones at the top of a section page with their articles.
+ *
+ * @param int $section_id The section.
+ * @return array<string, mixed>
+ */
+function pressylo_get_section_page( int $section_id ): array {
+	return Plugin::get_container()->get( FrontPage::class )->get( PlannedPage::section( $section_id ) );
+}
+
+/**
+ * State and entries of a live blog. They are also printed after the text of
+ * the article, so a theme needs this only for places of its own.
+ *
+ * @param int $article_id The article.
+ * @param int $limit      Most entries.
+ * @return array<string, mixed> "status", "label" and "updates".
+ */
+function pressylo_get_live_updates( int $article_id, int $limit = 50 ): array {
+	return class_exists( LiveBlogView::class ) ? Plugin::get_container()->get( LiveBlogView::class )->get( $article_id, $limit ) : array();
+}
+
+/**
+ * What is breaking now: "id", "text", "url", "article_id" and "ends_at".
+ *
+ * @return list<array<string, mixed>>
+ */
+function pressylo_get_breaking_items(): array {
+	return Plugin::get_container()->get( BreakingBar::class )->get_public_items();
 }
 
 /**
