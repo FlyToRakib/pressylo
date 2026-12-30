@@ -24,6 +24,9 @@ $one_of = static function ( array $sections, string $order, int $limit ) use ( $
 	return "$columns (SELECT article_id FROM (" . implode( ' UNION ALL ', $parts ) . ") one ORDER BY $order LIMIT $limit) ids JOIN $details d ON d.article_id = ids.article_id JOIN wp_posts p ON p.ID = ids.article_id ORDER BY d.published_at DESC, d.article_id DESC";
 };
 
+$page   = static fn( int $term, int $offset ): string => "SELECT p.ID, p.post_title, p.post_date FROM (SELECT article_id FROM wp_pressylo_article_terms WHERE term_id = $term ORDER BY published_at DESC, article_id DESC LIMIT $offset, 20) ids JOIN wp_posts p ON p.ID = ids.article_id";
+$search = static fn( string $words ): string => "SELECT article_id FROM wp_pressylo_article_search WHERE MATCH(search_text) AGAINST ('$words' IN BOOLEAN MODE) ORDER BY published_at DESC LIMIT 20";
+
 $queries = array(
 	'Published, newest'                       => fn( $n ) => $list( "post_status = 'publish'", $newest ),
 	'Published, page far back (cursor)'       => fn( $n ) => $list( "post_status = 'publish' AND (published_at < '2019-0" . ( 1 + $n % 9 ) . "-01' OR (published_at = '2019-0" . ( 1 + $n % 9 ) . "-01' AND article_id < 90000)) AND published_at <= '2019-0" . ( 1 + $n % 9 ) . "-01'", $newest ),
@@ -43,6 +46,16 @@ $queries = array(
 	'Articles of an author page'              => fn( $n ) => "$columns (SELECT b.article_id FROM wp_pressylo_article_bylines b JOIN $details x ON x.article_id = b.article_id WHERE b.author_profile_id = " . ( 1 + $n * 3 ) . " AND x.post_status = 'publish' ORDER BY b.article_id DESC LIMIT 20) ids JOIN $details d ON d.article_id = ids.article_id JOIN wp_posts p ON p.ID = ids.article_id",
 	'Sitemap, 1000 addresses'                 => fn( $n ) => "SELECT article_id, published_at FROM $details WHERE post_status = 'publish' AND published_at < '20" . ( 18 + $n % 8 ) . "-06-01' ORDER BY published_at DESC LIMIT 1000",
 	'Openings of an article (by address)'     => fn( $n ) => "SELECT p.*, d.* FROM wp_posts p JOIN $details d ON d.article_id = p.ID WHERE p.post_name = 'article-" . ( $n * 47123 ) . "' AND p.post_type = 'post'",
+	'Section page, page 1'                    => fn( $n ) => $page( 1 + $n % 3, 0 ),
+	'Section page, page 200'                  => fn( $n ) => $page( 1 + $n % 3, 4000 ),
+	'Topic page, large'                       => fn( $n ) => $page( 100 + $n % 3, 0 ),
+	'Topic page, small'                       => fn( $n ) => $page( 400 + $n, 0 ),
+	'Two topics at once (related articles)'   => fn( $n ) => "SELECT article_id, MAX(published_at) newest FROM ((SELECT article_id, published_at FROM wp_pressylo_article_terms WHERE term_id = " . ( 100 + $n ) . " ORDER BY published_at DESC LIMIT 30) UNION ALL (SELECT article_id, published_at FROM wp_pressylo_article_terms WHERE term_id = " . ( 400 + $n ) . " ORDER BY published_at DESC LIMIT 30)) both_topics GROUP BY article_id ORDER BY COUNT(*) DESC, newest DESC LIMIT 6",
+	'Search: rare word'                       => fn( $n ) => $search( '+word' . ( 100 + $n * 37 ) ),
+	'Search: frequent Bangla word'            => fn( $n ) => $search( '+' . array( 'বন্যা', 'রাষ্ট্রপতি', 'মৃত্যু', 'পেঁয়াজ' )[ $n % 4 ] ),
+	'Search: two Bangla words'                => fn( $n ) => $search( '+' . array( 'মৃত্যু', 'রাষ্ট্রপতি' )[ $n % 2 ] . ' +' . array( 'ঢাকা', 'চট্টগ্রাম', 'ময়মনসিংহ' )[ $n % 3 ] ),
+	'Search: start of a word'                 => fn( $n ) => $search( '+' . array( 'রাষ্ট্র*', 'হাসপা*', 'parl*' )[ $n % 3 ] ),
+	'WordPress: front page with number of pages' => fn( $n ) => "SELECT COUNT(*) FROM wp_posts WHERE post_type = 'post' AND post_status = 'publish'",
 	'WordPress: front page'                   => fn( $n ) => "SELECT ID FROM wp_posts WHERE post_type = 'post' AND post_status = 'publish' ORDER BY post_date DESC LIMIT 0, 10",
 	'WordPress: large section'                => fn( $n ) => 'SELECT p.ID FROM wp_posts p LEFT JOIN wp_term_relationships t ON p.ID = t.object_id WHERE t.term_taxonomy_id IN (' . ( 1 + $n % 3 ) . ") AND p.post_type = 'post' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.post_date DESC LIMIT 0, 10",
 	'WordPress: large topic'                  => fn( $n ) => 'SELECT p.ID FROM wp_posts p LEFT JOIN wp_term_relationships t ON p.ID = t.object_id WHERE t.term_taxonomy_id IN (' . ( 100 + $n % 3 ) . ") AND p.post_type = 'post' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.post_date DESC LIMIT 0, 10",
@@ -55,10 +68,17 @@ $buffer  = (int) $db->query( 'SELECT @@innodb_buffer_pool_size' )->fetch_row()[0
 $size    = (int) $db->query( "SELECT SUM(data_length + index_length) / 1048576 FROM information_schema.tables WHERE table_schema = DATABASE()" )->fetch_row()[0];
 echo "### $version, $size MB of data, $buffer MB of memory for it\n\n| List | Middle | 95% | Rows read | |\n|---|---|---|---|---|\n";
 $failed = 0;
+$words  = array();
+// Bangla signs belong to their word: a search finds the word and nothing else.
+foreach ( array( 'মৃত্যু', 'রাষ্ট্রপতি', 'পেঁয়াজ', 'ঢাকা', 'বন্যা', 'সেতু' ) as $word ) {
+	$found = (int) $db->query( "SELECT COUNT(*) FROM wp_pressylo_article_search WHERE MATCH(search_text) AGAINST ('+$word' IN BOOLEAN MODE)" )->fetch_row()[0];
+	$right = (int) $db->query( "SELECT COUNT(*) FROM wp_pressylo_article_search WHERE search_text LIKE '%$word%'" )->fetch_row()[0];
+	$words[] = "$word: $found of $right" . ( $found === $right ? '' : ' **wrong**' );
+}
 foreach ( $queries as $name => $make ) {
 	$times = array();
 	$read  = 0;
-	$runs  = 'WordPress: search' === $name ? 2 : 20;
+	$runs  = str_starts_with( $name, 'WordPress' ) ? 3 : 20;
 	for ( $n = 0; $n < $runs; $n++ ) {
 		$db->query( 'FLUSH STATUS' );
 		$sql     = $make( $n );
@@ -84,5 +104,5 @@ foreach ( $queries as $name => $make ) {
 		}
 	}
 }
-echo "\n";
+echo "\nFull-text index, articles found: " . implode( ' · ', $words ) . "\n\n";
 exit( $failed ? 1 : 0 );

@@ -63,8 +63,9 @@ $db->query(
 		UNIQUE KEY article_id (article_id),
 		KEY stage_due (stage, due_at),
 		KEY status_published (post_status, published_at, article_id),
-		KEY section_published (main_section_id, post_status, published_at),
-		KEY author_stage (author_id, stage),
+		KEY section_published (main_section_id, post_status, published_at, article_id),
+		KEY author_stage (author_id, stage, published_at, article_id),
+		KEY updated_at (updated_at, article_id),
 		KEY review_published (needs_review, published_at),
 		KEY embargo_until (embargo_until),
 		KEY expires_at (expires_at)
@@ -114,6 +115,29 @@ $db->query( "INSERT INTO wp_pressylo_article_bylines (article_id, author_profile
 foreach ( array( 'main_section_id', '100 + FLOOR(POW(RAND(article_id + 1), 3) * 140)', '300 + article_id % 20000' ) as $term ) {
 	$db->query( "INSERT IGNORE INTO wp_term_relationships (object_id, term_taxonomy_id) SELECT article_id, $term FROM wp_pressylo_article_details" );
 }
+// Published articles by section and topic, in the order in which pages show them.
+$db->query(
+	'CREATE TABLE wp_pressylo_article_terms (
+		term_id BIGINT UNSIGNED NOT NULL,
+		published_at DATETIME NOT NULL,
+		article_id BIGINT UNSIGNED NOT NULL,
+		PRIMARY KEY (term_id, published_at, article_id),
+		KEY article_id (article_id)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci'
+);
+$db->query( "INSERT INTO wp_pressylo_article_terms (term_id, published_at, article_id) SELECT t.term_taxonomy_id, d.published_at, d.article_id FROM wp_term_relationships t JOIN wp_pressylo_article_details d ON d.article_id = t.object_id WHERE d.post_status = 'publish' ORDER BY 1, 2, 3" );
+// What readers search: headline, standfirst and names of the topics.
+$db->query(
+	'CREATE TABLE wp_pressylo_article_search (
+		article_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+		published_at DATETIME NOT NULL,
+		search_text TEXT NOT NULL
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci'
+);
+$db->query( "INSERT INTO wp_pressylo_article_search (article_id, published_at, search_text) SELECT ID, post_date_gmt, CONCAT(post_title, ' ', ELT(1 + ID % 9, 'কৃষক ধান বন্যা', 'শিক্ষক পরীক্ষা ফলাফল', 'মৃত্যু হাসপাতাল', 'cricket final captain', 'parliament budget debate', 'রাষ্ট্রপতি ভাষণ', 'storm warning coast', 'বাজার দাম পেঁয়াজ', 'library children books'), ' ', ELT(1 + ID % 11, 'ঢাকা', 'চট্টগ্রাম', 'রাজশাহী', 'London', 'খুলনা', 'সিলেট', 'বরিশাল', 'Paris', 'রংপুর', 'ময়মনসিংহ', 'কুমিল্লা'), ' word', ID % 50000) FROM wp_posts WHERE post_type = 'post' AND post_status = 'publish' AND ID >= 1000 ORDER BY ID" );
+$started = microtime( true );
+$db->query( 'ALTER TABLE wp_pressylo_article_search ADD FULLTEXT KEY search_text (search_text)' );
+printf( "Search index made in %d s\n", microtime( true ) - $started );
 $db->query( 'DROP TABLE digits' );
 $db->query( 'ANALYZE TABLE wp_posts, wp_term_relationships, wp_pressylo_article_details, wp_pressylo_article_bylines' );
 $row = $db->query( 'SELECT COUNT(*) FROM wp_pressylo_article_details' )->fetch_row();
