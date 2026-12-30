@@ -326,7 +326,7 @@ final class SocialPublishingTest extends NewsroomTestCase {
 		self::assertSame( $values['code_challenge'], rtrim( strtr( base64_encode( hash( 'sha256', (string) $token['code_verifier'], true ) ), '+/', '-_' ), '=' ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- As OAuth wants it.
 		self::assertSame( 'invalid_input', $this->run_refused( 'social_publishing.finish_account_sign_in', $answer )->error_code );
 
-		$id = $this->publish( array( 'headline' => str_repeat( 'A very long headline ', 20 ) ) );
+		$id = $this->publish( array( 'headline' => trim( str_repeat( 'A very long headline ', 14 ) ) ) );
 		$this->run_action(
 			'social_publishing.publish_social_post',
 			array(
