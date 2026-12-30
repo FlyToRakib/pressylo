@@ -620,6 +620,53 @@ test( 'articles become a special coverage', async ( { page } ) => {
 	expect( problems ).toEqual( [] );
 } );
 
+test( 'the printed newspaper comes to the website', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await page.goto( `${ NEWSROOM }/epaper` );
+	await page.getByRole( 'button', { name: 'New edition' } ).first().click();
+	await page.getByLabel( 'Name' ).fill( 'City' );
+	await page.getByRole( 'button', { name: 'Create' } ).click();
+	await expect( page ).toHaveURL( /epaper\/\d+$/ );
+	await page.getByRole( 'button', { name: 'Add pages' } ).click();
+	const library = page.getByRole( 'dialog' );
+	await library
+		.getByRole( 'button', { name: /Newspaper page 1/ } )
+		.first()
+		.click();
+	await library
+		.getByRole( 'button', { name: /Newspaper page 2/ } )
+		.first()
+		.click();
+	await library.getByRole( 'button', { name: 'Use it' } ).click();
+	await page.getByLabel( 'Page 2' ).fill( 'Sport' );
+	await page.getByRole( 'button', { name: 'Move page 2 forward' } ).click();
+	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Publish' } ).click();
+	await expect(
+		page.locator( 'main' ).getByText( 'On the website' )
+	).toBeVisible();
+	await takePicture( page, 'work-epaper' );
+	await page.goto(
+		await page
+			.getByRole( 'link', { name: 'Look at it (new tab)' } )
+			.getAttribute( 'href' )
+	);
+	await expect(
+		page.getByRole( 'link', { name: 'Page 1: Sport' } )
+	).toBeVisible();
+	await page.getByRole( 'link', { name: 'Page 1: Sport' } ).click();
+	const viewer = page.getByRole( 'dialog', { name: 'Page 1: Sport' } );
+	await expect( viewer ).toBeVisible();
+	await viewer.getByRole( 'button', { name: 'Next page' } ).click();
+	await expect(
+		page.getByRole( 'dialog', { name: 'Page 2' } )
+	).toBeVisible();
+	await takePicture( page, 'work-epaper-reader' );
+	await page.keyboard.press( 'Escape' );
+	await expect( page.getByRole( 'dialog' ) ).toHaveCount( 0 );
+	expect( problems ).toEqual( [] );
+} );
+
 test( 'an old address leads to a new one', async ( { page } ) => {
 	const problems = watchProblems( page );
 	await page.goto( `${ NEWSROOM }/redirects` );
@@ -912,5 +959,77 @@ test( 'an AI app is connected and leaves again', async ( { page } ) => {
 		.getByRole( 'button', { name: 'Disconnect' } )
 		.click();
 	await expect( row ).toHaveCount( 0 );
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'a notice of a reader comes to the website', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await page.goto( '/classifieds/new/' );
+	await page.getByLabel( 'Title' ).fill( 'Piano to give away' );
+	await page.getByLabel( 'Text' ).fill( 'Somebody must carry it.' );
+	await page.getByLabel( /How to reach you/ ).fill( '555 0199' );
+	// People need longer than a program.
+	await page.waitForTimeout( 2500 );
+	await page.getByRole( 'button', { name: 'Send', exact: true } ).click();
+	await expect(
+		page.getByText( 'We look at your notice soon.' )
+	).toBeVisible();
+
+	await page.goto( `${ NEWSROOM }/classifieds` );
+	await page.getByRole( 'button', { name: 'Piano to give away' } ).click();
+	await page
+		.getByRole( 'dialog' )
+		.getByRole( 'button', { name: 'Approve' } )
+		.click();
+	await expect( page.getByRole( 'dialog' ) ).toHaveCount( 0 );
+	await page.goto( '/classifieds/' );
+	await page.getByRole( 'link', { name: 'Piano to give away' } ).click();
+	await expect( page.getByText( '555 0199' ) ).toBeVisible();
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'a new newspaper is set up', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await confirmIdentity( page );
+	await page.goto( `${ NEWSROOM }/` );
+	await page.getByRole( 'link', { name: 'Start', exact: true } ).click();
+	const next = page.getByRole( 'button', { name: 'Save and continue' } );
+	const skip = page.getByRole( 'button', { name: 'Skip', exact: true } );
+	const question = ( name ) =>
+		expect( page.getByRole( 'heading', { name, level: 2 } ) ).toBeVisible();
+	await page.getByLabel( 'Name of the newspaper' ).fill( 'River Post' );
+	await next.click();
+	await question( 'What kind of newspaper is it?' );
+	await page.getByText( 'Local news' ).click();
+	await next.click();
+	await question( 'Which sections do you have?' );
+	await page
+		.getByRole( 'checkbox', { name: 'Add “Schools”' } )
+		.locator( '..' )
+		.click();
+	await next.click();
+	await question( 'How many are you?' );
+	await skip.click();
+	await question( 'How should the website look?' );
+	await skip.click();
+	await question( 'Do you want help from AI?' );
+	await skip.click();
+	await question( 'How do readers find you?' );
+	await next.click();
+	await question( 'Is the website fast?' );
+	await next.click();
+	await question( 'Your newspaper is ready' );
+	await page.getByText( 'Make the pages every newspaper needs' ).click();
+	await takePicture( page, 'work-setup-ready' );
+	await page.getByRole( 'button', { name: 'Finish' } ).click();
+	await expect( page.getByText( 'Your next steps' ) ).toBeVisible();
+	await takePicture( page, 'work-next-steps' );
+	await page.goto( '/' );
+	await expect( page ).toHaveTitle( /River Post/ );
+	await expect(
+		page
+			.getByRole( 'contentinfo' )
+			.getByRole( 'link', { name: 'Contact', exact: true } )
+	).toBeVisible();
 	expect( problems ).toEqual( [] );
 } );

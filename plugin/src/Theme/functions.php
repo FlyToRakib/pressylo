@@ -19,6 +19,7 @@ use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Modules\Articles\ReaderLists;
 use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Modules\Coverage\PublicCoverage;
+use Pressylo\Modules\EPaper\PublicEpaper;
 use Pressylo\Modules\FrontPage\Appearance;
 use Pressylo\Modules\FrontPage\BreakingBar;
 use Pressylo\Modules\FrontPage\FrontPage;
@@ -214,6 +215,17 @@ function pressylo_get_live_updates( int $article_id, int $limit = 50 ): array {
  */
 function pressylo_get_coverage( array $args = array() ): array {
 	return '' !== pressylo_get_page_url( 'coverage' ) ? Plugin::get_container()->get( PublicCoverage::class )->find_all( min( 24, max( 1, (int) ( $args['limit'] ?? 4 ) ) ) ) : array();
+}
+
+/**
+ * Editions of the e-paper, the newest first: "title", "name", "date", "url",
+ * "cover", "pdf_url" and "page_count". Empty when it is not used.
+ *
+ * @param array<string, mixed> $args "limit" (4).
+ * @return list<array<string, mixed>>
+ */
+function pressylo_get_epaper_editions( array $args = array() ): array {
+	return '' !== pressylo_get_page_url( 'epaper' ) ? Plugin::get_container()->get( PublicEpaper::class )->find_all( min( 24, max( 1, (int) ( $args['limit'] ?? 4 ) ) ) ) : array();
 }
 
 /**

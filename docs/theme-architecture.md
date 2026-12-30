@@ -326,8 +326,8 @@ Files in the folder `pressylo/`, used as described in Plugin §22.5. They only a
 | `newsletters.php` | Sign-up, confirmation, leaving, an issue in the browser |
 | `coverage.php` | Special coverage |
 | `corrections.php` | All corrections |
-| `epaper.php`, `epaper-edition.php` | Archive and one edition |
-| `classifieds.php`, `classified.php` | Notices |
+| `epaper.php` | Archive and one edition |
+| `classifieds.php` | List, one notice and the form for readers |
 | `tips.php` | Form for news tips. No ads, no counting, no foreign content |
 
 ---

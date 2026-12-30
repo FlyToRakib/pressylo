@@ -63,6 +63,12 @@ function pressylo_daily_enqueue_assets(): void {
 		if ( is_category() || 'coverage' === ( pressylo_daily_ask_plugin( 'page' )['key'] ?? '' ) ) {
 			pressylo_daily_enqueue_style( 'front', array( 'base' ) );
 		}
+		if ( ! empty( pressylo_daily_ask_plugin( 'page' )['edition'] ) ) {
+			pressylo_daily_enqueue_script( 'epaper' );
+		}
+		if ( 'epaper' === ( pressylo_daily_ask_plugin( 'page' )['key'] ?? '' ) ) {
+			pressylo_daily_enqueue_style( 'epaper', array( 'base' ) );
+		}
 		pressylo_daily_enqueue_script( 'load-more' );
 	}
 	wp_localize_script(
@@ -71,9 +77,13 @@ function pressylo_daily_enqueue_assets(): void {
 		array(
 			'timeZone' => wp_timezone_string(),
 			'words'    => array(
-				'loadMore' => __( 'Load more', 'pressylo-daily' ),
-				'loading'  => __( 'Loading…', 'pressylo-daily' ),
-				'copied'   => __( 'Copied', 'pressylo-daily' ),
+				'loadMore'     => __( 'Load more', 'pressylo-daily' ),
+				'loading'      => __( 'Loading…', 'pressylo-daily' ),
+				'copied'       => __( 'Copied', 'pressylo-daily' ),
+				'closeWindow'  => __( 'Close', 'pressylo-daily' ),
+				'nextPage'     => __( 'Next page', 'pressylo-daily' ),
+				'previousPage' => __( 'Previous page', 'pressylo-daily' ),
+				'zoomPage'     => __( 'Larger', 'pressylo-daily' ),
 			),
 		)
 	);

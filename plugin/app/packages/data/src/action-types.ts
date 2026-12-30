@@ -5536,6 +5536,15 @@ export interface ActionTypes {
 			version: number;
 		};
 	};
+	'authors.get_old_authors': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			state: 'none' | 'running' | 'done';
+			author_count: number;
+			article_count: number;
+		};
+	};
 	'authors.list_author_profiles': {
 		method: 'GET';
 		input: {
@@ -5588,6 +5597,15 @@ export interface ActionTypes {
 			is_public: boolean;
 			article_count: number;
 			version: number;
+		};
+	};
+	'authors.take_over_old_authors': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			state: 'none' | 'running' | 'done';
+			author_count: number;
+			article_count: number;
 		};
 	};
 	'authors.update_author_profile': {
@@ -5889,6 +5907,199 @@ export interface ActionTypes {
 			owner_name: string;
 			next_run_at: string;
 			pause_reason: string;
+		};
+	};
+	'classifieds.approve_classified': {
+		method: 'POST';
+		input: { classified_id: number; version: number };
+		output: {
+			id: number;
+			version: number;
+			category:
+				| 'jobs'
+				| 'property'
+				| 'tenders'
+				| 'notices'
+				| 'obituaries'
+				| 'other';
+			title: string;
+			body: string;
+			contact: string;
+			price_text: string;
+			status: 'waiting' | 'published' | 'ended';
+			starts_on: string;
+			ends_on: string;
+			is_sent_in: boolean;
+			url: string;
+			created_at: string;
+		};
+	};
+	'classifieds.create_classified': {
+		method: 'POST';
+		input: {
+			category:
+				| 'jobs'
+				| 'property'
+				| 'tenders'
+				| 'notices'
+				| 'obituaries'
+				| 'other';
+			title: string;
+			body: string;
+			contact: string;
+			price_text?: string;
+			starts_on?: string;
+			ends_on?: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			category:
+				| 'jobs'
+				| 'property'
+				| 'tenders'
+				| 'notices'
+				| 'obituaries'
+				| 'other';
+			title: string;
+			body: string;
+			contact: string;
+			price_text: string;
+			status: 'waiting' | 'published' | 'ended';
+			starts_on: string;
+			ends_on: string;
+			is_sent_in: boolean;
+			url: string;
+			created_at: string;
+		};
+	};
+	'classifieds.end_classified': {
+		method: 'POST';
+		input: { classified_id: number; version: number };
+		output: {
+			id: number;
+			version: number;
+			category:
+				| 'jobs'
+				| 'property'
+				| 'tenders'
+				| 'notices'
+				| 'obituaries'
+				| 'other';
+			title: string;
+			body: string;
+			contact: string;
+			price_text: string;
+			status: 'waiting' | 'published' | 'ended';
+			starts_on: string;
+			ends_on: string;
+			is_sent_in: boolean;
+			url: string;
+			created_at: string;
+		};
+	};
+	'classifieds.list_classifieds': {
+		method: 'GET';
+		input: {
+			filter?: {
+				status?: 'waiting' | 'published' | 'ended';
+				category?:
+					| 'jobs'
+					| 'property'
+					| 'tenders'
+					| 'notices'
+					| 'obituaries'
+					| 'other';
+				search?: string;
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				category:
+					| 'jobs'
+					| 'property'
+					| 'tenders'
+					| 'notices'
+					| 'obituaries'
+					| 'other';
+				title: string;
+				body: string;
+				contact: string;
+				price_text: string;
+				status: 'waiting' | 'published' | 'ended';
+				starts_on: string;
+				ends_on: string;
+				is_sent_in: boolean;
+				url: string;
+				created_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'classifieds.submit_classified': {
+		method: 'POST';
+		input: {
+			category:
+				| 'jobs'
+				| 'property'
+				| 'tenders'
+				| 'notices'
+				| 'obituaries'
+				| 'other';
+			title: string;
+			body: string;
+			contact: string;
+			price_text?: string;
+			form_token: string;
+			website?: string;
+		};
+		output: { is_done: boolean };
+	};
+	'classifieds.update_classified': {
+		method: 'POST';
+		input: {
+			classified_id: number;
+			version: number;
+			category?:
+				| 'jobs'
+				| 'property'
+				| 'tenders'
+				| 'notices'
+				| 'obituaries'
+				| 'other';
+			title?: string;
+			body?: string;
+			contact?: string;
+			price_text?: string;
+			starts_on?: string;
+			ends_on?: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			category:
+				| 'jobs'
+				| 'property'
+				| 'tenders'
+				| 'notices'
+				| 'obituaries'
+				| 'other';
+			title: string;
+			body: string;
+			contact: string;
+			price_text: string;
+			status: 'waiting' | 'published' | 'ended';
+			starts_on: string;
+			ends_on: string;
+			is_sent_in: boolean;
+			url: string;
+			created_at: string;
 		};
 	};
 	'comments.approve_comment': {
@@ -6761,6 +6972,184 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'epaper.create_epaper_edition': {
+		method: 'POST';
+		input: {
+			edition_on: string;
+			edition_name?: string;
+			file_id?: number;
+			pages?: Array< {
+				page_id?: number;
+				image_id?: number;
+				title?: string;
+			} >;
+		};
+		output: {
+			id: number;
+			version: number;
+			edition_on: string;
+			edition_name: string;
+			title: string;
+			url: string;
+			status: 'draft' | 'published';
+			file_id: number;
+			file_name: string;
+			pdf_state: 'none' | 'waiting' | 'finished' | 'failed';
+			problem: string;
+			cover_url: string;
+			page_count: number;
+			pages: Array< {
+				page_id: number;
+				image_id: number;
+				title: string;
+				preview_url: string;
+			} >;
+		};
+	};
+	'epaper.delete_epaper_edition': {
+		method: 'POST';
+		input: { edition_id: number };
+		output: { is_done: boolean };
+	};
+	'epaper.get_epaper_edition': {
+		method: 'GET';
+		input: { edition_id: number };
+		output: {
+			id: number;
+			version: number;
+			edition_on: string;
+			edition_name: string;
+			title: string;
+			url: string;
+			status: 'draft' | 'published';
+			file_id: number;
+			file_name: string;
+			pdf_state: 'none' | 'waiting' | 'finished' | 'failed';
+			problem: string;
+			cover_url: string;
+			page_count: number;
+			pages: Array< {
+				page_id: number;
+				image_id: number;
+				title: string;
+				preview_url: string;
+			} >;
+		};
+	};
+	'epaper.list_epaper_editions': {
+		method: 'GET';
+		input: {
+			filter?: { status?: 'draft' | 'published' };
+			sort?: '-edition_on';
+			limit?: number;
+			cursor?: string;
+			fields?: string[];
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				edition_on: string;
+				edition_name: string;
+				title: string;
+				url: string;
+				status: 'draft' | 'published';
+				file_id: number;
+				file_name: string;
+				pdf_state: 'none' | 'waiting' | 'finished' | 'failed';
+				problem: string;
+				cover_url: string;
+				page_count: number;
+			} >;
+			next_cursor: string;
+		};
+	};
+	'epaper.publish_epaper_edition': {
+		method: 'POST';
+		input: { edition_id: number; version: number };
+		output: {
+			id: number;
+			version: number;
+			edition_on: string;
+			edition_name: string;
+			title: string;
+			url: string;
+			status: 'draft' | 'published';
+			file_id: number;
+			file_name: string;
+			pdf_state: 'none' | 'waiting' | 'finished' | 'failed';
+			problem: string;
+			cover_url: string;
+			page_count: number;
+			pages: Array< {
+				page_id: number;
+				image_id: number;
+				title: string;
+				preview_url: string;
+			} >;
+		};
+	};
+	'epaper.unpublish_epaper_edition': {
+		method: 'POST';
+		input: { edition_id: number; version: number };
+		output: {
+			id: number;
+			version: number;
+			edition_on: string;
+			edition_name: string;
+			title: string;
+			url: string;
+			status: 'draft' | 'published';
+			file_id: number;
+			file_name: string;
+			pdf_state: 'none' | 'waiting' | 'finished' | 'failed';
+			problem: string;
+			cover_url: string;
+			page_count: number;
+			pages: Array< {
+				page_id: number;
+				image_id: number;
+				title: string;
+				preview_url: string;
+			} >;
+		};
+	};
+	'epaper.update_epaper_edition': {
+		method: 'POST';
+		input: {
+			edition_id: number;
+			version: number;
+			edition_on?: string;
+			edition_name?: string;
+			file_id?: number;
+			pages?: Array< {
+				page_id?: number;
+				image_id?: number;
+				title?: string;
+			} >;
+		};
+		output: {
+			id: number;
+			version: number;
+			edition_on: string;
+			edition_name: string;
+			title: string;
+			url: string;
+			status: 'draft' | 'published';
+			file_id: number;
+			file_name: string;
+			pdf_state: 'none' | 'waiting' | 'finished' | 'failed';
+			problem: string;
+			cover_url: string;
+			page_count: number;
+			pages: Array< {
+				page_id: number;
+				image_id: number;
+				title: string;
+				preview_url: string;
+			} >;
+		};
+	};
 	'front_page.add_sample_newspaper': {
 		method: 'POST';
 		input: Record< string, never >;
@@ -7556,16 +7945,24 @@ export interface ActionTypes {
 			may_save_drafts?: boolean;
 			may_publish?: boolean;
 		};
-		output: { return_url: string };
+		output: {
+			return_url: string;
+		};
 	};
 	'mcp.end_mcp_connection': {
 		method: 'POST';
-		input: { connection_id: number };
-		output: { is_ended: boolean };
+		input: {
+			connection_id: number;
+		};
+		output: {
+			is_ended: boolean;
+		};
 	};
 	'mcp.get_app_request': {
 		method: 'GET';
-		input: { request_id: string };
+		input: {
+			request_id: string;
+		};
 		output: {
 			name: string;
 			host: string;
@@ -7579,7 +7976,7 @@ export interface ActionTypes {
 		method: 'GET';
 		input: Record< string, never >;
 		output: {
-			connections: {
+			connections: Array< {
 				id: number;
 				name: string;
 				host: string;
@@ -7588,7 +7985,7 @@ export interface ActionTypes {
 				created_at: string;
 				last_used_at: string;
 				expires_at: string;
-			}[];
+			} >;
 			address: string;
 			can_connect: boolean;
 		};
@@ -8903,6 +9300,11 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'platform.close_next_steps': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: { are_next_steps_closed: boolean };
+	};
 	'platform.confirm_site_address': {
 		method: 'POST';
 		input: Record< string, never >;
@@ -9019,6 +9421,39 @@ export interface ActionTypes {
 		};
 		output: {
 			label: string;
+		};
+	};
+	'platform.finish_setup': {
+		method: 'POST';
+		input: { has_pages?: boolean };
+		output: {
+			steps: Array< { key: string; state: 'open' | 'done' | 'skipped' } >;
+			is_finished: boolean;
+			has_articles: boolean;
+			kind: string;
+			kinds: Array< {
+				key: string;
+				sections: Array< string >;
+				look: Record< string, string >;
+			} >;
+			country: string;
+			time_zone: string;
+			countries: Array< {
+				code: string;
+				currency: string;
+				time_zones: Array< string >;
+			} >;
+			language: string;
+			languages: Array< string >;
+			is_our_theme: boolean;
+			themes_url: string;
+			next_steps: Array< {
+				key: string;
+				label: string;
+				path: string;
+				is_done: boolean;
+			} >;
+			are_next_steps_closed: boolean;
 		};
 	};
 	'platform.get_brand': {
@@ -9181,6 +9616,39 @@ export interface ActionTypes {
 		output: {
 			values: Record< string, unknown >;
 			set_secrets: Array< string >;
+		};
+	};
+	'platform.get_setup_progress': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			steps: Array< { key: string; state: 'open' | 'done' | 'skipped' } >;
+			is_finished: boolean;
+			has_articles: boolean;
+			kind: string;
+			kinds: Array< {
+				key: string;
+				sections: Array< string >;
+				look: Record< string, string >;
+			} >;
+			country: string;
+			time_zone: string;
+			countries: Array< {
+				code: string;
+				currency: string;
+				time_zones: Array< string >;
+			} >;
+			language: string;
+			languages: Array< string >;
+			is_our_theme: boolean;
+			themes_url: string;
+			next_steps: Array< {
+				key: string;
+				label: string;
+				path: string;
+				is_done: boolean;
+			} >;
+			are_next_steps_closed: boolean;
 		};
 	};
 	'platform.get_updates': {
@@ -9455,6 +9923,54 @@ export interface ActionTypes {
 		};
 		output: {
 			status: string;
+		};
+	};
+	'platform.save_setup_step': {
+		method: 'POST';
+		input: {
+			step:
+				| 'publication'
+				| 'kind'
+				| 'sections'
+				| 'team'
+				| 'look'
+				| 'ai'
+				| 'search'
+				| 'speed';
+			is_skipped?: boolean;
+			kind?: 'daily' | 'local' | 'magazine' | 'own';
+			country?: string;
+			time_zone?: string;
+			language?: string;
+		};
+		output: {
+			steps: Array< { key: string; state: 'open' | 'done' | 'skipped' } >;
+			is_finished: boolean;
+			has_articles: boolean;
+			kind: string;
+			kinds: Array< {
+				key: string;
+				sections: Array< string >;
+				look: Record< string, string >;
+			} >;
+			country: string;
+			time_zone: string;
+			countries: Array< {
+				code: string;
+				currency: string;
+				time_zones: Array< string >;
+			} >;
+			language: string;
+			languages: Array< string >;
+			is_our_theme: boolean;
+			themes_url: string;
+			next_steps: Array< {
+				key: string;
+				label: string;
+				path: string;
+				is_done: boolean;
+			} >;
+			are_next_steps_closed: boolean;
 		};
 	};
 	'platform.save_view': {

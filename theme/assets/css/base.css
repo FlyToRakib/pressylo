@@ -13,7 +13,9 @@
 
 @font-face {
 	font-family: "Source Serif 4 Fallback";
-	src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif");
+	src:
+		local("Times New Roman"), local("TimesNewRomanPSMT"),
+		local("Liberation Serif");
 	ascent-override: 87.87%;
 	descent-override: 28.41%;
 	line-gap-override: 0%;
@@ -223,7 +225,17 @@
 		}
 	}
 
-	:is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="range"], [type="color"]), select, textarea) {
+	:is(
+		input:not(
+			[type="checkbox"],
+			[type="radio"],
+			[type="submit"],
+			[type="range"],
+			[type="color"]
+		),
+		select,
+		textarea
+	) {
 		width: 100%;
 		min-height: 48px;
 		padding: 10px 14px;
@@ -266,7 +278,8 @@
 		gap: 12px;
 		min-width: 0;
 		margin-inline-end: auto;
-		font: 800 clamp(1.45rem, 3vw, 2.25rem)/1.15 var(--pressylo-daily-headline-font);
+		font: 800 clamp(1.45rem, 3vw, 2.25rem)/1.15
+			var(--pressylo-daily-headline-font);
 		letter-spacing: var(--pressylo-daily-headline-spacing);
 
 		img {
@@ -669,7 +682,8 @@
 		}
 	}
 
-	:is(.pressylo-daily-card--compact, .pressylo-daily-card--headline) .pressylo-daily-card__title {
+	:is(.pressylo-daily-card--compact, .pressylo-daily-card--headline)
+		.pressylo-daily-card__title {
 		font-size: 1.0625rem;
 	}
 
@@ -854,7 +868,10 @@
 	/* On phones small cards have their picture beside the words. */
 	@media (max-width: 599px) {
 
-		:is(.pressylo-daily-grid > *, .pressylo-daily-lead-grid > :not(:first-child)).pressylo-daily-card:not(.has-no-picture) {
+		:is(
+				.pressylo-daily-grid > *,
+				.pressylo-daily-lead-grid > :not(:first-child)
+			).pressylo-daily-card:not(.has-no-picture) {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) 116px;
 			gap: 4px 14px;
@@ -1110,6 +1127,22 @@
 		}
 	}
 
+	.pressylo-daily-service--epaper {
+
+		a {
+			display: flex;
+			gap: 16px;
+			align-items: center;
+			font-weight: 600;
+		}
+
+		img {
+			inline-size: 96px;
+			block-size: auto;
+			border: 1px solid var(--pressylo-daily-line);
+		}
+	}
+
 	/* Footer */
 	.pressylo-daily-footer {
 		margin-top: 32px;
@@ -1200,7 +1233,14 @@
 
 @media print {
 
-	:is(.pressylo-daily-masthead__tools, .pressylo-daily-sections, .pressylo-daily-footer__columns, .pressylo-daily-side, .pagination, .pressylo-ad) {
+	:is(
+		.pressylo-daily-masthead__tools,
+		.pressylo-daily-sections,
+		.pressylo-daily-footer__columns,
+		.pressylo-daily-side,
+		.pagination,
+		.pressylo-ad
+	) {
 		display: none !important;
 	}
 }

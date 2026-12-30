@@ -212,6 +212,7 @@ The full list with all fields is in [plugin-architecture.md](plugin-architecture
 | Front page, section page | `pressylo_get_front_page()`, `pressylo_get_section_page( $section_id )` |
 | Newest, most read, related | `pressylo_get_latest_articles( $args )`, `pressylo_get_most_read( $args )`, `pressylo_get_related_articles( $post, $limit )` |
 | Breaking news, live blog, corrections | `pressylo_get_breaking_items()`, `pressylo_get_live_updates( $article_id, $limit )`, `pressylo_get_corrections( $post )` |
+| E-paper | `pressylo_get_epaper_editions( $args )` |
 | Logo and colors | `pressylo_get_brand()` |
 | Name, imprint, social profiles | `pressylo_get_publication()` |
 
@@ -306,6 +307,8 @@ Functions belong in a small own plugin, not in a theme. Otherwise they are gone 
 | Another list of the most read articles | Filter `pressylo_most_read`, with `period`, `section_id` and `limit` |
 | Change the data for search engines | Filters `pressylo_page_data` for the whole page and `pressylo_article_data` for one article |
 | Another check for search engines | Filter `pressylo_search_checks`, a list of `SearchCheck` |
+| Another step in "Your next steps" | Filter `pressylo_next_steps`, made with `NextSteps::describe()` |
+| Form for a notice | Hook `pressylo_classified_form` in `pressylo/classifieds.php` |
 | Another sitemap | Filter `pressylo_sitemaps`: name, and a function that returns the addresses |
 | Connect another program | REST API and webhooks, Section 19 there |
 | Connect an AI app | MCP, Section 20 there |

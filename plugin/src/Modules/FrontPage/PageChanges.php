@@ -32,7 +32,7 @@ final class PageChanges {
 	/**
 	 * After these every page has changed.
 	 */
-	private const EVERYWHERE = array( 'menu_updated', 'breaking_bar_updated', 'section_created', 'section_updated', 'section_deleted', 'topic_updated', 'topic_deleted', 'appearance_updated', 'author_profile_updated', 'author_profile_merged' );
+	private const EVERYWHERE = array( 'menu_updated', 'breaking_bar_updated', 'section_created', 'section_updated', 'section_deleted', 'topic_updated', 'topic_deleted', 'appearance_updated', 'author_profile_updated', 'author_profile_merged', 'authors_taken_over' );
 
 	/**
 	 * After these an article has changed.
@@ -42,7 +42,7 @@ final class PageChanges {
 	/**
 	 * After these lists and the front page have changed, and the page in "url".
 	 */
-	private const LISTS = array( 'front_page_published', 'coverage_published', 'coverage_updated', 'coverage_archived', 'page_published', 'page_updated', 'page_unpublished' );
+	private const LISTS = array( 'front_page_published', 'coverage_published', 'coverage_updated', 'coverage_archived', 'epaper_published', 'epaper_updated', 'epaper_unpublished', 'classified_published', 'classified_ended', 'page_published', 'page_updated', 'page_unpublished' );
 
 	/**
 	 * What is needed.
@@ -131,7 +131,7 @@ final class PageChanges {
 		if ( $page && $page->section_id ) {
 			$marks[] = PageCachePolicy::mark_term( $page->section_id );
 		}
-		$this->cleaner->clear( new ChangedPages( $marks, self::keep_addresses( array( home_url( '/' ), $page?->get_url(), $payload['url'] ?? '', $this->pages->get_url( 'coverage' ) ) ) ) );
+		$this->cleaner->clear( new ChangedPages( $marks, self::keep_addresses( array( home_url( '/' ), $page?->get_url(), $payload['url'] ?? '', $this->pages->get_url( 'coverage' ), $this->pages->get_url( 'epaper' ), $this->pages->get_url( 'classifieds' ) ) ) ) );
 	}
 
 	/**

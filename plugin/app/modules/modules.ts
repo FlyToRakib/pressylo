@@ -12,9 +12,11 @@ import { registerAssignments } from './assignments/register';
 import { registerAuditLog } from './audit-log/register';
 import { registerAutomations } from './automations/register';
 import { registerAuthors } from './authors/register';
+import { registerClassifieds } from './classifieds/register';
 import { registerComments } from './comments/register';
 import { registerContentImport } from './content-import/register';
 import { registerCoverage } from './coverage/register';
+import { registerEpaper } from './epaper/register';
 import { registerFrontPage } from './front-page/register';
 import { registerHealth } from './health/register';
 import { registerHelp } from './help/register';
@@ -30,6 +32,7 @@ import { registerNewsletters } from './newsletters/register';
 import { registerPolls } from './polls/register';
 import { registerReaders } from './readers/register';
 import { registerSeo } from './seo/register';
+import { registerSetup } from './setup/register';
 import { registerSettings } from './settings/register';
 import { registerSocialPublishing } from './social-publishing/register';
 import { registerSpeed } from './speed/register';
@@ -39,6 +42,7 @@ import { registerWorkflow } from './workflow/register';
 
 export function registerModules() {
 	registerHome();
+	registerSetup();
 	registerNotifications();
 	registerWorkflow();
 	registerArticles();
@@ -65,8 +69,10 @@ export function registerModules() {
 	registerAuditLog();
 	registerSettings();
 	registerFrontPage();
+	registerEpaper();
 	registerSeo();
 	registerAdvertising();
+	registerClassifieds();
 	registerAnalytics();
 	registerSpeed();
 	registerHealth();

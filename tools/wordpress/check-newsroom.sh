@@ -19,6 +19,8 @@ wp eval-file ../tools/wordpress/add-newsletters.php
 wp eval-file ../tools/wordpress/add-reader-parts.php
 wp eval-file ../tools/wordpress/add-connections.php
 wp eval-file ../tools/wordpress/add-ai.php
+wp eval-file ../tools/wordpress/add-epaper.php
+wp eval-file ../tools/wordpress/add-classifieds.php
 # Photocards of every design, to look at.
 mkdir -p ../test-results/screens/photocards
 photos="$(wp media import ../plugin/samples/picture-river.jpg ../plugin/samples/picture-market.jpg ../plugin/samples/portrait-1.jpg --porcelain | tr '\n' ' ')"

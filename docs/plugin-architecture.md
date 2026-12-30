@@ -440,8 +440,8 @@ The order of the checks is fixed:
 | `coverage_articles` | `package_id`, `article_id`, `position` | U (`package_id`, `article_id`) · `article_id` |
 | `live_updates` | `article_id`, `headline`, `body`, `author_profile_id`, `is_key_moment`, `is_pinned`, `published_at`, `deleted_at` | (`article_id`, `published_at`, `id`) |
 | `corrections` | `article_id`, `correction_type`, `body`, `published_at`, `approved_by` | (`article_id`, `published_at`) · `published_at` |
-| `epaper_editions` | `edition_on`, `edition_name`, `file_id`, `cover_id`, `status` | U (`edition_on`, `edition_name`) |
-| `epaper_pages` | `edition_id`, `page_number`, `image_id`, `title` | U (`edition_id`, `page_number`) |
+| `epaper_editions` | `edition_on`, `edition_name`, `file_id` (the PDF), `pdf_state`, `problem`, `status`, `published_at`. The first page is the cover | U (`edition_on`, `edition_name`) |
+| `epaper_pages` | `edition_id`, `page_number`, `image_id` (own picture) or `file_name` (made from the PDF), `width`, `height`, `title` | U (`edition_id`, `page_number`) |
 | `polls`, `poll_options` | `question`, `status`, `ends_at`, `published_at`; `answer`, `position`, `vote_count` | (`status`, `published_at`) · `poll_id` |
 | `poll_votes` | `poll_id`, `voter_hash`, `voted_on`. Which answer was chosen is not kept | Primary (`poll_id`, `voter_hash`) · `voted_on` |
 
@@ -451,7 +451,7 @@ The order of the checks is fixed:
 |---|---|---|
 | `advertisers` | `name`, `category`, `contact_name`, `email`, `phone`, `address`, `tax_number`, `sales_user_id`, `is_active`, `gets_report` | (`sales_user_id`, `is_active`) · `is_active` · `name` |
 | `ad_orders` | `order_number`, `advertiser_id`, `sales_user_id`, `status`, `starts_on`, `ends_on`, `currency`, `net_amount`, `discount_amount`, `tax_rate`, `tax_amount`, `total_amount`, `note` | `order_number` · (`advertiser_id`, `status`) · (`sales_user_id`, `status`) · `status` |
-| `ad_order_lines` | `order_id`, `position`, `line_type` (campaign, sponsored_article, photocard_sponsor, classified, other), `label`, `campaign_id`, `price_model`, `quantity`, `unit_amount`, `amount` | (`order_id`, `position`) · `campaign_id` |
+| `ad_order_lines` | `order_id`, `position`, `line_type` (campaign, sponsored_article, photocard_sponsor, notice, other), `label`, `campaign_id`, `price_model`, `quantity`, `unit_amount`, `amount` | (`order_id`, `position`) · `campaign_id` |
 | `ad_campaigns` | `name`, `advertiser_id` and `order_id` (0 for networks and house ads), `sales_user_id`, `status`, `priority_tier`, `price_model`, `unit_amount`, `starts_at`, `ends_at`, `impression_goal`, `click_goal`, `budget_amount`, `daily_limit`, `is_even`, `weight`, `present_weight`, `frequency_cap`, `targeting`, `delivered_impressions`, `delivered_clicks`, `stopped_at`, `stop_reason` | (`status`, `starts_at`) · (`advertiser_id`, `status`) · `order_id` · (`sales_user_id`, `status`) · `stopped_at` · `name` |
 | `ad_creatives` | `campaign_id`, `advertiser_id`, `sales_user_id`, `creative_type`, `size`, `media_id`, `phone_size`, `phone_media_id`, `headline`, `body`, `target_url`, `alt_text`, `paid_by`, `network_key`, `network_unit`, `weight`, `review_status`, `review_note`, `link_problem` | (`campaign_id`, `review_status`) · `review_status` · `advertiser_id` · `sales_user_id` · `media_id` · `phone_media_id` |
 | `ad_slots` | `slot_key`, `name`, `is_own`, `sizes` for phone, tablet and desktop, `is_active`, `is_exclusive`, `rate_amount`, `rate_model`. Only own places and changed ones have a row. All others come from the theme | U `slot_key` |
@@ -552,11 +552,12 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | **Workflow** | R `list_inbox_items`, `get_workflow_board`, `list_workflows`, `list_editorial_comments`, `get_article_progress`, `get_pending_edit` · W `send_to_stage`, `return_article`, `spike_article`, `check_checklist_item`, `create_editorial_comment`, `resolve_editorial_comment`, `submit_pending_edit`, `reject_pending_edit` · C `approve_pending_edit` · I `update_workflow` |
 | **Assignments** | R `list_assignments`, `get_calendar` · W `submit_pitch`, `accept_pitch`, `decline_pitch`, `create_assignment`, `update_assignment`, `accept_assignment`, `decline_assignment`, `complete_assignment`, `cancel_assignment`, `move_calendar_item` |
 | **Taxonomy** | R `list_sections`, `list_topics`, `list_desks` · W `create_section`, `update_section`, `create_topic`, `update_topic` · C `merge_topics`, `delete_section`, `delete_topic` · I `create_desk`, `update_desk`, `delete_desk` |
-| **Authors** | R `list_author_profiles`, `get_author_profile` · W `create_author_profile`, `update_author_profile` · C `merge_author_profiles` |
+| **Authors** | R `list_author_profiles`, `get_author_profile`, `get_old_authors` · W `create_author_profile`, `update_author_profile`, `take_over_old_authors` · C `merge_author_profiles` |
 | **MediaLibrary** | R `list_media`, `list_media_collections`, `get_media_uses` · W `upload_media` (people use the upload of WordPress; this one takes a web address, for AI and imports), `update_media`, `crop_media`, `replace_media` · I `delete_media` |
 | **FrontPage** | R `get_front_page`, `list_front_page_versions`, `get_breaking_bar`, `list_pages`, `get_page`, `list_menus` · W `save_front_page_draft`, `discard_front_page_draft`, `update_menu`, `create_page`, `update_page` · C `publish_front_page`, `restore_front_page_version`, `update_breaking_bar`, `publish_page` · D `trash_page` · I `update_appearance` |
 | **LiveBlogs** | R `list_live_updates` · C `publish_live_update` · W `start_live_blog`, `update_live_update`, `pin_live_update`, `end_live_blog` · D `remove_live_update` |
-| **Coverage, EPaper, Polls** | `list_`, `create_`, `update_`, `publish_` and `archive_` for `coverage_package`, `epaper_edition`, `poll` · R `get_poll` · P `vote_in_poll`, `get_poll_result` |
+| **EPaper** | R `list_epaper_editions`, `get_epaper_edition` · W `create_epaper_edition`, `update_epaper_edition` · C `publish_epaper_edition`, `unpublish_epaper_edition`, `delete_epaper_edition` |
+| **Coverage, Polls** | `list_`, `create_`, `update_`, `publish_` and `archive_` for `coverage_package`, `poll` · R `get_poll` · P `vote_in_poll`, `get_poll_result` |
 | **Advertising** | R `list_advertisers`, `list_ad_orders`, `get_ad_order`, `list_campaigns`, `list_creatives`, `list_ad_slots`, `list_invoices`, `get_campaign`, `get_invoice`, `list_sponsors`, `get_ad_networks`, `get_ad_report`, `get_ad_availability`, `get_ad_income` · W `create_advertiser`, `update_advertiser`, `create_ad_order`, `update_ad_order`, `create_campaign`, `update_campaign`, `submit_creative`, `update_creative`, `reject_creative` · C `approve_creative`, `start_campaign`, `pause_campaign`, `end_campaign`, `cancel_ad_order`, `issue_invoice`, `send_invoice`, `record_ad_payment` · I `cancel_invoice`, `credit_invoice`, `create_ad_slot`, `update_ad_slot`, `update_ad_network`, `update_ads_txt` |
 | **Classifieds** | R `list_classifieds` · W `create_classified`, `update_classified`, `approve_classified`, `end_classified` · P `submit_classified` |
 | **Readers** | R `list_readers`, `get_reader_numbers`, `get_own_reader_account`, `list_saved_articles`, `list_followed_articles` · W `save_article`, `unsave_article`, `follow_item`, `unfollow_item`, `update_own_reader_account`, `update_own_message_choice` · I `suspend_reader`, `reactivate_reader`, `delete_reader`, `delete_own_reader_account`, `change_own_email` · P `register_reader`, `confirm_email` |
@@ -615,6 +616,7 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | `/reader-accounts`, `/comments`, `/newsletters`, `/subscribers`, `/push`, `/photocards`, `/social`, `/tips` | List, record | Their permission |
 | `/ads`, `/ads/orders`, `/ads/campaigns`, `/ads/creatives`, `/ads/slots`, `/ads/advertisers`, `/ads/invoices`, `/ads/availability`, `/ads/reports`, `/ads/networks`, `/ads/rules` | Dashboard, lists, calendar | Advertising permissions |
 | `/classifieds` | List | `manage_classifieds` |
+| `/setup` | Questions, one after the other | `manage_settings` |
 | `/photocards/{id}`, `/photocards/templates` | Editor with live picture | Photocard permissions |
 | `/search-health` | Dashboard | `edit_seo` |
 | `/analytics`, `/analytics/articles/{id}`, `/analytics/production` | Dashboard | `view_analytics` |
@@ -1309,7 +1311,7 @@ Version 1. Constant `PRESSYLO_THEME_API`. Changes only add. Something removed ke
 | `pressylo_get_live_updates( $article_id, $limit )` | `status`, `label`, `updates` |
 | `pressylo_get_coverage( $args )` | Newest special coverages: title, introduction, cover, articles |
 | `pressylo_get_article_series( $post )` | Coverage of an article, its place, the one before and the next |
-| `pressylo_get_epaper_editions( $args )`, `pressylo_get_epaper_edition( $date )` | Editions, pages |
+| `pressylo_get_epaper_editions( $args )` | Editions, pages |
 | `pressylo_get_author( $id )`, `pressylo_get_authors( $args )` | Public profile, all public profiles |
 | `pressylo_get_breadcrumbs()` | `label`, `url` |
 | `pressylo_get_share_links( $post )` | `network`, `label`, `url`. Plain links, no foreign script |
@@ -1738,16 +1740,17 @@ One class, `ServicePause`, stands before every outside service: AI, email, socia
 
 ### 28.1 Setup wizard
 
-Steps are in Plan §22.1. Each step is a class `SetupStep` with question, recommended value, `save` and `is_done`.
+Steps are in Plan §22.1. `SetupStep` lists them. A step whose module is off is left out. The questions stand in the app, at `/setup?step=…`.
 
-- Progress lies in `pressylo_setup`. Each step saves alone, so closing the browser loses nothing.
+- Progress lies in `pressylo_setup`, with `platform.get_setup_progress`, `save_setup_step`, `finish_setup` and `close_next_steps`. Each step saves alone, so closing the browser loses nothing.
 - Steps call the same actions as the normal screens (`create_section`, `update_settings`, `connect_cdn`…). There is no second way.
 - **Repeating is safe:** what exists is recognised by a mark and not made again.
-- Pages come from patterns of the theme, or simple ones of the plugin with another theme. They are drafts when they need legal text, such as privacy.
+- Contact, team and corrections are published with ready words. About us, editorial rules and privacy stay drafts, because they need the words of the newspaper.
 - **Theme:** if Pressylo Daily is missing, a link opens WordPress's own installation page. Nothing is installed by itself.
-- Suggestions for sections and countries lie in `config/`, never fetched.
+- Suggestions for sections and data of countries lie in the plugin, never fetched.
 - A site with articles gets "Keep everything" as recommended value.
-- "Your next steps" reads real states: is there an article, did an email arrive in the log, is the second step on? Nobody has to tick anything.
+- "Your next steps" reads real states: is there an article, did an email arrive in the log, is the second step on? Nobody has to tick anything. Modules add theirs with the filter `pressylo_next_steps`.
+- **Coming from another website:** articles, sections, topics and pictures of WordPress are used as they are. Authors that Co-Authors Plus or PublishPress Authors has left, also guests, become profiles and bylines (`authors.take_over_old_authors`, a job). Bylines chosen in the Newsroom stay, and the old data is not changed.
 - **Sample newspaper:** about 40 articles in all formats, sections, authors and a live blog, in English and Bangla, with small own pictures. All carry a mark, are noindex, never sent to newsletters or social networks, and are removed together. The same content serves the tests and the clickable design.
 
 ---

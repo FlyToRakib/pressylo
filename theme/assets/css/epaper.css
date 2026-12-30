@@ -1,0 +1,112 @@
+/* Pages of the printed newspaper. Loaded only there. */
+@layer page {
+
+	.pressylo-daily-epaper {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr));
+		gap: 24px 20px;
+
+		a {
+			display: grid;
+			gap: 8px;
+			font-weight: 600;
+			text-decoration: none;
+
+			&:hover span {
+				text-decoration: underline;
+			}
+		}
+
+		img {
+			inline-size: 100%;
+			block-size: auto;
+			border: 1px solid var(--pressylo-daily-line);
+			background: var(--pressylo-daily-light-area);
+		}
+	}
+
+	.pressylo-daily-epaper__tools {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-block-end: 24px;
+	}
+
+	.pressylo-daily-epaper__months {
+		margin-block-start: 40px;
+
+		h2 {
+			margin-block-end: 12px;
+			font-size: 1.3125rem;
+		}
+
+		ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 4px 20px;
+		}
+
+		a {
+			display: inline-flex;
+			align-items: center;
+			min-block-size: 44px;
+		}
+
+		[aria-current] {
+			font-weight: 700;
+		}
+	}
+
+	.pressylo-daily-viewer {
+		inline-size: 100%;
+		max-inline-size: none;
+		block-size: 100%;
+		max-block-size: none;
+		padding: 0;
+		border: 0;
+		background: var(--pressylo-daily-page);
+		color: var(--pressylo-daily-text);
+
+		&[open] {
+			display: grid;
+			grid-template-rows: auto minmax(0, 1fr);
+		}
+	}
+
+	.pressylo-daily-viewer__bar {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		padding: 8px 12px;
+		border-block-end: 1px solid var(--pressylo-daily-line);
+
+		p {
+			flex: 1;
+			min-inline-size: 0;
+			margin: 0;
+			font-weight: 600;
+		}
+
+		button {
+			min-inline-size: 44px;
+			padding-inline: 10px;
+		}
+	}
+
+	.pressylo-daily-viewer__page {
+		overflow: auto;
+
+		img {
+			display: block;
+			max-inline-size: 100%;
+			max-block-size: 100%;
+			margin: auto;
+			background: var(--pressylo-daily-light-area);
+		}
+	}
+
+	.is-large .pressylo-daily-viewer__page img {
+		max-inline-size: none;
+		max-block-size: none;
+	}
+}

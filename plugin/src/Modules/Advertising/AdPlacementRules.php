@@ -85,6 +85,7 @@ final class AdPlacementRules {
 		return match ( true ) {
 			'latest' === $own                       => new AdPage( 'list', language: $language, allows_networks: $has_list ),
 			'coverage' === $own                     => new AdPage( 'coverage', language: $language, allows_networks: $has_list ),
+			in_array( $own, array( 'epaper', 'classifieds' ), true ) => new AdPage( 'list', language: $language ),
 			// Corrections, tips and the like.
 			'' !== $own                             => new AdPage( '' ),
 			is_front_page()                         => new AdPage( 'front', language: $language, allows_networks: true ),
