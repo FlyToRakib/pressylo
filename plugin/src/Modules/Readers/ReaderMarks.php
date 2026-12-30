@@ -47,6 +47,8 @@ final class ReaderMarks {
 	 * Connects it with WordPress and the theme.
 	 */
 	public function start(): void {
+		// In the head, so nothing moves when it arrives.
+		add_action( 'wp_enqueue_scripts', static fn() => wp_enqueue_style( self::REQUEST, plugins_url( 'assets/reader.css', PRESSYLO_FILE ), array(), PRESSYLO_VERSION ) );
 		add_action( 'pressylo_reader_menu', $this->print_menu( ... ) );
 		add_action( 'pressylo_article_tools', fn( mixed $article ) => $this->print_save_button( $article instanceof WP_Post ? $article->ID : (int) $article ) );
 		add_action( 'pressylo_follow_button', fn( mixed $type, mixed $id ) => $this->print_follow_button( (string) $type, (int) $id ), 10, 2 );
@@ -71,7 +73,7 @@ final class ReaderMarks {
 			$value,
 			array(
 				'expires'  => $expire,
-				'path'     => COOKIEPATH ? COOKIEPATH : '/',
+				'path'     => defined( 'COOKIEPATH' ) && '' !== constant( 'COOKIEPATH' ) ? constant( 'COOKIEPATH' ) : '/',
 				'domain'   => (string) COOKIE_DOMAIN,
 				'secure'   => is_ssl(),
 				'httponly' => false,
@@ -144,7 +146,6 @@ final class ReaderMarks {
 		if ( wp_script_is( self::REQUEST ) ) {
 			return;
 		}
-		wp_enqueue_style( self::REQUEST, plugins_url( 'assets/reader.css', PRESSYLO_FILE ), array(), PRESSYLO_VERSION );
 		wp_enqueue_script(
 			self::REQUEST,
 			plugins_url( 'assets/reader.js', PRESSYLO_FILE ),

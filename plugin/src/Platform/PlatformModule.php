@@ -26,6 +26,7 @@ use Pressylo\Platform\Audit\ListRecordHistory;
 use Pressylo\Platform\Audit\WordPressChanges;
 use Pressylo\Platform\Crypto\EncryptionKey;
 use Pressylo\Platform\Data\DatabaseUpdater;
+use Pressylo\Platform\Forms\StartPublicForm;
 use Pressylo\Platform\Health\GetHealth;
 use Pressylo\Platform\Jobs\JobRepository;
 use Pressylo\Platform\Jobs\JobRunner;
@@ -116,6 +117,7 @@ final class PlatformModule extends Module {
 		);
 		$registries->actions->add_classes(
 			$container,
+			StartPublicForm::class,
 			GetSettings::class,
 			UpdateSettings::class,
 			ListModules::class,

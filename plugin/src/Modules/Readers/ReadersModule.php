@@ -108,7 +108,16 @@ final class ReadersModule extends Module {
 		add_action( 'after_password_reset', static fn( WP_User $user ) => $readers()->confirm( $user->ID ) );
 		add_action( 'deleted_user', static fn( int $id ) => $readers()->forget( $id ) );
 		add_action( 'deleted_post', static fn( int $id ) => $container->get( SavedArticleRepository::class )->forget( 'article_id', $id ) );
-		add_action( 'delete_term', static fn( int $id, int $tt_id, string $taxonomy ) => in_array( $taxonomy, array( Terms::SECTION, Terms::TOPIC ), true ) && $container->get( ReaderFollowRepository::class )->forget_item( array( 'section', 'topic' ), $id ), 10, 3 ); // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- WordPress decides their order.
+		add_action(
+			'delete_term',
+			static function ( int $id, int $tt_id, string $taxonomy ) use ( $container ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- WordPress decides their order.
+				if ( in_array( $taxonomy, array( Terms::SECTION, Terms::TOPIC ), true ) ) {
+					$container->get( ReaderFollowRepository::class )->forget_item( array( 'section', 'topic' ), $id );
+				}
+			},
+			10,
+			3
+		);
 		add_action( 'pressylo_account_panel', static fn() => $container->get( ReadersPage::class )->print_panel() );
 		add_filter( 'pressylo_reader_home', $home );
 		add_filter( 'show_admin_bar', static fn( mixed $is_shown ): bool => (bool) $is_shown && ! Readers::is_reader( wp_get_current_user() ) );

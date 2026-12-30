@@ -229,7 +229,10 @@ final class Readers {
 		require_once ABSPATH . 'wp-admin/includes/user.php';
 		$soon = gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS );
 		$late = gmdate( 'Y-m-d H:i:s', time() - self::DAYS_TO_CONFIRM * DAY_IN_SECONDS );
-		foreach ( array( ReaderRepository::LEAVING => $soon, ReaderRepository::UNCONFIRMED => $late ) as $status => $before ) {
+		foreach ( array(
+			ReaderRepository::LEAVING     => $soon,
+			ReaderRepository::UNCONFIRMED => $late,
+		) as $status => $before ) {
 			$ids = $this->readers->find_old( $status, $before, 100 );
 			while ( $ids ) {
 				foreach ( $ids as $user_id ) {

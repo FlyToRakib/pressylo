@@ -186,7 +186,7 @@ final class ReadersTest extends NewsroomTestCase {
 	public function test_only_readers_are_touched_here(): void {
 		$reader = $this->create_reader();
 		$this->run_refused( 'readers.list_readers' );
-		$this->open_session( $this->create_person( 'administrator' ) );
+		$this->open_session( $this->create_person( 'owner' ) );
 		self::assertSame( array( $reader->ID ), array_column( $this->run_action( 'readers.list_readers' )['items'], 'id' ) );
 		$this->run_action( 'readers.suspend_reader', array( 'user_id' => $reader->ID ) );
 		self::assertSame(
@@ -199,7 +199,7 @@ final class ReadersTest extends NewsroomTestCase {
 				)
 			)[0]
 		);
-		$this->open_session( $this->create_person( 'administrator' ) );
+		$this->open_session( $this->create_person( 'owner' ) );
 		$this->run_action( 'readers.reactivate_reader', array( 'user_id' => $reader->ID ) );
 		self::assertSame( ReaderRepository::ACTIVE, $this->get_status( $reader ) );
 		self::assertSame( 'not_found', $this->run_refused( 'readers.suspend_reader', array( 'user_id' => $this->editor->ID ) )->error_code );

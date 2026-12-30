@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class NewsroomPage {
 
-	private const SIGN_IN_PATH = 'login';
+	private const SIGN_IN_PATH  = 'login';
 	private const SECURITY_PATH = 'login/security';
 
 	/**
@@ -255,7 +255,7 @@ final class NewsroomPage {
 		$dark       = $this->brand->read()['accent_color_dark'];
 		$css        = Brand::STANDARD_COLOR === $color && '' === $dark ? '' : AccentPalette::write_css( $color, $dark );
 		$this->assets->prepare( $bundle, $this->script_key, $css, $article ? BlockEditor::FILES : array() );
-		$page       = array(
+		$page = array(
 			'name'         => $this->brand->get_name(),
 			'color_mode'   => $is_sign_in ? 'system' : UserPreferences::get( get_current_user_id() )['color_mode'],
 			'manifest_url' => NewsroomAddress::has_nice_addresses() ? $this->address->get_url( NewsroomFiles::MANIFEST ) : '',

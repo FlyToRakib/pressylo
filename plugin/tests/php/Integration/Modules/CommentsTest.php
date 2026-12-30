@@ -143,7 +143,7 @@ final class CommentsTest extends NewsroomTestCase {
 
 	public function test_the_rules_are_those_of_wordpress(): void {
 		$before = CommentRules::read();
-		$this->open_session( $this->create_person( 'administrator' ) );
+		$this->open_session( $this->create_person( 'owner' ) );
 		$this->run_action(
 			'comments.update_comment_rules',
 			array(

@@ -770,10 +770,10 @@ test( 'work is done by itself', async ( { page } ) => {
 	await page.goto( `${ NEWSROOM }/automations` );
 	await page.getByRole( 'link', { name: /Use it.*Tell colleagues/ } ).click();
 	await page.getByLabel( 'Name', { exact: false } ).first().fill( 'Tell me' );
-	await page.getByRole( 'searchbox', { name: 'Who' } ).fill( 'admin' );
+	await page.getByRole( 'searchbox', { name: 'Who' } ).fill( 'Rafi' );
 	await page
 		.getByRole( 'listitem' )
-		.getByRole( 'button', { name: /admin/i } )
+		.getByRole( 'button', { name: 'Rafi Islam' } )
 		.first()
 		.click();
 	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
