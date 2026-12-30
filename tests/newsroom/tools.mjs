@@ -35,7 +35,8 @@ export function createCode( secret, later = 0 ) {
 }
 
 /**
- * Remembers everything that the browser complains about.
+ * Remembers everything that the browser complains about, and every request that
+ * the server refused.
  *
  * @param {import('@playwright/test').Page} page Page.
  */
@@ -43,8 +44,24 @@ export function watchProblems( page ) {
 	const problems = [];
 	page.on( 'pageerror', ( error ) => problems.push( error.message ) );
 	page.on( 'console', ( message ) => {
-		if ( message.type() === 'error' ) {
+		// Refused requests come with their address below.
+		if (
+			message.type() === 'error' &&
+			! message.text().startsWith( 'Failed to load resource' )
+		) {
 			problems.push( message.text() );
+		}
+	} );
+	page.on( 'response', async ( response ) => {
+		if ( response.status() < 400 ) {
+			return;
+		}
+		const answer = await response.text().catch( () => '' );
+		// The app asks for the password again, as it should.
+		if ( ! answer.includes( '"step_up_required"' ) ) {
+			problems.push(
+				`${ response.status() } ${ response.url() } ${ answer.slice( 0, 200 ) }`
+			);
 		}
 	} );
 	return problems;
