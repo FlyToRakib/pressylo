@@ -21,8 +21,11 @@ import {
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState } from 'react';
 
-const getAddresses = defineAction( 'articles.get_address_settings', 'GET' );
-const updateAddresses = defineAction(
+export const getAddresses = defineAction(
+	'articles.get_address_settings',
+	'GET'
+);
+export const updateAddresses = defineAction(
 	'articles.update_address_settings',
 	'POST'
 );
@@ -30,7 +33,7 @@ const updateAddresses = defineAction(
 type Addresses = ActionOutput< 'articles.get_address_settings' >;
 type Style = ActionInput< 'articles.update_address_settings' >[ 'style' ];
 
-const getLabels = (): Record< string, string > => ( {
+export const getLabels = (): Record< string, string > => ( {
 	section_number_words: __(
 		'Section, number and words (recommended)',
 		'pressylo'

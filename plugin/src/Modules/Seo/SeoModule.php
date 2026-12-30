@@ -16,6 +16,7 @@ use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Data\Migration;
+use Pressylo\Platform\Setup\NextSteps;
 use WP;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -83,6 +84,7 @@ final class SeoModule extends Module {
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
+		add_filter( 'pressylo_next_steps', static fn( array $steps ): array => array( ...$steps, NextSteps::describe( 'search_console', __( 'Connect Google Search Console', 'pressylo' ), 'settings/search', '' !== $container->get( SearchSettings::class )->read()['google_code'] ) ) );
 		add_action( 'after_setup_theme', ShareImages::register( ... ), 20 );
 		// Other plugins are all there now.
 		add_action( 'init', static fn() => HeadTags::register( $container ) );

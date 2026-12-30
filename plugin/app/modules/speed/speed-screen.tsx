@@ -59,7 +59,8 @@ export default function SpeedScreen() {
 	);
 }
 
-function InUse( { status }: { status: Status } ) {
+/** Also for the setup. */
+export function InUse( { status }: { status: Status } ) {
 	const [ isAsked, setAsked ] = useState( false );
 	const test = useAction( testCache, {}, { isEnabled: isAsked } );
 	const caches = [ ...status.plugins, ...status.networks ];

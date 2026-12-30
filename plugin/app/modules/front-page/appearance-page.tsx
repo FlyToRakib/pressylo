@@ -21,16 +21,20 @@ import { __ } from '@wordpress/i18n';
 import { Palette } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 
-const getAppearance = defineAction( 'front_page.get_appearance', 'GET' );
-const updateAppearance = defineAction( 'front_page.update_appearance', 'POST' );
+export const getAppearance = defineAction( 'front_page.get_appearance', 'GET' );
+export const updateAppearance = defineAction(
+	'front_page.update_appearance',
+	'POST'
+);
 
 type Appearance = ActionOutput< 'front_page.get_appearance' >;
 type Field = Appearance[ 'fields' ][ number ];
-type Values = Record< string, string | boolean >;
+export type Values = Record< string, string | boolean >;
 
 const COLOR = /^#[0-9a-f]{6}$/i;
 
-function AppearanceField( {
+/** Also for the setup. */
+export function AppearanceField( {
 	field,
 	value,
 	error,
@@ -85,7 +89,7 @@ function AppearanceField( {
 }
 
 /** The real website with settings that are not saved. */
-function Preview( { url, values }: { url: string; values: Values } ) {
+export function Preview( { url, values }: { url: string; values: Values } ) {
 	const [ isPhone, setPhone ] = useState( false );
 	const isReady = Object.values( values ).every(
 		( value ) =>

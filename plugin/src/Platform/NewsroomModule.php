@@ -85,6 +85,7 @@ final class NewsroomModule extends Module {
 		}
 		add_action( 'admin_init', array( $address, 'choose_free_base' ) );
 		add_action( 'admin_menu', static fn() => $container->get( AdminMenu::class )->register() );
+		add_action( 'admin_notices', static fn() => $container->get( AdminMenu::class )->print_start_notice() );
 		add_filter( 'plugin_action_links_' . plugin_basename( PRESSYLO_FILE ), static fn( array $links ): array => $container->get( AdminMenu::class )->add_plugin_link( $links ) );
 		add_filter( 'wp_unique_post_slug', static fn( string $slug, int $id, string $status, string $type, int $parent_id ): string => $address->keep_address_free( $slug, $type, $parent_id ), 10, 5 );
 		add_action( 'after_switch_theme', array( Brand::class, 'keep_logo' ), 10, 2 );

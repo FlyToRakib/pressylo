@@ -69,6 +69,13 @@ final class CampaignRepository extends Repository {
 	}
 
 	/**
+	 * Whether there has ever been a campaign.
+	 */
+	public function has_any(): bool {
+		return null !== $this->database->select_value( 'SELECT id FROM %i LIMIT 1', array( $this->get_full_table_name() ) );
+	}
+
+	/**
 	 * Campaigns that may show ads soon.
 	 *
 	 * @param int $hours How far ahead.

@@ -25,6 +25,7 @@ use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Data\Repository;
 use Pressylo\Platform\PageCache\ChangedPages;
 use Pressylo\Platform\PageCache\PageCacheCleaner;
+use Pressylo\Platform\Setup\NextSteps;
 use WP;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -97,6 +98,7 @@ final class AdvertisingModule extends Module {
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
+		add_filter( 'pressylo_next_steps', static fn( array $steps ): array => array( ...$steps, NextSteps::describe( 'ads', __( 'Show the first ad, or connect Google AdSense', 'pressylo' ), 'ads', $container->get( AdNetworks::class )->has_account() || $container->get( CampaignRepository::class )->has_any() ) ) );
 		add_action(
 			'pressylo_ad_slot',
 			static function ( mixed $slot ) use ( $container ): void {

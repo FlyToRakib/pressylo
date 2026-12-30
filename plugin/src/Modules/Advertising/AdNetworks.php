@@ -70,6 +70,13 @@ final class AdNetworks {
 	}
 
 	/**
+	 * Whether any network is connected.
+	 */
+	public function has_account(): bool {
+		return array() !== $this->read();
+	}
+
+	/**
 	 * Saves the number of an account.
 	 *
 	 * @param string $key     The network.

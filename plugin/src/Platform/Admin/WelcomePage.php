@@ -35,6 +35,7 @@ final class WelcomePage {
 		$page = array(
 			'newsroom_url' => $this->address->get_url(),
 			'steps'        => array(
+				array( __( 'Set up your newspaper', 'pressylo' ), __( 'Name, sections, look and more. Every step has a good answer ready.', 'pressylo' ), $this->address->get_url( 'setup' ) ),
 				array( __( 'Set your brand', 'pressylo' ), __( 'Name, logo and color. The website, emails and the Newsroom use them.', 'pressylo' ), $this->address->get_url( 'settings/brand' ) ),
 				array( __( 'Invite your team', 'pressylo' ), __( 'Give everybody the role that fits, from reporter to editor-in-chief.', 'pressylo' ), $this->address->get_url( 'people' ) ),
 				array( __( 'Check your emails', 'pressylo' ), __( 'Send yourself a test, so invitations and codes arrive.', 'pressylo' ), $this->address->get_url( 'settings/email' ) ),

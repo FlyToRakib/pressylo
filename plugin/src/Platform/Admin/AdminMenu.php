@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Platform\Admin;
 
 use Pressylo\Platform\Newsroom\NewsroomAddress;
+use Pressylo\Platform\Setup\SetupProgress;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,11 +31,13 @@ final class AdminMenu {
 	 * @param WelcomePage     $welcome First page.
 	 * @param StatusPage      $status  How the website is doing.
 	 * @param NewsroomAddress $address Where the Newsroom is.
+	 * @param SetupProgress   $setup   Whether the setup is finished.
 	 */
 	public function __construct(
 		private readonly WelcomePage $welcome,
 		private readonly StatusPage $status,
 		private readonly NewsroomAddress $address,
+		private readonly SetupProgress $setup,
 	) {
 	}
 
@@ -56,6 +59,28 @@ final class AdminMenu {
 	 */
 	public function add_plugin_link( array $links ): array {
 		return array( 'newsroom' => '<a href="' . esc_url( $this->address->get_url() ) . '">' . esc_html__( 'Open the Newsroom', 'pressylo' ) . '</a>' ) + $links;
+	}
+
+	/**
+	 * Shows the way right after the plugin was switched on, and only then.
+	 */
+	public function print_start_notice(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- It only shows a link.
+		if ( ! isset( $_GET['activate'] ) || 'plugins' !== get_current_screen()?->id || ! current_user_can( self::CAPABILITY ) || $this->setup->read()['is_finished'] ) {
+			return;
+		}
+		wp_admin_notice(
+			sprintf(
+				'%s <a href="%s">%s</a>',
+				esc_html__( 'Pressylo is ready.', 'pressylo' ),
+				esc_url( $this->address->get_url( 'setup' ) ),
+				esc_html__( 'Set up your newspaper', 'pressylo' )
+			),
+			array(
+				'type'        => 'success',
+				'dismissible' => true,
+			)
+		);
 	}
 
 	/**

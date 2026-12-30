@@ -18,6 +18,7 @@ use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Modules\Analytics\CampaignVisits;
 use Pressylo\Platform\Data\Migration;
+use Pressylo\Platform\Setup\NextSteps;
 use Pressylo\Theme\PublicPage;
 use WP_User;
 
@@ -99,6 +100,7 @@ final class NewslettersModule extends Module {
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
+		add_filter( 'pressylo_next_steps', static fn( array $steps ): array => array( ...$steps, NextSteps::describe( 'newsletter', __( 'Start a newsletter', 'pressylo' ), 'newsletters', array() !== $container->get( NewsletterRepository::class )->find_all() ) ) );
 		add_action( 'rest_api_init', static fn() => $container->get( NewsletterRoutes::class )->register() );
 		add_action( 'template_redirect', static fn() => $container->get( NewslettersPage::class )->show_issue(), 20 );
 		add_action( 'pressylo_newsletter_panel', static fn() => $container->get( NewslettersPage::class )->print_panel() );

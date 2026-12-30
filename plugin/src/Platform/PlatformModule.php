@@ -43,6 +43,10 @@ use Pressylo\Platform\Retention\RemoveOldDataJob;
 use Pressylo\Platform\Retention\UpdateDataRetention;
 use Pressylo\Platform\Settings\GetSettings;
 use Pressylo\Platform\Settings\UpdateSettings;
+use Pressylo\Platform\Setup\CloseNextSteps;
+use Pressylo\Platform\Setup\FinishSetup;
+use Pressylo\Platform\Setup\GetSetupProgress;
+use Pressylo\Platform\Setup\SaveSetupStep;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -130,7 +134,11 @@ final class PlatformModule extends Module {
 			UpdateDataRetention::class,
 			ListAuditLogEntries::class,
 			ListRecordHistory::class,
-			GetHealth::class
+			GetHealth::class,
+			GetSetupProgress::class,
+			SaveSetupStep::class,
+			FinishSetup::class,
+			CloseNextSteps::class
 		);
 		$registries->background_jobs->add( $container->get( RemoveOldDataJob::class ) );
 		$this->add_recurring_tasks( $registries, $container );
