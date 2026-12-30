@@ -117,3 +117,5 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | **Permission** | `manage_appearance` |
 | **Functions for themes** | `pressylo_get_article`, `prime_articles`, `get_byline`, `get_article_outline`, `get_lead_media`, `get_corrections`, `get_share_links`, `get_related_articles`, `get_latest_articles`, `get_most_read`, `get_front_page`, `get_trending_topics`, `get_author`, `get_breadcrumbs`, `get_image_credit`, `get_publication`, `get_brand`, `get_date_line`, `get_page`, `get_page_url` |
 | **Filters** | `pressylo_share_services`, `pressylo_most_read`, `pressylo_daily_support` |
+
+**Tests:** 151 tests inside a real WordPress, 307 small tests, 131 tests of Newsroom pages, 11 pieces of work and 182 tests of the website in light, dark, on phones and tablets: theme and plugin together, each alone, and in Bangla. All green.
