@@ -127,7 +127,7 @@
 
 	.pressylo-daily-plain-list,
 	.pressylo-daily-plain-list ul {
-		margin: 0;
+		margin-block: 0;
 		padding: 0;
 		list-style: none;
 	}

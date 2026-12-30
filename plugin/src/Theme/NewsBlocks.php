@@ -36,9 +36,9 @@ final class NewsBlocks {
 	 * Registers all blocks.
 	 */
 	private static function add_blocks(): void {
-		$folder = dirname( PRESSYLO_FILE );
-		$file   = "{$folder}/build/blocks.asset.php";
-		$built  = is_readable( $file ) ? require $file : array(
+		$folder  = dirname( PRESSYLO_FILE );
+		$file    = "{$folder}/build/blocks.asset.php";
+		$built   = is_readable( $file ) ? require $file : array(
 			'dependencies' => array(),
 			'version'      => PRESSYLO_VERSION,
 		);
