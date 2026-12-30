@@ -58,7 +58,7 @@ final class NewsReadiness {
 			self::describe( 'rules', __( 'Editorial rules', 'pressylo' ), $page( 'rules' ), __( 'Choose a page with your editorial rules.', 'pressylo' ), 'settings/publication' ),
 			self::describe( 'corrections', __( 'Rules for corrections', 'pressylo' ), $page( 'corrections' ), __( 'Choose a page that says how you correct mistakes.', 'pressylo' ), 'settings/publication' ),
 			/* translators: %d: number of authors. */
-			self::describe( 'authors', __( 'Authors', 'pressylo' ), $authors && ! $silent, $authors ? sprintf( _n( '%d author has written nothing about himself or herself.', '%d authors have written nothing about themselves.', $silent, 'pressylo' ), $silent ) : __( 'Add authors with a few sentences about their work.', 'pressylo' ), 'authors' ),
+			self::describe( 'authors', __( 'Authors', 'pressylo' ), $authors && ! $silent, $authors ? sprintf( _n( '%d author has no text about their work.', '%d authors have no text about their work.', $silent, 'pressylo' ), $silent ) : __( 'Add authors with a few sentences about their work.', 'pressylo' ), 'authors' ),
 		);
 	}
 

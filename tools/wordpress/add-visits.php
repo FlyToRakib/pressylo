@@ -8,10 +8,13 @@
 
 use Pressylo\Core\Plugin;
 use Pressylo\Modules\Analytics\VisitCounter;
+use Pressylo\Modules\Articles\ArticleSync;
 use Pressylo\Platform\Settings\SettingsRepository;
 
 $pressylo_services = Plugin::get_container();
 $pressylo_services->get( SettingsRepository::class )->update( 'analytics', array( 'is_counting' => true ) );
+// The article of a new WordPress gets its record from a job that has not run yet.
+$pressylo_services->get( ArticleSync::class )->sync( get_post( 1 ) );
 $pressylo_sources = array( 'www.google.com', 'www.facebook.com', 'news.google.com', '' );
 $pressylo_visits  = array();
 for ( $pressylo_day = 0; $pressylo_day < 7; $pressylo_day++ ) {
