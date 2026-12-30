@@ -592,6 +592,11 @@
 		font-weight: 700;
 	}
 
+	.pressylo-daily-meta.pressylo-daily-label--live {
+		gap: 0;
+		align-items: center;
+	}
+
 	.pressylo-daily-label--live::before {
 		content: "";
 		display: inline-block;

@@ -207,7 +207,7 @@ export default function CommandPalette( { onClose }: { onClose: () => void } ) {
 									'Search or jump to…',
 									'pressylo'
 								) }
-								className="h-13 w-full min-w-0 bg-transparent text-base outline-none [&::-webkit-search-cancel-button]:hidden"
+								className="h-13 w-full min-w-0 border-0 bg-transparent text-base text-ink shadow-none outline-none [&::-webkit-search-cancel-button]:hidden"
 							/>
 							<button
 								type="button"

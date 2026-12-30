@@ -63,6 +63,18 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 							.map( ( image ) => image.src )
 					)
 			).toEqual( [] );
+			expect(
+				await page.locator( 'h1, h2, h3' ).evaluateAll( ( headings ) =>
+					headings
+						.filter( ( heading ) => {
+							const { left, width } =
+								heading.getBoundingClientRect();
+							return width > 1 && left >= 0 && left < 12;
+						} )
+						.map( ( heading ) => heading.textContent.trim() )
+				),
+				'headings at the edge of the screen'
+			).toEqual( [] );
 		}
 		expect(
 			problems.filter(
@@ -92,6 +104,7 @@ test.describe( 'tools of the page', () => {
 	} );
 
 	test( 'light or dark is remembered', async ( { page } ) => {
+		test.skip( STATE === 'child', 'The owner chose dark for everybody.' );
 		const root = page.locator( 'html' );
 		await page.goto( '/' );
 		await page.getByRole( 'button', { name: 'Light or dark' } ).click();

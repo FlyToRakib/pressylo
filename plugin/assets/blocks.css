@@ -2,6 +2,11 @@
  * News blocks in any theme. A theme only sets --pressylo-block-line,
  * --pressylo-block-surface and --pressylo-block-accent.
  */
+/* With padding they stay as wide as the text. */
+[class*="wp-block-pressylo-"] {
+	box-sizing: border-box;
+}
+
 [class*="wp-block-pressylo-"] :where(ul, ol):not(.wp-block-list) {
 	margin: 0;
 	padding: 0;
@@ -45,7 +50,8 @@
 
 .wp-block-pressylo-speaker-quote img {
 	width: 5.5em;
-	height: 5.5em;
+	/* Some themes set the height to "auto" for every picture. */
+	aspect-ratio: 1;
 	border-radius: 50%;
 	object-fit: cover;
 }

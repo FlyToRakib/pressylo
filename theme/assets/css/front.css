@@ -163,6 +163,7 @@
 
 		ul {
 			display: grid;
+			margin-inline: auto;
 			gap: 14px 28px;
 			padding-block: 18px;
 		}

@@ -42,11 +42,15 @@ final class NewsBlocks {
 			'dependencies' => array(),
 			'version'      => PRESSYLO_VERSION,
 		);
-		wp_register_script( self::EDITOR, plugins_url( 'build/blocks.js', PRESSYLO_FILE ), array_values( array_unique( array_merge( $built['dependencies'], array( 'wp-api-fetch', 'wp-block-editor', 'wp-blocks', 'wp-components' ) ) ) ), $built['version'], true );
+		$address = static function ( string $name ): string|false {
+			$url = plugins_url( $name, PRESSYLO_FILE );
+			return '' === $url ? false : $url;
+		};
+		wp_register_script( self::EDITOR, $address( 'build/blocks.js' ), array_values( array_unique( array_merge( $built['dependencies'], array( 'wp-api-fetch', 'wp-block-editor', 'wp-blocks', 'wp-components' ) ) ) ), $built['version'], true );
 		wp_register_style( self::STYLE, plugins_url( 'assets/blocks.css', PRESSYLO_FILE ), array(), PRESSYLO_VERSION );
 		wp_register_script(
 			self::SCRIPT,
-			plugins_url( 'assets/before-after.js', PRESSYLO_FILE ),
+			$address( 'assets/before-after.js' ),
 			array(),
 			PRESSYLO_VERSION,
 			array(

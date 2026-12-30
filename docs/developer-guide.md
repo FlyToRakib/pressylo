@@ -57,6 +57,24 @@ Text Domain: my-newspaper
 .pressylo-daily-card__title {
 	letter-spacing: -0.01em;
 }
+
+/* For the layout in Section 5. */
+.my-newspaper-zone {
+	width: min(1280px, 100% - 32px);
+	margin: 24px auto 40px;
+}
+
+@media (min-width: 900px) {
+	.my-newspaper-zone--in_depth {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 24px;
+	}
+
+	.my-newspaper-zone--in_depth h2 {
+		grid-column: 1 / -1;
+	}
+}
 ```
 
 **4.** Copy only the files you want to change, with the same path. Example: `template-parts/article/header.php`.
