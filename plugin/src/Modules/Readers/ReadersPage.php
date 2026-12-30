@@ -15,6 +15,7 @@ use Pressylo\Platform\Newsroom\NewsroomAddress;
 use Pressylo\Theme\PublicPage;
 use Pressylo\Theme\PublicPages;
 use Pressylo\Theme\PublicPageView;
+use WP_Comment;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -37,12 +38,14 @@ final class ReadersPage implements PublicPage {
 	 * @param ReaderRepository $readers  All of them.
 	 * @param PublicPages      $pages    Addresses.
 	 * @param NewsroomAddress  $newsroom Address of the sign-in page.
+	 * @param ReaderMessages   $messages What readers are told.
 	 */
 	public function __construct(
 		private readonly ReaderShelf $shelf,
 		private readonly ReaderRepository $readers,
 		private readonly PublicPages $pages,
 		private readonly NewsroomAddress $newsroom,
+		private readonly ReaderMessages $messages,
 	) {
 	}
 
@@ -71,8 +74,13 @@ final class ReadersPage implements PublicPage {
 			'for-you'   => __( 'For you', 'pressylo' ),
 			'saved'     => __( 'Saved', 'pressylo' ),
 			'following' => __( 'Following', 'pressylo' ),
+			'messages'  => __( 'Messages', 'pressylo' ),
+			'comments'  => __( 'My comments', 'pressylo' ),
 			'profile'   => __( 'My data', 'pressylo' ),
 		);
+		if ( ! $this->messages->has_any_type() ) {
+			unset( $labels['messages'] );
+		}
 		$user   = wp_get_current_user();
 		if ( 'email' === $path ) {
 			return $this->show( 'email', __( 'Confirm your email address', 'pressylo' ), array() );
@@ -111,12 +119,12 @@ final class ReadersPage implements PublicPage {
 	/**
 	 * One part.
 	 *
-	 * @param string                                                    $part      Its name.
-	 * @param string                                                    $title     Its title.
+	 * @param string                                                   $part      Its name.
+	 * @param string                                                   $title     Its title.
 	 * @param list<array{name: string, url: string, is_current: bool}> $tabs      Links to all parts.
-	 * @param list<int>                                                 $articles  Articles of a list.
-	 * @param int                                                       $count     How many there are in all.
-	 * @param int                                                       $new_count How many are new since the last visit.
+	 * @param list<int>                                                $articles  Articles of a list.
+	 * @param int                                                      $count     How many there are in all.
+	 * @param int                                                      $new_count How many are new since the last visit.
 	 */
 	private function show( string $part, string $title, array $tabs, array $articles = array(), int $count = 0, int $new_count = 0 ): PublicPageView {
 		return new PublicPageView(
@@ -150,6 +158,9 @@ final class ReadersPage implements PublicPage {
 			'user'         => $user,
 			'is_reader'    => Readers::is_reader( $user ),
 			'is_open'      => Readers::is_open(),
+			'messages'     => 'messages' === $view->data['part'] ? $this->messages->read( $user ) : array(),
+			'has_email'    => 'messages' === $view->data['part'] && $this->messages->has_email( $user->ID ),
+			'comments'     => 'comments' === $view->data['part'] ? self::list_comments( $user->ID ) : array(),
 			'follows'      => 'following' === $view->data['part'] ? $this->shelf->list_followed( $user->ID ) : array(),
 			'sign_in_url'  => add_query_arg( 'return_to', rawurlencode( $this->read_return_url() ), $this->newsroom->get_url( 'login' ) ),
 			'security_url' => $this->newsroom->get_url( 'login/security' ),
@@ -157,6 +168,35 @@ final class ReadersPage implements PublicPage {
 		);
 		PublicForms::enqueue();
 		require dirname( PRESSYLO_FILE ) . '/templates/forms/account.php';
+	}
+
+	/**
+	 * The newest comments of a person, also those that wait.
+	 *
+	 * @param int $user_id WordPress user.
+	 * @return list<WP_Comment>
+	 */
+	private static function list_comments( int $user_id ): array {
+		$found = get_comments(
+			array(
+				'user_id' => $user_id,
+				'number'  => 50,
+				'type'    => 'comment',
+			)
+		);
+		return array_values( array_filter( is_array( $found ) ? $found : array(), static fn( mixed $comment ): bool => $comment instanceof WP_Comment ) );
+	}
+
+	/**
+	 * What stands in place of the form when only people with an account may
+	 * comment.
+	 */
+	public function write_sign_in_hint(): string {
+		return sprintf(
+			'<p class="must-log-in"><a href="%1$s">%2$s</a></p>',
+			esc_url( add_query_arg( 'return_to', rawurlencode( (string) get_permalink() ), $this->pages->get_url( self::KEY ) ) ),
+			esc_html__( 'Sign in or make an account to write a comment.', 'pressylo' )
+		);
 	}
 
 	/**

@@ -28,18 +28,19 @@ final class ArticleScopeFilter {
 	 * @param string      $table   Full name of the table "article_details".
 	 * @param string[]    $choices Conditions so far. One of them is enough.
 	 * @param list<mixed> $values  Values so far.
+	 * @param string      $column  Column with the number of the article.
 	 */
-	public static function add( AccessScope $scope, string $table, array &$choices, array &$values ): void {
+	public static function add( AccessScope $scope, string $table, array &$choices, array &$values, string $column = 'article_id' ): void {
 		$columns = array(
 			'own'     => 'author_id',
 			'section' => 'main_section_id',
 			'desk'    => 'desk_id',
 		);
-		foreach ( $columns as $type => $column ) {
+		foreach ( $columns as $type => $wanted ) {
 			$ids = $scope->get_ids( $type );
 			if ( $ids ) {
-				$choices[] = 'article_id IN ( SELECT id FROM %i WHERE %i IN (' . Database::list_placeholders( count( $ids ) ) . ') )';
-				array_push( $values, $table, $column, ...$ids );
+				$choices[] = '%i IN ( SELECT id FROM %i WHERE %i IN (' . Database::list_placeholders( count( $ids ) ) . ') )';
+				array_push( $values, $column, $table, $wanted, ...$ids );
 			}
 		}
 	}

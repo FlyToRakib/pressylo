@@ -167,7 +167,7 @@ final class NotificationDeliverer {
 			'tag'       => '' === $notification['group_key'] ? "notification-{$notification['id']}" : $notification['group_key'],
 			'language'  => str_replace( '_', '-', determine_locale() ),
 			'direction' => is_rtl() ? 'rtl' : 'ltr',
-			'url'       => $this->address->get_url( $notification['path'] ),
+			'url'       => $this->find_url( $notification['path'] ),
 		);
 		$has_sent = false;
 		$failure  = null;
@@ -206,8 +206,8 @@ final class NotificationDeliverer {
 					determine_locale(),
 					$words[0]['title'],
 					self::split( $words[0]['text'] ),
-					__( 'Open the Newsroom', 'pressylo' ),
-					$this->address->get_url( $first['path'] ),
+					self::is_on_website( $first['path'] ) ? __( 'Open the website', 'pressylo' ) : __( 'Open the Newsroom', 'pressylo' ),
+					$this->find_url( $first['path'] ),
 					user_id: $user->ID,
 					record_type: $first['record_type'],
 					record_id: $first['record_id']
@@ -215,7 +215,8 @@ final class NotificationDeliverer {
 			);
 			return;
 		}
-		$titles = array_column( array_slice( $words, 0, self::MOST_IN_SUMMARY ), 'title' );
+		$is_reader = array() === array_filter( $notifications, static fn( array $notification ): bool => ! self::is_on_website( $notification['path'] ) );
+		$titles    = array_column( array_slice( $words, 0, self::MOST_IN_SUMMARY ), 'title' );
 		if ( $count > self::MOST_IN_SUMMARY ) {
 			/* translators: %s: number of messages. */
 			$titles[] = sprintf( _n( 'And %s more.', 'And %s more.', $count - self::MOST_IN_SUMMARY, 'pressylo' ), number_format_i18n( $count - self::MOST_IN_SUMMARY ) );
@@ -228,11 +229,29 @@ final class NotificationDeliverer {
 				/* translators: %s: number of messages. */
 				sprintf( _n( '%s message for you', '%s messages for you', $count, 'pressylo' ), number_format_i18n( $count ) ),
 				$titles,
-				__( 'Open the Newsroom', 'pressylo' ),
-				$this->address->get_url( 'notifications' ),
+				$is_reader ? __( 'Open the website', 'pressylo' ) : __( 'Open the Newsroom', 'pressylo' ),
+				$is_reader ? $first['path'] : $this->address->get_url( 'notifications' ),
 				user_id: $user->ID
 			)
 		);
+	}
+
+	/**
+	 * Whether a message leads to the website and not to the Newsroom.
+	 *
+	 * @param string $path Where it leads.
+	 */
+	private static function is_on_website( string $path ): bool {
+		return str_contains( $path, '://' );
+	}
+
+	/**
+	 * Full address.
+	 *
+	 * @param string $path Where it leads.
+	 */
+	private function find_url( string $path ): string {
+		return self::is_on_website( $path ) ? $path : $this->address->get_url( $path );
 	}
 
 	/**

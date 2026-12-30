@@ -32,12 +32,14 @@ final class ReaderMarks {
 	/**
 	 * What is needed.
 	 *
-	 * @param ReaderShelf $shelf What readers save and follow.
-	 * @param PublicPages $pages Addresses.
+	 * @param ReaderShelf    $shelf    What readers save and follow.
+	 * @param PublicPages    $pages    Addresses.
+	 * @param ReaderMessages $messages What readers are told.
 	 */
 	public function __construct(
 		private readonly ReaderShelf $shelf,
 		private readonly PublicPages $pages,
+		private readonly ReaderMessages $messages,
 	) {
 	}
 
@@ -86,6 +88,7 @@ final class ReaderMarks {
 		<a class="pressylo-reader-menu" href="<?php echo esc_url( $this->pages->get_url( ReadersPage::KEY ) ); ?>">
 			<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
 			<span class="screen-reader-text"><?php esc_html_e( 'Your account', 'pressylo' ); ?></span>
+			<span class="pressylo-reader-count" hidden data-pressylo-new="<?php esc_attr_e( 'New messages:', 'pressylo' ); ?>"></span>
 		</a>
 		<?php
 		$this->enqueue();
@@ -169,6 +172,6 @@ final class ReaderMarks {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- It only reads, and it is what gives the nonce.
 		$wanted = isset( $_GET['articles'] ) && is_string( $_GET['articles'] ) ? wp_parse_id_list( sanitize_text_field( wp_unslash( $_GET['articles'] ) ) ) : array();
 		NewsroomPage::forbid_caching();
-		wp_send_json( array( 'nonce' => wp_create_nonce( 'wp_rest' ) ) + $this->shelf->describe_marks( get_current_user_id(), array_values( array_slice( $wanted, 0, self::MOST_ARTICLES ) ) ) );
+		wp_send_json( array( 'nonce' => wp_create_nonce( 'wp_rest' ) ) + array( 'new_count' => $this->messages->count_new( get_current_user_id() ) ) + $this->shelf->describe_marks( get_current_user_id(), array_values( array_slice( $wanted, 0, self::MOST_ARTICLES ) ) ) );
 	}
 }

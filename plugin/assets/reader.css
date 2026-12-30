@@ -34,6 +34,22 @@
 	color: inherit;
 }
 
+.pressylo-reader-count {
+	min-width: 1.5em;
+	padding: 0 0.3em;
+	border-radius: 1em;
+	background: var(--pressylo-form-button, CanvasText);
+	color: var(--pressylo-form-button-text, Canvas);
+	font-size: 0.75rem;
+	font-weight: 700;
+	line-height: 1.5;
+	text-align: center;
+}
+
+.pressylo-reader-count[hidden] {
+	display: none;
+}
+
 .pressylo-reader-menu:hover {
 	background: var(--pressylo-block-surface, color-mix(in srgb, currentcolor 8%, transparent));
 }

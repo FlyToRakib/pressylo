@@ -2,7 +2,7 @@
 /**
  * What the plugin shows on the page of a reader.
  *
- * @var array{part: string, new_count: int, has_articles: bool, user: WP_User, is_reader: bool, is_open: bool, follows: list<array{type: string, id: int, name: string, url: string}>, sign_in_url: string, security_url: string, sign_out_url: string} $account
+ * @var array{part: string, new_count: int, has_articles: bool, user: WP_User, is_reader: bool, is_open: bool, messages: list<array{title: string, text: string, url: string, created_at: string, is_new: bool}>, has_email: bool, comments: list<WP_Comment>, follows: list<array{type: string, id: int, name: string, url: string}>, sign_in_url: string, security_url: string, sign_out_url: string} $account
  *
  * @package Pressylo
  */
@@ -92,6 +92,59 @@ $pressylo_password = array(
 			</ul>
 		<?php else : ?>
 			<p><?php esc_html_e( 'You follow nothing yet. Press "Follow" on a section, a topic or an author.', 'pressylo' ); ?></p>
+		<?php endif; ?>
+	<?php elseif ( 'messages' === $account['part'] ) : ?>
+		<?php if ( $account['messages'] ) : ?>
+			<ul class="pressylo-panel-list">
+				<?php foreach ( $account['messages'] as $pressylo_message ) : ?>
+					<li>
+						<span>
+							<a href="<?php echo esc_url( $pressylo_message['url'] ); ?>"><?php echo esc_html( $pressylo_message['title'] ); ?></a><br>
+							<span class="pressylo-form-hint"><?php echo esc_html( $pressylo_message['text'] ); ?></span>
+						</span>
+						<span class="pressylo-form-hint">
+							<?php
+							echo $pressylo_message['is_new'] ? '<strong>' . esc_html__( 'New', 'pressylo' ) . '</strong> ' : '';
+							echo esc_html( (string) wp_date( (string) get_option( 'date_format' ), (int) strtotime( "{$pressylo_message['created_at']} UTC" ) ) );
+							?>
+						</span>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		<?php else : ?>
+			<p><?php esc_html_e( 'When somebody answers your comment, you see it here.', 'pressylo' ); ?></p>
+		<?php endif; ?>
+		<?php
+		PublicForms::print(
+			'readers.update_own_message_choice',
+			array(
+				'has_email' => array(
+					'label' => __( 'Send me an email, too', 'pressylo' ),
+					'kind'  => 'checkbox',
+					'value' => $account['has_email'],
+				),
+			),
+			__( 'Save', 'pressylo' ),
+			__( 'Saved.', 'pressylo' )
+		);
+		?>
+	<?php elseif ( 'comments' === $account['part'] ) : ?>
+		<?php if ( $account['comments'] ) : ?>
+			<ul class="pressylo-panel-list">
+				<?php foreach ( $account['comments'] as $pressylo_comment ) : ?>
+					<li>
+						<span>
+							<a href="<?php echo esc_url( get_comment_link( $pressylo_comment ) ); ?>"><?php echo esc_html( get_the_title( (int) $pressylo_comment->comment_post_ID ) ); ?></a><br>
+							<?php echo esc_html( wp_html_excerpt( $pressylo_comment->comment_content, 160, '…' ) ); ?>
+						</span>
+						<?php if ( '1' !== $pressylo_comment->comment_approved ) : ?>
+							<span class="pressylo-form-hint"><?php esc_html_e( 'Waits for approval', 'pressylo' ); ?></span>
+						<?php endif; ?>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		<?php else : ?>
+			<p><?php esc_html_e( 'You have not written a comment yet.', 'pressylo' ); ?></p>
 		<?php endif; ?>
 	<?php elseif ( 'email' === $account['part'] ) : ?>
 		<?php

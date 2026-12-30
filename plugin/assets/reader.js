@@ -19,9 +19,6 @@
 
 	const load = async () => {
 		const buttons = [ ...document.querySelectorAll( all ) ];
-		if ( ! buttons.length ) {
-			return null;
-		}
 		const url = new URL( marks );
 		url.searchParams.set(
 			'articles',
@@ -36,6 +33,17 @@
 		const answer = response.ok ? await response.json() : null;
 		if ( ! answer?.nonce ) {
 			return null;
+		}
+		for ( const place of document.querySelectorAll(
+			'[data-pressylo-new]'
+		) ) {
+			place.hidden = ! answer.new_count;
+			place.textContent = answer.new_count;
+			place.setAttribute( 'role', 'img' );
+			place.setAttribute(
+				'aria-label',
+				`${ place.dataset.pressyloNew } ${ answer.new_count }`
+			);
 		}
 		for ( const button of buttons ) {
 			const { pressyloMark: kind, id } = button.dataset;

@@ -104,6 +104,13 @@ abstract class NotificationType implements Registrable {
 	}
 
 	/**
+	 * Whether readers of the website get it, too. Then it leads to the website.
+	 */
+	public function is_for_readers(): bool {
+		return false;
+	}
+
+	/**
 	 * Permission without which nobody gets it. Empty for all.
 	 */
 	public function get_permission(): string {

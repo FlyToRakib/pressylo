@@ -687,6 +687,17 @@
 			}
 		}
 
+		.pressylo-highlighted-comment > .comment-body {
+			padding-inline-start: 14px;
+			border-inline-start: 3px solid var(--pressylo-daily-accent-text);
+		}
+
+		.pressylo-highlight {
+			color: var(--pressylo-daily-accent-text);
+			font-size: 0.875rem;
+			font-weight: 650;
+		}
+
 		.comment-respond {
 			margin-top: 28px;
 

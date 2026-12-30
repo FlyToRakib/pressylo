@@ -4955,6 +4955,194 @@ export interface ActionTypes {
 			pause_reason: string;
 		};
 	};
+	'comments.approve_comment': {
+		method: 'POST';
+		input: {
+			comment_id: number;
+		};
+		output: {
+			id: number;
+			state: string;
+			text: string;
+			author_name: string;
+			author_email: string;
+			is_reader: boolean;
+			created_at: string;
+			article_id: number;
+			headline: string;
+			url: string;
+			answers_to: string;
+			is_highlighted: boolean;
+		};
+	};
+	'comments.edit_comment': {
+		method: 'POST';
+		input: {
+			comment_id: number;
+			text: string;
+		};
+		output: {
+			id: number;
+			state: string;
+			text: string;
+			author_name: string;
+			author_email: string;
+			is_reader: boolean;
+			created_at: string;
+			article_id: number;
+			headline: string;
+			url: string;
+			answers_to: string;
+			is_highlighted: boolean;
+		};
+	};
+	'comments.get_comment_rules': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			is_open_at_first: boolean;
+			needs_account: boolean;
+			all_wait: boolean;
+			first_one_waits: boolean;
+			most_links: number;
+			closes_after_days: number;
+			waiting_words: string;
+			blocked_words: string;
+		};
+	};
+	'comments.highlight_comment': {
+		method: 'POST';
+		input: {
+			comment_id: number;
+			is_highlighted: boolean;
+		};
+		output: {
+			id: number;
+			state: string;
+			text: string;
+			author_name: string;
+			author_email: string;
+			is_reader: boolean;
+			created_at: string;
+			article_id: number;
+			headline: string;
+			url: string;
+			answers_to: string;
+			is_highlighted: boolean;
+		};
+	};
+	'comments.list_comments': {
+		method: 'GET';
+		input: {
+			filter?: {
+				state?: 'waiting' | 'approved' | 'spam' | 'trash';
+				article_id?: number;
+				search?: string;
+			};
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				state: string;
+				text: string;
+				author_name: string;
+				author_email: string;
+				is_reader: boolean;
+				created_at: string;
+				article_id: number;
+				headline: string;
+				url: string;
+				answers_to: string;
+				is_highlighted: boolean;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'comments.mark_comment_as_spam': {
+		method: 'POST';
+		input: {
+			comment_id: number;
+		};
+		output: {
+			id: number;
+			state: string;
+			text: string;
+			author_name: string;
+			author_email: string;
+			is_reader: boolean;
+			created_at: string;
+			article_id: number;
+			headline: string;
+			url: string;
+			answers_to: string;
+			is_highlighted: boolean;
+		};
+	};
+	'comments.reply_to_comment': {
+		method: 'POST';
+		input: {
+			comment_id: number;
+			text: string;
+		};
+		output: {
+			id: number;
+			state: string;
+			text: string;
+			author_name: string;
+			author_email: string;
+			is_reader: boolean;
+			created_at: string;
+			article_id: number;
+			headline: string;
+			url: string;
+			answers_to: string;
+			is_highlighted: boolean;
+		};
+	};
+	'comments.trash_comment': {
+		method: 'POST';
+		input: {
+			comment_id: number;
+		};
+		output: {
+			id: number;
+			state: string;
+			text: string;
+			author_name: string;
+			author_email: string;
+			is_reader: boolean;
+			created_at: string;
+			article_id: number;
+			headline: string;
+			url: string;
+			answers_to: string;
+			is_highlighted: boolean;
+		};
+	};
+	'comments.update_comment_rules': {
+		method: 'POST';
+		input: {
+			is_open_at_first: boolean;
+			needs_account: boolean;
+			all_wait: boolean;
+			first_one_waits: boolean;
+			most_links: number;
+			closes_after_days: number;
+			waiting_words: string;
+			blocked_words: string;
+		};
+		output: {
+			is_open_at_first: boolean;
+			needs_account: boolean;
+			all_wait: boolean;
+			first_one_waits: boolean;
+			most_links: number;
+			closes_after_days: number;
+			waiting_words: string;
+			blocked_words: string;
+		};
+	};
 	'coverage.archive_coverage_package': {
 		method: 'POST';
 		input: {

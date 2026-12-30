@@ -126,7 +126,9 @@ export function NotificationList( {
 			// The page opens at once. An error would only be in the way.
 			mark.mutate( { ids: item.ids } );
 		}
-		if ( item.path ) {
+		if ( item.path.includes( '://' ) ) {
+			window.location.assign( item.path );
+		} else if ( item.path ) {
 			onLeave?.();
 			void navigate( getLinkTo( item.path ) );
 		}

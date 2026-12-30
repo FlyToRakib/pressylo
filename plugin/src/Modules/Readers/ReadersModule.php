@@ -128,6 +128,7 @@ final class ReadersModule extends Module {
 				exit;
 			}
 		);
+		add_filter( 'comment_form_defaults', static fn( array $words ): array => array( 'must_log_in' => $container->get( ReadersPage::class )->write_sign_in_hint() ) + $words );
 		$container->get( ReaderMarks::class )->start();
 		$container->get( ReaderPrivacy::class )->start();
 	}
@@ -147,6 +148,7 @@ final class ReadersModule extends Module {
 		$registries->actions->add_classes(
 			$container,
 			RegisterReader::class,
+			UpdateOwnMessageChoice::class,
 			GetOwnReaderAccount::class,
 			UpdateOwnReaderAccount::class,
 			ChangeOwnReaderEmail::class,

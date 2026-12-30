@@ -22,7 +22,7 @@ final readonly class NewNotification {
 	 * What happened.
 	 *
 	 * @param string               $event_key   The same event never makes two messages for one person.
-	 * @param string               $path        Page of the Newsroom that it opens.
+	 * @param string               $path        Page of the Newsroom that it opens, or a full address of the website.
 	 * @param array<string, mixed> $content     Values for the words.
 	 * @param string               $record_type What it is about, e.g. "article".
 	 * @param int                  $record_id   Its id.
