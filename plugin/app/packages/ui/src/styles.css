@@ -61,6 +61,29 @@
 	}
 }
 
+/*
+ * The article screen also loads styles of wp-admin, for the block editor. They
+ * must not change our own texts. Higher than their layer, below our classes.
+ */
+@layer components {
+
+	body {
+		background: var(--pressylo-page);
+		color: var(--pressylo-ink);
+		font-family: var(--font-sans);
+		font-size: 14px;
+		line-height: 1.5;
+	}
+
+	:is(h1, h2, h3, h4, p, ul, ol, li, dl, dd, figure, blockquote):not([class*="components-"], [class*="block-editor"], [class*="block-editor"] *, [class*="components-"] *) {
+		margin: 0;
+		color: inherit;
+		font-size: inherit;
+		font-weight: inherit;
+		line-height: inherit;
+	}
+}
+
 @layer base {
 
 	html {

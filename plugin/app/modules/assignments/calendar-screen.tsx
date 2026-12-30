@@ -142,7 +142,7 @@ function Entry( {
 			<Link
 				{ ...getLinkTo( item.path ) }
 				draggable={ false }
-				className="min-w-0 flex-1 py-1.5 text-[13px] hover:underline"
+				className="min-w-0 flex-1 py-1.5 pe-2 text-[13px] hover:underline"
 			>
 				<span className="flex items-center gap-1 text-muted">
 					<Icon

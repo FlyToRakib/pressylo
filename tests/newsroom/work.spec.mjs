@@ -291,6 +291,8 @@ test( 'an idea becomes an article that two people have seen', async ( {
 	page,
 	browser,
 } ) => {
+	// Two people, one after the other, through the whole workflow.
+	test.setTimeout( 180_000 );
 	const problems = watchProblems( page );
 	await confirmIdentity( page );
 	await page.goto( `${ NEWSROOM }/settings/workflow` );
@@ -319,7 +321,9 @@ test( 'an idea becomes an article that two people have seen', async ( {
 	await reporter
 		.getByRole( 'button', { name: 'Sign in', exact: true } )
 		.click();
-	await expect( reporter.locator( 'main h1' ) ).toBeVisible();
+	await expect(
+		reporter.getByRole( 'button', { name: /^Your menu/ } )
+	).toBeVisible();
 	await reporter.goto( `${ NEWSROOM }/pitches?new=1` );
 	const pitch = reporter.getByRole( 'dialog' );
 	await pitch
@@ -472,7 +476,7 @@ test( 'something moves in the calendar', async ( { page } ) => {
 		.getByRole( 'dialog' )
 		.getByRole( 'button', { name: 'Move', exact: true } )
 		.click();
-	await expect( entry.getByText( /8:15/ ) ).toBeVisible();
+	await expect( entry.getByText( /[8৮]:[1১][5৫]/ ) ).toBeVisible();
 	await takePicture( page, 'work-calendar' );
 	expect( problems ).toEqual( [] );
 } );

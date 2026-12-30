@@ -67,7 +67,7 @@ final class StageChangeRepository extends Repository {
 		if ( ! $article_ids ) {
 			return array();
 		}
-		$rows = $this->database->select_rows( 'SELECT article_id, MAX( created_at ) AS moment FROM %i WHERE article_id IN (' . Database::list_placeholders( count( $article_ids ) ) . ') GROUP BY article_id', array( $this->get_full_table_name(), ...$article_ids ) );
+		$rows    = $this->database->select_rows( 'SELECT article_id, MAX( created_at ) AS moment FROM %i WHERE article_id IN (' . Database::list_placeholders( count( $article_ids ) ) . ') GROUP BY article_id', array( $this->get_full_table_name(), ...$article_ids ) );
 		$moments = array();
 		foreach ( $rows as $row ) {
 			$moments[ (int) $row['article_id'] ] = (string) $row['moment'];

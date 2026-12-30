@@ -84,8 +84,8 @@ final class ListAssignments extends Action {
 		// One that is known is found, whatever has become of it.
 		$statuses = array_filter(
 			AssignmentStatus::cases(),
-			static fn( AssignmentStatus $status ): bool => $is_one || in_array( $status, AssignmentStatus::PITCHES, true ) === $is_pitch
-				&& ( '' === $state || ( 'open' === $state ) === ( $status->is_open() || AssignmentStatus::Pitched === $status ) )
+			static fn( AssignmentStatus $status ): bool => $is_one || ( in_array( $status, AssignmentStatus::PITCHES, true ) === $is_pitch
+				&& ( '' === $state || ( 'open' === $state ) === ( $status->is_open() || AssignmentStatus::Pitched === $status ) ) )
 		);
 		$is_own   = ! empty( $filter['is_own'] );
 
