@@ -613,3 +613,39 @@ test( 'articles become a special coverage', async ( { page } ) => {
 	expect( await website.text() ).toContain( 'Who may vote this year' );
 	expect( problems ).toEqual( [] );
 } );
+
+test( 'a page is written and enters a menu', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await page.goto( `${ NEWSROOM }/pages` );
+	await page.getByRole( 'button', { name: 'New page' } ).first().click();
+	await page.getByLabel( 'Title' ).fill( 'About our newspaper' );
+	await page.getByRole( 'button', { name: 'Create' } ).click();
+	await expect( page ).toHaveURL( /pages\/\d+$/ );
+	const sheet = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await sheet.getByRole( 'document', { name: 'Add default block' } ).click();
+	await page.keyboard.type( 'We report from here since 1971.' );
+	await takePicture( page, 'work-page' );
+	await page.getByRole( 'button', { name: 'Publish' } ).click();
+	await expect(
+		page.getByText( 'The page is on the website.' )
+	).toBeVisible();
+
+	await page.goto( `${ NEWSROOM }/menus` );
+	await page.getByRole( 'button', { name: 'Add an entry' } ).click();
+	const dialog = page.getByRole( 'dialog', { name: 'New entry' } );
+	await dialog.getByRole( 'button', { name: /Leads to/ } ).click();
+	await page.getByRole( 'option', { name: 'Page' } ).click();
+	await dialog.getByRole( 'button', { name: /Page/ } ).last().click();
+	await page.getByRole( 'option', { name: 'About our newspaper' } ).click();
+	await dialog.getByLabel( 'Name in the menu' ).fill( 'About us' );
+	await dialog.getByRole( 'button', { name: 'Add', exact: true } ).click();
+	await takePicture( page, 'work-menu' );
+	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
+	await expect( page.getByText( 'Readers see the new menu.' ) ).toBeVisible();
+	await page.goto( '/' );
+	await page.getByRole( 'link', { name: 'About us' } ).first().click();
+	await expect(
+		page.getByText( 'We report from here since 1971.' )
+	).toBeVisible();
+	expect( problems ).toEqual( [] );
+} );

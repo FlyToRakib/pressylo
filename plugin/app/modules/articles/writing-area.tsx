@@ -94,21 +94,26 @@ function MediaUpload( {
 
 type WordField = 'kicker' | 'headline' | 'standfirst';
 
+/** A page has only a headline. */
+export type Written = Pick< Article, 'headline' | 'content' > &
+	Partial< Pick< Article, 'kicker' | 'standfirst' > >;
+
 function Words( {
 	article,
 	isDisabled,
 	isSuggesting,
 	onChange,
 }: {
-	article: Article;
+	article: Written;
 	isDisabled: boolean;
 	isSuggesting: boolean;
 	onChange: Draft[ 'change' ];
 } ) {
+	const isPage = article.kicker === undefined;
 	const [ words, setWords ] = useState( {
-		kicker: article.kicker,
+		kicker: article.kicker ?? '',
 		headline: article.headline,
-		standfirst: article.standfirst,
+		standfirst: article.standfirst ?? '',
 	} );
 	const fields: Array< {
 		name: WordField;
@@ -118,7 +123,9 @@ function Words( {
 		{ name: 'kicker', label: __( 'Kicker', 'pressylo' ), maxLength: 190 },
 		{
 			name: 'headline',
-			label: __( 'Headline', 'pressylo' ),
+			label: isPage
+				? __( 'Title', 'pressylo' )
+				: __( 'Headline', 'pressylo' ),
 			maxLength: 300,
 		},
 		{
@@ -129,29 +136,31 @@ function Words( {
 	];
 	return (
 		<div className="pressylo-words">
-			{ fields.map( ( { name, label, maxLength } ) => (
-				<textarea
-					key={ name }
-					rows={ 1 }
-					aria-label={ label }
-					placeholder={ label }
-					maxLength={ maxLength }
-					readOnly={
-						isDisabled || ( isSuggesting && name === 'kicker' )
-					}
-					value={ words[ name ] }
-					className={ `pressylo-${ name }` }
-					onChange={ ( event ) => {
-						// None of them has more than one paragraph.
-						const value = event.target.value.replace(
-							/\s*\n\s*/g,
-							' '
-						);
-						setWords( { ...words, [ name ]: value } );
-						onChange( { [ name ]: value } );
-					} }
-				/>
-			) ) }
+			{ fields
+				.filter( ( { name } ) => ! isPage || name === 'headline' )
+				.map( ( { name, label, maxLength } ) => (
+					<textarea
+						key={ name }
+						rows={ 1 }
+						aria-label={ label }
+						placeholder={ label }
+						maxLength={ maxLength }
+						readOnly={
+							isDisabled || ( isSuggesting && name === 'kicker' )
+						}
+						value={ words[ name ] }
+						className={ `pressylo-${ name }` }
+						onChange={ ( event ) => {
+							// None of them has more than one paragraph.
+							const value = event.target.value.replace(
+								/\s*\n\s*/g,
+								' '
+							);
+							setWords( { ...words, [ name ]: value } );
+							onChange( { [ name ]: value } );
+						} }
+					/>
+				) ) }
 		</div>
 	);
 }
@@ -164,7 +173,7 @@ export function WritingArea( {
 	children,
 }: {
 	/** As it was when it was opened. */
-	article: Article;
+	article: Written;
 	isDisabled: boolean;
 	/** Then only what readers read can be changed. */
 	isSuggesting?: boolean;

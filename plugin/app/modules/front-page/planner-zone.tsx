@@ -23,24 +23,12 @@ import {
 	Settings2,
 } from 'lucide-react';
 import { useState } from 'react';
+import { moveEntry } from './move-entry';
 import type { Placed, Zone } from './planner-actions';
 import { nameFillMode } from './zone-names';
 import { ZoneSettings } from './zone-settings';
 
 type Article = Zone[ 'automatic' ][ number ];
-
-/**
- * Moves one entry of a list.
- *
- * @param list List.
- * @param from Its place.
- * @param step 1 for later, -1 for earlier.
- */
-export function moveEntry< Type >( list: Type[], from: number, step: number ) {
-	const moved = [ ...list ];
-	moved.splice( from + step, 0, ...moved.splice( from, 1 ) );
-	return moved;
-}
 
 const place = ( article: Article ): Placed => ( {
 	...article,

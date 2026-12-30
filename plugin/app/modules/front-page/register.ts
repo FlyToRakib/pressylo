@@ -5,7 +5,14 @@ import {
 	registerSettingsPages,
 } from '@pressylo/app';
 import { __ } from '@wordpress/i18n';
-import { LayoutTemplate, Megaphone, Newspaper, Paintbrush } from 'lucide-react';
+import {
+	FileText,
+	LayoutTemplate,
+	Megaphone,
+	MenuIcon,
+	Newspaper,
+	Paintbrush,
+} from 'lucide-react';
 
 export function registerFrontPage() {
 	registerRoutes(
@@ -18,6 +25,21 @@ export function registerFrontPage() {
 			path: 'breaking',
 			load: () =>
 				import( /* webpackChunkName: "planner" */ './breaking-screen' ),
+		},
+		{
+			path: 'pages',
+			load: () =>
+				import( /* webpackChunkName: "pages" */ './pages-screen' ),
+		},
+		{
+			path: 'pages/$id',
+			load: () =>
+				import( /* webpackChunkName: "page-editor" */ './page-screen' ),
+		},
+		{
+			path: 'menus',
+			load: () =>
+				import( /* webpackChunkName: "pages" */ './menus-screen' ),
 		}
 	);
 	registerNavItems(
@@ -38,6 +60,24 @@ export function registerFrontPage() {
 			group: 'site',
 			order: 20,
 			permission: 'manage_breaking_bar',
+		},
+		{
+			key: 'pages',
+			label: __( 'Pages', 'pressylo' ),
+			icon: FileText,
+			to: '/pages',
+			group: 'site',
+			order: 30,
+			permission: 'manage_pages',
+		},
+		{
+			key: 'menus',
+			label: __( 'Menus', 'pressylo' ),
+			icon: MenuIcon,
+			to: '/menus',
+			group: 'site',
+			order: 40,
+			permission: 'manage_menus',
 		}
 	);
 	registerHelpTopics( {

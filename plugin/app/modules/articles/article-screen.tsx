@@ -56,6 +56,7 @@ import { SuggestDialog } from './suggest-dialog';
 import { useArticleLock } from './use-article-lock';
 import { useArticleSteps } from './use-article-steps';
 import { type Draft, isOnWebsite, useDraft } from './use-draft';
+import { useIsWide } from './use-is-wide';
 import { WritingArea } from './writing-area';
 
 function SavingSign( {
@@ -738,21 +739,6 @@ interface ReloadOptions {
 	/** What this person had written and not published. */
 	text?: Partial< Article >;
 	isSuggesting?: boolean;
-}
-
-const WIDE = '(min-width: 1100px)';
-
-function useIsWide() {
-	const [ isWide, setWide ] = useState(
-		() => window.matchMedia( WIDE ).matches
-	);
-	useEffect( () => {
-		const query = window.matchMedia( WIDE );
-		const change = () => setWide( query.matches );
-		query.addEventListener( 'change', change );
-		return () => query.removeEventListener( 'change', change );
-	}, [] );
-	return isWide;
 }
 
 export default function ArticleScreen() {

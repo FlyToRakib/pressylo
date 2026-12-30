@@ -83,7 +83,7 @@ final class ListPages extends Action {
 			)
 		);
 		return array(
-			'items'       => array_map( static fn( WP_Post $post ): array => SitePages::describe( $post, false ), array_values( array_filter( $query->posts, static fn( mixed $post ): bool => $post instanceof WP_Post ) ) ),
+			'items'       => array_map( static fn( WP_Post $post ): array => SitePages::describe( $post, false ), array_values( array_filter( (array) $query->posts, static fn( mixed $post ): bool => $post instanceof WP_Post ) ) ),
 			'next_cursor' => $query->max_num_pages > $number ? (string) ( $number + 1 ) : null,
 		);
 	}

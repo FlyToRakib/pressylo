@@ -29,6 +29,7 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ChevronDown, History } from 'lucide-react';
 import { useState } from 'react';
+import { moveEntry } from './move-entry';
 import {
 	discardDraft,
 	getPage,
@@ -40,7 +41,7 @@ import {
 	toInput,
 	type Zone,
 } from './planner-actions';
-import { moveEntry, PlannerZone } from './planner-zone';
+import { PlannerZone } from './planner-zone';
 
 function Versions( {
 	pageKey,

@@ -177,9 +177,11 @@ final class SiteMenus {
 		if ( $menu && $menu->name === $name ) {
 			return $menu;
 		}
-		$free = $name;
+		$free   = $name;
+		$number = 1;
 		// Each menu of WordPress needs a name of its own.
-		for ( $number = 2; $number < 20 && wp_get_nav_menu_object( $free ); $number++ ) {
+		while ( $number < 20 && wp_get_nav_menu_object( $free ) ) {
+			++$number;
 			$free = "{$name} {$number}";
 		}
 		$id    = wp_update_nav_menu_object( $menu->term_id ?? 0, wp_slash( array( 'menu-name' => $free ) ) );

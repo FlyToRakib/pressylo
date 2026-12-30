@@ -2802,6 +2802,28 @@ export interface ActionTypes {
 			article_count: number;
 		};
 	};
+	'front_page.create_page': {
+		method: 'POST';
+		input: {
+			title?: string;
+			slug?: string;
+			content?: string;
+			parent_id?: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			slug: string;
+			status: string;
+			parent_id: number;
+			url: string;
+			preview_url: string;
+			updated_at: string;
+			role: '' | 'front' | 'privacy' | 'posts';
+			content: string;
+		};
+	};
 	'front_page.discard_front_page_draft': {
 		method: 'POST';
 		input: {
@@ -2963,6 +2985,25 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'front_page.get_page': {
+		method: 'GET';
+		input: {
+			page_id: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			slug: string;
+			status: string;
+			parent_id: number;
+			url: string;
+			preview_url: string;
+			updated_at: string;
+			role: '' | 'front' | 'privacy' | 'posts';
+			content: string;
+		};
+	};
 	'front_page.get_sample_newspaper': {
 		method: 'GET';
 		input: Record< string, never >;
@@ -2987,6 +3028,57 @@ export interface ActionTypes {
 				lead_headline: string;
 				article_count: number;
 			} >;
+		};
+	};
+	'front_page.list_menus': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			menus: Array< {
+				place: string;
+				label: string;
+				name: string;
+				version: number;
+				items: Array< {
+					id: number;
+					title: string;
+					kind:
+						| 'section'
+						| 'topic'
+						| 'page'
+						| 'article'
+						| 'link'
+						| 'other';
+					object_id: number;
+					url: string;
+					level: number;
+				} >;
+			} >;
+		};
+	};
+	'front_page.list_pages': {
+		method: 'GET';
+		input: {
+			filter?: {
+				search?: string;
+				status?: 'publish' | 'draft' | 'private' | 'future' | 'pending';
+			};
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				title: string;
+				slug: string;
+				status: string;
+				parent_id: number;
+				url: string;
+				preview_url: string;
+				updated_at: string;
+				role: '' | 'front' | 'privacy' | 'posts';
+			} >;
+			next_cursor: string | null;
 		};
 	};
 	'front_page.publish_front_page': {
@@ -3051,6 +3143,26 @@ export interface ActionTypes {
 					is_visible: boolean;
 				} >;
 			} >;
+		};
+	};
+	'front_page.publish_page': {
+		method: 'POST';
+		input: {
+			page_id: number;
+			version?: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			slug: string;
+			status: string;
+			parent_id: number;
+			url: string;
+			preview_url: string;
+			updated_at: string;
+			role: '' | 'front' | 'privacy' | 'posts';
+			content: string;
 		};
 	};
 	'front_page.remove_sample_newspaper': {
@@ -3212,6 +3324,16 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'front_page.trash_page': {
+		method: 'POST';
+		input: {
+			page_id: number;
+			version?: number;
+		};
+		output: {
+			page_id: number;
+		};
+	};
 	'front_page.update_appearance': {
 		method: 'POST';
 		input: {
@@ -3257,6 +3379,62 @@ export interface ActionTypes {
 				headline: string;
 				ends_at: string | null;
 			} >;
+		};
+	};
+	'front_page.update_menu': {
+		method: 'POST';
+		input: {
+			place: string;
+			version?: number;
+			name?: string;
+			items: Array< {
+				id?: number;
+				title?: string;
+				kind:
+					'section' | 'topic' | 'page' | 'article' | 'link' | 'other';
+				object_id?: number;
+				url?: string;
+				level?: number;
+			} >;
+		};
+		output: {
+			place: string;
+			label: string;
+			name: string;
+			version: number;
+			items: Array< {
+				id: number;
+				title: string;
+				kind:
+					'section' | 'topic' | 'page' | 'article' | 'link' | 'other';
+				object_id: number;
+				url: string;
+				level: number;
+			} >;
+		};
+	};
+	'front_page.update_page': {
+		method: 'POST';
+		input: {
+			page_id: number;
+			version?: number;
+			title?: string;
+			slug?: string;
+			content?: string;
+			parent_id?: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			slug: string;
+			status: string;
+			parent_id: number;
+			url: string;
+			preview_url: string;
+			updated_at: string;
+			role: '' | 'front' | 'privacy' | 'posts';
+			content: string;
 		};
 	};
 	'live_blogs.end_live_blog': {
