@@ -177,7 +177,7 @@ function pressylo_get_most_read( array $args = array() ): array {
 /**
  * Zones of the front page with their articles.
  *
- * @return array{layout: string, zones: array<string, array<string, mixed>>}
+ * @return array{layout: string, is_arranged: bool, zones: array<string, array<string, mixed>>}
  */
 function pressylo_get_front_page(): array {
 	return Plugin::get_container()->get( FrontPage::class )->get( PlannedPage::front() );
@@ -187,7 +187,7 @@ function pressylo_get_front_page(): array {
  * Zones at the top of a section page with their articles.
  *
  * @param int $section_id The section.
- * @return array<string, mixed>
+ * @return array{layout: string, is_arranged: bool, zones: array<string, array<string, mixed>>}
  */
 function pressylo_get_section_page( int $section_id ): array {
 	return Plugin::get_container()->get( FrontPage::class )->get( PlannedPage::section( $section_id ) );

@@ -43,7 +43,7 @@ final class FrontPagePlacementRepository extends Repository {
 	/**
 	 * Puts these articles in place of the former ones.
 	 *
-	 * @param int                                                                                             $version_id The version.
+	 * @param int                                                                                      $version_id The version.
 	 * @param array<string, list<array{article_id: int, headline: string, pinned_until: string|null}>> $zones      Articles by zone.
 	 */
 	public function replace( int $version_id, array $zones ): void {

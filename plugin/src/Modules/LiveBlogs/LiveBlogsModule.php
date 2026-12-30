@@ -83,11 +83,26 @@ final class LiveBlogsModule extends Module {
 	 */
 	public function start( Container $container ): void {
 		add_action( 'rest_api_init', static fn() => $container->get( LiveBlogRoute::class )->register() );
-		add_action( 'wp_enqueue_scripts', static fn() => wp_register_script( self::SCRIPT, plugins_url( 'assets/live-blog.js', PRESSYLO_FILE ), array(), PRESSYLO_VERSION, array( 'strategy' => 'defer' ) ) );
+		add_action(
+			'wp_enqueue_scripts',
+			static function (): void {
+				$url = plugins_url( 'assets/live-blog.js', PRESSYLO_FILE );
+				wp_register_script( self::SCRIPT, '' === $url ? false : $url, array(), PRESSYLO_VERSION, array( 'strategy' => 'defer' ) );
+			}
+		);
 		add_filter( 'the_content', static fn( mixed $content ): string => self::add_entries( (string) $content, $container ), 100 );
 		add_filter( 'pressylo_running_live_blogs', static fn( mixed $ids ): array => $container->get( LiveBlogRepository::class )->keep_running( array_values( array_map( intval( ... ), is_array( $ids ) ? $ids : array() ) ) ) );
 		add_filter( 'pressylo_public_article', static fn( array $article ): array => self::add_state( $article, $container ) );
-		add_action( 'pressylo_sample_article_added', static fn( int $id, string $format, string $language ) => StoryFormat::LiveBlog->value === $format ? $container->get( SampleLiveBlog::class )->add( $id, $language ) : null, 10, 3 );
+		add_action(
+			'pressylo_sample_article_added',
+			static function ( int $id, string $format, string $language ) use ( $container ): void {
+				if ( StoryFormat::LiveBlog->value === $format ) {
+					$container->get( SampleLiveBlog::class )->add( $id, $language );
+				}
+			},
+			10,
+			3
+		);
 		foreach ( array( 'article_published', 'article_updated', 'article_unpublished', 'article_retracted' ) as $event ) {
 			add_action( "pressylo_{$event}", static fn( array $payload ) => $container->get( LiveBlogs::class )->write_file( $payload['article_id'] ) );
 		}

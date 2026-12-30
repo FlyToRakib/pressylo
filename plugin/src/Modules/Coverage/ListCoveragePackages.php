@@ -49,7 +49,15 @@ final class ListCoveragePackages extends Action {
 			__( 'Lists packages of special coverage.', 'pressylo' ),
 			ActionEffect::Read,
 			'manage_coverage',
-			InputFields::describe( ListQuery::get_schema_fields( array( 'status' => InputFields::choice( array_column( CoverageStatus::cases(), 'value' ) ), 'search' => InputFields::text( 100 ) ) ), array() ),
+			InputFields::describe(
+				ListQuery::get_schema_fields(
+					array(
+						'status' => InputFields::choice( array_column( CoverageStatus::cases(), 'value' ) ),
+						'search' => InputFields::text( 100 ),
+					)
+				),
+				array()
+			),
 			InputFields::describe_page( array_diff_key( CoveragePackages::get_fields(), array( 'articles' => true ) ) )
 		);
 	}

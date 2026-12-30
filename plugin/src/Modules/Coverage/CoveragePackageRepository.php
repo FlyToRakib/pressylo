@@ -63,12 +63,12 @@ final class CoveragePackageRepository extends Repository {
 	}
 
 	/**
-	 * Columns with text to search in.
+	 * Filters that look for the beginning of a text.
 	 *
-	 * @return list<string>
+	 * @return array<string, string>
 	 */
 	protected function get_text_filters(): array {
-		return array( 'title' );
+		return array( 'search' => 'title' );
 	}
 
 	/**

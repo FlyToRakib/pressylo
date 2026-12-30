@@ -73,10 +73,10 @@ final class PagePlans {
 	/**
 	 * Saves what an editor is preparing.
 	 *
-	 * @param PlannedPage                                                                                      $page       The page.
-	 * @param int                                                                                              $version    Version that the person has seen. 0 when there was none.
-	 * @param PagePlan                                                                                         $plan       The new plan.
-	 * @param int                                                                                              $user_id    Who prepares it.
+	 * @param PlannedPage $page       The page.
+	 * @param int         $version    Version that the person has seen. 0 when there was none.
+	 * @param PagePlan    $plan       The new plan.
+	 * @param int         $user_id    Who prepares it.
 	 * @return array<string, mixed> The version.
 	 * @throws EditConflictException When somebody else began to prepare the page.
 	 */

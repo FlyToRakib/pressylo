@@ -2617,6 +2617,181 @@ export interface ActionTypes {
 			version: number;
 		};
 	};
+	'coverage.archive_coverage_package': {
+		method: 'POST';
+		input: {
+			coverage_id: number;
+			version: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			slug: string;
+			introduction: string;
+			url: string;
+			cover_id: number;
+			cover_url: string;
+			status: 'draft' | 'published' | 'archived';
+			live_article_id: number;
+			live_headline: string;
+			article_count: number;
+			published_at: string | null;
+			articles: Array< {
+				id: number;
+				headline: string;
+				status: string;
+			} >;
+		};
+	};
+	'coverage.create_coverage_package': {
+		method: 'POST';
+		input: {
+			title: string;
+			slug?: string;
+			introduction?: string;
+			cover_id?: number;
+			live_article_id?: number;
+			article_ids?: Array< number >;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			slug: string;
+			introduction: string;
+			url: string;
+			cover_id: number;
+			cover_url: string;
+			status: 'draft' | 'published' | 'archived';
+			live_article_id: number;
+			live_headline: string;
+			article_count: number;
+			published_at: string | null;
+			articles: Array< {
+				id: number;
+				headline: string;
+				status: string;
+			} >;
+		};
+	};
+	'coverage.get_coverage_package': {
+		method: 'GET';
+		input: {
+			coverage_id: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			slug: string;
+			introduction: string;
+			url: string;
+			cover_id: number;
+			cover_url: string;
+			status: 'draft' | 'published' | 'archived';
+			live_article_id: number;
+			live_headline: string;
+			article_count: number;
+			published_at: string | null;
+			articles: Array< {
+				id: number;
+				headline: string;
+				status: string;
+			} >;
+		};
+	};
+	'coverage.list_coverage_packages': {
+		method: 'GET';
+		input: {
+			filter?: {
+				status?: 'draft' | 'published' | 'archived';
+				search?: string;
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				title: string;
+				slug: string;
+				introduction: string;
+				url: string;
+				cover_id: number;
+				cover_url: string;
+				status: 'draft' | 'published' | 'archived';
+				live_article_id: number;
+				live_headline: string;
+				article_count: number;
+				published_at: string | null;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'coverage.publish_coverage_package': {
+		method: 'POST';
+		input: {
+			coverage_id: number;
+			version: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			slug: string;
+			introduction: string;
+			url: string;
+			cover_id: number;
+			cover_url: string;
+			status: 'draft' | 'published' | 'archived';
+			live_article_id: number;
+			live_headline: string;
+			article_count: number;
+			published_at: string | null;
+			articles: Array< {
+				id: number;
+				headline: string;
+				status: string;
+			} >;
+		};
+	};
+	'coverage.update_coverage_package': {
+		method: 'POST';
+		input: {
+			coverage_id: number;
+			version: number;
+			title?: string;
+			slug?: string;
+			introduction?: string;
+			cover_id?: number;
+			live_article_id?: number;
+			article_ids?: Array< number >;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			slug: string;
+			introduction: string;
+			url: string;
+			cover_id: number;
+			cover_url: string;
+			status: 'draft' | 'published' | 'archived';
+			live_article_id: number;
+			live_headline: string;
+			article_count: number;
+			published_at: string | null;
+			articles: Array< {
+				id: number;
+				headline: string;
+				status: string;
+			} >;
+		};
+	};
 	'front_page.add_sample_newspaper': {
 		method: 'POST';
 		input: Record< string, never >;
@@ -2625,6 +2800,69 @@ export interface ActionTypes {
 			done: number;
 			total: number;
 			article_count: number;
+		};
+	};
+	'front_page.discard_front_page_draft': {
+		method: 'POST';
+		input: {
+			page_key?: string;
+			version: number;
+		};
+		output: {
+			page_key: string;
+			label: string;
+			url: string;
+			preview_url: string;
+			version: number;
+			is_draft: boolean;
+			goes_live_at: string | null;
+			published_at: string | null;
+			published_by: string;
+			layout: string;
+			layouts: Array< {
+				key: string;
+				label: string;
+			} >;
+			warnings: Array< string >;
+			zones: Array< {
+				key: string;
+				label: string;
+				name: string;
+				is_hidden: boolean;
+				is_movable: boolean;
+				is_hideable: boolean;
+				fill_mode: string;
+				fill_modes: Array< string >;
+				look: string;
+				looks: Array< string >;
+				count: number;
+				min: number;
+				max: number;
+				takes_section: boolean;
+				takes_articles: boolean;
+				section_id: number;
+				coverage_id: number;
+				allows_repeats: boolean;
+				shown_section: string;
+				placed: Array< {
+					id: number;
+					headline: string;
+					section_name: string;
+					image_url: string;
+					published_at: string | null;
+					is_visible: boolean;
+					own_headline: string;
+					pinned_until: string | null;
+				} >;
+				automatic: Array< {
+					id: number;
+					headline: string;
+					section_name: string;
+					image_url: string;
+					published_at: string | null;
+					is_visible: boolean;
+				} >;
+			} >;
 		};
 	};
 	'front_page.get_appearance': {
@@ -2648,6 +2886,83 @@ export interface ActionTypes {
 			values: Record< string, string | boolean >;
 		};
 	};
+	'front_page.get_breaking_bar': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			version: number;
+			adds_articles: boolean;
+			items: Array< {
+				text: string;
+				url: string;
+				article_id: number;
+				headline: string;
+				ends_at: string | null;
+			} >;
+		};
+	};
+	'front_page.get_front_page': {
+		method: 'GET';
+		input: {
+			page_key?: string;
+		};
+		output: {
+			page_key: string;
+			label: string;
+			url: string;
+			preview_url: string;
+			version: number;
+			is_draft: boolean;
+			goes_live_at: string | null;
+			published_at: string | null;
+			published_by: string;
+			layout: string;
+			layouts: Array< {
+				key: string;
+				label: string;
+			} >;
+			warnings: Array< string >;
+			zones: Array< {
+				key: string;
+				label: string;
+				name: string;
+				is_hidden: boolean;
+				is_movable: boolean;
+				is_hideable: boolean;
+				fill_mode: string;
+				fill_modes: Array< string >;
+				look: string;
+				looks: Array< string >;
+				count: number;
+				min: number;
+				max: number;
+				takes_section: boolean;
+				takes_articles: boolean;
+				section_id: number;
+				coverage_id: number;
+				allows_repeats: boolean;
+				shown_section: string;
+				placed: Array< {
+					id: number;
+					headline: string;
+					section_name: string;
+					image_url: string;
+					published_at: string | null;
+					is_visible: boolean;
+					own_headline: string;
+					pinned_until: string | null;
+				} >;
+				automatic: Array< {
+					id: number;
+					headline: string;
+					section_name: string;
+					image_url: string;
+					published_at: string | null;
+					is_visible: boolean;
+				} >;
+			} >;
+		};
+	};
 	'front_page.get_sample_newspaper': {
 		method: 'GET';
 		input: Record< string, never >;
@@ -2658,6 +2973,86 @@ export interface ActionTypes {
 			article_count: number;
 		};
 	};
+	'front_page.list_front_page_versions': {
+		method: 'GET';
+		input: {
+			page_key?: string;
+		};
+		output: {
+			versions: Array< {
+				id: number;
+				is_live: boolean;
+				published_at: string | null;
+				published_by: string;
+				lead_headline: string;
+				article_count: number;
+			} >;
+		};
+	};
+	'front_page.publish_front_page': {
+		method: 'POST';
+		input: {
+			page_key?: string;
+			version: number;
+			goes_live_at?: string | null;
+		};
+		output: {
+			page_key: string;
+			label: string;
+			url: string;
+			preview_url: string;
+			version: number;
+			is_draft: boolean;
+			goes_live_at: string | null;
+			published_at: string | null;
+			published_by: string;
+			layout: string;
+			layouts: Array< {
+				key: string;
+				label: string;
+			} >;
+			warnings: Array< string >;
+			zones: Array< {
+				key: string;
+				label: string;
+				name: string;
+				is_hidden: boolean;
+				is_movable: boolean;
+				is_hideable: boolean;
+				fill_mode: string;
+				fill_modes: Array< string >;
+				look: string;
+				looks: Array< string >;
+				count: number;
+				min: number;
+				max: number;
+				takes_section: boolean;
+				takes_articles: boolean;
+				section_id: number;
+				coverage_id: number;
+				allows_repeats: boolean;
+				shown_section: string;
+				placed: Array< {
+					id: number;
+					headline: string;
+					section_name: string;
+					image_url: string;
+					published_at: string | null;
+					is_visible: boolean;
+					own_headline: string;
+					pinned_until: string | null;
+				} >;
+				automatic: Array< {
+					id: number;
+					headline: string;
+					section_name: string;
+					image_url: string;
+					published_at: string | null;
+					is_visible: boolean;
+				} >;
+			} >;
+		};
+	};
 	'front_page.remove_sample_newspaper': {
 		method: 'POST';
 		input: Record< string, never >;
@@ -2666,6 +3061,155 @@ export interface ActionTypes {
 			done: number;
 			total: number;
 			article_count: number;
+		};
+	};
+	'front_page.restore_front_page_version': {
+		method: 'POST';
+		input: {
+			version_id: number;
+		};
+		output: {
+			page_key: string;
+			label: string;
+			url: string;
+			preview_url: string;
+			version: number;
+			is_draft: boolean;
+			goes_live_at: string | null;
+			published_at: string | null;
+			published_by: string;
+			layout: string;
+			layouts: Array< {
+				key: string;
+				label: string;
+			} >;
+			warnings: Array< string >;
+			zones: Array< {
+				key: string;
+				label: string;
+				name: string;
+				is_hidden: boolean;
+				is_movable: boolean;
+				is_hideable: boolean;
+				fill_mode: string;
+				fill_modes: Array< string >;
+				look: string;
+				looks: Array< string >;
+				count: number;
+				min: number;
+				max: number;
+				takes_section: boolean;
+				takes_articles: boolean;
+				section_id: number;
+				coverage_id: number;
+				allows_repeats: boolean;
+				shown_section: string;
+				placed: Array< {
+					id: number;
+					headline: string;
+					section_name: string;
+					image_url: string;
+					published_at: string | null;
+					is_visible: boolean;
+					own_headline: string;
+					pinned_until: string | null;
+				} >;
+				automatic: Array< {
+					id: number;
+					headline: string;
+					section_name: string;
+					image_url: string;
+					published_at: string | null;
+					is_visible: boolean;
+				} >;
+			} >;
+		};
+	};
+	'front_page.save_front_page_draft': {
+		method: 'POST';
+		input: {
+			page_key?: string;
+			version?: number;
+			layout?: string;
+			zones: Array< {
+				key: string;
+				name?: string;
+				is_hidden?: boolean;
+				fill_mode?:
+					| 'manual'
+					| 'newest'
+					| 'mixed'
+					| 'most_read'
+					| 'coverage'
+					| 'live'
+					| 'by_itself';
+				look?: string;
+				count?: number;
+				section_id?: number;
+				coverage_id?: number;
+				allows_repeats?: boolean;
+				placed?: Array< {
+					article_id: number;
+					headline?: string;
+					pinned_until?: string | null;
+				} >;
+			} >;
+		};
+		output: {
+			page_key: string;
+			label: string;
+			url: string;
+			preview_url: string;
+			version: number;
+			is_draft: boolean;
+			goes_live_at: string | null;
+			published_at: string | null;
+			published_by: string;
+			layout: string;
+			layouts: Array< {
+				key: string;
+				label: string;
+			} >;
+			warnings: Array< string >;
+			zones: Array< {
+				key: string;
+				label: string;
+				name: string;
+				is_hidden: boolean;
+				is_movable: boolean;
+				is_hideable: boolean;
+				fill_mode: string;
+				fill_modes: Array< string >;
+				look: string;
+				looks: Array< string >;
+				count: number;
+				min: number;
+				max: number;
+				takes_section: boolean;
+				takes_articles: boolean;
+				section_id: number;
+				coverage_id: number;
+				allows_repeats: boolean;
+				shown_section: string;
+				placed: Array< {
+					id: number;
+					headline: string;
+					section_name: string;
+					image_url: string;
+					published_at: string | null;
+					is_visible: boolean;
+					own_headline: string;
+					pinned_until: string | null;
+				} >;
+				automatic: Array< {
+					id: number;
+					headline: string;
+					section_name: string;
+					image_url: string;
+					published_at: string | null;
+					is_visible: boolean;
+				} >;
+			} >;
 		};
 	};
 	'front_page.update_appearance': {
@@ -2689,6 +3233,173 @@ export interface ActionTypes {
 				} >;
 			} >;
 			values: Record< string, string | boolean >;
+		};
+	};
+	'front_page.update_breaking_bar': {
+		method: 'POST';
+		input: {
+			version?: number;
+			adds_articles?: boolean;
+			items: Array< {
+				text?: string;
+				url?: string;
+				article_id?: number;
+				ends_at?: string | null;
+			} >;
+		};
+		output: {
+			version: number;
+			adds_articles: boolean;
+			items: Array< {
+				text: string;
+				url: string;
+				article_id: number;
+				headline: string;
+				ends_at: string | null;
+			} >;
+		};
+	};
+	'live_blogs.end_live_blog': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			article_id: number;
+			status: string;
+		};
+	};
+	'live_blogs.list_live_updates': {
+		method: 'GET';
+		input: {
+			article_id: number;
+			offset?: number;
+		};
+		output: {
+			article_id: number;
+			headline: string;
+			url: string;
+			is_public: boolean;
+			status: 'upcoming' | 'live' | 'ended';
+			started_at: string | null;
+			ended_at: string | null;
+			count: number;
+			updates: Array< {
+				id: number;
+				version: number;
+				article_id: number;
+				headline: string;
+				body: string;
+				image_id: number;
+				image_url: string;
+				author_name: string;
+				is_key_moment: boolean;
+				is_pinned: boolean;
+				published_at: string;
+				updated_at: string;
+			} >;
+		};
+	};
+	'live_blogs.pin_live_update': {
+		method: 'POST';
+		input: {
+			live_update_id: number;
+			version: number;
+			is_pinned: boolean;
+		};
+		output: {
+			id: number;
+			version: number;
+			article_id: number;
+			headline: string;
+			body: string;
+			image_id: number;
+			image_url: string;
+			author_name: string;
+			is_key_moment: boolean;
+			is_pinned: boolean;
+			published_at: string;
+			updated_at: string;
+		};
+	};
+	'live_blogs.publish_live_update': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			headline?: string;
+			body?: string;
+			image_id?: number;
+			is_key_moment?: boolean;
+		};
+		output: {
+			id: number;
+			version: number;
+			article_id: number;
+			headline: string;
+			body: string;
+			image_id: number;
+			image_url: string;
+			author_name: string;
+			is_key_moment: boolean;
+			is_pinned: boolean;
+			published_at: string;
+			updated_at: string;
+		};
+	};
+	'live_blogs.remove_live_update': {
+		method: 'POST';
+		input: {
+			live_update_id: number;
+			version: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			article_id: number;
+			headline: string;
+			body: string;
+			image_id: number;
+			image_url: string;
+			author_name: string;
+			is_key_moment: boolean;
+			is_pinned: boolean;
+			published_at: string;
+			updated_at: string;
+		};
+	};
+	'live_blogs.start_live_blog': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			article_id: number;
+			status: string;
+		};
+	};
+	'live_blogs.update_live_update': {
+		method: 'POST';
+		input: {
+			live_update_id: number;
+			version: number;
+			headline?: string;
+			body?: string;
+			image_id?: number;
+			is_key_moment?: boolean;
+		};
+		output: {
+			id: number;
+			version: number;
+			article_id: number;
+			headline: string;
+			body: string;
+			image_id: number;
+			image_url: string;
+			author_name: string;
+			is_key_moment: boolean;
+			is_pinned: boolean;
+			published_at: string;
+			updated_at: string;
 		};
 	};
 	'media_library.crop_media': {

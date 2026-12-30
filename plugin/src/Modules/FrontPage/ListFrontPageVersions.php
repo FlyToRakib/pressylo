@@ -53,12 +53,12 @@ final class ListFrontPageVersions extends Action {
 				array(
 					'versions' => InputFields::describe_list(
 						array(
-							'id'             => array( 'type' => 'integer' ),
-							'is_live'        => array( 'type' => 'boolean' ),
-							'published_at'   => array( 'type' => array( 'string', 'null' ) ),
-							'published_by'   => array( 'type' => 'string' ),
-							'lead_headline'  => array( 'type' => 'string' ),
-							'article_count'  => array( 'type' => 'integer' ),
+							'id'            => array( 'type' => 'integer' ),
+							'is_live'       => array( 'type' => 'boolean' ),
+							'published_at'  => array( 'type' => array( 'string', 'null' ) ),
+							'published_by'  => array( 'type' => 'string' ),
+							'lead_headline' => array( 'type' => 'string' ),
+							'article_count' => array( 'type' => 'integer' ),
 						)
 					),
 				)

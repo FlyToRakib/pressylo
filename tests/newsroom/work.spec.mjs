@@ -483,3 +483,133 @@ test( 'something moves in the calendar', async ( { page } ) => {
 	await takePicture( page, 'work-calendar' );
 	expect( problems ).toEqual( [] );
 } );
+
+/**
+ * Writes an article for a test and publishes it.
+ *
+ * @param {import('@playwright/test').Page} page     Page.
+ * @param {string}                          headline Headline.
+ * @param {string}                          format   Story format.
+ */
+async function publishArticle( page, headline, format = 'standard' ) {
+	await page.goto( `${ NEWSROOM }/articles` );
+	return page.evaluate(
+		async ( [ words, kind ] ) => {
+			const start = window.pressyloStart;
+			const run = async ( action, input ) => {
+				const answer = await fetch( start.rest_url + action, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						'X-WP-Nonce': start.request_key,
+					},
+					body: JSON.stringify( input ),
+				} );
+				return answer.json();
+			};
+			const { id, version } = await run( '/articles/create-article', {
+				headline: words,
+				story_format: kind,
+			} );
+			await run( '/articles/publish-article', {
+				article_id: id,
+				version,
+			} );
+			return id;
+		},
+		[ headline, format ]
+	);
+}
+
+test( 'an article is put at the top of the front page', async ( { page } ) => {
+	await publishArticle( page, 'The river has reached the town' );
+	await publishArticle( page, 'A quiet day at the market' );
+	const problems = watchProblems( page );
+	await page.goto( `${ NEWSROOM }/front-page` );
+	await page
+		.getByRole( 'button', { name: 'Choose an article' } )
+		.first()
+		.click();
+	const dialog = page.getByRole( 'dialog', { name: 'Choose an article' } );
+	await dialog.getByLabel( 'Headline' ).fill( 'The river' );
+	await dialog
+		.getByRole( 'button', { name: /The river has reached/ } )
+		.click();
+	await expect( dialog ).toBeHidden();
+	await expect(
+		page.getByText( 'Draft. Readers do not see it yet.' )
+	).toBeVisible();
+	await takePicture( page, 'work-front-page' );
+	await page.getByRole( 'button', { name: 'Publish' } ).click();
+	await expect(
+		page.getByText( 'The page is on the website.' )
+	).toBeVisible();
+	await page.goto( '/' );
+	await expect( page.locator( 'main h2' ).first() ).toContainText(
+		'The river has reached the town'
+	);
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'the breaking bar shows a message', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await page.goto( `${ NEWSROOM }/breaking` );
+	await page.getByRole( 'button', { name: 'Add a message' } ).click();
+	await page
+		.getByLabel( 'Text', { exact: true } )
+		.fill( 'Schools stay closed today' );
+	await takePicture( page, 'work-breaking' );
+	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
+	await expect( page.getByText( 'Readers see the new bar.' ) ).toBeVisible();
+	await page.goto( '/' );
+	await expect( page.getByText( 'Schools stay closed today' ) ).toBeVisible();
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'readers get a new entry of a live blog', async ( { page } ) => {
+	const id = await publishArticle( page, 'Election night', 'live_blog' );
+	const problems = watchProblems( page );
+	await page.goto( `${ NEWSROOM }/live-blogs/${ id }` );
+	await page
+		.getByLabel( 'What is happening?' )
+		.fill( 'The first votes are counted.' );
+	await page.getByRole( 'button', { name: 'Publish' } ).click();
+	await expect(
+		page.getByText( 'Readers have the new entry.' )
+	).toBeVisible();
+	await expect(
+		page.locator( 'main article' ).getByText( 'The first votes' )
+	).toBeVisible();
+	await takePicture( page, 'work-live-blog' );
+	await page.goto( `/?p=${ id }` );
+	await expect( page.getByText( 'The first votes' ) ).toBeVisible();
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'articles become a special coverage', async ( { page } ) => {
+	await publishArticle( page, 'Who may vote this year' );
+	const problems = watchProblems( page );
+	await page.goto( `${ NEWSROOM }/coverage` );
+	await page
+		.getByRole( 'button', { name: 'New special coverage' } )
+		.first()
+		.click();
+	await page.getByLabel( 'Name' ).fill( 'Election' );
+	await page.getByRole( 'button', { name: 'Create' } ).click();
+	await expect( page ).toHaveURL( /coverage\/\d+$/ );
+	await page.getByLabel( 'Add an article' ).fill( 'Who may' );
+	await page.getByRole( 'button', { name: /Who may vote/ } ).click();
+	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Publish' } ).click();
+	await expect(
+		page.locator( 'main' ).getByText( 'On the website' )
+	).toBeVisible();
+	await takePicture( page, 'work-coverage' );
+	const website = await page.request.get(
+		await page
+			.getByRole( 'link', { name: 'Look at it (new tab)' } )
+			.getAttribute( 'href' )
+	);
+	expect( await website.text() ).toContain( 'Who may vote this year' );
+	expect( problems ).toEqual( [] );
+} );

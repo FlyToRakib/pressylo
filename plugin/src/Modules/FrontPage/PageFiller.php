@@ -114,13 +114,19 @@ final class PageFiller {
 				'headlines'   => array_filter( $placed[ $key ] ),
 			);
 		}
-		return array_replace( array_intersect_key( $shown, $filled ), $filled );
+		$ordered = array();
+		foreach ( array_keys( $shown ) as $key ) {
+			if ( isset( $filled[ $key ] ) ) {
+				$ordered[ $key ] = $filled[ $key ];
+			}
+		}
+		return $ordered;
 	}
 
 	/**
 	 * Articles that editors have put into a zone, as far as readers may see them.
 	 *
-	 * @param ZonePlan                                                                      $zone     The zone.
+	 * @param ZonePlan                                                                  $zone     The zone.
 	 * @param list<array{article_id: int, headline: string, pinned_until: string|null}> $articles In their order.
 	 * @return array<int, string> Own headline by article.
 	 */
@@ -132,7 +138,11 @@ final class PageFiller {
 		$articles  = array_filter( $articles, static fn( array $article ): bool => null === $article['pinned_until'] || $article['pinned_until'] > $now );
 		$headlines = array_column( $articles, 'headline', 'article_id' );
 		$ids       = $this->take( array_keys( $headlines ), $zone->count, 0, $zone->allows_repeats );
-		return array_replace( array_flip( $ids ), array_intersect_key( $headlines, array_flip( $ids ) ) );
+		$placed    = array();
+		foreach ( $ids as $id ) {
+			$placed[ $id ] = $headlines[ $id ];
+		}
+		return $placed;
 	}
 
 	/**

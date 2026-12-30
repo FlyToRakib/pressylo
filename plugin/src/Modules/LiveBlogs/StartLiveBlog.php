@@ -74,9 +74,9 @@ final class StartLiveBlog extends Action {
 		$this->live->change(
 			$post->ID,
 			array(
-				'status'   => LiveBlogStatus::Live->value,
+				'status'     => LiveBlogStatus::Live->value,
 				'started_at' => $before['started_at'] ?? gmdate( 'Y-m-d H:i:s' ),
-				'ended_at' => null,
+				'ended_at'   => null,
 			)
 		);
 		$context->record_change( RecordChange::create( 'live_blog', $post->ID, $post->post_title, array( 'status' => $before['status'] ), array( 'status' => LiveBlogStatus::Live->value ) ) );

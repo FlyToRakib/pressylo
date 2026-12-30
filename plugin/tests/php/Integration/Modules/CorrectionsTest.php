@@ -14,13 +14,6 @@ namespace Pressylo\Tests\Integration\Modules;
  */
 final class CorrectionsTest extends NewsroomTestCase {
 
-	private function publish(): int {
-		$this->open_session( $this->editor );
-		$id = $this->write()['id'];
-		$this->act( 'articles.publish_article', $id );
-		return $id;
-	}
-
 	private static function show( int $id ): string {
 		$GLOBALS['post'] = get_post( $id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- As a theme does.
 		$content         = (string) apply_filters( 'the_content', $GLOBALS['post']->post_content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A filter of WordPress.

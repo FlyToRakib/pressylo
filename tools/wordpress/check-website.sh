@@ -30,7 +30,22 @@ for wrong in "/?p=$number" "/world/$number/" "/national/$number/other-words/"; d
 	echo "OK $wrong leads to the article"
 done
 
+# Breaking news and special coverage, as editors make them.
+run() {
+	wp pressylo run-action "$1" --user=1 --input="$2"
+}
+run front_page.update_breaking_bar "{\"version\":0,\"items\":[{\"article_id\":$number},{\"text\":\"Schools stay closed today\"}]}" > /dev/null
+articles="$(wp post list --post_status=publish --posts_per_page=5 --format=ids | tr ' ' ',')"
+coverage="$(run coverage.create_coverage_package '{"title":"Election","introduction":"Everything about the vote."}' | sed -n 's/^    "id": \([0-9]*\).*/\1/p')"
+run coverage.update_coverage_package "{\"coverage_id\":$coverage,\"version\":1,\"article_ids\":[$articles]}" > /dev/null
+run coverage.publish_coverage_package "{\"coverage_id\":$coverage,\"version\":2}" > /dev/null
+
 look both
+for layout in broadsheet magazine local; do
+	wp theme mod set front_page_layout "$layout" --quiet
+	PRESSYLO_PAGES=front look "$layout"
+done
+wp theme mod remove front_page_layout --quiet
 wp theme activate twentytwentyfive --quiet
 look plugin
 wp theme activate pressylo-daily --quiet

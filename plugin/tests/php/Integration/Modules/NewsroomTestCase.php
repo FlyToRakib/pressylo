@@ -56,6 +56,16 @@ abstract class NewsroomTestCase extends IntegrationTestCase {
 		);
 	}
 
+	/**
+	 * Writes an article as the editor and publishes it.
+	 */
+	protected function publish( array $input = array() ): int {
+		$this->open_session( $this->editor );
+		$id = $this->write( $input )['id'];
+		$this->act( 'articles.publish_article', $id );
+		return $id;
+	}
+
 	protected function read( int $article_id ): array {
 		return $this->run_action( 'articles.get_article', array( 'article_id' => $article_id ) );
 	}

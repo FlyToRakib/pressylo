@@ -115,7 +115,7 @@ function pressylo_daily_make_front_page(): array {
 		'audio'   => 'post-format-audio',
 		'gallery' => 'post-format-gallery',
 	);
-	foreach ( pressylo_daily_get_modern_zones() as $zone ) {
+	foreach ( pressylo_daily_get_front_zones() as $zone ) {
 		$key  = $zone['key'];
 		$name = $zone['label'];
 		$url  = '';

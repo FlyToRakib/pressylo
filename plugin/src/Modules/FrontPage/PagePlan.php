@@ -23,10 +23,10 @@ final readonly class PagePlan {
 	/**
 	 * One plan.
 	 *
-	 * @param string                                                                                           $layout     Key of the layout.
-	 * @param array<string, ZonePlan>                                                                          $zones      By key, from top to bottom.
+	 * @param string                                                                                   $layout     Key of the layout.
+	 * @param array<string, ZonePlan>                                                                  $zones      By key, from top to bottom.
 	 * @param array<string, list<array{article_id: int, headline: string, pinned_until: string|null}>> $placements Articles by zone.
-	 * @param bool $is_arranged Whether an editor has arranged it.
+	 * @param bool                                                                                     $is_arranged Whether an editor has arranged it.
 	 */
 	public function __construct(
 		public string $layout,
@@ -40,9 +40,9 @@ final readonly class PagePlan {
 	 * Brings a saved version together with the present theme. Zones that this
 	 * theme does not know are left out here, but stay in the version.
 	 *
-	 * @param PlannedPage                                                                                      $page       The page.
-	 * @param string                                                                                           $layout     Wanted layout.
-	 * @param list<array<string, mixed>>                                                                       $saved      Settings of zones in their order.
+	 * @param PlannedPage                                                                              $page       The page.
+	 * @param string                                                                                   $layout     Wanted layout.
+	 * @param list<array<string, mixed>>                                                               $saved      Settings of zones in their order.
 	 * @param array<string, list<array{article_id: int, headline: string, pinned_until: string|null}>> $placements Articles by zone.
 	 */
 	public static function create( PlannedPage $page, string $layout, array $saved, array $placements ): self {

@@ -1,0 +1,63 @@
+<?php
+/**
+ * Tests of special coverage.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Tests\Integration\Modules;
+
+use Pressylo\Modules\Coverage\PublicCoverage;
+
+/**
+ * A package from the first draft to the archive.
+ */
+final class CoverageTest extends NewsroomTestCase {
+
+	private function change( string $action, array $package, array $more = array() ): array {
+		return $this->run_action(
+			"coverage.{$action}",
+			array(
+				'coverage_id' => $package['id'],
+				'version'     => $package['version'],
+			) + $more
+		);
+	}
+
+	public function test_a_package_is_prepared_published_and_archived(): void {
+		$first   = $this->publish( array( 'headline' => 'Who may vote' ) );
+		$second  = $this->publish( array( 'headline' => 'Where to vote' ) );
+		$package = $this->run_action( 'coverage.create_coverage_package', array( 'title' => 'Election' ) );
+		$package = $this->change( 'update_coverage_package', $package, array( 'article_ids' => array( $second, $first ) ) );
+		self::assertSame( array( $second, $first ), array_column( $package['articles'], 'id' ) );
+		self::assertSame( array(), pressylo_get_coverage() );
+
+		$package = $this->change( 'publish_coverage_package', $package );
+		self::assertSame( 'published', $package['status'] );
+		self::assertSame( array( 'Election' ), array_column( pressylo_get_coverage(), 'title' ) );
+		self::assertSame( array( $second, $first ), self::get( PublicCoverage::class )->find( $package['slug'] )['articles'] );
+		self::assertSame( array( $second, $first ), pressylo_get_article_series( $first )['articles'] );
+
+		$this->act( 'articles.unpublish_article', $second );
+		self::assertSame( array( $first ), self::get( PublicCoverage::class )->find( $package['slug'] )['articles'] );
+
+		$package = $this->change( 'archive_coverage_package', $package );
+		self::assertSame( 'archived', $package['status'] );
+	}
+
+	public function test_packages_are_found_by_their_name(): void {
+		$this->open_session( $this->editor );
+		foreach ( array( 'Election', 'World Cup' ) as $title ) {
+			$this->run_action( 'coverage.create_coverage_package', array( 'title' => $title ) );
+		}
+		$found = $this->run_action( 'coverage.list_coverage_packages', array( 'filter' => array( 'search' => 'Elec' ) ) );
+		self::assertSame( array( 'Election' ), array_column( $found['items'], 'title' ) );
+	}
+
+	public function test_a_reporter_makes_no_package(): void {
+		$this->open_session( $this->reporter );
+		self::assertSame( 'permission_denied', $this->run_refused( 'coverage.create_coverage_package', array( 'title' => 'Election' ) )->error_code );
+	}
+}

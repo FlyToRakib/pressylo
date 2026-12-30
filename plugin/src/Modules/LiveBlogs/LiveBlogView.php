@@ -104,11 +104,11 @@ final class LiveBlogView {
 		if ( ! $row ) {
 			return '';
 		}
-		$live     = $this->get( $article_id, self::PER_PAGE );
-		$is_live  = LiveBlogStatus::Live->value === $row['status'];
-		$moments  = array_values( array_filter( $live['updates'], static fn( array $update ): bool => $update['is_key_moment'] ) );
-		$html     = '<section class="pressylo-live" aria-labelledby="pressylo-live-heading"';
-		$html    .= LiveBlogStatus::Ended->value === $row['status'] ? '>' : sprintf(
+		$live    = $this->get( $article_id, self::PER_PAGE );
+		$is_live = LiveBlogStatus::Live->value === $row['status'];
+		$moments = array_values( array_filter( $live['updates'], static fn( array $update ): bool => $update['is_key_moment'] ) );
+		$html    = '<section class="pressylo-live" aria-labelledby="pressylo-live-heading"';
+		$html   .= LiveBlogStatus::Ended->value === $row['status'] ? '>' : sprintf(
 			' data-live="%1$s" data-revision="%2$d" data-one="%3$s" data-several="%4$s">',
 			esc_url( $this->file->get_url( $row['public_key'] ) ),
 			$row['revision'],

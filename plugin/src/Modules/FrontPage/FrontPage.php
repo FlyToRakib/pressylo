@@ -131,7 +131,11 @@ final class FrontPage {
 			}
 			$zones[ $key ] = array( 'articles' => $articles ) + $zone;
 		}
-		return array( 'zones' => $zones ) + $found;
+		return array(
+			'layout'      => (string) $found['layout'],
+			'is_arranged' => (bool) $found['is_arranged'],
+			'zones'       => $zones,
+		);
 	}
 
 	/**

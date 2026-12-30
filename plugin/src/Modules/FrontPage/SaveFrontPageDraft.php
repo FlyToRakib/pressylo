@@ -132,7 +132,7 @@ final class SaveFrontPageDraft extends Action {
 	/**
 	 * Articles of a zone. Nobody can put one there that does not exist.
 	 *
-	 * @param string                           $key    The zone.
+	 * @param string                     $key    The zone.
 	 * @param list<array<string, mixed>> $placed What was sent.
 	 * @return list<array{article_id: int, headline: string, pinned_until: string|null}>
 	 * @throws ActionException When one does not exist.

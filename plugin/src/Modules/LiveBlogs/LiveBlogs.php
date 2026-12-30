@@ -37,14 +37,14 @@ final class LiveBlogs {
 	/**
 	 * What is needed.
 	 *
-	 * @param Articles                $articles   Finds articles.
-	 * @param LiveBlogRepository      $live_blogs Live blogs.
-	 * @param LiveUpdateRepository    $updates    Their entries.
-	 * @param AuthorProfileRepository $profiles   Who writes.
-	 * @param LiveFile                $file       For browsers.
-	 * @param Database                $database   For work after saving.
-	 * @param LiveBlogView            $view       Writes entries.
-	 * @param PublicArticles          $public     What readers may see.
+	 * @param Articles                $articles        Finds articles.
+	 * @param LiveBlogRepository      $live_blogs      Live blogs.
+	 * @param LiveUpdateRepository    $updates         Their entries.
+	 * @param AuthorProfileRepository $profiles        Who writes.
+	 * @param LiveFile                $file            For browsers.
+	 * @param Database                $database        For work after saving.
+	 * @param LiveBlogView            $view            Writes entries.
+	 * @param PublicArticles          $public_articles What readers may see.
 	 */
 	public function __construct(
 		private readonly Articles $articles,
@@ -54,7 +54,7 @@ final class LiveBlogs {
 		private readonly LiveFile $file,
 		private readonly Database $database,
 		private readonly LiveBlogView $view,
-		private readonly PublicArticles $public,
+		private readonly PublicArticles $public_articles,
 	) {
 	}
 
@@ -134,7 +134,7 @@ final class LiveBlogs {
 	 */
 	public function describe_for_readers( int $article_id ): ?array {
 		$row = $this->live_blogs->find_for_article( $article_id );
-		if ( ! $row || ! $this->public->keep_listed( array( $article_id ) ) ) {
+		if ( ! $row || ! $this->public_articles->keep_listed( array( $article_id ) ) ) {
 			return null;
 		}
 		$live = $this->view->get( $article_id, self::IN_FILE );

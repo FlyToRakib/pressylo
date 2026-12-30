@@ -26,16 +26,16 @@ final class PublicCoverage {
 	/**
 	 * What is needed.
 	 *
-	 * @param CoveragePackageRepository $packages The packages.
-	 * @param CoverageArticleRepository $articles Their articles.
-	 * @param PublicArticles            $public   What readers may see.
-	 * @param PublicPages               $pages    Addresses.
-	 * @param PreparedLists             $lists    Keeps finished lists.
+	 * @param CoveragePackageRepository $packages        The packages.
+	 * @param CoverageArticleRepository $articles        Their articles.
+	 * @param PublicArticles            $public_articles What readers may see.
+	 * @param PublicPages               $pages           Addresses.
+	 * @param PreparedLists             $lists           Keeps finished lists.
 	 */
 	public function __construct(
 		private readonly CoveragePackageRepository $packages,
 		private readonly CoverageArticleRepository $articles,
-		private readonly PublicArticles $public,
+		private readonly PublicArticles $public_articles,
 		private readonly PublicPages $pages,
 		private readonly PreparedLists $lists,
 	) {
@@ -132,8 +132,8 @@ final class PublicCoverage {
 			'cover_id'        => $row['cover_id'],
 			'is_running'      => CoverageStatus::Published->value === $row['status'],
 			'published_at'    => $row['published_at'] ? (string) mysql2date( DATE_ATOM, $row['published_at'], false ) : '',
-			'live_article_id' => $row['live_article_id'] && $this->public->keep_listed( array( $row['live_article_id'] ) ) ? $row['live_article_id'] : 0,
-			'articles'        => $this->public->keep_listed( $this->articles->find_articles( $row['id'] ) ),
+			'live_article_id' => $row['live_article_id'] && $this->public_articles->keep_listed( array( $row['live_article_id'] ) ) ? $row['live_article_id'] : 0,
+			'articles'        => $this->public_articles->keep_listed( $this->articles->find_articles( $row['id'] ) ),
 		);
 	}
 }

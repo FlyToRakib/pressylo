@@ -99,7 +99,12 @@ final class FrontPageModule extends Module {
 			add_action( "pressylo_{$event}", static fn() => $container->get( PreparedLists::class )->mark_as_old() );
 		}
 		add_action( 'switch_theme', static fn() => $container->get( PreparedLists::class )->mark_as_old() );
-		add_action( 'pressylo_breaking_news_published', static fn( array $payload ) => $container->get( BreakingBar::class )->add_article( $payload['article_id'] ) );
+		add_action(
+			'pressylo_breaking_news_published',
+			static function ( array $payload ) use ( $container ): void {
+				$container->get( BreakingBar::class )->add_article( $payload['article_id'] );
+			}
+		);
 		add_action( 'pressylo_section_deleted', static fn( array $payload ) => $container->get( FrontPageVersionRepository::class )->forget_page( PlannedPage::section( $payload['section_id'] )->key ) );
 		add_action( 'deleted_post', static fn( int $id ) => $container->get( FrontPagePlacementRepository::class )->forget_article( $id ) );
 	}

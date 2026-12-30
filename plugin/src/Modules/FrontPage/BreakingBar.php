@@ -109,9 +109,9 @@ final class BreakingBar {
 			$items[] = array(
 				'id'         => substr( md5( $text . $item['article_id'] ), 0, 10 ),
 				'text'       => $text,
-				'url'        => $article['url'] ?? $item['url'],
+				'url'        => (string) ( $article['url'] ?? $item['url'] ),
 				'article_id' => $item['article_id'],
-				'ends_at'    => $item['ends_at'] ? mysql2date( DATE_ATOM, $item['ends_at'], false ) : '',
+				'ends_at'    => $item['ends_at'] ? (string) mysql2date( DATE_ATOM, $item['ends_at'], false ) : '',
 			);
 		}
 		return $items;

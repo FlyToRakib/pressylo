@@ -98,8 +98,8 @@ function pressylo_daily_show_card( int $id, string $kind = 'standard', array $op
 	if ( $article ) {
 		$own                       = pressylo_daily_get_own_headline( $id );
 		$article['front_headline'] = '' === $own ? $article['front_headline'] : esc_html( $own );
-		$options['article'] = $article;
-		$options['kind']    = $kind;
+		$options['article']        = $article;
+		$options['kind']           = $kind;
 		get_template_part( 'template-parts/card/card', $kind, $options );
 	}
 }

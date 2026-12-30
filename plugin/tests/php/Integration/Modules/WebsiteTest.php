@@ -49,13 +49,6 @@ final class WebsiteTest extends NewsroomTestCase {
 		parent::tearDown();
 	}
 
-	private function publish( array $input = array() ): int {
-		$this->open_session( $this->editor );
-		$id = $this->write( $input )['id'];
-		$this->act( 'articles.publish_article', $id );
-		return $id;
-	}
-
 	/**
 	 * Headlines and the words in their address.
 	 *

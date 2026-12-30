@@ -1,8 +1,51 @@
-import { registerSettingsPages } from '@pressylo/app';
+import {
+	registerHelpTopics,
+	registerNavItems,
+	registerRoutes,
+	registerSettingsPages,
+} from '@pressylo/app';
 import { __ } from '@wordpress/i18n';
-import { Newspaper, Paintbrush } from 'lucide-react';
+import { LayoutTemplate, Megaphone, Newspaper, Paintbrush } from 'lucide-react';
 
 export function registerFrontPage() {
+	registerRoutes(
+		...[ 'front-page', 'front-page/sections/$id' ].map( ( path ) => ( {
+			path,
+			load: () =>
+				import( /* webpackChunkName: "planner" */ './planner-screen' ),
+		} ) ),
+		{
+			path: 'breaking',
+			load: () =>
+				import( /* webpackChunkName: "planner" */ './breaking-screen' ),
+		}
+	);
+	registerNavItems(
+		{
+			key: 'front-page',
+			label: __( 'Front page', 'pressylo' ),
+			icon: LayoutTemplate,
+			to: '/front-page',
+			group: 'site',
+			order: 10,
+			permission: 'manage_front_page',
+		},
+		{
+			key: 'breaking',
+			label: __( 'Breaking bar', 'pressylo' ),
+			icon: Megaphone,
+			to: '/breaking',
+			group: 'site',
+			order: 20,
+			permission: 'manage_breaking_bar',
+		}
+	);
+	registerHelpTopics( {
+		key: 'front-page',
+		path: '/front-page',
+		load: () =>
+			import( /* webpackChunkName: "help" */ './front-page-help' ),
+	} );
 	registerSettingsPages(
 		{
 			key: 'appearance',

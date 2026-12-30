@@ -79,7 +79,6 @@ final class UpdateBreakingBar extends Action {
 	 * @param array<string, mixed> $input   Checked input.
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
-	 * @throws ActionException When an item has neither text nor article.
 	 * @throws EditConflictException When somebody changed it in the meantime.
 	 */
 	public function run( array $input, ActionContext $context ): array {

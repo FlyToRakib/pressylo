@@ -172,9 +172,9 @@ final class PagePlanDescription {
 	/**
 	 * One zone.
 	 *
-	 * @param ZonePlan                                                                      $zone   The zone.
+	 * @param ZonePlan                                                                  $zone   The zone.
 	 * @param list<array{article_id: int, headline: string, pinned_until: string|null}> $placed What editors put there.
-	 * @param array<string, mixed>                                                          $filled What readers would see.
+	 * @param array<string, mixed>                                                      $filled What readers would see.
 	 * @return array<string, mixed>
 	 */
 	private function describe_zone( ZonePlan $zone, array $placed, array $filled ): array {
