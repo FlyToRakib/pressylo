@@ -165,6 +165,8 @@ final class RoleAssignmentRepository {
 	 */
 	private function read_rows( int $user_id ): array {
 		$key = get_current_blog_id() . "|{$user_id}";
-		return $this->rows[ $key ] ??= array_values( $this->database->select_rows( 'SELECT role_key, scope_type, scope_id, ends_at FROM %i WHERE user_id = %d ORDER BY id', array( $this->database->get_table( self::TABLE ), $user_id ) ) );
+
+		$this->rows[ $key ] ??= array_values( $this->database->select_rows( 'SELECT role_key, scope_type, scope_id, ends_at FROM %i WHERE user_id = %d ORDER BY id', array( $this->database->get_table( self::TABLE ), $user_id ) ) );
+		return $this->rows[ $key ];
 	}
 }

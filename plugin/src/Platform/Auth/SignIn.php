@@ -70,15 +70,12 @@ final class SignIn {
 	 * @param bool   $is_remembered The person wants to stay signed in.
 	 * @param Actor  $visitor       Address of the visitor.
 	 * @return array<string, mixed> "status", and what the second step needs.
-	 * @throws ActionException When there were too many attempts.
 	 * @throws ActionException When it is refused.
 	 */
 	public function with_password( string $identifier, #[\SensitiveParameter] string $password, bool $is_remembered, Actor $visitor ): array {
 		$user         = self::find_user( $identifier );
 		$wait_seconds = $this->count_try( $user, $identifier, $visitor );
-		if ( $wait_seconds > 0 ) {
-			throw new ActionException( 'account_locked', esc_html__( 'There were too many attempts. Please wait before you try again.', 'pressylo' ), 429, array( 'retry_after' => (int) $wait_seconds ) );
-		}
+		self::refuse_when_locked( $wait_seconds );
 		if ( ! $user ) {
 			// As much work as with a real account. Otherwise the time tells who has one.
 			wp_hash_password( $password );
@@ -211,6 +208,18 @@ final class SignIn {
 			$this->limiter->forget( "user:{$user->ID}", RateLimiter::get_connection( $visitor->address ) );
 		}
 		return true;
+	}
+
+	/**
+	 * Says how long somebody has to wait.
+	 *
+	 * @param int $wait_seconds From count_try().
+	 * @throws ActionException When it is more than nothing.
+	 */
+	private static function refuse_when_locked( int $wait_seconds ): void {
+		if ( $wait_seconds > 0 ) {
+			throw new ActionException( 'account_locked', esc_html__( 'There were too many attempts. Please wait before you try again.', 'pressylo' ), 429, array( 'retry_after' => (int) $wait_seconds ) );
+		}
 	}
 
 	/**
