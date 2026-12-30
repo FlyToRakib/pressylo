@@ -355,7 +355,16 @@ final class Database {
 	 * @return Closure(): never It throws a DatabaseException.
 	 */
 	public function get_stop_handler(): Closure {
-		return static fn(): never => throw DatabaseException::lost_connection();
+		return self::stop( ... );
+	}
+
+	/**
+	 * Reports that the connection is gone.
+	 *
+	 * @throws DatabaseException Always.
+	 */
+	private static function stop(): never {
+		throw DatabaseException::lost_connection();
 	}
 
 	/**
