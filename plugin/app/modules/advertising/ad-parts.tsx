@@ -126,7 +126,7 @@ export const PeriodFields = ( {
 	until: string;
 	onChange: ( changes: { from?: string; until?: string } ) => void;
 } ) => (
-	<div className="flex flex-wrap gap-3 print:hidden">
+	<div className="flex flex-[1_1_22rem] flex-wrap gap-3 print:hidden">
 		<div className="min-w-0 flex-[1_1_10rem] sm:max-w-52">
 			<DateField
 				label={ __( 'From', 'pressylo' ) }

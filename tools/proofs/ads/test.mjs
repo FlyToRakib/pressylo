@@ -26,10 +26,14 @@ const report = ( what, isRight, note ) => {
 	hasFailed ||= ! isRight;
 };
 
-const browser = await chromium.launch();
 /** Like a reader. Programs are not counted. */
 const userAgent =
 	'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+// For the whole browser: a message sent while leaving a page does not know the
+// name that was chosen for a single page.
+const browser = await chromium.launch( {
+	args: [ `--user-agent=${ userAgent }` ],
+} );
 
 /** What the website said to the messages of the browsers. */
 const answers = [];

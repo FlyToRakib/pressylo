@@ -57,7 +57,8 @@ const readToTheEnd = async ( page ) => {
 		await page.waitForTimeout( 100 );
 		last = y;
 		y = await page.evaluate( ( step ) => {
-			window.scrollBy( 0, step );
+			// The website scrolls softly. Here it has to jump.
+			window.scrollBy( { top: step, behavior: 'instant' } );
 			return Math.round( window.scrollY );
 		}, height / 2 );
 	}
