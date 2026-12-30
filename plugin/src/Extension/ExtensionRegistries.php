@@ -102,6 +102,20 @@ final readonly class ExtensionRegistries {
 	public Registry $inbox_sources;
 
 	/**
+	 * See PublicEvent.
+	 *
+	 * @var Registry<PublicEvent>
+	 */
+	public Registry $public_events;
+
+	/**
+	 * See AutomationStep.
+	 *
+	 * @var Registry<AutomationStep>
+	 */
+	public Registry $automation_steps;
+
+	/**
 	 * Lets the modules add their parts, once.
 	 *
 	 * @var Closure(): void
@@ -141,6 +155,8 @@ final readonly class ExtensionRegistries {
 		$this->search_providers   = new Registry( SearchProvider::class, $this->load );
 		$this->notification_types = new Registry( NotificationType::class, $this->load );
 		$this->inbox_sources      = new Registry( InboxSource::class, $this->load );
+		$this->public_events      = new Registry( PublicEvent::class, $this->load );
+		$this->automation_steps   = new Registry( AutomationStep::class, $this->load );
 	}
 
 	/**

@@ -13,6 +13,7 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Modules\Articles\ArticleStage;
 use Pressylo\Platform\Access\Actor;
@@ -161,6 +162,10 @@ final class WorkflowModule extends Module {
 			$container->get( DeadlineMissed::class ),
 			$container->get( BreakingNewsPublished::class ),
 			$container->get( PublishingFailed::class ),
+		);
+		$registries->public_events->add(
+			new PublicEvent( 'article_stage_changed', __( 'An article moved to another stage', 'pressylo' ), 'workflow', has_article: true ),
+			new PublicEvent( 'deadline_missed', __( 'A deadline was missed', 'pressylo' ), 'workflow', has_article: true )
 		);
 		$registries->actions->add_classes(
 			$container,

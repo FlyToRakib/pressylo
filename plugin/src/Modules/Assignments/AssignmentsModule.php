@@ -13,6 +13,7 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RecordType;
 use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Access\Actor;
@@ -134,6 +135,10 @@ final class AssignmentsModule extends Module {
 			$container->get( AssignmentAnswered::class ),
 			$container->get( PitchWaits::class ),
 			$container->get( PitchDecided::class ),
+		);
+		$registries->public_events->add(
+			new PublicEvent( 'assignment_created', __( 'An assignment was created', 'pressylo' ), 'assignments' ),
+			new PublicEvent( 'assignment_completed', __( 'An assignment is done', 'pressylo' ), 'assignments' )
 		);
 		$registries->actions->add_classes(
 			$container,

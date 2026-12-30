@@ -13,6 +13,7 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Data\Migration;
@@ -170,6 +171,16 @@ final class ArticlesModule extends Module {
 			new RecurringTask( 'articles.do_what_is_due', __( 'Publish and end articles in time', 'pressylo' ), 'articles', 'minute', static fn() => $container->get( ArticleClock::class )->run() ),
 			new RecurringTask( 'articles.find_old_articles', __( 'Prepare older articles', 'pressylo' ), 'articles', 'hour', static fn() => self::find_old_articles( $container ) ),
 			new RecurringTask( 'articles.delete_old_preview_links', __( 'Remove old preview links', 'pressylo' ), 'articles', 'day', static fn() => $container->get( PreviewLinkRepository::class )->delete_old() ),
+		);
+		$registries->public_events->add(
+			new PublicEvent( 'article_created', __( 'An article was created', 'pressylo' ), 'articles', has_article: true, is_once: true ),
+			new PublicEvent( 'article_published', __( 'An article was published', 'pressylo' ), 'articles', has_article: true, is_once: true ),
+			new PublicEvent( 'article_updated', __( 'A public article was changed', 'pressylo' ), 'articles', has_article: true ),
+			new PublicEvent( 'article_unpublished', __( 'An article was taken off the website', 'pressylo' ), 'articles', has_article: true ),
+			new PublicEvent( 'article_retracted', __( 'An article was withdrawn', 'pressylo' ), 'articles', has_article: true, is_once: true ),
+			new PublicEvent( 'correction_published', __( 'A correction was published', 'pressylo' ), 'articles', has_article: true ),
+			new PublicEvent( 'breaking_news_published', __( 'Breaking news was published', 'pressylo' ), 'articles', has_article: true, is_once: true ),
+			new PublicEvent( 'publishing_failed', __( 'A planned article did not appear', 'pressylo' ), 'articles', has_article: true )
 		);
 		$registries->actions->add_classes(
 			$container,

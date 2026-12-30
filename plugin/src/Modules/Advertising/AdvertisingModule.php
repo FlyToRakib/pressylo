@@ -15,6 +15,7 @@ use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Access\AccessScope;
@@ -207,6 +208,11 @@ final class AdvertisingModule extends Module {
 			$container->get( CampaignEndsSoon::class ),
 			$container->get( CampaignBehindPlan::class ),
 			$container->get( InvoiceOverdue::class )
+		);
+		$registries->public_events->add(
+			new PublicEvent( 'campaign_started', __( 'A campaign has begun', 'pressylo' ), 'advertising' ),
+			new PublicEvent( 'campaign_ended', __( 'A campaign has ended', 'pressylo' ), 'advertising' ),
+			new PublicEvent( 'invoice_issued', __( 'An invoice was issued', 'pressylo' ), 'advertising' )
 		);
 		$registries->actions->add_classes(
 			$container,

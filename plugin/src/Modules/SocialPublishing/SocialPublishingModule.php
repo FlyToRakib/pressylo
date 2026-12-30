@@ -112,6 +112,7 @@ final class SocialPublishingModule extends Module {
 		$registries->background_jobs->add( $container->get( SendSocialPostsJob::class ) );
 		$registries->recurring_tasks->add( new RecurringTask( 'social_publishing.send_due_posts', __( 'Send planned posts in time', 'pressylo' ), 'social_publishing', 'minute', static fn() => $container->get( SocialPosts::class )->run_minute() ) );
 		$registries->health_checks->add( new HealthCheck( 'social_publishing.accounts', __( 'Accounts in social networks', 'pressylo' ), 'social_publishing', static fn(): array => $container->get( SocialAccounts::class )->find_problems() ) );
+		$registries->automation_steps->add( $container->get( CreateSocialPostStep::class ) );
 		$registries->notification_types->add( $container->get( SocialPostFailed::class ), $container->get( SocialPostOutdated::class ) );
 		$registries->actions->add_classes(
 			$container,

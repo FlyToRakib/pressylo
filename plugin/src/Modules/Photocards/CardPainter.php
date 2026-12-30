@@ -151,7 +151,7 @@ final class CardPainter {
 		$top    = $placed ? $bottom - 45 * $unit - $text->height : ( $canvas->height - $text->height ) / 2;
 		if ( $placed ) {
 			$this->draw_watermark( $canvas, 0, 60 * $unit, $canvas->width, $top - 250 * $unit );
-			$canvas->shade( $top - 330 * $unit, $top - 40 * $unit, $dark, 0.92 );
+			$canvas->shade( $top - 330 * $unit, $top - 40 * $unit, $dark, 0.8 );
 			$this->write_credit( $canvas, $look, $content, 0, 34 * $unit + 20 * $unit, $canvas->width );
 		}
 		$this->write_footer( $canvas, $look, $content, CardLook::WHITE, 0xE2E8F0, true );
@@ -275,7 +275,7 @@ final class CardPainter {
 		if ( $look->shows_label && '' !== $content->label ) {
 			$top = $canvas->write_label( $content->label, $margin, $top, $look->color, CardLook::choose_ink( $look->color ) );
 		}
-		$this->write_headline( $canvas, $content, $margin, $top + 30 * $unit, $canvas->width - 2 * $margin, $bottom - $top - 60 * $unit, 7, CardLook::INK, $look->get_text_color(), array( 44, 120 ) );
+		$this->write_headline( $canvas, $content, $margin, $top + 40 * $unit, $canvas->width - 2 * $margin, $bottom - $top - 90 * $unit, 7, CardLook::INK, $look->get_text_color(), array( 44, 120 ) );
 		return false;
 	}
 

@@ -15,6 +15,7 @@ use Pressylo\Modules\Analytics\AnalyticsModule;
 use Pressylo\Modules\Articles\ArticlesModule;
 use Pressylo\Modules\Assignments\AssignmentsModule;
 use Pressylo\Modules\Authors\AuthorsModule;
+use Pressylo\Modules\Automations\AutomationsModule;
 use Pressylo\Modules\Coverage\CoverageModule;
 use Pressylo\Modules\FrontPage\FrontPageModule;
 use Pressylo\Modules\LiveBlogs\LiveBlogsModule;
@@ -64,6 +65,7 @@ final class OwnModules {
 		$modules->add( new SeoModule() );
 		$modules->add( new AnalyticsModule() );
 		$modules->add( new AdvertisingModule() );
+		$modules->add( new AutomationsModule() );
 		$modules->add( new PhotocardsModule() );
 		$modules->add( new SocialPublishingModule() );
 	}

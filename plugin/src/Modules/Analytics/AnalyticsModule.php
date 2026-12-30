@@ -14,6 +14,7 @@ use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Platform\Data\Migration;
@@ -135,6 +136,9 @@ final class AnalyticsModule extends Module {
 		$registries->retention_rules->add( new RetentionRule( 'analytics.search_terms', __( 'What readers searched for', 'pressylo' ), 'analytics', 180, static fn( string $moment ): int => $container->get( SearchTermRepository::class )->count_older( $moment ), static fn( string $moment, int $most ): int => $container->get( SearchTermRepository::class )->delete_older( $moment, $most ) ) );
 		$registries->health_checks->add( new HealthCheck( 'analytics.google', __( 'Google Analytics', 'pressylo' ), 'analytics', static fn(): array => $container->get( GoogleTag::class )->find_problems() ) );
 		$registries->notification_types->add( $container->get( WeeklyReport::class ) );
+		$registries->public_events->add(
+			new PublicEvent( 'week_ended', __( 'A week is over, the report is ready', 'pressylo' ), 'analytics' )
+		);
 		$registries->actions->add_classes( $container, GetNewsroomOverview::class, GetArticleReport::class, ListMostRead::class, GetProductionReport::class );
 	}
 }

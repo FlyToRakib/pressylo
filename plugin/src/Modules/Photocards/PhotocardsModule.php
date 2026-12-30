@@ -14,6 +14,7 @@ use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Data\PublicFiles;
@@ -202,6 +203,9 @@ final class PhotocardsModule extends Module {
 			)
 		);
 		$registries->health_checks->add( new HealthCheck( 'photocards.library', __( 'Library for pictures', 'pressylo' ), 'photocards', static fn(): array => CardPainter::can_draw() ? array() : array( CardException::describe( 'no_library' ) ) ) );
+		$registries->public_events->add(
+			new PublicEvent( 'photocard_created', __( 'A photocard was made', 'pressylo' ), 'photocards', has_article: true )
+		);
 		$registries->actions->add_classes(
 			$container,
 			ListPhotocards::class,

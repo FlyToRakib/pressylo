@@ -13,6 +13,7 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Cache\PreparedLists;
 use Pressylo\Platform\Data\Migration;
@@ -128,6 +129,9 @@ final class FrontPageModule extends Module {
 		);
 		$registries->recurring_tasks->add( new RecurringTask( 'front_page.do_what_is_due', __( 'Publish planned front pages in time', 'pressylo' ), 'front_page', 'minute', static fn() => $container->get( PagePlans::class )->do_what_is_due() ) );
 		$registries->background_jobs->add( $container->get( AddSampleArticlesJob::class ), $container->get( RemoveSampleArticlesJob::class ) );
+		$registries->public_events->add(
+			new PublicEvent( 'front_page_published', __( 'The front page was changed', 'pressylo' ), 'front_page' )
+		);
 		$registries->actions->add_classes(
 			$container,
 			GetFrontPage::class,
