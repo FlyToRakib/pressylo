@@ -629,9 +629,11 @@ test( 'a page is written and enters a menu', async ( { page } ) => {
 	const sheet = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	// The account reads WordPress in Bangla, so the name of this place is not in English.
 	await sheet.getByRole( 'document' ).last().click();
-	await expect( sheet.locator( 'p[contenteditable]' ) ).toBeFocused();
+	const lines = sheet.locator( 'p[contenteditable]' );
+	await expect( lines ).toBeFocused();
 	await page.keyboard.type( 'We report from here since 1971.' );
 	await page.keyboard.press( 'Enter' );
+	await expect( lines.nth( 1 ) ).toBeFocused();
 	await page.keyboard.type( '/Key points' );
 	await page.getByRole( 'option', { name: 'Key points' } ).click();
 	await expect(
