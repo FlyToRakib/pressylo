@@ -51,6 +51,10 @@ export interface AppStart extends Place {
 	admin_url: string;
 	website_url: string;
 	sign_out_url: string;
+	/** Page that the server made, e.g. "articles/12". */
+	page_path: string;
+	/** Settings of the block editor, only on the page of an article. */
+	editor: Record< string, unknown > | null;
 }
 
 declare global {

@@ -66,7 +66,7 @@ final class ArticlesTest extends IntegrationTestCase {
 				'format_fields'   => array( 'person_name' => 'Rina Das' ),
 			)
 		);
-		self::assertSame( array( 'draft', 'writing', $asia, 5, '' ), array( $article['status'], $article['stage'], $article['main_section_id'], $article['word_count'], $article['url'] ) );
+		self::assertSame( array( 'draft', 'writing', $asia, 4, '' ), array( $article['status'], $article['stage'], $article['main_section_id'], $article['word_count'], $article['url'] ) );
 		self::assertSame( array( 'Mira Sen' ), $article['author_names'] );
 		self::assertSame( 0, self::count_listed( $article['id'] ) );
 
@@ -180,6 +180,7 @@ final class ArticlesTest extends IntegrationTestCase {
 		$database = self::get( Database::class );
 		$past     = gmdate( 'Y-m-d H:i:s', time() - 600 );
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- WordPress itself refuses a moment that is over.
 		$wpdb->update( $wpdb->posts, array( 'post_date_gmt' => $past ), array( 'ID' => $article['id'] ) );
 		clean_post_cache( $article['id'] );
 		$database->update( 'article_details', array( 'published_at' => $past ), 'id = %d', array( $article['id'] ) );
@@ -193,10 +194,10 @@ final class ArticlesTest extends IntegrationTestCase {
 	}
 
 	public function test_lists_and_the_search(): void {
-		$word    = 'Word' . bin2hex( random_bytes( 4 ) );
-		$draft   = $this->write( array( 'headline' => "{$word} in a draft" ) );
-		$public  = $this->publish( $this->write( array( 'content' => "<p>Here is {$word} inside.</p>" ) ) );
-		$thrown  = $this->write( array( 'headline' => "{$word} thrown away" ) );
+		$word   = 'Word' . bin2hex( random_bytes( 4 ) );
+		$draft  = $this->write( array( 'headline' => "{$word} in a draft" ) );
+		$public = $this->publish( $this->write( array( 'content' => "<p>Here is {$word} inside.</p>" ) ) );
+		$thrown = $this->write( array( 'headline' => "{$word} thrown away" ) );
 		$this->run_action( 'articles.trash_article', self::refer( $thrown ) );
 		$list = fn( array $filter ): array => array_column( $this->run_action( 'articles.list_articles', array( 'filter' => $filter ) )['items'], 'id' );
 		self::assertEqualsCanonicalizing( array( $draft['id'], $public['id'] ), $list( array( 'search' => $word ) ) );

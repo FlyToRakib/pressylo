@@ -48,11 +48,12 @@ final class NewsroomAssets {
 	/**
 	 * Makes the files of a page ready.
 	 *
-	 * @param string $name       "app" or "sign-in".
-	 * @param string $script_key Allows these scripts to run.
-	 * @param string $css        More rules, e.g. the colors of the publication.
+	 * @param string       $name        "app" or "sign-in".
+	 * @param string       $script_key  Allows these scripts to run.
+	 * @param string       $css         More rules, e.g. the colors of the publication.
+	 * @param list<string> $first_files Files of WordPress that come before.
 	 */
-	public function prepare( string $name, string $script_key, string $css ): void {
+	public function prepare( string $name, string $script_key, string $css, array $first_files = array() ): void {
 		$bundle = "pressylo-{$name}";
 		$this->register( $name );
 		/**
@@ -63,7 +64,7 @@ final class NewsroomAssets {
 		 */
 		do_action( 'pressylo_newsroom_assets', $bundle );
 		$added         = wp_scripts()->registered[ $bundle ]->extra['pressylo_add_ons'] ?? array();
-		$this->bundles = array( $bundle, ...array_values( array_filter( (array) $added, 'is_string' ) ) );
+		$this->bundles = array( ...$first_files, $bundle, ...array_values( array_filter( (array) $added, 'is_string' ) ) );
 		wp_add_inline_style( $bundle, $css );
 		$add_key = static fn( array $attributes ): array => array( 'nonce' => $script_key ) + $attributes;
 		add_filter( 'wp_script_attributes', $add_key );
@@ -81,6 +82,10 @@ final class NewsroomAssets {
 	 * Prints only our own scripts, and the words of the language before them.
 	 */
 	public function print_scripts(): void {
+		if ( in_array( 'wp-block-library', $this->bundles, true ) ) {
+			// Some blocks load a part of themselves when they are used.
+			wp_script_modules()->print_import_map();
+		}
 		$locale = determine_locale();
 		if ( 'en_US' !== $locale && NewsroomTranslations::get_version( $locale ) ) {
 			wp_scripts()->do_items( array( 'wp-i18n' ) );

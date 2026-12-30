@@ -2,18 +2,26 @@
  * All parts of the app. Each one adds its own pages, menu items and settings.
  */
 import { registerAccess } from './access/register';
+import { registerArticles } from './articles/register';
 import { registerAuditLog } from './audit-log/register';
+import { registerAuthors } from './authors/register';
 import { registerHealth } from './health/register';
 import { registerHelp } from './help/register';
 import { registerHome } from './home/register';
+import { registerMediaLibrary } from './media-library/register';
 import { registerMyAccount } from './my-account/register';
 import { registerNotifications } from './notifications/register';
 import { registerPeople } from './people/register';
 import { registerSettings } from './settings/register';
+import { registerTaxonomy } from './taxonomy/register';
 
 export function registerModules() {
 	registerHome();
 	registerNotifications();
+	registerArticles();
+	registerMediaLibrary();
+	registerTaxonomy();
+	registerAuthors();
 	registerPeople();
 	registerAccess();
 	registerAuditLog();

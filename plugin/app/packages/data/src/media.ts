@@ -1,5 +1,5 @@
 /**
- * Pictures of the media library of WordPress.
+ * Files for the media library of WordPress.
  */
 import { withRequestKey } from './client';
 import { sendRequest } from './request';
@@ -8,17 +8,17 @@ import { getStart } from './start';
 /** Slow lines need time for a large picture. */
 const TIME_LIMIT = 5 * 60_000;
 
-export interface Picture {
+export interface UploadedFile {
 	id: number;
 	url: string;
 }
 
 /**
- * Puts a picture into the library. WordPress makes its sizes.
+ * Puts a file into the library. WordPress makes the sizes of a picture.
  *
  * @param file What the person has chosen.
  */
-export async function uploadPicture( file: File ): Promise< Picture > {
+export async function uploadFile( file: File ): Promise< UploadedFile > {
 	const { id, source_url: url } = await withRequestKey( ( headers ) =>
 		sendRequest< { id: number; source_url: string } >(
 			getStart().media_url,

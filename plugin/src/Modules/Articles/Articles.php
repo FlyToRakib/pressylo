@@ -204,6 +204,12 @@ final class Articles {
 					'credit_role'       => $text,
 				)
 			),
+			'related'         => InputFields::describe_list(
+				array(
+					'id'       => $number,
+					'headline' => $text,
+				)
+			),
 			'has_comments'    => $flag,
 			'preview_url'     => $text,
 			'created_at'      => $text,
@@ -235,7 +241,7 @@ final class Articles {
 		return array(
 			'content'         => $post->post_content,
 			'standfirst'      => $post->post_excerpt,
-			'slug'            => $post->post_name,
+			'slug'            => urldecode( $post->post_name ),
 			'main_image_id'   => (int) get_post_thumbnail_id( $post ),
 			'section_ids'     => is_array( $sections ) ? array_map( intval( ... ), $sections ) : array(),
 			'topics'          => array_map(
@@ -246,6 +252,13 @@ final class Articles {
 				is_array( $topics ) ? array_values( $topics ) : array()
 			),
 			'bylines'         => array_map( static fn( array $byline ): array => array_intersect_key( $byline, array_flip( array( 'author_profile_id', 'display_name', 'credit_role' ) ) ), $bylines ),
+			'related'         => array_map(
+				static fn( int $other ): array => array(
+					'id'       => $other,
+					'headline' => get_post( $other )->post_title ?? '',
+				),
+				$details['related_ids']
+			),
 			'has_comments'    => 'open' === $post->comment_status,
 			'preview_url'     => (string) get_preview_post_link( $post ),
 			'created_at'      => (string) ( $row['created_at'] ?? $post->post_date_gmt ),

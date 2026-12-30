@@ -4,7 +4,7 @@ import {
 	type ActionInput,
 	type ActionOutput,
 	defineAction,
-	uploadPicture,
+	uploadFile,
 	useAction,
 	useChange,
 } from '@pressylo/data';
@@ -97,7 +97,7 @@ function PictureField( {
 	const upload = async ( file: File ) => {
 		setPending( true );
 		try {
-			onChange( await uploadPicture( file ) );
+			onChange( await uploadFile( file ) );
 		} catch ( problem ) {
 			showError( problem );
 		}

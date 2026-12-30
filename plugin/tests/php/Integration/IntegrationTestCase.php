@@ -53,6 +53,17 @@ abstract class IntegrationTestCase extends TestCase {
 
 	protected function tearDown(): void {
 		remove_all_filters( 'pre_wp_mail' );
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		// The first account belongs to the website, the others to the test.
+		$others = get_users(
+			array(
+				'fields'  => 'ID',
+				'exclude' => array( 1 ),
+			)
+		);
+		foreach ( $others as $id ) {
+			wp_delete_user( (int) $id );
+		}
 		parent::tearDown();
 	}
 

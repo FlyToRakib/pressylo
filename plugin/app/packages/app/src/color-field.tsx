@@ -19,8 +19,8 @@ export function ColorField( {
 } ) {
 	const isColor = COLOR.test( value );
 	return (
-		<div className="grid gap-2">
-			<div className="flex items-end gap-3">
+		<div className="grid content-start gap-2">
+			<div className="flex items-start gap-3">
 				<TextField
 					label={ label }
 					value={ value }
@@ -39,7 +39,7 @@ export function ColorField( {
 					aria-label={ __( 'Choose a color', 'pressylo' ) }
 					value={ isColor ? value : '#b80000' }
 					onChange={ ( event ) => onChange( event.target.value ) }
-					className="h-11 w-16 cursor-pointer rounded-md border border-line-strong bg-card p-1 md:h-9"
+					className="mt-6 h-11 w-16 cursor-pointer rounded-md border border-line-strong bg-card p-1 md:h-9"
 				/>
 			</div>
 			{ help && <p className="text-muted">{ help }</p> }

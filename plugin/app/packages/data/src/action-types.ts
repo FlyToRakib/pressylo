@@ -655,6 +655,10 @@ export interface ActionTypes {
 				display_name: string;
 				credit_role: string;
 			} >;
+			related: Array< {
+				id: number;
+				headline: string;
+			} >;
 			has_comments: boolean;
 			preview_url: string;
 			created_at: string;
@@ -766,6 +770,10 @@ export interface ActionTypes {
 				display_name: string;
 				credit_role: string;
 			} >;
+			related: Array< {
+				id: number;
+				headline: string;
+			} >;
 			has_comments: boolean;
 			preview_url: string;
 			created_at: string;
@@ -856,6 +864,10 @@ export interface ActionTypes {
 				author_profile_id: number;
 				display_name: string;
 				credit_role: string;
+			} >;
+			related: Array< {
+				id: number;
+				headline: string;
 			} >;
 			has_comments: boolean;
 			preview_url: string;
@@ -1062,6 +1074,10 @@ export interface ActionTypes {
 				display_name: string;
 				credit_role: string;
 			} >;
+			related: Array< {
+				id: number;
+				headline: string;
+			} >;
 			has_comments: boolean;
 			preview_url: string;
 			created_at: string;
@@ -1153,6 +1169,10 @@ export interface ActionTypes {
 				author_profile_id: number;
 				display_name: string;
 				credit_role: string;
+			} >;
+			related: Array< {
+				id: number;
+				headline: string;
 			} >;
 			has_comments: boolean;
 			preview_url: string;
@@ -1255,6 +1275,10 @@ export interface ActionTypes {
 				display_name: string;
 				credit_role: string;
 			} >;
+			related: Array< {
+				id: number;
+				headline: string;
+			} >;
 			has_comments: boolean;
 			preview_url: string;
 			created_at: string;
@@ -1347,6 +1371,10 @@ export interface ActionTypes {
 				author_profile_id: number;
 				display_name: string;
 				credit_role: string;
+			} >;
+			related: Array< {
+				id: number;
+				headline: string;
 			} >;
 			has_comments: boolean;
 			preview_url: string;
@@ -1451,6 +1479,10 @@ export interface ActionTypes {
 				display_name: string;
 				credit_role: string;
 			} >;
+			related: Array< {
+				id: number;
+				headline: string;
+			} >;
 			has_comments: boolean;
 			preview_url: string;
 			created_at: string;
@@ -1553,6 +1585,10 @@ export interface ActionTypes {
 				author_profile_id: number;
 				display_name: string;
 				credit_role: string;
+			} >;
+			related: Array< {
+				id: number;
+				headline: string;
 			} >;
 			has_comments: boolean;
 			preview_url: string;
@@ -1724,6 +1760,10 @@ export interface ActionTypes {
 				author_profile_id: number;
 				display_name: string;
 				credit_role: string;
+			} >;
+			related: Array< {
+				id: number;
+				headline: string;
 			} >;
 			has_comments: boolean;
 			preview_url: string;

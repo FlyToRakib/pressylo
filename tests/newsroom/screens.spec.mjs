@@ -7,6 +7,14 @@ import { checkAccess, NEWSROOM, takePicture, watchProblems } from './tools.mjs';
 
 const SCREENS = [
 	'',
+	'articles',
+	'articles/1',
+	'articles/1/history',
+	'media',
+	'sections',
+	'topics',
+	'desks',
+	'authors',
 	'people',
 	'people?new=1',
 	'people/1',

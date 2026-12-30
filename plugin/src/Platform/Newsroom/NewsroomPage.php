@@ -15,6 +15,7 @@ use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Auth\UserSessionRepository;
 use Pressylo\Platform\Brand\AccentPalette;
 use Pressylo\Platform\Brand\Brand;
+use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -45,6 +46,7 @@ final class NewsroomPage {
 	 * @param Brand                 $brand    Name and color.
 	 * @param UserSessionRepository $sessions Tells who was away too long.
 	 * @param Policy                $policy   Who may open the Newsroom.
+	 * @param BlockEditor           $editor   For the page of an article.
 	 */
 	public function __construct(
 		private readonly NewsroomAddress $address,
@@ -54,6 +56,7 @@ final class NewsroomPage {
 		private readonly Brand $brand,
 		private readonly UserSessionRepository $sessions,
 		private readonly Policy $policy,
+		private readonly BlockEditor $editor,
 	) {
 	}
 
@@ -86,8 +89,9 @@ final class NewsroomPage {
 			$this->refuse();
 		}
 		$this->script_key = wp_generate_password( 32, false );
-		$this->send_headers();
-		$this->render( $is_sign_in );
+		$article          = $is_sign_in ? null : $this->editor->find_article( $request['path'] );
+		$this->send_headers( null !== $article );
+		$this->render( $is_sign_in, $request['path'], $article );
 		exit;
 	}
 
@@ -169,11 +173,14 @@ final class NewsroomPage {
 	 * Rules for the browser: nothing from elsewhere may run on this page, and no
 	 * other website may show it inside its own.
 	 */
-	private function send_headers(): void {
+	private function send_headers( bool $has_editor ): void {
 		$own    = implode( ' ', array( "'self'", ...$this->assets->get_origins() ) );
+		// The editor writes the text inside a frame of its own.
+		$frames = $has_editor ? "'self'" : "'none'";
+		$hashes = $has_editor ? ' ' . implode( ' ', BlockEditor::get_script_hashes() ) : '';
 		$policy = array(
 			"default-src 'none'",
-			"script-src 'nonce-{$this->script_key}' 'strict-dynamic'",
+			"script-src 'nonce-{$this->script_key}' 'strict-dynamic'{$hashes}",
 			// The libraries place menus and dialogs with inline styles.
 			"style-src {$own} 'unsafe-inline'",
 			"img-src {$own} data: blob:",
@@ -184,13 +191,13 @@ final class NewsroomPage {
 			"worker-src 'self'",
 			"frame-src 'self' blob:",
 			"form-action 'self'",
-			"base-uri 'none'",
-			"frame-ancestors 'none'",
+			"base-uri {$frames}",
+			"frame-ancestors {$frames}",
 		);
 		status_header( 200 );
 		header( 'Content-Type: text/html; charset=utf-8' );
 		header( 'Content-Security-Policy: ' . implode( '; ', $policy ) );
-		header( 'X-Frame-Options: DENY' );
+		header( 'X-Frame-Options: ' . ( $has_editor ? 'SAMEORIGIN' : 'DENY' ) );
 		header( 'X-Content-Type-Options: nosniff' );
 		header( 'X-Robots-Tag: noindex, nofollow' );
 		// Links with a secret must not be told to anybody.
@@ -202,19 +209,24 @@ final class NewsroomPage {
 	/**
 	 * Prints the page.
 	 *
-	 * @param bool $is_sign_in Whether it is one of the pages before signing in.
+	 * @param bool         $is_sign_in Whether it is one of the pages before signing in.
+	 * @param string       $path       The page.
+	 * @param WP_Post|null $article    The article that is written there.
 	 */
-	private function render( bool $is_sign_in ): void {
+	private function render( bool $is_sign_in, string $path, ?WP_Post $article ): void {
 		$color = $this->brand->get_accent_color();
 		$dark  = $this->brand->read()['accent_color_dark'];
 		$css   = Brand::STANDARD_COLOR === $color && '' === $dark ? '' : AccentPalette::write_css( $color, $dark );
-		$this->assets->prepare( $is_sign_in ? 'sign-in' : 'app', $this->script_key, $css );
+		$this->assets->prepare( $is_sign_in ? 'sign-in' : 'app', $this->script_key, $css, $article ? BlockEditor::FILES : array() );
 		$page = array(
 			'name'         => $this->brand->get_name(),
 			'color_mode'   => $is_sign_in ? 'system' : UserPreferences::get( get_current_user_id() )['color_mode'],
 			'manifest_url' => NewsroomAddress::has_nice_addresses() ? $this->address->get_url( NewsroomFiles::MANIFEST ) : '',
 			'icon_url'     => $this->files->find_icon( 192 ),
-			'start'        => $is_sign_in ? $this->start->describe_sign_in( $this->read_return_path() ) : $this->start->describe_app(),
+			'start'        => $is_sign_in ? $this->start->describe_sign_in( $this->read_return_path() ) : $this->start->describe_app() + array(
+				'page_path' => $path,
+				'editor'    => $article ? $this->editor->get_settings( $article ) : null,
+			),
 			'assets'       => $this->assets,
 		);
 		require dirname( PRESSYLO_FILE ) . '/templates/newsroom.php';

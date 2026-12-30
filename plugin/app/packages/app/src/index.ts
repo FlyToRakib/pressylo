@@ -5,11 +5,26 @@ export { useLeaveWarning } from './leave-warning';
 export type { ListFilter } from './list-tools';
 export { getLinkTo, useListState } from './list-state';
 export { Loaded } from './loaded';
+export {
+	MediaDialog,
+	MediaField,
+	type MediaItem,
+	type MediaType,
+} from './media-choice';
 export { NoAccess, NotFound } from './missing-pages';
+export { MomentField } from './moment-field';
 export { useOpened } from './newer-version';
 export { ColorField, Form, ListPage, SettingsForm } from './page-parts';
 export { PreferenceContext, usePreferences } from './preferences';
 export { Question } from './question';
+export { type Found, SearchChoice } from './search-choice';
+export {
+	orderSections,
+	useDeskChoices,
+	useSectionChoices,
+} from './section-choices';
+export { SeveralChoices } from './several-choices';
+export { UploadButton } from './upload-button';
 export {
 	type Command,
 	commands,

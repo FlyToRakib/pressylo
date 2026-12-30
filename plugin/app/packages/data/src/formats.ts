@@ -119,3 +119,54 @@ export const getToday = () =>
 		},
 		'en-CA'
 	).format( new Date() );
+
+/** How a clock at the publication reads a moment, as if it were UTC. */
+function readClock( moment: number ) {
+	const parts = Object.fromEntries(
+		getFormat(
+			{
+				timeZone: getStart().timezone,
+				hourCycle: 'h23',
+				year: 'numeric',
+				month: '2-digit',
+				day: '2-digit',
+				hour: '2-digit',
+				minute: '2-digit',
+			},
+			'en-CA'
+		)
+			.formatToParts( moment )
+			.map( ( { type, value } ) => [ type, value ] )
+	);
+	return `${ parts.year }-${ parts.month }-${ parts.day }T${ parts.hour }:${ parts.minute }`;
+}
+
+/**
+ * Day and time at the publication, for fields.
+ *
+ * @param moment From the server, or null.
+ * @return E.g. [ "2027-01-05", "08:30" ].
+ */
+export const splitMoment = ( moment: string | null ) =>
+	moment
+		? ( readClock( readMoment( moment ).getTime() ).split( 'T' ) as [
+				day: string,
+				time: string,
+			] )
+		: ( [ '', '' ] as [ day: string, time: string ] );
+
+/**
+ * The other way: what stands in the fields, for the server.
+ *
+ * @param day  E.g. "2027-01-05".
+ * @param time E.g. "08:30".
+ */
+export function joinMoment( day: string, time: string ) {
+	const wanted = Date.parse( `${ day }T${ time || '00:00' }:00Z` );
+	let moment = wanted;
+	// The second time only matters on days when the clocks change.
+	for ( let turn = 0; turn < 2; turn++ ) {
+		moment += wanted - Date.parse( `${ readClock( moment ) }:00Z` );
+	}
+	return new Date( moment ).toISOString().slice( 0, 19 ) + 'Z';
+}

@@ -64,6 +64,8 @@ final class ArticleWriter {
 	 * @throws ActionException When WordPress refuses it.
 	 */
 	public function create( Actor $actor, string $headline ): WP_Post {
+		// Every article begins without a word, which WordPress does not like.
+		add_filter( 'wp_insert_post_empty_content', '__return_false', PHP_INT_MAX );
 		$id = self::without_version(
 			static fn(): mixed => wp_insert_post(
 				wp_slash(
@@ -77,6 +79,7 @@ final class ArticleWriter {
 				true
 			)
 		);
+		remove_filter( 'wp_insert_post_empty_content', '__return_false', PHP_INT_MAX );
 		if ( is_wp_error( $id ) ) {
 			throw new ActionException( 'not_saved', esc_html( $id->get_error_message() ), 409 );
 		}
@@ -115,6 +118,7 @@ final class ArticleWriter {
 		$changes = $state + $this->read_details( $input, $row, $actor );
 		$core   += $this->read_core( $input );
 		$this->details->update( $id, $changes, $version );
+		$this->records->forget( $id );
 		if ( isset( $input['bylines'] ) ) {
 			$core += $this->save_bylines( $id, $input['bylines'] );
 		}
@@ -234,7 +238,8 @@ final class ArticleWriter {
 		}
 		if ( isset( $input['main_section_id'] ) ) {
 			$details['main_section_id'] = $input['main_section_id'];
-			$sections                   = $input['section_ids'] ?? wp_get_post_categories( $row['id'] );
+			// WordPress put it into the default section only because there was no other.
+			$sections = $input['section_ids'] ?? array_values( array_diff( wp_get_post_categories( $row['id'] ), array( (int) get_option( 'default_category' ) ) ) );
 			// The main section is always one of the sections.
 			if ( $input['main_section_id'] && ! in_array( $input['main_section_id'], $sections, true ) ) {
 				$input['section_ids'] = array( $input['main_section_id'], ...$sections );
@@ -286,7 +291,7 @@ final class ArticleWriter {
 	/**
 	 * Saves the names.
 	 *
-	 * @param int                        $id      The article.
+	 * @param int                                                      $id      The article.
 	 * @param list<array{author_profile_id: int, credit_role: string}> $bylines Authors in their order.
 	 * @return array<string, int> The first one with an account is the author in WordPress.
 	 * @throws ActionException When one is missing.

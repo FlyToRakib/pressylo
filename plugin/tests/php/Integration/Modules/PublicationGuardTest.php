@@ -22,8 +22,14 @@ use WP_User;
  */
 final class PublicationGuardTest extends IntegrationTestCase {
 
+	/**
+	 * Section of the section editor.
+	 */
 	private int $own_section;
 
+	/**
+	 * A section that is not theirs.
+	 */
 	private int $other_section;
 
 	protected function setUp(): void {

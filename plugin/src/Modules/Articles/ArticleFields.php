@@ -140,7 +140,7 @@ final class ArticleFields {
 	public static function get_reference_fields(): array {
 		return array(
 			'article_id' => InputFields::id(),
-			'version'  => InputFields::id(),
+			'version'    => InputFields::id(),
 		);
 	}
 

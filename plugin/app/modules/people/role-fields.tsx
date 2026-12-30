@@ -1,7 +1,12 @@
 /**
  * Which roles somebody has, for what, and until when.
  */
-import { DateField } from '@pressylo/app';
+import {
+	DateField,
+	SeveralChoices,
+	useDeskChoices,
+	useSectionChoices,
+} from '@pressylo/app';
 import { useAction } from '@pressylo/data';
 import {
 	Button,
@@ -43,7 +48,7 @@ export const writeRoles = ( roles: ChosenRole[] ) =>
 		.filter( ( { role } ) => role )
 		.map( ( { ends_at: end, scope_type: scope, ...role } ) => ( {
 			...role,
-			scope_type: scope as 'all' | 'own',
+			scope_type: scope as 'all' | 'own' | 'section' | 'desk',
 			ends_at: end || null,
 		} ) );
 
@@ -58,6 +63,8 @@ export function RoleFields( {
 	onChange: ( roles: ChosenRole[] ) => void;
 } ) {
 	const { data, error } = useAction( listRoles, {} );
+	const sections = useSectionChoices();
+	const desks = useDeskChoices();
 	if ( error ) {
 		return <Notice tone="danger">{ error.message }</Notice>;
 	}
@@ -85,10 +92,21 @@ export function RoleFields( {
 			label: __( 'The whole publication', 'pressylo' ),
 		},
 		{ value: 'own', label: __( 'Only own work', 'pressylo' ) },
+		{ value: 'section', label: __( 'Only some sections', 'pressylo' ) },
+		...( desks.length
+			? [
+					{
+						value: 'desk',
+						label: __( 'Only some desks', 'pressylo' ),
+					},
+				]
+			: [] ),
 	];
 	/** Its usual limit, when it can be chosen here. */
 	const getScope = ( role: Role | undefined ) =>
-		role?.scope_type === 'own' ? 'own' : 'all';
+		role?.scope_type === 'desk' && ! desks.length
+			? 'all'
+			: ( role?.scope_type ?? 'all' );
 	return (
 		<div className="grid gap-3">
 			{ value.map( ( role, place ) => (
@@ -141,21 +159,17 @@ export function RoleFields( {
 							/>
 						) }
 					</div>
-					{ role.scope_ids.length ? (
-						<p className="text-muted">
-							{ __( 'Only for some parts', 'pressylo' ) }
-						</p>
-					) : (
-						<SelectField
-							label={ __( 'Valid for', 'pressylo' ) }
-							choices={ scopes }
-							value={ role.scope_type }
-							error={ errors[ `roles.${ place }.scope_ids` ] }
-							onChange={ ( scope ) =>
-								change( place, { scope_type: scope } )
-							}
-						/>
-					) }
+					<SelectField
+						label={ __( 'Valid for', 'pressylo' ) }
+						choices={ scopes }
+						value={ role.scope_type }
+						onChange={ ( scope ) =>
+							change( place, {
+								scope_type: scope,
+								scope_ids: [],
+							} )
+						}
+					/>
 					<DateField
 						label={ __( 'Last day, if it ends', 'pressylo' ) }
 						value={ role.ends_at }
@@ -164,6 +178,29 @@ export function RoleFields( {
 							change( place, { ends_at: day } )
 						}
 					/>
+					{ [ 'section', 'desk' ].includes( role.scope_type ) && (
+						<div className="sm:col-span-2">
+							<SeveralChoices
+								label={
+									role.scope_type === 'desk'
+										? __( 'Desks', 'pressylo' )
+										: __( 'Sections', 'pressylo' )
+								}
+								choices={
+									role.scope_type === 'desk'
+										? desks
+										: sections
+								}
+								value={ role.scope_ids.map( String ) }
+								error={ errors[ `roles.${ place }.scope_ids` ] }
+								onChange={ ( ids ) =>
+									change( place, {
+										scope_ids: ids.map( Number ),
+									} )
+								}
+							/>
+						</div>
+					) }
 				</div>
 			) ) }
 			{ value.length < MOST_ROLES && (

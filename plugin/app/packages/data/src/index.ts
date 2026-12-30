@@ -11,7 +11,7 @@ export {
 	setRequestQuestions,
 } from './client';
 export { saveFile } from './files';
-export { type Picture, uploadPicture } from './media';
+export { type UploadedFile, uploadFile } from './media';
 export {
 	formatDate,
 	formatDateTime,
@@ -20,6 +20,8 @@ export {
 	formatTimeAgo,
 	formatWeekday,
 	getToday,
+	joinMoment,
+	splitMoment,
 } from './formats';
 export { leaveNewsroom } from './leave-newsroom';
 export { createPasskey, hasPasskeys, isCanceled } from './passkeys';
