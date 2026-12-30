@@ -167,7 +167,7 @@ final class Plugin {
 	 * a scheduled task or a command.
 	 */
 	private static function is_website_page(): bool {
-		if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) || 'cli' === PHP_SAPI ) {
+		if ( is_admin() || is_login() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) || 'cli' === PHP_SAPI ) {
 			return false;
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only looks at the kind of request. Nothing is changed or shown.

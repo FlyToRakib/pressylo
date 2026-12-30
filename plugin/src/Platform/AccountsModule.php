@@ -41,6 +41,7 @@ use Pressylo\Platform\Accounts\RemoveSecondStep;
 use Pressylo\Platform\Accounts\RenamePasskey;
 use Pressylo\Platform\Accounts\ResetSecondStep;
 use Pressylo\Platform\Accounts\SendAccountEmailJob;
+use Pressylo\Platform\Accounts\StaffSearch;
 use Pressylo\Platform\Accounts\StartPasskey;
 use Pressylo\Platform\Accounts\SuspendStaffAccount;
 use Pressylo\Platform\Accounts\UpdateOwnAccount;
@@ -127,6 +128,7 @@ final class AccountsModule extends Module {
 			new Permission( 'manage_people', __( 'Manage people', 'pressylo' ), 'accounts', true ),
 			new Permission( 'manage_roles', __( 'Change roles', 'pressylo' ), 'accounts', true ),
 		);
+		$registries->search_providers->add( $container->get( StaffSearch::class ) );
 		$registries->settings_sections->add( new SettingsSection( SecuritySettings::SECTION, __( 'Security', 'pressylo' ), 'accounts', 'manage_settings', SecuritySettings::get_schema(), null, true ) );
 		$registries->background_jobs->add( $container->get( SendAccountEmailJob::class ) );
 		$registries->recurring_tasks->add( new RecurringTask( 'accounts.delete_old_tokens', __( 'Remove old codes', 'pressylo' ), 'accounts', 'day', static fn() => $container->get( AccessTokenRepository::class )->delete_old() ) );

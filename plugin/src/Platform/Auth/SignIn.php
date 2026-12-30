@@ -17,6 +17,7 @@ use Pressylo\Platform\Audit\AuditGroup;
 use Pressylo\Platform\Audit\AuditLog;
 use Pressylo\Platform\Audit\RecordChange;
 use Pressylo\Platform\Data\Database;
+use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Limits\RateLimiter;
 use WP_Error;
 use WP_User;
@@ -234,15 +235,7 @@ final class SignIn {
 		$wait_seconds = $this->limiter->count( $user ? "user:{$user->ID}" : 'name:' . strtolower( $identifier ), RateLimiter::get_connection( $visitor->address ) );
 		if ( $wait_seconds > 0 && $user && $this->limiter->is_first_lock( $user->ID ) ) {
 			$this->database->run_transaction( fn() => $this->audit_log->add_entries( $visitor, AuditGroup::Security, 'wordpress.lock_account', array( RecordChange::viewed( 'user', $user->ID, $user->display_name ) ) ) ); // phpcs:ignore WordPress.WP.CapitalPDangit.MisspelledInText -- Name of an action.
-			/**
-			 * An account does not accept passwords for a while.
-			 *
-			 * @since 0.1.0
-			 *
-			 * @param WP_User $user    Whose account.
-			 * @param Actor   $visitor Address of the one who tried.
-			 */
-			do_action( 'pressylo_account_locked', $user, $visitor );
+			Events::send( 'account_locked', array( 'user_id' => $user->ID ), $visitor );
 		}
 		return $wait_seconds;
 	}

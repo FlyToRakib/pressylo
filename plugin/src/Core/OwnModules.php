@@ -11,6 +11,9 @@ namespace Pressylo\Core;
 
 use Pressylo\Extension\ModuleRegistry;
 use Pressylo\Platform\AccountsModule;
+use Pressylo\Platform\MailModule;
+use Pressylo\Platform\NewsroomModule;
+use Pressylo\Platform\NotificationsModule;
 use Pressylo\Platform\PlatformModule;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -30,5 +33,8 @@ final class OwnModules {
 	public static function add( ModuleRegistry $modules ): void {
 		$modules->add( new PlatformModule() );
 		$modules->add( new AccountsModule() );
+		$modules->add( new NewsroomModule() );
+		$modules->add( new MailModule() );
+		$modules->add( new NotificationsModule() );
 	}
 }

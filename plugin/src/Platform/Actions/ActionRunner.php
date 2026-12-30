@@ -20,6 +20,7 @@ use Pressylo\Platform\Crypto\Encryptor;
 use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Data\EditConflictException;
 use Pressylo\Platform\Errors\ErrorReporter;
+use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Limits\RateLimiter;
 use Throwable;
 
@@ -310,15 +311,7 @@ final class ActionRunner {
 	private function send_events( ActionContext $context ): void {
 		foreach ( $context->get_events() as list( $name, $payload ) ) {
 			try {
-				/**
-				 * A fact, e.g. pressylo_article_published.
-				 *
-				 * @since 0.1.0
-				 *
-				 * @param array<string, mixed> $payload What happened.
-				 * @param Actor                $actor   Who did it.
-				 */
-				do_action( "pressylo_{$name}", $payload, $context->actor );
+				Events::send( $name, $payload, $context->actor );
 			} catch ( Throwable $error ) {
 				$this->errors->report( $error, "pressylo_{$name}" );
 			}

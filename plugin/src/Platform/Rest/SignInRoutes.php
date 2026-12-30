@@ -11,6 +11,7 @@ namespace Pressylo\Platform\Rest;
 
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Accounts\NewPassword;
 use Pressylo\Platform\Accounts\SendAccountEmailJob;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
@@ -49,6 +50,7 @@ final class SignInRoutes {
 	 * @param PasskeyChallenge $passkeys  Passkeys.
 	 * @param Policy           $policy    Who belongs to the Newsroom.
 	 * @param JobRunner        $jobs      Sends links for new passwords.
+	 * @param NewPassword      $password  Saves a new password.
 	 * @param RateLimiter      $limiter   Stops floods.
 	 * @param InputValidator   $validator Checks the input.
 	 * @param ErrorReporter    $errors    Remembers unexpected errors.
@@ -58,6 +60,7 @@ final class SignInRoutes {
 		private readonly PasskeyChallenge $passkeys,
 		private readonly Policy $policy,
 		private readonly JobRunner $jobs,
+		private readonly NewPassword $password,
 		private readonly RateLimiter $limiter,
 		private readonly InputValidator $validator,
 		private readonly ErrorReporter $errors,
@@ -102,6 +105,14 @@ final class SignInRoutes {
 			fn( array $input ): array => $this->sign_in->with_passkey( $input, $input['is_remembered'] )
 		);
 		$this->add( '/sign-in/password-reset', array( 'identifier' => InputFields::text( 190, 1 ) ), fn( array $input, Actor $visitor ): array => $this->request_password( $input['identifier'], $visitor ) );
+		$this->add(
+			'/sign-in/new-password',
+			array(
+				'token'    => $token,
+				'password' => InputFields::text( 4096, 1 ),
+			),
+			fn( array $input, Actor $visitor ): array => $this->save_password( $input['token'], $input['password'], $visitor )
+		);
 	}
 
 	/**
@@ -202,6 +213,20 @@ final class SignInRoutes {
 			0,
 			JobRunner::PRIORITY_URGENT
 		);
+		return array( 'status' => 'done' );
+	}
+
+	/**
+	 * Saves the password that somebody has chosen with a link.
+	 *
+	 * @param string $token    From the link.
+	 * @param string $password New password.
+	 * @param Actor  $visitor  Address of the visitor.
+	 * @return array{status: string}
+	 */
+	private function save_password( #[\SensitiveParameter] string $token, #[\SensitiveParameter] string $password, Actor $visitor ): array {
+		$this->count( 'new_password:' . RateLimiter::get_connection( $visitor->address ), self::RESETS_PER_ADDRESS, HOUR_IN_SECONDS );
+		$this->password->save( $token, $password, $visitor );
 		return array( 'status' => 'done' );
 	}
 

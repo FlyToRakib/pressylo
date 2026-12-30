@@ -361,7 +361,22 @@ final class SignInTest extends IntegrationTestCase {
 		self::assertCount( 2, self::read_rows( 'background_jobs' ) );
 		$this->run_jobs();
 		self::assertSame( array( $this->user->user_email ), array_column( $this->emails, 'to' ) );
-		self::assertSame( 1, preg_match( '/action=rp&key=([^&\s]+)&login=(\S+)/', (string) $this->emails[0]['message'], $found ) );
-		self::assertInstanceOf( WP_User::class, check_password_reset_key( rawurldecode( $found[1] ), rawurldecode( $found[2] ) ) );
+		self::assertSame( 1, preg_match( '/new-password#token=([^"&\s<]+)/', (string) $this->emails[0]['message'], $found ) );
+		$this->open_session( $this->user );
+		$token = $found[1];
+		$save  = fn( string $password, string $key ): array => $this->post(
+			'sign-in/new-password',
+			array(
+				'token'    => $key,
+				'password' => $password,
+			)
+		);
+		self::assertSame( 422, $save( 'password1234', $token )[0] );
+		self::assertSame( 410, $save( 'Seven boats on a red river', $token . 'x' )[0] );
+		self::assertSame( 200, $save( 'Seven boats on a red river', $token )[0] );
+		self::assertSame( 0, $this->count_sessions() );
+		self::assertSame( 410, $save( 'Eight boats on a red river', $token )[0] );
+		self::assertSame( 401, $this->try_password( $this->user->user_login )[0] );
+		self::assertSame( 200, $this->try_password( $this->user->user_login, 'Seven boats on a red river' )[0] );
 	}
 }

@@ -23,7 +23,7 @@ final class Installation {
 	/**
 	 * What is stored.
 	 *
-	 * @return array{database_version?: string, site_address?: string, modules?: array<string, bool>, delete_data?: bool}
+	 * @return array{database_version?: string, site_address?: string, modules?: array<string, bool>, newsroom_bases?: list<string>, delete_data?: bool}
 	 */
 	private function read(): array {
 		$stored = get_option( self::OPTION, array() );
@@ -33,7 +33,7 @@ final class Installation {
 	/**
 	 * Changes a part of it.
 	 *
-	 * @param array{database_version?: string, site_address?: string, modules?: array<string, bool>, delete_data?: bool} $changes New values.
+	 * @param array{database_version?: string, site_address?: string, modules?: array<string, bool>, newsroom_bases?: list<string>, delete_data?: bool} $changes New values.
 	 */
 	private function write( array $changes ): void {
 		update_option( self::OPTION, $changes + $this->read(), true );
@@ -68,6 +68,7 @@ final class Installation {
 		$address = $this->read()['site_address'] ?? '';
 		return '' === $address || $address === $this->get_current_address();
 	}
+
 	/**
 	 * Somebody has said that this is the real site at a new address.
 	 */
@@ -75,6 +76,23 @@ final class Installation {
 		$this->write( array( 'site_address' => $this->get_current_address() ) );
 	}
 
+	/**
+	 * Addresses of the Newsroom, the present one first and then earlier ones.
+	 *
+	 * @return list<string> Empty before one was chosen.
+	 */
+	public function get_newsroom_bases(): array {
+		return $this->read()['newsroom_bases'] ?? array();
+	}
+
+	/**
+	 * Remembers addresses of the Newsroom.
+	 *
+	 * @param list<string> $bases The present one first.
+	 */
+	public function save_newsroom_bases( array $bases ): void {
+		$this->write( array( 'newsroom_bases' => $bases ) );
+	}
 
 	/**
 	 * Whether the newspaper switched a module on or off.

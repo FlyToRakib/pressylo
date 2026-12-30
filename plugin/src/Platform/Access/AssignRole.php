@@ -88,7 +88,7 @@ final class AssignRole extends Action {
 		$change = RecordChange::create( 'user', $user->ID, $user->display_name, array( 'roles' => StaffAccounts::describe_roles( $before ) ), array( 'roles' => StaffAccounts::describe_roles( $after ) ) );
 		if ( $change->changes ) {
 			$context->record_change( $change );
-			$context->raise_event( 'account_role_changed', array( 'user_id' => $user->ID ) );
+			$context->raise_event( 'role_changed', array( 'user_id' => $user->ID ) );
 		}
 		return $this->accounts->describe( $user );
 	}

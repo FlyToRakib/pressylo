@@ -1,0 +1,78 @@
+<?php
+/**
+ * Finds people by what they may do.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Platform\Notifications;
+
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Access\RoleAssignmentRepository;
+use Pressylo\Platform\Access\RoleRepository;
+use Pressylo\Platform\Access\Surface;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * So only those hear about something who may see it.
+ */
+final class Recipients {
+
+	/**
+	 * Most people for one event. More would only disturb.
+	 */
+	private const MOST = 50;
+
+	/**
+	 * What is needed.
+	 *
+	 * @param RoleRepository           $roles       All roles.
+	 * @param RoleAssignmentRepository $assignments Who has which role.
+	 * @param Policy                   $policy      Right and scope.
+	 */
+	public function __construct(
+		private readonly RoleRepository $roles,
+		private readonly RoleAssignmentRepository $assignments,
+		private readonly Policy $policy,
+	) {
+	}
+
+	/**
+	 * People with a permission.
+	 *
+	 * @param string                  $permission   E.g. "manage_settings".
+	 * @param array<string, int>|null $record_scope Where the record belongs.
+	 * @return list<int>
+	 */
+	public function find_with_permission( string $permission, ?array $record_scope = null ): array {
+		$users = get_users(
+			array(
+				'role'        => 'administrator',
+				'number'      => self::MOST,
+				'orderby'     => 'ID',
+				'count_total' => false,
+			)
+		);
+		foreach ( $this->roles->get_all() as $role ) {
+			if ( in_array( $permission, $role->permissions, true ) ) {
+				$users = array( ...$users, ...$this->assignments->find_users( $role->key ) );
+			}
+		}
+		$ids = array();
+		foreach ( $users as $user ) {
+			if ( ! isset( $ids[ $user->ID ] ) && $this->policy->can( Actor::for_user( $user->ID, Surface::System ), $permission, $record_scope ) ) {
+				$ids[ $user->ID ] = true;
+			}
+			if ( count( $ids ) >= self::MOST ) {
+				break;
+			}
+		}
+		return array_keys( $ids );
+	}
+}

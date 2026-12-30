@@ -74,7 +74,7 @@ final class DeleteRole extends RoleAction {
 			$roles[ $new->key ] ??= new RoleAssignment( $new->key, $old->scope_type ?? $new->scope_type, $old->scope_ids ?? array(), $old?->ends_at );
 			$this->assignments->save( $user, array_values( $roles ) );
 			$context->record_change( RecordChange::create( 'user', $user->ID, $user->display_name, array( 'role' => $role->key ), array( 'role' => $new->key ) ) );
-			$context->raise_event( 'account_role_changed', array( 'user_id' => $user->ID ) );
+			$context->raise_event( 'role_changed', array( 'user_id' => $user->ID ) );
 		}
 		$this->roles->delete( $role->key );
 		$context->record_change( RecordChange::create( 'role', 0, $role->get_label(), self::describe_for_log( $role ), array() ) );

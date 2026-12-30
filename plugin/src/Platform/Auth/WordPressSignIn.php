@@ -59,6 +59,7 @@ final class WordPressSignIn {
 	 */
 	public static function register( Container $container ): void {
 		add_filter( 'attach_session_information', static fn( array $information ): array => $container->get( UserSessionRepository::class )->describe_new( $information ) );
+		add_action( 'set_logged_in_cookie', static fn( string $cookie, int $expire, int $expiration, int $user_id ) => KnownDevices::remember( $user_id ), 10, 4 );
 		add_filter( 'authenticate', static fn( mixed $user, mixed $username ): mixed => $container->get( self::class )->check( $user, (string) $username ), 100, 2 );
 		add_action( 'login_form_' . self::SECOND_STEP, static fn() => $container->get( self::class )->show_page() );
 		add_filter( 'wp_is_application_passwords_available_for_user', static fn( bool $is_available, WP_User $user ): bool => $is_available && $container->get( self::class )->may_use_programs( $user ), 10, 2 );

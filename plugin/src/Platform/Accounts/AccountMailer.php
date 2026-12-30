@@ -1,6 +1,6 @@
 <?php
 /**
- * Emails about accounts.
+ * Emails about an account.
  *
  * @package Pressylo
  */
@@ -9,6 +9,11 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Accounts;
 
+use Pressylo\Platform\Actions\ActionException;
+use Pressylo\Platform\Brand\Brand;
+use Pressylo\Platform\Mail\EmailMessage;
+use Pressylo\Platform\Mail\Mailer;
+use Pressylo\Platform\Newsroom\NewsroomAddress;
 use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -16,10 +21,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Sent through wp_mail(), so every email plugin works. A link never signs
- * anybody in: it only lets the person choose a password.
+ * Codes and secret links. They are sent at once and never kept in the log.
  */
 final class AccountMailer {
+
+	/**
+	 * What is needed.
+	 *
+	 * @param Mailer          $mailer  Sends emails.
+	 * @param NewsroomAddress $address Address of the page for a new password.
+	 * @param Brand           $brand   Name of the publication.
+	 */
+	public function __construct(
+		private readonly Mailer $mailer,
+		private readonly NewsroomAddress $address,
+		private readonly Brand $brand,
+	) {
+	}
 
 	/**
 	 * Sends the code of the second step.
@@ -31,11 +49,17 @@ final class AccountMailer {
 	public function send_code( WP_User $user, string $code ): bool {
 		return $this->send(
 			$user,
-			/* translators: 1: code, 2: name of the website. */
-			__( '%1$s is your code for %2$s', 'pressylo' ),
-			/* translators: 1: code, 2: name of the website. */
-			__( "Your code for signing in to %2\$s:\n\n%1\$s\n\nIt works for ten minutes. Never give it to anybody. If you did not try to sign in, change your password.", 'pressylo' ),
-			$code
+			'sign_in_code',
+			fn(): array => array(
+				/* translators: 1: code, 2: name of the publication. */
+				'subject'     => sprintf( __( '%1$s is your code for %2$s', 'pressylo' ), $code, $this->brand->get_name() ),
+				'log_subject' => __( 'Code for signing in', 'pressylo' ),
+				'lines'       => array(
+					/* translators: %s: code. */
+					sprintf( __( 'Your code for signing in: %s', 'pressylo' ), $code ),
+					__( 'It works for ten minutes. Never give it to anybody. If you did not try to sign in, change your password.', 'pressylo' ),
+				),
+			)
 		);
 	}
 
@@ -46,14 +70,21 @@ final class AccountMailer {
 	 * @return bool Whether the email has left.
 	 */
 	public function send_invitation( WP_User $user ): bool {
-		return $this->send(
+		$url = $this->create_password_link( $user );
+		return '' !== $url && $this->send(
 			$user,
-			/* translators: 2: name of the website. */
-			__( 'Your account at %2$s', 'pressylo' ),
-			/* translators: 1: address of the page, 2: name of the website, 3: username. */
-			__( "You have an account at %2\$s now. Your username is %3\$s.\n\nPlease choose a password here:\n\n%1\$s\n\nThe link works for one day. Afterwards, ask for a new invitation, or use \"Lost your password?\" on the sign-in page.", 'pressylo' ),
-			self::create_password_link( $user ),
-			$user->user_login
+			'account_invitation',
+			fn(): array => array(
+				/* translators: %s: name of the publication. */
+				'subject'      => sprintf( __( 'Your account at %s', 'pressylo' ), $this->brand->get_name() ),
+				'lines'        => array(
+					/* translators: 1: name of the publication, 2: username. */
+					sprintf( __( 'You have an account at %1$s now. Your username is %2$s.', 'pressylo' ), $this->brand->get_name(), $user->user_login ),
+					__( 'Please choose a password. The link works for one day. Afterwards, ask for a new invitation, or use "Forgot your password?" on the sign-in page.', 'pressylo' ),
+				),
+				'button_label' => __( 'Choose a password', 'pressylo' ),
+				'button_url'   => $url,
+			)
 		);
 	}
 
@@ -64,35 +95,41 @@ final class AccountMailer {
 	 * @return bool Whether the email has left.
 	 */
 	public function send_password_reset( WP_User $user ): bool {
-		return $this->send(
+		$url = $this->create_password_link( $user );
+		return '' !== $url && $this->send(
 			$user,
-			/* translators: 2: name of the website. */
-			__( 'New password for %2$s', 'pressylo' ),
-			/* translators: 1: address of the page, 2: name of the website, 3: username. */
-			__( "Somebody asked for a new password for your account %3\$s at %2\$s.\n\nChoose it here:\n\n%1\$s\n\nThe link works for one day. If it was not you, do nothing: your password stays as it is.", 'pressylo' ),
-			self::create_password_link( $user ),
-			$user->user_login
+			'password_reset',
+			fn(): array => array(
+				/* translators: %s: name of the publication. */
+				'subject'      => sprintf( __( 'New password for %s', 'pressylo' ), $this->brand->get_name() ),
+				'lines'        => array(
+					/* translators: %s: username. */
+					sprintf( __( 'Somebody asked for a new password for your account %s.', 'pressylo' ), $user->user_login ),
+					__( 'The link works for one day. If it was not you, do nothing: your password stays as it is.', 'pressylo' ),
+				),
+				'button_label' => __( 'Choose a new password', 'pressylo' ),
+				'button_url'   => $url,
+			)
 		);
 	}
 
 	/**
-	 * Sends one email.
+	 * Sends one email in the language of the person.
 	 *
-	 * @param WP_User $user      Who.
-	 * @param string  $subject   With places for the values.
-	 * @param string  $text      With places for the values.
-	 * @param string  $main      Code or address.
-	 * @param string  ...$others More values.
+	 * @param WP_User                        $user  Who.
+	 * @param string                         $type  Kind of email.
+	 * @param callable(): array<string, mixed> $write Finds the words.
 	 */
-	private function send( WP_User $user, string $subject, string $text, string $main, string ...$others ): bool {
-		if ( '' === $user->user_email || '' === $main ) {
+	private function send( WP_User $user, string $type, callable $write ): bool {
+		if ( '' === $user->user_email ) {
 			return false;
 		}
-		$site_name  = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 		$has_locale = switch_to_user_locale( $user->ID );
 		try {
-			$subject = vsprintf( $subject, array( $main, $site_name, ...$others ) );
-			return wp_mail( $user->user_email, (string) preg_replace( '/[\r\n]+/', ' ', $subject ), vsprintf( $text, array( $main, $site_name, ...$others ) ) );
+			$this->mailer->send_now( new EmailMessage( $user->user_email, $type, determine_locale(), ...$write(), is_requested: true, user_id: $user->ID ) );
+			return true;
+		} catch ( ActionException ) {
+			return false;
 		} finally {
 			if ( $has_locale ) {
 				restore_previous_locale();
@@ -102,13 +139,14 @@ final class AccountMailer {
 
 	/**
 	 * Address where the person chooses a password. WordPress makes and checks
-	 * its key.
+	 * its key. The secret stands behind "#", which browsers never send to a
+	 * server, so it is in no log.
 	 *
 	 * @param WP_User $user Who.
 	 * @return string Empty when WordPress or another plugin refuses.
 	 */
-	private static function create_password_link( WP_User $user ): string {
+	private function create_password_link( WP_User $user ): string {
 		$key = get_password_reset_key( $user );
-		return is_wp_error( $key ) ? '' : network_site_url( 'wp-login.php?action=rp&key=' . rawurlencode( $key ) . '&login=' . rawurlencode( $user->user_login ), 'login' );
+		return is_wp_error( $key ) ? '' : $this->address->get_url( 'login/new-password', "{$user->ID}.{$key}" );
 	}
 }

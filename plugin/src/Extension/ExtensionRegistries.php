@@ -81,6 +81,20 @@ final readonly class ExtensionRegistries {
 	public Registry $retention_rules;
 
 	/**
+	 * See SearchProvider.
+	 *
+	 * @var Registry<SearchProvider>
+	 */
+	public Registry $search_providers;
+
+	/**
+	 * See NotificationType.
+	 *
+	 * @var Registry<NotificationType>
+	 */
+	public Registry $notification_types;
+
+	/**
 	 * Lets the modules add their parts, once.
 	 *
 	 * @var Closure(): void
@@ -117,6 +131,8 @@ final readonly class ExtensionRegistries {
 		$this->recurring_tasks   = new Registry( RecurringTask::class, $this->load );
 		$this->health_checks     = new Registry( HealthCheck::class, $this->load );
 		$this->retention_rules   = new Registry( RetentionRule::class, $this->load );
+		$this->search_providers  = new Registry( SearchProvider::class, $this->load );
+		$this->notification_types = new Registry( NotificationType::class, $this->load );
 	}
 
 	/**

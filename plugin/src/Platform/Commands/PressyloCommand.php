@@ -12,6 +12,7 @@ namespace Pressylo\Platform\Commands;
 use Pressylo\Core\Plugin;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Surface;
+use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\ActionRunner;
 use Pressylo\Platform\Data\DatabaseUpdater;
@@ -60,6 +61,31 @@ final class PressyloCommand {
 			WP_CLI::error( $updater->get_problem() );
 		}
 		WP_CLI::success( __( 'All tables are complete.', 'pressylo' ) );
+	}
+
+	/**
+	 * Prints all actions with their schemas as JSON, e.g. for the types of the app.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp pressylo describe-actions
+	 *
+	 * @subcommand describe-actions
+	 */
+	public function describe_actions(): void {
+		$actions = array_map(
+			static function ( Action $action ): array {
+				$definition = $action->get_definition();
+				return array(
+					'name'          => $definition->name,
+					'http_method'   => $definition->get_http_method(),
+					'input_schema'  => $definition->input_schema,
+					'output_schema' => $definition->output_schema,
+				);
+			},
+			array_values( Plugin::get_registries()->actions->get_all() )
+		);
+		WP_CLI::line( (string) wp_json_encode( $actions, JSON_UNESCAPED_SLASHES ) );
 	}
 
 	/**

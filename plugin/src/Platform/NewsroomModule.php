@@ -1,0 +1,112 @@
+<?php
+/**
+ * The Newsroom page and what belongs to it.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Platform;
+
+use Pressylo\Core\Container;
+use Pressylo\Core\Module;
+use Pressylo\Extension\ExtensionRegistries;
+use Pressylo\Platform\Admin\AdminMenu;
+use Pressylo\Platform\Brand\Brand;
+use Pressylo\Platform\Brand\GetBrand;
+use Pressylo\Platform\Brand\UpdateBrand;
+use Pressylo\Platform\Data\Migration;
+use Pressylo\Platform\Newsroom\ConfirmSiteAddress;
+use Pressylo\Platform\Newsroom\DeleteSavedView;
+use Pressylo\Platform\Newsroom\GetUpdates;
+use Pressylo\Platform\Newsroom\ListSavedViews;
+use Pressylo\Platform\Newsroom\NewsroomAddress;
+use Pressylo\Platform\Newsroom\NewsroomPage;
+use Pressylo\Platform\Newsroom\NewsroomTranslations;
+use Pressylo\Platform\Newsroom\SavedViewRepository;
+use Pressylo\Platform\Newsroom\SaveView;
+use Pressylo\Platform\Newsroom\SearchRecords;
+use Pressylo\Platform\Newsroom\UpdateOwnPreferences;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Page, brand, search, saved views and preferences.
+ */
+final class NewsroomModule extends Module {
+
+	/**
+	 * Its name.
+	 */
+	public function get_key(): string {
+		return 'newsroom';
+	}
+
+	/**
+	 * Name that people see.
+	 */
+	public function get_label(): string {
+		return __( 'Newsroom', 'pressylo' );
+	}
+
+	/**
+	 * It cannot be switched off.
+	 */
+	public function is_core(): bool {
+		return true;
+	}
+
+	/**
+	 * Its tables.
+	 *
+	 * @return Migration[]
+	 */
+	public function get_migrations(): array {
+		return array( new Migration( 'newsroom_0001', array( 'saved_views' => SavedViewRepository::get_table_definition() ) ) );
+	}
+
+	/**
+	 * Connects the page with WordPress. Nothing is made before WordPress asks.
+	 *
+	 * @param Container $container Services.
+	 */
+	public function start( Container $container ): void {
+		$address = $container->get( NewsroomAddress::class );
+		$request = $address->read_request();
+		if ( null !== $request && ! is_admin() && 'cli' !== PHP_SAPI ) {
+			add_filter( 'get_available_languages', array( NewsroomTranslations::class, 'add_own_languages' ) );
+			// Everything is loaded, but no query of WordPress and nothing of the theme has run.
+			add_action( 'wp_loaded', static fn() => $container->get( NewsroomPage::class )->answer( $request ), PHP_INT_MAX );
+		}
+		add_action( 'admin_init', array( $address, 'choose_free_base' ) );
+		add_action( 'admin_menu', static fn() => $container->get( AdminMenu::class )->register() );
+		add_filter( 'plugin_action_links_' . plugin_basename( PRESSYLO_FILE ), static fn( array $links ): array => $container->get( AdminMenu::class )->add_plugin_link( $links ) );
+		add_filter( 'wp_unique_post_slug', static fn( string $slug, int $id, string $status, string $type, int $parent_id ): string => $address->keep_address_free( $slug, $type, $parent_id ), 10, 5 );
+		add_action( 'after_switch_theme', array( Brand::class, 'keep_logo' ), 10, 2 );
+		add_action( 'deleted_user', static fn( int $user_id ) => $container->get( SavedViewRepository::class )->forget_user( $user_id ) );
+	}
+
+	/**
+	 * Adds the parts of this module.
+	 *
+	 * @param ExtensionRegistries $registries All lists.
+	 * @param Container           $container  Services.
+	 */
+	public function register( ExtensionRegistries $registries, Container $container ): void {
+		$registries->actions->add_classes(
+			$container,
+			GetUpdates::class,
+			UpdateOwnPreferences::class,
+			SearchRecords::class,
+			ListSavedViews::class,
+			SaveView::class,
+			DeleteSavedView::class,
+			GetBrand::class,
+			UpdateBrand::class,
+			ConfirmSiteAddress::class
+		);
+	}
+}
