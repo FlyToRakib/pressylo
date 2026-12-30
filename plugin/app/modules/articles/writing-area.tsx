@@ -281,7 +281,7 @@ export function WritingArea( {
 					<div
 						role="toolbar"
 						aria-label={ __( 'Tools for the text', 'pressylo' ) }
-						className="flex min-h-12 items-center gap-1 overflow-x-auto border-b border-line bg-card px-2"
+						className="pressylo-paper flex min-h-12 items-center gap-1 overflow-x-auto border-b border-line px-2"
 					>
 						<Inserter rootClientId={ null } />
 						<IconButton
@@ -310,7 +310,11 @@ export function WritingArea( {
 						</BlockCanvas>
 					</div>
 				</div>
-				{ children( <BlockInspector /> ) }
+				{ children(
+					<div className="pressylo-paper">
+						<BlockInspector />
+					</div>
+				) }
 			</BlockEditorProvider>
 		</SlotFillProvider>
 	);
