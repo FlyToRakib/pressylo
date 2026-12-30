@@ -120,6 +120,8 @@ final class FrontPageModule extends Module {
 			new Permission( 'manage_appearance', __( 'Change how the website looks', 'pressylo' ), 'front_page', true ),
 			new Permission( 'manage_front_page', __( 'Arrange the front page and section pages', 'pressylo' ), 'front_page' ),
 			new Permission( 'manage_breaking_bar', __( 'Change the breaking news bar', 'pressylo' ), 'front_page', true ),
+			new Permission( 'manage_pages', __( 'Write pages such as “About us”', 'pressylo' ), 'front_page' ),
+			new Permission( 'manage_menus', __( 'Change the menus of the website', 'pressylo' ), 'front_page' ),
 		);
 		$registries->recurring_tasks->add( new RecurringTask( 'front_page.do_what_is_due', __( 'Publish planned front pages in time', 'pressylo' ), 'front_page', 'minute', static fn() => $container->get( PagePlans::class )->do_what_is_due() ) );
 		$registries->background_jobs->add( $container->get( AddSampleArticlesJob::class ), $container->get( RemoveSampleArticlesJob::class ) );
@@ -133,6 +135,14 @@ final class FrontPageModule extends Module {
 			RestoreFrontPageVersion::class,
 			GetBreakingBar::class,
 			UpdateBreakingBar::class,
+			ListPages::class,
+			GetPage::class,
+			CreatePage::class,
+			UpdatePage::class,
+			PublishPage::class,
+			TrashPage::class,
+			ListMenus::class,
+			UpdateMenu::class,
 			GetAppearance::class,
 			UpdateAppearance::class,
 			GetSampleNewspaper::class,

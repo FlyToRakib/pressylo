@@ -89,7 +89,7 @@ final class NewsroomPage {
 			$this->refuse();
 		}
 		$this->script_key = wp_generate_password( 32, false );
-		$article          = $is_sign_in ? null : $this->editor->find_article( $request['path'] );
+		$article          = $is_sign_in ? null : $this->editor->find_post( $request['path'] );
 		$this->send_headers( null !== $article );
 		$this->render( $is_sign_in, $request['path'], $article );
 		exit;

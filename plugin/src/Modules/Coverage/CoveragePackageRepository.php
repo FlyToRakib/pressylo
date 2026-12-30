@@ -78,8 +78,8 @@ final class CoveragePackageRepository extends Repository {
 	 */
 	protected function get_sorts(): array {
 		return array(
-			'created' => 'created_at',
-			'title'   => 'title',
+			'id'    => 'id',
+			'title' => 'title',
 		);
 	}
 
@@ -131,6 +131,7 @@ final class CoveragePackageRepository extends Repository {
 				lock_version int(10) unsigned NOT NULL,
 				PRIMARY KEY  (id),
 				UNIQUE KEY slug (slug),
+				KEY title (title),
 				KEY status (status,published_at)';
 	}
 }

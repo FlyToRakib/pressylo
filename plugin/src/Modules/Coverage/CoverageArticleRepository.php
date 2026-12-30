@@ -53,7 +53,7 @@ final class CoverageArticleRepository extends Repository {
 		if ( ! $package_ids ) {
 			return array();
 		}
-		$rows = $this->database->select_rows( 'SELECT package_id, COUNT(*) AS number FROM %i WHERE package_id IN (' . Database::list_placeholders( count( $package_ids ) ) . ') GROUP BY package_id', array( $this->get_full_table_name(), ...$package_ids ) );
+		$rows   = $this->database->select_rows( 'SELECT package_id, COUNT(*) AS number FROM %i WHERE package_id IN (' . Database::list_placeholders( count( $package_ids ) ) . ') GROUP BY package_id', array( $this->get_full_table_name(), ...$package_ids ) );
 		$counts = array();
 		foreach ( $rows as $row ) {
 			$counts[ (int) $row['package_id'] ] = (int) $row['number'];

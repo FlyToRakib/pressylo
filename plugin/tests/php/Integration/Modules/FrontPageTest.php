@@ -77,9 +77,9 @@ final class FrontPageTest extends NewsroomTestCase {
 	}
 
 	public function test_a_page_is_published_at_its_time(): void {
-		$chosen = $this->publish();
-		$newest = $this->publish();
-		$page   = $this->place( $chosen );
+		$chosen  = $this->publish();
+		$newest  = $this->publish();
+		$page    = $this->place( $chosen );
 		$refused = $this->run_refused(
 			'front_page.publish_front_page',
 			array(
@@ -230,8 +230,8 @@ final class FrontPageTest extends NewsroomTestCase {
 	public function test_a_breaking_article_enters_the_bar_by_itself(): void {
 		$id = $this->publish(
 			array(
-				'headline'     => 'Strong earthquake',
-				'story_format' => 'breaking',
+				'headline'    => 'Strong earthquake',
+				'is_breaking' => true,
 			)
 		);
 		self::assertSame( array( $id ), array_column( pressylo_get_breaking_items(), 'article_id' ) );

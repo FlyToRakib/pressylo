@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Its files are large, so only the page of one article gets them.
+ * Its files are large, so only the screen of one article or page gets them.
  */
 final class BlockEditor {
 
@@ -32,17 +32,17 @@ final class BlockEditor {
 	private const KNOWN_SCRIPTS = array( 'window.frameElement._load()', 'document.currentScript.parentElement.remove()' );
 
 	/**
-	 * Which article a page writes.
+	 * Which article or page is written on a screen.
 	 *
-	 * @param string $path Address below the Newsroom, e.g. "articles/12".
-	 * @return WP_Post|null Null when the page has no editor.
+	 * @param string $path Address below the Newsroom, e.g. "articles/12" or "pages/3".
+	 * @return WP_Post|null Null when the screen has no editor.
 	 */
-	public function find_article( string $path ): ?WP_Post {
-		if ( 1 !== preg_match( '~^articles/([1-9][0-9]{0,18})$~D', $path, $found ) ) {
+	public function find_post( string $path ): ?WP_Post {
+		if ( 1 !== preg_match( '~^(articles|pages)/([1-9][0-9]{0,18})$~D', $path, $found ) ) {
 			return null;
 		}
-		$post = get_post( (int) $found[1] );
-		return $post instanceof WP_Post && 'post' === $post->post_type && current_user_can( 'read_post', $post->ID ) ? $post : null;
+		$post = get_post( (int) $found[2] );
+		return $post instanceof WP_Post && ( 'pages' === $found[1] ? 'page' : 'post' ) === $post->post_type && current_user_can( 'read_post', $post->ID ) ? $post : null;
 	}
 
 	/**
