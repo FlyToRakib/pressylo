@@ -34,7 +34,7 @@ add_action(
 					'facebook'           => 'Three years of work, and on Friday the first buses cross the river.',
 					'x'                  => 'The new bridge opens on Friday. Buses first, cars in May.',
 					'newsletter'         => 'The new bridge opens on Friday. We tell you which buses cross first.',
-					'ad_mode'            => '',
+					'ad_mode'            => 'all',
 					'sensitive_reason'   => '',
 					'photo_words'        => 'bridge river',
 					'new_topics'         => array( 'Bridges' ),

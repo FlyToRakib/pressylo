@@ -129,7 +129,7 @@ final class PhotocardsModule extends Module {
 			'pressylo_media_updated',
 			static function ( array $payload ) use ( $container ): void {
 				if ( ! empty( $payload['is_replaced'] ) ) {
-					array_map( static fn( int $id ): bool => delete_post_meta( $id, MarkedPhotos::META ), $payload['attachment_ids'] );
+					array_map( static fn( int $id ): bool => delete_post_meta( max( 1, $id ), MarkedPhotos::META ), $payload['attachment_ids'] );
 				}
 				$has_mark = array_filter( $payload['attachment_ids'], static fn( int $id ): bool => '' !== MarkedPhotos::read( $id )['version'] );
 				if ( $has_mark || $container->get( Watermark::class )->is_on_photos() ) {
@@ -148,7 +148,7 @@ final class PhotocardsModule extends Module {
 		add_filter(
 			'wp_generate_attachment_metadata',
 			static function ( mixed $metadata, int $id ) use ( $container ): mixed {
-				if ( delete_post_meta( $id, MarkedPhotos::META ) ) {
+				if ( delete_post_meta( max( 1, $id ), MarkedPhotos::META ) ) {
 					$container->get( JobRunner::class )->add( MarkPhotosJob::KEY, array( 'attachment_ids' => array( $id ) ) );
 				}
 				return $metadata;

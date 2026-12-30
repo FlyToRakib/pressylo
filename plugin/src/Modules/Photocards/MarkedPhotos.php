@@ -63,9 +63,10 @@ final class MarkedPhotos {
 	 */
 	public static function read( int $id ): array {
 		$saved = get_post_meta( $id, self::META, true );
-		return is_array( $saved ) && isset( $saved['version'], $saved['sizes'] ) ? $saved : array(
-			'version' => '',
-			'sizes'   => array(),
+		$saved = is_array( $saved ) ? $saved : array();
+		return array(
+			'version' => (string) ( $saved['version'] ?? '' ),
+			'sizes'   => array_values( array_map( strval( ... ), (array) ( $saved['sizes'] ?? array() ) ) ),
 		);
 	}
 
@@ -82,13 +83,13 @@ final class MarkedPhotos {
 		}
 		$metadata = wp_get_attachment_metadata( $id );
 		$path     = (string) wp_get_original_image_path( $id );
-		if ( ! is_array( $metadata ) || ! is_file( $path ) || ! CardPainter::can_draw() ) {
+		if ( ! is_array( $metadata ) || empty( $metadata['sizes'] ) || ! is_file( $path ) || ! CardPainter::can_draw() ) {
 			return;
 		}
 		$sizes = array_intersect_key( wp_get_registered_image_subsizes(), $this->find_sizes( $metadata ) );
 		$clean = $saved['sizes'] ? $this->cut_again( $path, $sizes, $metadata ) : array_keys( $sizes );
 		if ( '' === $wanted ) {
-			delete_post_meta( $id, self::META );
+			delete_post_meta( max( 1, $id ), self::META );
 			return;
 		}
 		$folder = dirname( (string) get_attached_file( $id ) );
@@ -151,6 +152,7 @@ final class MarkedPhotos {
 	 *
 	 * @param string                              $path     The original.
 	 * @param array<string, array<string, mixed>> $sizes    What WordPress knows about them.
+	 * @phpstan-param array<string, array{width: int, height: int, crop?: array<int, string>|bool}> $sizes
 	 * @param array<string, mixed>                $metadata About the photo.
 	 * @return list<string> Sizes that are clean now.
 	 */

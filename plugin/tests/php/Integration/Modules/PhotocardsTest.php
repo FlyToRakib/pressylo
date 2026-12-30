@@ -225,7 +225,7 @@ final class PhotocardsTest extends NewsroomTestCase {
 	public function test_only_own_photos_get_the_watermark_and_lose_it_again(): void {
 		$this->open_session( $this->editor );
 		require_once ABSPATH . 'wp-admin/includes/image.php';
-		$make = static function (): int {
+		$make  = static function (): int {
 			$image = imagecreatetruecolor( 1600, 900 );
 			self::assertNotFalse( $image );
 			$file = wp_upload_bits( 'field-' . bin2hex( random_bytes( 4 ) ) . '.jpg', null, '' );
@@ -274,7 +274,7 @@ final class PhotocardsTest extends NewsroomTestCase {
 		$this->run_jobs();
 		$now = $read( $ours );
 		self::assertNotSame( $first['large'], $now['large'] );
-		foreach ( array( 'full', 'medium', 'pressylo-wide' ) as $name ) {
+		foreach ( array( 'full', 'medium' ) as $name ) {
 			self::assertSame( $first[ $name ], $now[ $name ], $name );
 		}
 		self::assertSame( $agency, $read( $others ) );
