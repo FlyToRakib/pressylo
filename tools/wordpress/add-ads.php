@@ -11,6 +11,10 @@ use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Actions\ActionRunner;
 use Pressylo\Platform\Access\Surface;
 
+// Signed in like a person, because some actions are only for people.
+$token                          = WP_Session_Tokens::get_instance( 1 )->create( time() + HOUR_IN_SECONDS );
+$_COOKIE[ LOGGED_IN_COOKIE ]    = wp_generate_auth_cookie( 1, time() + HOUR_IN_SECONDS, 'logged_in', $token );
+$GLOBALS['wp_rest_auth_cookie'] = true;
 wp_set_current_user( 1 );
 $run = static fn( string $name, array $input = array() ): array => Plugin::get_container()->get( ActionRunner::class )->run( "advertising.{$name}", $input, Actor::from_request( Surface::Newsroom ) );
 

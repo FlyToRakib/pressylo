@@ -639,7 +639,7 @@ test( 'an ad is sold, billed and paid', async ( { page } ) => {
 	await page
 		.getByLabel( 'Text on the invoice' )
 		.fill( 'Front page in January' );
-	await page.getByLabel( 'Price' ).fill( '5000' );
+	await page.getByRole( 'textbox', { name: 'Price' } ).fill( '5000' );
 	await page.keyboard.press( 'Tab' );
 	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
 	await expect(
