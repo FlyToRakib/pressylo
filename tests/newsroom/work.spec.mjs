@@ -640,7 +640,7 @@ test( 'readers of the week are shown', async ( { page } ) => {
 	await expect(
 		page.getByText( 'Search engines', { exact: true } )
 	).toBeVisible();
-	await page.getByRole( 'link', { name: 'Hello world!' } ).click();
+	await page.locator( 'main a[href*="analytics/articles/1?"]' ).click();
 	await expect( page ).toHaveURL( /analytics\/articles\/1/ );
 	await expect( page.getByText( 'Read of the text' ).first() ).toBeVisible();
 	await takePicture( page, 'work-article-report' );
