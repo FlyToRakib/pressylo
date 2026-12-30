@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Seo;
 
-use Pressylo\Extension\Definition;
 use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Data\Repository;
 
