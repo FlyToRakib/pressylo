@@ -235,13 +235,13 @@ final class ReaderLists {
 	 * @return list<int>|list<WP_Post>|null Null when WordPress must find them itself.
 	 */
 	private function answer( WP_Query $query ): ?array {
-		$size   = max( 1, (int) $query->get( 'posts_per_page' ) );
-		$page   = max( 1, (int) $query->get( 'paged' ) );
-		$offset = ( $page - 1 ) * $size;
-		$term   = $query->is_category() || $query->is_tag() ? $query->get_queried_object() : null;
+		$size                 = max( 1, (int) $query->get( 'posts_per_page' ) );
+		$page                 = max( 1, (int) $query->get( 'paged' ) );
+		$offset               = ( $page - 1 ) * $size;
+		$term                 = $query->is_category() || $query->is_tag() ? $query->get_queried_object() : null;
 		list( $from, $until ) = $query->is_date() ? self::read_period( $query ) : array( '', '' );
 		if ( $query->is_search() ) {
-			$found         = $this->search( $query, $term instanceof WP_Term && $query->is_category() ? $term->term_id : 0 );
+			$found               = $this->search( $query, $term instanceof WP_Term && $query->is_category() ? $term->term_id : 0 );
 			list( $ids, $count ) = array( array_slice( $found, $offset, $size ), count( $found ) );
 		} elseif ( $query->is_author() ) {
 			$this->author = $this->find_author( $query );

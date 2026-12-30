@@ -28,6 +28,11 @@ final class WebsiteTest extends NewsroomTestCase {
 	 */
 	private array $filters;
 
+	/**
+	 * How articles are addressed before the test.
+	 *
+	 * @var string
+	 */
 	private string $pattern;
 
 	protected function setUp(): void {

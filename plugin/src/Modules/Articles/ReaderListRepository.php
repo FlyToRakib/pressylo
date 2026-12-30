@@ -95,7 +95,7 @@ final class ReaderListRepository {
 	 */
 	public function find_by_format( array $formats, int $limit, int $offset = 0 ): array {
 		return $this->select(
-			"SELECT d.id AS article_id FROM %i d JOIN %i s ON s.article_id = d.id WHERE d.story_format IN (" . Database::list_placeholders( count( $formats ), '%s' ) . ") AND d.post_status = 'publish' ORDER BY d.published_at DESC, d.id DESC LIMIT %d OFFSET %d",
+			'SELECT d.id AS article_id FROM %i d JOIN %i s ON s.article_id = d.id WHERE d.story_format IN (' . Database::list_placeholders( count( $formats ), '%s' ) . ") AND d.post_status = 'publish' ORDER BY d.published_at DESC, d.id DESC LIMIT %d OFFSET %d",
 			array( $this->database->get_table( 'article_details' ), $this->database->get_table( 'article_search' ), ...$formats, $limit, $offset )
 		);
 	}
@@ -141,9 +141,9 @@ final class ReaderListRepository {
 	 */
 	public function search( array $words, int $section_id = 0, string $from = '', string $until = '' ): array {
 		list( $condition, $values ) = self::write_period( $from, $until );
-		$query  = implode( ' ', array_map( static fn( string $word ): string => "+{$word}*", $words ) );
-		$tables = array( $this->database->get_table( 'article_search' ) );
-		$join   = '';
+		$query                      = implode( ' ', array_map( static fn( string $word ): string => "+{$word}*", $words ) );
+		$tables                     = array( $this->database->get_table( 'article_search' ) );
+		$join                       = '';
 		if ( $section_id > 0 ) {
 			$join     = ' JOIN %i t ON t.article_id = s.article_id AND t.term_id = %d';
 			$tables[] = $this->database->get_table( 'article_terms' );
@@ -164,8 +164,8 @@ final class ReaderListRepository {
 	public function search_in_newest( array $words, int $section_id = 0, string $from = '' ): array {
 		global $wpdb;
 		list( $condition, $values ) = self::write_period( $from, '' );
-		$join   = '';
-		$tables = array( $this->database->get_table( 'article_search' ) );
+		$join                       = '';
+		$tables                     = array( $this->database->get_table( 'article_search' ) );
 		if ( $section_id > 0 ) {
 			$join      = ' JOIN %i t ON t.article_id = s.article_id AND t.term_id = %d';
 			$tables[]  = $this->database->get_table( 'article_terms' );

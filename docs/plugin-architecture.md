@@ -1266,18 +1266,21 @@ Version 1. Constant `PRESSYLO_THEME_API`. Changes only add. Something removed ke
 | `pressylo_get_related_articles( $post, $limit )` | Article ids, by hand first, then topic and section |
 | `pressylo_get_most_read( $args )` | Article ids. Empty while counting is off, then the theme shows "Latest" |
 | `pressylo_get_breaking_items()` | `text`, `url`, `article_id` |
-| `pressylo_get_corrections( $post )` | `type`, `body_html`, `published_at` |
+| `pressylo_get_corrections( $post )` | `type`, `label`, `body_html`, `published_at` |
 | `pressylo_get_live_updates( $post, $args )` | `status`, `updates` |
 | `pressylo_get_coverage( $slug )` | Title, introduction, cover, articles, live blog |
 | `pressylo_get_epaper_editions( $args )`, `pressylo_get_epaper_edition( $date )` | Editions, pages |
 | `pressylo_get_author( $id )` | Public profile |
 | `pressylo_get_breadcrumbs()` | `label`, `url` |
 | `pressylo_get_share_links( $post )` | `network`, `label`, `url`. Plain links, no foreign script |
-| `pressylo_get_image_credit( $image_id )` | Text and address |
+| `pressylo_get_image_credit( $image_id )` | `credit`, `source`, `caption` |
+| `pressylo_get_lead_media( $post )` | Main video, sound or gallery: `kind`, `player_html`, `image_ids` |
+| `pressylo_prime_articles( $ids )` | Nothing. Loads everything for a list at once |
+| `pressylo_get_page()`, `pressylo_get_page_url( $key, $path )` | What a page of the plugin shows (§22.5), and its address |
 
 ### 22.3 What the theme declares
 
-`add_theme_support( 'pressylo', $settings )` on `after_setup_theme`:
+`add_theme_support( 'pressylo', $settings )` on `init` with a priority below 10, because names are translated and WordPress loads translations then:
 
 | Key | Content |
 |---|---|
@@ -1286,7 +1289,7 @@ Version 1. Constant `PRESSYLO_THEME_API`. Changes only add. Something removed ke
 | `section_layouts` | The same |
 | `ad_slots` | Key → label, first sizes and largest width and height for phone, tablet and desktop |
 | `article_formats` | Formats with their own layout |
-| `appearance_fields` | Key → label, type (choice, color, switch), choices, default. The Newsroom shows them in "Appearance" and saves them as theme settings, checked by the theme's own rules |
+| `appearance_fields` | Key → `label`, `help`, `kind` (`choice`, `color`, `switch`), `choices`, `default`, `sets` (a choice that fills other fields). The Newsroom shows them in "Appearance" and saves them as theme settings, checked by the theme's own rules |
 
 ### 22.4 Hooks that the theme fires
 

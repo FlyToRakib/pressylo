@@ -52,7 +52,7 @@ final class ListWebsitePages extends Action {
 			array(
 				'post_type'   => 'page',
 				'post_status' => 'publish',
-				'numberposts' => 200,
+				'numberposts' => 100,
 				'orderby'     => 'title',
 				'order'       => 'ASC',
 			)

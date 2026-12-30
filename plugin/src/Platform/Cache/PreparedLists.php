@@ -57,8 +57,8 @@ final class PreparedLists {
 	/**
 	 * A list.
 	 *
-	 * @param string                             $name    Its name, with everything that makes it different.
-	 * @param int                                $seconds How long it is fresh.
+	 * @param string                              $name    Its name, with everything that makes it different.
+	 * @param int                                 $seconds How long it is fresh.
 	 * @param callable(): array<array-key, mixed> $make    Makes it.
 	 * @return array<array-key, mixed>
 	 */

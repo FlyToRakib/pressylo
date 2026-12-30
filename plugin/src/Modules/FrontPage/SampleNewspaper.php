@@ -71,10 +71,13 @@ final class SampleNewspaper {
 	 * Keeps the articles away from search engines.
 	 */
 	public static function register(): void {
-		add_filter( 'wp_robots', static fn( array $robots ): array => is_singular( 'post' ) && get_post_meta( get_queried_object_id(), self::MARK, true ) ? array(
-			'noindex'  => true,
-			'nofollow' => true,
-		) + $robots : $robots );
+		add_filter(
+			'wp_robots',
+			static fn( array $robots ): array => is_singular( 'post' ) && get_post_meta( get_queried_object_id(), self::MARK, true ) ? array(
+				'noindex'  => true,
+				'nofollow' => true,
+			) + $robots : $robots
+		);
 	}
 
 	/**

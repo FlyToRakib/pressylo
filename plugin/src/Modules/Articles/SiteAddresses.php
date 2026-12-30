@@ -96,7 +96,7 @@ final class SiteAddresses {
 			static function ( int $id ) use ( &$paths ): void {
 				$section = get_term( $id, Terms::SECTION );
 				$path    = $paths[ $id ] ?? '';
-				if ( $section instanceof WP_Term && '' !== $path && self::get_section_path( $section ) !== $path && ! in_array( $path, (array) get_term_meta( $id, self::OLD_PATH ), true ) ) {
+				if ( $section instanceof WP_Term && '' !== $path && self::get_section_path( $section ) !== $path && ! in_array( $path, (array) get_term_meta( $id, self::OLD_PATH, false ), true ) ) {
 					add_term_meta( $id, self::OLD_PATH, $path );
 				}
 			}
@@ -142,7 +142,8 @@ final class SiteAddresses {
 		$is_first = ! $this->is_active();
 		if ( $is_first && '' !== $pattern ) {
 			array_unshift( $stored['old_patterns'], $pattern );
-			array_unshift( $stored['old_topic_bases'], '' === (string) get_option( 'tag_base' ) ? 'tag' : trim( (string) get_option( 'tag_base' ), '/' ) );
+			$topic_base = trim( (string) get_option( 'tag_base' ), '/' );
+			array_unshift( $stored['old_topic_bases'], '' === $topic_base ? 'tag' : $topic_base );
 		}
 		$new_pattern = $style->get_pattern();
 		if ( '' === $new_pattern ) {
@@ -478,10 +479,10 @@ final class SiteAddresses {
 				),
 			)
 		);
-		$best = '';
-		$url  = '';
+		$best     = '';
+		$url      = '';
 		foreach ( is_array( $sections ) ? $sections : array() as $section ) {
-			foreach ( $section instanceof WP_Term ? (array) get_term_meta( $section->term_id, self::OLD_PATH ) : array() as $old ) {
+			foreach ( $section instanceof WP_Term ? (array) get_term_meta( $section->term_id, self::OLD_PATH, false ) : array() as $old ) {
 				if ( is_string( $old ) && in_array( $old, $olds, true ) && strlen( $old ) > strlen( $best ) ) {
 					$best = $old;
 					$rest = substr( implode( '/', $parts ), strlen( $old ) );

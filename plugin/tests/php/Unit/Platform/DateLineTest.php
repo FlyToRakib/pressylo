@@ -26,14 +26,14 @@ final class DateLineTest extends TestCase {
 	 */
 	public static function days(): array {
 		return array(
-			'new year'                => array( '2026-04-14', '১ বৈশাখ ১৪৩৩' ),
-			'last day of the year'    => array( '2026-04-13', '৩০ চৈত্র ১৪৩২' ),
-			'language day'            => array( '2026-02-21', '৮ ফাল্গুন ১৪৩২' ),
-			'independence day'        => array( '2026-03-26', '১২ চৈত্র ১৪৩২' ),
-			'victory day'             => array( '2026-12-16', '১ পৌষ ১৪৩৩' ),
-			'first of January'        => array( '2027-01-01', '১৭ পৌষ ১৪৩৩' ),
-			'day after a leap day'    => array( '2028-03-15', '১ চৈত্র ১৪৩৪' ),
-			'leap day'                => array( '2028-02-29', '১৬ ফাল্গুন ১৪৩৪' ),
+			'new year'             => array( '2026-04-14', '১ বৈশাখ ১৪৩৩' ),
+			'last day of the year' => array( '2026-04-13', '৩০ চৈত্র ১৪৩২' ),
+			'language day'         => array( '2026-02-21', '৮ ফাল্গুন ১৪৩২' ),
+			'independence day'     => array( '2026-03-26', '১২ চৈত্র ১৪৩২' ),
+			'victory day'          => array( '2026-12-16', '১ পৌষ ১৪৩৩' ),
+			'first of January'     => array( '2027-01-01', '১৭ পৌষ ১৪৩৩' ),
+			'day after a leap day' => array( '2028-03-15', '১ চৈত্র ১৪৩৪' ),
+			'leap day'             => array( '2028-02-29', '১৬ ফাল্গুন ১৪৩৪' ),
 		);
 	}
 

@@ -36,16 +36,14 @@ theme/                        → zip folder: pressylo-daily/
 ├── page-templates/           Full width, no sidebar
 ├── pressylo/                 Look of the plugin's pages (§9)
 ├── template-parts/
-│   ├── card/                 lead, standard, compact, headline, opinion, media
+│   ├── card/                 card (lead, standard, compact, headline, list), card-opinion
 │   ├── front/                layout-{key} for each layout, look-{key} for each block look (§5.3), and one file for each special zone
-│   ├── article/              header-standard, header-wide, header-video, header-gallery,
-│   │                         header-opinion, header-live, header-sponsored, byline, footer
-│   └── site/                 top-line, masthead, navigation, breaking, breadcrumbs
+│   ├── article/              article, header, byline, lead-media, corrections, end, more
+│   └── site/                 masthead, large-menu, footer, page-head, author-head, list, search-choices, reader-services
 ├── patterns/                 About, team, contact, advertise, editorial rules, terms, accessibility statement
-├── inc/                      setup, assets, contract, fallback, images, appearance, template-tags
+├── inc/                      setup, support, assets, contract, fallback, appearance, menus, template-tags, plugin-notice
 ├── assets/
-│   ├── css/  js/             Built files
-│   ├── src/                  Readable source of the built files
+│   ├── css/  js/             Plain files, readable as they are
 │   └── fonts/
 └── languages/
 ```
@@ -524,19 +522,18 @@ Seven, all visible in the Newsroom under "Appearance" and in the WordPress Custo
 
 **CSS**
 - Plain CSS with variables, layers and nesting. No Tailwind, no framework.
-- Parts: `base`, `site`, `cards`, then only what the page needs: `front`, `article`, `live`, `gallery`, `account`, `print`.
+- Files: `tokens` and `base` on every page, then only what the page needs: `front` or `article`. `editor` shows a text in the editor of WordPress as readers see it.
 - Class names: `pressylo-daily-card`, `pressylo-daily-card__title`.
 - Logical directions (`margin-inline`), so right-to-left needs no second file.
 
-**JavaScript,** small modules, each only where used:
+**JavaScript,** three small files, each only where used: `site` on every page, `article`, and `load-more` in lists.
 
-| Module | Work |
+| Part | Work |
 |---|---|
 | `menu` | Phone menu, keyboard, focus |
 | `color-mode` | Light, dark or device, remembered in the browser |
 | `relative-time` | "12 minutes ago" |
 | `load-more` | Next page |
-| `gallery` | Pictures |
 | `reading-progress` | Thin line in long articles |
 | `text-size` | Three sizes, remembered in the browser |
 | `date-line` | The right date after midnight |
@@ -545,7 +542,7 @@ Ads, counting, live blog, saved articles and forms are scripts of the plugin.
 
 **No flash of the wrong color:** one tiny script in the head sets the mode first, printed with WordPress's function for inline scripts.
 
-Everything is loaded with `wp_enqueue_*`, with `defer`. Built files have their readable source in `assets/src/`.
+Everything is loaded with `wp_enqueue_*`, with `defer`. The files are plain CSS and JavaScript, not built, so they are their own source.
 
 ---
 
@@ -630,7 +627,7 @@ All rules with their numbers: [wordpress-theme-review-rules.md](wordpress-compli
 | Notice can be closed | §17 |
 | No redirect after activation, no demo import | None exists |
 | Screenshot | 1200×900, a real view of the theme, own or free pictures, no recognizable child |
-| Readable source | `assets/src/` |
+| Readable source | CSS and JavaScript are not built |
 | Credit | At most one, off by default |
 | Header of `style.css` | Theme Name: Pressylo Daily · Author: Degird · Requires at least: 7.0 · Requires PHP: 8.3 · License: GPL-2.0-or-later · Text Domain: pressylo-daily |
 

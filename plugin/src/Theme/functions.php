@@ -63,7 +63,7 @@ function pressylo_get_article_id( WP_Post|int $post = 0 ): int {
  * @param list<int> $ids Articles.
  * @return void
  */
-function pressylo_prime_articles( list $ids ): void {
+function pressylo_prime_articles( array $ids ): void {
 	Plugin::get_container()->get( PublicArticles::class )->prime( $ids );
 }
 
@@ -125,7 +125,7 @@ function pressylo_get_share_links( WP_Post|int $post = 0 ): array {
  * More about the same: chosen by hand first, then topic and section.
  *
  * @param WP_Post|int $post The article. 0 for the present one.
- * @param int $limit How many.
+ * @param int         $limit How many.
  * @return list<int>
  */
 function pressylo_get_related_articles( WP_Post|int $post = 0, int $limit = 4 ): array {

@@ -9,7 +9,7 @@
  *     @type string  $title       Its name. May have simple HTML.
  *     @type string  $description A short text. May have simple HTML.
  *     @type array[] $links       Each with "name", "url" and perhaps "is_current".
- *     @type bool    $can_follow  Whether readers may follow it.
+ *     @type string  $can_follow  "section" or "topic", when readers may follow it.
  * }
  */
 
@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php
 	if ( ! empty( $args['can_follow'] ) ) {
 		/** The plugin Pressylo prints the button to follow this page here. */
-		do_action( 'pressylo_follow_button' );
+		do_action( 'pressylo_follow_button', $args['can_follow'], get_queried_object_id() );
 	}
 	?>
 	<?php if ( ! empty( $args['links'] ) ) : ?>

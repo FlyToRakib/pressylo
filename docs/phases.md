@@ -84,6 +84,8 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 
 **Proof P7, doors of WordPress: passed.** The editor of wp-admin, quick edit, the REST API, XML-RPC and direct calls cannot publish, move or delete what the Newsroom would refuse, and nobody gets around an embargo.
 
+**Tests:** 123 tests inside a real WordPress, 92 tests of pages in a real browser and 8 pieces of work, all green.
+
 ## Phase 5: Workflow
 
 **Built:** four workflows for all or for single sections, approvals, checklists, sending back with a reason, putting aside, comments of colleagues with mentions, suggested changes for published articles, the board, the Inbox, pitches, assignments, the calendar, corrections and retractions, and all messages about them. The approvals hold on every way into WordPress.
@@ -98,3 +100,20 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | **Permissions** | `approve_section_edit`, `approve_copy_edit`, `approve_fact_check`, `approve_legal_review`, `spike_articles`, `manage_workflows`, `submit_pitches`, `manage_assignments`, `manage_corrections` |
 | **Events** | `article_stage_changed`, `approval_waited_too_long`, `deadline_approached`, `deadline_missed`, `publishing_failed`, `breaking_news_published`, `editorial_comment_created`, `pending_edit_submitted`, `pending_edit_decided`, `pitch_submitted`, `pitch_decided`, `assignment_created`, `assignment_updated`, `assignment_answered`, `assignment_completed`, `correction_published`, `article_retracted` |
 | **For add-ons** | `InboxSource` puts own work into the Inbox. Filters `pressylo_publishing_problems` and `pressylo_needs_review_after_publishing` have a say when something is published |
+
+**Tests:** 139 tests inside a real WordPress, 119 tests of pages in a real browser and 11 pieces of work, one of them with two people from the idea to the correction, all green.
+
+## Phase 6: Theme contract and base theme
+
+**Built, plugin:** the functions for themes, short addresses with section, number and words, lists for readers, the page "Latest", imprint and profiles, the date line with a second calendar, the look of the theme in the Newsroom with a live preview, and a sample newspaper of 40 articles that one click adds and removes.
+
+**Built, theme:** front page `modern` with all eight block looks, section, topic, author, date, search, article, page, error page and "Latest", large menu, four ready styles, light and dark, Bangla and right-to-left, and the same website without the plugin.
+
+| Kind | Names |
+|---|---|
+| **Screens** | `/settings/appearance`, `/settings/sample-newspaper`, `/settings/publication`, `/settings/addresses`. Public: `/latest`, `/latest/{format}` |
+| **Actions** | `front_page.get_appearance`, `update_appearance`, `get_sample_newspaper`, `add_sample_newspaper`, `remove_sample_newspaper`, `articles.get_address_settings`, `update_address_settings`, `platform.list_website_pages` |
+| **Settings** | `publication`: imprint, pages, profiles, `second_calendar` (`none`, `bangla`, `hijri`), `hijri_shift` · address style `section_number_words`, `section_number`, `own_script`, `wordpress` |
+| **Permission** | `manage_appearance` |
+| **Functions for themes** | `pressylo_get_article`, `prime_articles`, `get_byline`, `get_article_outline`, `get_lead_media`, `get_corrections`, `get_share_links`, `get_related_articles`, `get_latest_articles`, `get_most_read`, `get_front_page`, `get_trending_topics`, `get_author`, `get_breadcrumbs`, `get_image_credit`, `get_publication`, `get_brand`, `get_date_line`, `get_page`, `get_page_url` |
+| **Filters** | `pressylo_share_services`, `pressylo_most_read`, `pressylo_daily_support` |

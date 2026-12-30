@@ -17,7 +17,7 @@ get_template_part(
 	array(
 		'title'       => single_tag_title( '', false ),
 		'description' => tag_description(),
-		'can_follow'  => true,
+		'can_follow'  => 'topic',
 	)
 );
 get_template_part( 'template-parts/site/list', null, array( 'has_section' => true ) );

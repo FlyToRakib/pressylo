@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * article, so an address works for ever.
  */
 enum AddressStyle: string {
-	case WordPress          = 'wordpress';
+	case WordPress          = 'wordpress'; // phpcs:ignore WordPress.WP.CapitalPDangit.MisspelledInText -- A value, not the name.
 	case SectionNumberWords = 'section_number_words';
 	case SectionNumber      = 'section_number';
 	case OwnScript          = 'own_script';

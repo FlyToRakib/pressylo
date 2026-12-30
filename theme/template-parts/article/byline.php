@@ -70,7 +70,7 @@ $pressylo_daily_links   = $pressylo_daily_article['is_retracted'] ? array() : pr
 		<?php endif; ?>
 		<?php
 		/** The plugin Pressylo prints "Save" and more here. */
-		do_action( 'pressylo_article_tools' );
+		do_action( 'pressylo_article_tools', $pressylo_daily_article['id'] );
 		?>
 		<button type="button" class="pressylo-daily-button pressylo-daily-button--quiet pressylo-daily-needs-script" data-text-size>
 			<span aria-hidden="true">Aa</span>

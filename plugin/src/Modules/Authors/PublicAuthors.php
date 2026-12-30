@@ -160,7 +160,7 @@ final class PublicAuthors {
 	 */
 	public function read_bylines( array $article_ids ): array {
 		$bylines = $this->bylines->get_for( $article_ids );
-		$this->prime( array_values( array_merge( array(), ...array_map( static fn( array $list ): array => array_column( $list, 'author_profile_id' ), $bylines ) ) ) );
+		$this->prime( array_values( array_merge( array(), ...array_map( static fn( array $names ): array => array_column( $names, 'author_profile_id' ), $bylines ) ) ) );
 		return $bylines;
 	}
 }

@@ -226,7 +226,7 @@ The full list with all fields is in [plugin-architecture.md](plugin-architecture
 
 ## 9. A completely own theme
 
-1. Declare support on `after_setup_theme`:
+1. Declare support on `init` with a priority below 10:
 
 ```php
 add_theme_support(

@@ -32,38 +32,38 @@ final class AddressWords {
 	 * Bangla consonants. Each one is followed by an "o" unless a sign says otherwise.
 	 */
 	private const CONSONANTS = array(
-		'ক' => 'k',
-		'খ' => 'kh',
-		'গ' => 'g',
-		'ঘ' => 'gh',
-		'ঙ' => 'ng',
-		'চ' => 'ch',
-		'ছ' => 'chh',
-		'জ' => 'j',
-		'ঝ' => 'jh',
-		'ঞ' => 'n',
-		'ট' => 't',
-		'ঠ' => 'th',
-		'ড' => 'd',
-		'ঢ' => 'dh',
-		'ণ' => 'n',
-		'ত' => 't',
-		'থ' => 'th',
-		'দ' => 'd',
-		'ধ' => 'dh',
-		'ন' => 'n',
-		'প' => 'p',
-		'ফ' => 'f',
-		'ব' => 'b',
-		'ভ' => 'bh',
-		'ম' => 'm',
-		'য' => 'j',
-		'র' => 'r',
-		'ল' => 'l',
-		'শ' => 'sh',
-		'ষ' => 'sh',
-		'স' => 's',
-		'হ' => 'h',
+		'ক'  => 'k',
+		'খ'  => 'kh',
+		'গ'  => 'g',
+		'ঘ'  => 'gh',
+		'ঙ'  => 'ng',
+		'চ'  => 'ch',
+		'ছ'  => 'chh',
+		'জ'  => 'j',
+		'ঝ'  => 'jh',
+		'ঞ'  => 'n',
+		'ট'  => 't',
+		'ঠ'  => 'th',
+		'ড'  => 'd',
+		'ঢ'  => 'dh',
+		'ণ'  => 'n',
+		'ত'  => 't',
+		'থ'  => 'th',
+		'দ'  => 'd',
+		'ধ'  => 'dh',
+		'ন'  => 'n',
+		'প'  => 'p',
+		'ফ'  => 'f',
+		'ব'  => 'b',
+		'ভ'  => 'bh',
+		'ম'  => 'm',
+		'য'  => 'j',
+		'র'  => 'r',
+		'ল'  => 'l',
+		'শ'  => 'sh',
+		'ষ'  => 'sh',
+		'স'  => 's',
+		'হ'  => 'h',
 		'ড়' => 'r',
 		'ঢ়' => 'rh',
 		'য়' => 'y',
@@ -127,10 +127,14 @@ final class AddressWords {
 		$words = array_values( array_filter( explode( ' ', $text ), static fn( string $word ): bool => '' !== $word ) );
 		$long  = array_values( array_diff( $words, self::SMALL_WORDS ) );
 		$words = array_slice( count( $long ) >= self::FEWEST_WORDS ? $long : $words, 0, self::MOST_WORDS );
-		while ( count( $words ) > 1 && strlen( implode( '-', $words ) ) > self::MOST_LETTERS ) {
-			array_pop( $words );
+		$slug  = implode( '-', $words );
+		if ( strlen( $slug ) <= self::MOST_LETTERS ) {
+			return $slug;
 		}
-		return substr( implode( '-', $words ), 0, self::MOST_LETTERS );
+		// Ends with a whole word.
+		$slug = substr( $slug, 0, self::MOST_LETTERS + 1 );
+		$end  = strrpos( $slug, '-' );
+		return substr( $slug, 0, false === $end ? self::MOST_LETTERS : $end );
 	}
 
 	/**

@@ -45,7 +45,7 @@ $pressylo_daily_names  = array(
 	<?php endif; ?>
 	<?php
 	/** The plugin Pressylo prints the button to follow this author here. */
-	do_action( 'pressylo_follow_button' );
+	do_action( 'pressylo_follow_button', 'author', $pressylo_daily_author['id'] ?? 0 );
 	?>
 	<?php if ( $pressylo_daily_author['links'] || '' !== $pressylo_daily_author['email'] ) : ?>
 		<nav aria-label="<?php esc_attr_e( 'Contact and profiles', 'pressylo-daily' ); ?>">
