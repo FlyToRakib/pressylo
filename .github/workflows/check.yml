@@ -58,8 +58,11 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --no-progress
       - run: vendor/bin/phpcs
+      # All three report, also when one finds something.
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+        if: ${{ ! cancelled() }}
       - run: vendor/bin/phpunit
+        if: ${{ ! cancelled() }}
 
   wordpress:
     if: ${{ ! github.event.pull_request.draft }}

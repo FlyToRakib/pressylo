@@ -101,9 +101,9 @@ final class Coverage {
 		}
 		$cells = &$this->rows[ $row ];
 		if ( $last <= $first + 1 ) {
-			$share                = ( $left + $right ) / 2 - $first;
-			$cells[ $first ]      = ( $cells[ $first ] ?? 0.0 ) + $area * ( 1 - $share );
-			$cells[ $first + 1 ]  = ( $cells[ $first + 1 ] ?? 0.0 ) + $area * $share;
+			$share               = ( $left + $right ) / 2 - $first;
+			$cells[ $first ]     = ( $cells[ $first ] ?? 0.0 ) + $area * ( 1 - $share );
+			$cells[ $first + 1 ] = ( $cells[ $first + 1 ] ?? 0.0 ) + $area * $share;
 			return;
 		}
 		// Coverage of each pixel under the slope, as differences.

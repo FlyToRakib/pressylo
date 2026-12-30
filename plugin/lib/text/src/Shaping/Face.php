@@ -76,7 +76,7 @@ final class Face {
 	 * @return Plan
 	 */
 	public function plan( array $scripts, array $gsub, array $gpos, string $language = '' ): Plan {
-		$key = implode( ',', $scripts ) . '|' . json_encode( $gsub ) . '|' . json_encode( $gpos ) . '|' . $language;
+		$key = implode( ',', $scripts ) . '|' . self::name( $gsub ) . '|' . self::name( $gpos ) . '|' . $language;
 		if ( isset( $this->plans[ $key ] ) ) {
 			return $this->plans[ $key ];
 		}
@@ -108,6 +108,16 @@ final class Face {
 		}
 		$this->plans[ $key ] = $plan;
 		return $plan;
+	}
+
+	/**
+	 * Stages of features as one text.
+	 *
+	 * @param array<int, array<int, string>> $stages Stages.
+	 * @return string
+	 */
+	private static function name( array $stages ): string {
+		return implode( ';', array_map( static fn( array $stage ): string => implode( ',', $stage ), $stages ) );
 	}
 
 	/**

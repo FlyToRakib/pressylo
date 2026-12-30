@@ -88,9 +88,10 @@ $card = new class( (int) $width, (int) $height ) {
 		}
 	}
 
+	/** Darker from one row on, with full strength at a second row. */
 	public function shade( float $from, float $to, int $color, float $strength ): void {
-		for ( $row = (int) $from; $row < $to; $row++ ) {
-			$alpha = 127 - (int) ( 127 * $strength * min( 1, ( $row - $from ) / ( ( $to - $from ) * 0.55 ) ) );
+		for ( $row = max( 0, (int) $from ); $row < $this->height; $row++ ) {
+			$alpha = 127 - (int) ( 127 * $strength * min( 1, ( $row - $from ) / ( $to - $from ) ) );
 			imagefilledrectangle( $this->image, 0, $row, $this->width, $row, ( $alpha << 24 ) | $color );
 		}
 	}
@@ -166,10 +167,11 @@ switch ( $template ) {
 
 	case 'breaking':
 		$card->photo( 'parliament', 0, 0, $w, $h );
-		$card->shade( $h * ( $is_low ? 0.0 : 0.3 ), $h, 0x7A0000, 0.94 );
-		$bottom = $card->footer( $t['paper'], $is_low ? '' : $t['date'], 0xFFFFFF, 0xFFE4E1, 0xB80000 );
+		$bottom = $h - 118 * $u;
 		$lines  = $card->fit( $text[1], $inner, $h * 0.42, 4, 48, 108, 0xFFFFFF );
 		$top    = $bottom - 45 * $u - array_sum( array_column( $lines, 'height' ) );
+		$card->shade( $top - 330 * $u, $top - 40 * $u, 0x7A0000, 0.92 );
+		$card->footer( $t['paper'], $is_low ? '' : $t['date'], 0xFFFFFF, 0xFFE4E1, 0xB80000 );
 		$card->label( $text[0], $margin, $top - 95 * $u, 0xFFFFFF, 0xB80000, 44 );
 		$card->text( $lines, $margin, $top );
 		break;

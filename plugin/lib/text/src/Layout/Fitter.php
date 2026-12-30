@@ -64,8 +64,13 @@ final class Fitter {
 			}
 		}
 		$lines = $typesetter->lines( $span, $high, $align );
-		$shift = 'center' === $align ? ( $width - $high ) / 2 : 0.0;
+		// Fonts differ in height. The same distance everywhere looks calm.
+		$row      = max( array_column( $lines, 'height' ) );
+		$baseline = max( array_column( $lines, 'baseline' ) );
+		$shift    = 'center' === $align ? ( $width - $high ) / 2 : 0.0;
 		foreach ( $lines as $line ) {
+			$line->height   = $row;
+			$line->baseline = $baseline;
 			foreach ( $line->pieces as $piece ) {
 				$piece->x += $shift + ( self::is_right( $align, $text ) ? $width - $high : 0.0 );
 			}

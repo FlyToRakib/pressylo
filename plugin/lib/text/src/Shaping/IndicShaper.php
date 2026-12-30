@@ -434,6 +434,21 @@ final class IndicShaper extends Shaper {
 				$glyph->position = $i > 0 ? $part[ $i - 1 ]->position : self::POS_BASE_C;
 			}
 		}
+		// What stands between two letters after the base, such as a virama, moves with the second one.
+		$last = $base;
+		for ( $i = $base + 1; $i < $count; $i++ ) {
+			$category = $part[ $i ]->category;
+			if ( self::C === $category || self::RA === $category || self::P === $category || self::V === $category ) {
+				for ( $k = $last + 1; $k < $i; $k++ ) {
+					if ( $part[ $k ]->position < self::POS_SMVD ) {
+						$part[ $k ]->position = $part[ $i ]->position;
+					}
+				}
+				$last = $i;
+			} elseif ( self::M === $category ) {
+				$last = $i;
+			}
+		}
 		// Feature masks by position.
 		$half = $plan->bit( 'half' );
 		$blwf = $plan->bit( 'blwf' );

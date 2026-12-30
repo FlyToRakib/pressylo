@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# Without this, an error before a pipe stays hidden.
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: proofs-${{ github.ref }}
   cancel-in-progress: true
@@ -44,6 +49,13 @@ jobs:
           node tools/proofs/photocards/texts.mjs > texts.json
           php tools/proofs/photocards/line.php texts.json lines
           python3 tools/proofs/photocards/compare.py texts.json lines plugin/lib/text/fonts | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compare all Bangla letter combinations with HarfBuzz
+        run: |
+          php tools/proofs/photocards/combinations.php words > words.txt
+          for weight in Regular Bold; do
+            hb-shape --font-file=plugin/lib/text/fonts/NotoSansBengali-$weight.ttf --text-file=words.txt --output-format=json --no-glyph-names --no-clusters > expected.json
+            php tools/proofs/photocards/combinations.php compare words.txt expected.json $weight | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

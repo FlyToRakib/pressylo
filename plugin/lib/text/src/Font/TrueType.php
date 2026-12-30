@@ -193,7 +193,7 @@ final class TrueType {
 		if ( ! is_file( $path ) || filesize( $path ) > self::MOST_BYTES ) {
 			throw new TextException( 'The font file cannot be read.' );
 		}
-		$data = file_get_contents( $path );
+		$data = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of the plugin.
 		if ( false === $data ) {
 			throw new TextException( 'The font file cannot be read.' );
 		}

@@ -42,8 +42,8 @@ final class ShapingTest extends TestCase {
 	public static function cases(): array {
 		$cases = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/fixtures/text/harfbuzz.json' ), true );
 		$out   = array();
-		foreach ( $cases as $n => $case ) {
-			$out[ $n . ' ' . $case['font'] . ' ' . $case['text'] ] = array( $case );
+		foreach ( $cases as $n => $sample ) {
+			$out[ $n . ' ' . $sample['font'] . ' ' . $sample['text'] ] = array( $sample );
 		}
 		return $out;
 	}
@@ -51,18 +51,18 @@ final class ShapingTest extends TestCase {
 	/**
 	 * Each case shapes exactly as HarfBuzz does.
 	 *
-	 * @param array<string, mixed> $case Case.
+	 * @param array<string, mixed> $sample Case.
 	 */
 	#[DataProvider( 'cases' )]
-	public function test_shapes_like_harfbuzz( array $case ): void {
-		$path = dirname( __DIR__, 4 ) . '/lib/text/fonts/' . $case['font'];
+	public function test_shapes_like_harfbuzz( array $sample ): void {
+		$path = dirname( __DIR__, 4 ) . '/lib/text/fonts/' . $sample['font'];
 		$face = self::$faces[ $path ] ??= new Face( TrueType::from_file( $path ) );
-		$rtl  = (bool) $case['rtl'];
-		$run  = Run::resolve( Shaper::for_script( $case['script'] )->shape( $face, Unicode::code_points( $case['text'] ), 0, $rtl ), $rtl );
+		$rtl  = (bool) $sample['rtl'];
+		$run  = Run::resolve( Shaper::for_script( $sample['script'] )->shape( $face, Unicode::code_points( $sample['text'] ), 0, $rtl ), $rtl );
 		$got  = array(
 			'glyphs' => array_map( static fn( array $g ): array => array( $g[0], $g[1], $g[2] ), $run->glyphs ),
 			'width'  => $run->width,
 		);
-		$this->assertSame( $case['expected'], $got );
+		$this->assertSame( $sample['expected'], $got );
 	}
 }

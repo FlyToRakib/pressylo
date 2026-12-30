@@ -84,12 +84,15 @@ final class Outlines {
 		$at    = 12 + 2 * $contours + self::u16( $data, 10 + 2 * $contours );
 		$size  = strlen( $data );
 		$flags = array();
-		while ( count( $flags ) < $count && $at < $size ) {
+		$found = 0;
+		while ( $found < $count && $at < $size ) {
 			$flag    = ord( $data[ $at++ ] );
 			$flags[] = $flag;
+			++$found;
 			if ( $flag & 8 && $at < $size ) {
 				for ( $n = ord( $data[ $at++ ] ); $n > 0; $n-- ) {
 					$flags[] = $flag;
+					++$found;
 				}
 			}
 		}
