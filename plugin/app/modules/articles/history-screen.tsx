@@ -3,7 +3,6 @@
  */
 import { Loaded, NotFound, Question } from '@pressylo/app';
 import {
-	type ActionOutput,
 	formatDateTime,
 	formatNumber,
 	useAction,
@@ -21,7 +20,7 @@ import {
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ArrowLeft, Undo2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
 	type Article,
 	compareRevisions,
@@ -30,45 +29,7 @@ import {
 	restoreRevision,
 } from './article-actions';
 import { nameArticle } from './article-names';
-import { compareTexts, readPlainText } from './compare-texts';
-
-type Version = ActionOutput< 'articles.compare_revisions' >[ 'from' ];
-
-/** Deleted words are struck out, new ones underlined: not only a color. */
-function Difference( { before, after }: { before: string; after: string } ) {
-	const pieces = useMemo(
-		() => compareTexts( before, after ),
-		[ before, after ]
-	);
-	return (
-		<div className="leading-relaxed whitespace-pre-wrap">
-			{ pieces.map( ( { text, kind }, place ) => {
-				if ( kind === 'same' ) {
-					return <span key={ place }>{ text }</span>;
-				}
-				const Tag = kind === 'gone' ? 'del' : 'ins';
-				return (
-					<Tag
-						key={ place }
-						className={ joinClasses(
-							'rounded-sm px-0.5',
-							kind === 'gone'
-								? 'bg-danger-subtle text-danger line-through'
-								: 'bg-success-subtle text-success underline'
-						) }
-					>
-						{ text }
-					</Tag>
-				);
-			} ) }
-		</div>
-	);
-}
-
-const write = ( { headline, standfirst, content }: Version ) =>
-	[ headline, standfirst, readPlainText( content ) ]
-		.filter( Boolean )
-		.join( '\n\n' );
+import { Difference, writePlainly } from './difference';
 
 function VersionView( {
 	article,
@@ -84,7 +45,8 @@ function VersionView( {
 		from_revision_id: revisionId,
 	} );
 	const isSame =
-		both.data && write( both.data.from ) === write( both.data.to );
+		both.data &&
+		writePlainly( both.data.from ) === writePlainly( both.data.to );
 	const restore = useChange( restoreRevision, {
 		onFinished: () => {
 			showMessage( __( 'The earlier version is back.', 'pressylo' ) );
@@ -117,8 +79,8 @@ function VersionView( {
 								) }
 					</p>
 					<Difference
-						before={ write( both.data!.from ) }
-						after={ write( both.data!.to ) }
+						before={ writePlainly( both.data!.from ) }
+						after={ writePlainly( both.data!.to ) }
 					/>
 					{ isAsked && (
 						<Question

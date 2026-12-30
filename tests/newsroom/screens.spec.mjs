@@ -7,9 +7,17 @@ import { checkAccess, NEWSROOM, takePicture, watchProblems } from './tools.mjs';
 
 const SCREENS = [
 	'',
+	'inbox',
+	'calendar',
+	'calendar?view=month',
 	'articles',
+	'articles/board',
 	'articles/1',
 	'articles/1/history',
+	'assignments',
+	'assignments?new=1',
+	'pitches',
+	'corrections',
 	'media',
 	'sections',
 	'topics',
@@ -33,6 +41,7 @@ const SCREENS = [
 	'settings/message-texts',
 	'settings/notifications',
 	'settings/security',
+	'settings/workflow',
 	'settings/data-retention',
 	'this-does-not-exist',
 ];

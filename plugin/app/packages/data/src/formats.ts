@@ -108,6 +108,29 @@ export function formatTimeAgo( moment: string | number ) {
 		: format.format( -minutes, 'minute' );
 }
 
+/** Only the time of a moment, at the publication. */
+export const formatTime = ( moment: string ) =>
+	getFormat( {
+		timeStyle: 'short',
+		timeZone: getStart().timezone,
+	} ).format( readMoment( moment ) );
+
+/**
+ * A part of a day, e.g. "January 2027" or "Tue 5".
+ *
+ * @param day  E.g. "2027-01-05".
+ * @param part Which one.
+ */
+export const formatDayPart = ( day: string, part: 'month' | 'day' | 'full' ) =>
+	getFormat( {
+		timeZone: 'UTC',
+		...{
+			month: { month: 'long', year: 'numeric' } as const,
+			day: { weekday: 'short', day: 'numeric' } as const,
+			full: { weekday: 'long', day: 'numeric', month: 'long' } as const,
+		}[ part ],
+	} ).format( readMoment( `${ day } 00:00:00` ) );
+
 /** Today at the publication, e.g. "2027-01-05". */
 export const getToday = () =>
 	getFormat(

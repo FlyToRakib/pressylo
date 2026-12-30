@@ -1040,18 +1040,17 @@ export interface ActionTypes {
 			sort?: '-published';
 			limit?: number;
 			cursor?: string;
-			fields?: Array< string >;
 		};
 		output: {
 			items: Array< {
-				id?: number;
-				article_id?: number;
-				headline?: string;
-				url?: string;
-				correction_type?: string;
-				body?: string;
-				approved_by_name?: string;
-				published_at?: string;
+				id: number;
+				article_id: number;
+				headline: string;
+				url: string;
+				correction_type: string;
+				body: string;
+				approved_by_name: string;
+				published_at: string;
 			} >;
 			next_cursor: string | null;
 		};
@@ -2290,6 +2289,7 @@ export interface ActionTypes {
 		method: 'GET';
 		input: {
 			filter?: {
+				assignment_id?: number;
 				kind?: 'pitch' | 'assignment';
 				state?: 'open' | 'closed';
 				section_id?: number;
@@ -2301,35 +2301,34 @@ export interface ActionTypes {
 			sort?: '-id';
 			limit?: number;
 			cursor?: string;
-			fields?: Array< string >;
 		};
 		output: {
 			items: Array< {
-				id?: number;
-				version?: number;
-				title?: string;
-				brief?: string;
-				section_id?: number;
-				section_name?: string;
-				desk_id?: number;
-				assignee_id?: number;
-				assignee_name?: string;
-				photographer_id?: number;
-				photographer_name?: string;
-				article_id?: number;
-				status?: string;
-				due_at?: string | null;
-				length_words?: number;
-				place_name?: string;
-				attachments?: Array< {
+				id: number;
+				version: number;
+				title: string;
+				brief: string;
+				section_id: number;
+				section_name: string;
+				desk_id: number;
+				assignee_id: number;
+				assignee_name: string;
+				photographer_id: number;
+				photographer_name: string;
+				article_id: number;
+				status: string;
+				due_at: string | null;
+				length_words: number;
+				place_name: string;
+				attachments: Array< {
 					id: number;
 					title: string;
 					url: string;
 				} >;
-				decision_reason?: string;
-				created_by_name?: string;
-				created_at?: string;
-				allowed_actions?: Array< string >;
+				decision_reason: string;
+				created_by_name: string;
+				created_at: string;
+				allowed_actions: Array< string >;
 			} >;
 			next_cursor: string | null;
 		};

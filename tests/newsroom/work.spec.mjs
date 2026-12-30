@@ -286,3 +286,193 @@ test( 'a reporter sees only what belongs to the role', async ( {
 	await page.getByRole( 'menuitem', { name: 'Sign out' } ).click();
 	await expect( page ).toHaveURL( /\/login/ );
 } );
+
+test( 'an idea becomes an article that two people have seen', async ( {
+	page,
+	browser,
+} ) => {
+	const problems = watchProblems( page );
+	await confirmIdentity( page );
+	await page.goto( `${ NEWSROOM }/settings/workflow` );
+	await page
+		.getByRole( 'group', { name: /^Simple/ } )
+		.getByRole( 'button', { name: 'Change' } )
+		.click();
+	await page
+		.getByRole( 'dialog' )
+		.getByText( 'For all sections that chose nothing else' )
+		.click();
+	await takePicture( page, 'work-workflow' );
+	await page
+		.getByRole( 'dialog' )
+		.getByRole( 'button', { name: 'Save' } )
+		.click();
+	await expect( page.getByText( 'In use for all' ) ).toBeVisible();
+
+	const reporter = await browser.newPage( {
+		baseURL: 'http://127.0.0.1:8080',
+		storageState: NOBODY,
+	} );
+	await reporter.goto( `${ NEWSROOM }/login` );
+	await reporter.getByLabel( 'Email or username' ).fill( 'rafi' );
+	await reporter.getByLabel( 'Password', { exact: true } ).fill( PASSWORD );
+	await reporter
+		.getByRole( 'button', { name: 'Sign in', exact: true } )
+		.click();
+	await expect( reporter.locator( 'main h1' ) ).toBeVisible();
+	await reporter.goto( `${ NEWSROOM }/pitches?new=1` );
+	const pitch = reporter.getByRole( 'dialog' );
+	await pitch
+		.getByLabel( 'Your idea in one line' )
+		.fill( 'Night on a ferry' );
+	await pitch
+		.getByLabel( 'Why readers should know it' )
+		.fill( 'Thousands cross the river every night.' );
+	await pitch.getByRole( 'button', { name: 'Send' } ).click();
+	await expect( reporter.getByText( 'Your idea was sent.' ) ).toBeVisible();
+
+	await page.goto( `${ NEWSROOM }/inbox` );
+	await page.getByRole( 'link', { name: 'Night on a ferry' } ).click();
+	await page.getByRole( 'button', { name: 'Accept…' } ).click();
+	await takePicture( page, 'work-pitch' );
+	await page.getByRole( 'button', { name: 'Accept', exact: true } ).click();
+	await expect( page.getByText( 'The person was told.' ) ).toBeVisible();
+
+	await reporter.goto( `${ NEWSROOM }/assignments` );
+	await reporter.getByRole( 'button', { name: 'Night on a ferry' } ).click();
+	await reporter.getByRole( 'link', { name: 'Open the article' } ).click();
+	const sheet = reporter.frameLocator( 'iframe[name="editor-canvas"]' );
+	await expect(
+		sheet.getByRole( 'textbox', { name: 'Headline' } )
+	).toHaveValue( 'Night on a ferry' );
+	await sheet.getByRole( 'document', { name: 'Add default block' } ).click();
+	await reporter.keyboard.type( 'The horn sounds at nine.' );
+	await reporter.getByRole( 'button', { name: 'Comments' } ).click();
+	await reporter
+		.getByLabel( 'New comment' )
+		.fill( 'Is the captain named correctly?' );
+	await reporter.getByRole( 'button', { name: 'Send', exact: true } ).click();
+	await expect(
+		reporter.getByText( 'Is the captain named correctly?' ).last()
+	).toBeVisible();
+	await takePicture( reporter, 'work-comments' );
+	await reporter.getByRole( 'button', { name: 'Send in' } ).click();
+	await expect( reporter.getByText( 'Now at: Section edit' ) ).toBeVisible();
+
+	await page.goto( `${ NEWSROOM }/articles/board` );
+	await expect(
+		page
+			.getByRole( 'region', { name: 'Section edit' } )
+			.getByRole( 'link', { name: 'Night on a ferry' } )
+	).toBeVisible();
+	await takePicture( page, 'work-board' );
+	await page.goto( `${ NEWSROOM }/inbox` );
+	await takePicture( page, 'work-inbox' );
+	const line = page.getByRole( 'group', { name: 'Night on a ferry' } );
+	await line.getByRole( 'button', { name: 'Send back' } ).click();
+	await page
+		.getByRole( 'dialog' )
+		.getByLabel( 'What is missing?' )
+		.fill( 'Who is the captain?' );
+	await page
+		.getByRole( 'dialog' )
+		.getByRole( 'button', { name: 'Send back' } )
+		.click();
+	await expect( page.getByText( 'It was sent back.' ) ).toBeVisible();
+
+	await reporter.goto( `${ NEWSROOM }/inbox` );
+	await expect(
+		reporter.getByText( 'Who is the captain?' ).first()
+	).toBeVisible();
+	await reporter.getByRole( 'link', { name: 'Night on a ferry' } ).click();
+	await reporter.getByRole( 'button', { name: 'Send in' } ).click();
+	await expect( reporter.getByText( 'Now at: Section edit' ) ).toBeVisible();
+
+	await page.goto( `${ NEWSROOM }/inbox` );
+	await line.getByRole( 'button', { name: 'Approve' } ).click();
+	await expect( page.getByText( 'Now at: Ready' ) ).toBeVisible();
+	await page.getByRole( 'link', { name: 'Night on a ferry' } ).click();
+	await page.getByRole( 'button', { name: 'Publish' } ).click();
+	await page.getByRole( 'button', { name: 'Publish now' } ).click();
+	await expect(
+		page.getByText( 'The article is on the website.' )
+	).toBeVisible();
+
+	// The writer may not change what is published, but suggest it.
+	await reporter.reload();
+	await reporter.getByRole( 'button', { name: 'Suggest a change' } ).click();
+	await sheet
+		.getByRole( 'textbox', { name: 'Headline' } )
+		.fill( 'A night on the ferry' );
+	await reporter.getByRole( 'button', { name: 'Send', exact: true } ).click();
+	await reporter
+		.getByRole( 'dialog' )
+		.getByRole( 'button', { name: 'Send' } )
+		.click();
+	await expect(
+		reporter.getByText( 'An editor looks at your change.' )
+	).toBeVisible();
+
+	await page.goto( `${ NEWSROOM }/inbox` );
+	await page.getByRole( 'link', { name: 'Night on a ferry' } ).click();
+	await expect( page.locator( 'main ins' ).first() ).toBeVisible();
+	await takePicture( page, 'work-suggestion' );
+	await page.getByRole( 'button', { name: 'Use the change' } ).click();
+	await expect(
+		page.getByText( 'The website shows the change.' )
+	).toBeVisible();
+
+	await page.getByRole( 'button', { name: 'Actions' } ).click();
+	await page
+		.getByRole( 'menuitem', { name: 'Publish a correction' } )
+		.click();
+	await page
+		.getByRole( 'dialog' )
+		.getByLabel( 'What readers should know' )
+		.fill( 'The ferry leaves at nine, not at ten.' );
+	await page
+		.getByRole( 'dialog' )
+		.getByRole( 'button', { name: 'Publish' } )
+		.click();
+	await expect( page.getByText( 'Readers see it now.' ) ).toBeVisible();
+	await page.goto( `${ NEWSROOM }/corrections` );
+	await expect(
+		page.getByText( 'The ferry leaves at nine, not at ten.' )
+	).toBeVisible();
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'something moves in the calendar', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await confirmIdentity( page );
+	await page.goto( `${ NEWSROOM }/calendar` );
+	await page
+		.getByRole( 'button', { name: /^New assignment for/ } )
+		.first()
+		.click();
+	const dialog = page.getByRole( 'dialog' );
+	await dialog.getByLabel( 'What is it about?' ).fill( 'Budget of the city' );
+	await dialog
+		.getByRole( 'searchbox', { name: 'Who writes it' } )
+		.fill( 'Rafi' );
+	await dialog.getByRole( 'button', { name: 'Rafi Islam' } ).click();
+	await dialog.getByRole( 'button', { name: 'Give the assignment' } ).click();
+	const entry = page.locator( 'main li li', {
+		hasText: 'Budget of the city',
+	} );
+	await expect( entry ).toBeVisible();
+	const days = page.locator( 'main ol > li' );
+	await entry.dragTo( days.nth( 2 ) );
+	await expect(
+		days.nth( 2 ).getByText( 'Budget of the city' )
+	).toBeVisible();
+	await entry.getByRole( 'button', { name: /^Move:/ } ).click();
+	await page.getByRole( 'dialog' ).getByLabel( 'Time' ).fill( '08:15' );
+	await page
+		.getByRole( 'dialog' )
+		.getByRole( 'button', { name: 'Move', exact: true } )
+		.click();
+	await expect( entry.getByText( /8:15/ ) ).toBeVisible();
+	await takePicture( page, 'work-calendar' );
+	expect( problems ).toEqual( [] );
+} );

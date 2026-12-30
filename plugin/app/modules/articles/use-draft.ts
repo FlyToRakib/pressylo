@@ -36,7 +36,18 @@ type Waiting = Omit< ArticleChanges, 'content' > & {
 export const isOnWebsite = ( status: string ) =>
 	[ 'publish', 'private', 'future' ].includes( status );
 
-export function useDraft( first: Article, canWrite: boolean ) {
+/**
+ * What somebody writes.
+ *
+ * @param first        The article as it was opened.
+ * @param canWrite     Whether it can be changed.
+ * @param isSuggesting Nothing is saved: an editor decides about it later.
+ */
+export function useDraft(
+	first: Article,
+	canWrite: boolean,
+	isSuggesting = false
+) {
 	const [ article, setArticle ] = useState( first );
 	const [ state, setState ] = useState< SavingState >( 'saved' );
 	const [ error, setError ] = useState< Error | null >( null );
@@ -88,6 +99,9 @@ export function useDraft( first: Article, canWrite: boolean ) {
 	 * @return Whether nothing is left behind.
 	 */
 	const save = useCallback( ( isByHand: boolean ) => {
+		if ( isSuggesting ) {
+			return Promise.resolve( true );
+		}
 		window.clearTimeout( timer.current );
 		const work = async () => {
 			const isPublic = isOnWebsite( status.current );
@@ -150,7 +164,9 @@ export function useDraft( first: Article, canWrite: boolean ) {
 		( changes: Waiting ) => {
 			Object.assign( waiting.current, changes );
 			setState( ( old ) => ( old === 'conflict' ? old : 'changed' ) );
-			startTimer( WAIT );
+			if ( ! isSuggesting ) {
+				startTimer( WAIT );
+			}
 		},
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- As above.
 		[]
@@ -204,6 +220,13 @@ export function useDraft( first: Article, canWrite: boolean ) {
 			article_id: first.id,
 			version: version.current,
 		} ),
+		/** Everything that is different and not saved. */
+		getChanges: () => take( TEXT_FIELDS ).changes,
+		/** What was written is somewhere else now. */
+		forget: () => {
+			waiting.current = {};
+			setState( 'saved' );
+		},
 		/** Goes on with the own text after somebody else has saved. */
 		keepOwn: () => {
 			if ( error instanceof ActionError ) {

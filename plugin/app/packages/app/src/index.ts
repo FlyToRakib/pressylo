@@ -1,4 +1,5 @@
 export { canOpen } from './can-open';
+export { ColleagueChoice } from './colleague-choice';
 export type { CustomFieldProps, FormField } from './form';
 export { DateField } from './lazy-date-field';
 export { useLeaveWarning } from './leave-warning';

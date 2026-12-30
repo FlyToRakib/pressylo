@@ -97,10 +97,12 @@ type WordField = 'kicker' | 'headline' | 'standfirst';
 function Words( {
 	article,
 	isDisabled,
+	isSuggesting,
 	onChange,
 }: {
 	article: Article;
 	isDisabled: boolean;
+	isSuggesting: boolean;
 	onChange: Draft[ 'change' ];
 } ) {
 	const [ words, setWords ] = useState( {
@@ -134,7 +136,9 @@ function Words( {
 					aria-label={ label }
 					placeholder={ label }
 					maxLength={ maxLength }
-					readOnly={ isDisabled }
+					readOnly={
+						isDisabled || ( isSuggesting && name === 'kicker' )
+					}
 					value={ words[ name ] }
 					className={ `pressylo-${ name }` }
 					onChange={ ( event ) => {
@@ -155,12 +159,15 @@ function Words( {
 export function WritingArea( {
 	article,
 	isDisabled,
+	isSuggesting = false,
 	onChange,
 	children,
 }: {
 	/** As it was when it was opened. */
 	article: Article;
 	isDisabled: boolean;
+	/** Then only what readers read can be changed. */
+	isSuggesting?: boolean;
 	onChange: Draft[ 'change' ];
 	/** Stands beside the text and gets the settings of the chosen block. */
 	children: ( blockSettings: ReactNode ) => ReactNode;
@@ -287,6 +294,7 @@ export function WritingArea( {
 							<Words
 								article={ article }
 								isDisabled={ isDisabled }
+								isSuggesting={ isSuggesting }
 								onChange={ onChange }
 							/>
 							<BlockList />

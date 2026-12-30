@@ -22,12 +22,22 @@ import {
 	CloudAlert,
 	CloudCheck,
 	CloudUpload,
+	CornerUpLeft,
 	Ellipsis,
 	Eye,
+	FilePenLine,
+	FileX2,
 	type LucideIcon,
 	PanelRight,
 } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { EditorialCommentList } from '../workflow/editorial-comments';
+import { ProgressGroup } from '../workflow/progress-group';
+import { nameSending, useStageSteps } from '../workflow/use-stage-steps';
+import {
+	getArticleProgress,
+	type Progress,
+} from '../workflow/workflow-actions';
 import {
 	type Article,
 	compareRevisions,
@@ -35,23 +45,32 @@ import {
 	markAsReviewed,
 } from './article-actions';
 import { nameArticle } from './article-names';
-import { ArticleSettings, type Fields } from './article-settings';
+import { ArticleSettings, type Fields, Group } from './article-settings';
 import { hasBlockEditor } from './block-editor';
+import { ChosenText } from './chosen-text';
+import { CorrectionDialog } from './correction-dialog';
 import { PublishDialog } from './publish-dialog';
 import { StageBadge } from './stage-badge';
+import { SuggestDialog } from './suggest-dialog';
 import { useArticleLock } from './use-article-lock';
 import { useArticleSteps } from './use-article-steps';
 import { type Draft, isOnWebsite, useDraft } from './use-draft';
 import { WritingArea } from './writing-area';
 
-function SavingSign( { draft }: { draft: Draft } ) {
+function SavingSign( {
+	draft,
+	isSuggesting,
+}: {
+	draft: Draft;
+	isSuggesting: boolean;
+} ) {
 	const isPublic = isOnWebsite( draft.article.status );
 	const [ Icon, text ] = (
 		{
 			saved: [ CloudCheck, __( 'Saved', 'pressylo' ) ],
 			changed: [
 				CloudUpload,
-				isPublic
+				isPublic && ! isSuggesting
 					? __( 'Not on the website yet', 'pressylo' )
 					: __( 'Writing', 'pressylo' ),
 			],
@@ -79,10 +98,14 @@ function SavingSign( { draft }: { draft: Draft } ) {
 function Notices( {
 	draft,
 	lock,
+	progress,
+	isSuggesting,
 	onReload,
 	onShowAutosave,
 }: {
 	draft: Draft;
+	progress: Progress | undefined;
+	isSuggesting: boolean;
 	lock: ReturnType< typeof useArticleLock >;
 	onReload: () => void;
 	/** Null when there is none. */
@@ -92,6 +115,47 @@ function Notices( {
 	const review = useChange( markAsReviewed, { onFinished: draft.accept } );
 	return (
 		<div className="grid gap-2 empty:hidden [&:not(:empty)]:p-3">
+			{ isSuggesting && (
+				<Notice>
+					{ __(
+						'You are writing a suggestion. The website changes only when an editor says yes.',
+						'pressylo'
+					) }
+				</Notice>
+			) }
+			{ article.retracted_at && (
+				<Notice tone="danger">
+					{ __(
+						'This article was retracted. Readers see only the explanation.',
+						'pressylo'
+					) }
+				</Notice>
+			) }
+			{ progress?.pending_edits.map( ( edit ) => (
+				<Notice
+					key={ edit.id }
+					tone="warning"
+					action={
+						<Link
+							to={ `/articles/${ article.id }/changes/${ edit.id }` }
+							className={ getButtonClasses() }
+						>
+							{ __( 'Look at it', 'pressylo' ) }
+						</Link>
+					}
+				>
+					{ edit.is_own
+						? __(
+								'Your suggestion waits for an editor.',
+								'pressylo'
+							)
+						: sprintf(
+								/* translators: %s: name of a person. */
+								__( '%s suggests a change.', 'pressylo' ),
+								edit.submitted_by_name
+							) }
+				</Notice>
+			) ) }
 			{ lock.holder && (
 				<Notice
 					tone="warning"
@@ -186,20 +250,39 @@ function Notices( {
 	);
 }
 
+type Tab = 'article' | 'block' | 'comments';
+
 function SidePanel( {
 	tab,
 	onTab,
 	settings,
 	block,
+	comments,
+	commentCount,
 }: {
-	tab: 'article' | 'block';
-	onTab: ( tab: 'article' | 'block' ) => void;
+	tab: Tab;
+	onTab: ( tab: Tab ) => void;
 	settings: ReactNode;
 	block: ReactNode;
+	comments: ReactNode;
+	commentCount: number;
 } ) {
+	/** What somebody has begun to write stays when the tab changes. */
+	const wasOpened = useRef( false );
+	wasOpened.current ||= tab === 'comments';
 	const tabs = [
 		{ key: 'article', label: __( 'Article', 'pressylo' ) },
 		{ key: 'block', label: __( 'Paragraph', 'pressylo' ) },
+		{
+			key: 'comments',
+			label: commentCount
+				? sprintf(
+						/* translators: %d: number of comments. */
+						__( 'Comments (%d)', 'pressylo' ),
+						commentCount
+					)
+				: __( 'Comments', 'pressylo' ),
+		},
 	] as const;
 	return (
 		<>
@@ -226,6 +309,9 @@ function SidePanel( {
 			<div hidden={ tab !== 'block' } className="bg-white text-black">
 				{ block }
 			</div>
+			<div hidden={ tab !== 'comments' }>
+				{ wasOpened.current && comments }
+			</div>
 		</>
 	);
 }
@@ -233,23 +319,35 @@ function SidePanel( {
 function Editor( {
 	article: first,
 	hasNewerText,
+	isSuggesting,
 	onReload,
 }: {
 	article: Article;
 	/** The text was taken from what this person had not published. */
 	hasNewerText: boolean;
-	onReload: ( text?: Partial< Article > ) => void;
+	/** Somebody who may not change the website writes a suggestion. */
+	isSuggesting: boolean;
+	onReload: ( options?: ReloadOptions ) => void;
 } ) {
 	const navigate = useNavigate();
 	const canEdit = first.allowed_actions.includes( 'edit' );
 	const lock = useArticleLock( first.id, canEdit );
-	const canWrite = canEdit && ! lock.holder;
-	const draft = useDraft( first, canWrite );
+	const canWrite = isSuggesting || ( canEdit && ! lock.holder );
+	const draft = useDraft( first, canWrite, isSuggesting );
 	const { article, save } = draft;
 	const isPublic = isOnWebsite( article.status );
 	const [ isPublishing, setPublishing ] = useState( false );
 	const [ isPanelOpen, setPanelOpen ] = useState( false );
-	const [ tab, setTab ] = useState< 'article' | 'block' >( 'article' );
+	const [ tab, setTab ] = useState< Tab >( 'article' );
+	const [ asked, setAsked ] = useState<
+		'' | 'suggest' | 'correct' | 'retract'
+	>( '' );
+	const {
+		data: progress,
+		isPending: isProgressPending,
+		refetch,
+	} = useAction( getArticleProgress, { article_id: first.id } );
+	const stageSteps = useStageSteps( () => onReload() );
 	/** On a phone the panel comes and goes, what was chosen stays. */
 	const [ fields, setFields ] = useState< Fields >( first );
 	const isWide = useIsWide();
@@ -284,6 +382,15 @@ function Editor( {
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- Once.
 	}, [] );
+	/** Pictures, topics and the like tick things on the checklist. */
+	const isSaving = draft.state === 'saving';
+	const wasSaving = useRef( false );
+	useEffect( () => {
+		if ( wasSaving.current && ! isSaving ) {
+			void refetch();
+		}
+		wasSaving.current = isSaving;
+	}, [ isSaving, refetch ] );
 	useEffect( () => {
 		const onKeyDown = ( event: KeyboardEvent ) => {
 			if (
@@ -298,8 +405,67 @@ function Editor( {
 		return () => window.removeEventListener( 'keydown', onKeyDown );
 	}, [ save, isPublic ] );
 
+	const canPublish =
+		canWrite && article.allowed_actions.includes( 'publish' );
+	/** Somebody else has to look at it first. */
+	const isBlocked = Boolean( progress?.publish_problems.length );
+	const movable = progress &&
+		! isSuggesting && {
+			...progress,
+			id: first.id,
+			headline: article.headline,
+			// Read when it is sent, because saving before makes a new version.
+			get version() {
+				return draft.getReference().version;
+			},
+		};
+	const saveAnd = ( step: () => void ) =>
+		void save( true ).then( ( isSaved ) => isSaved && step() );
+	const moreItems = [
+		...( movable && ! isPublic ? stageSteps.getItems( movable ) : [] ).map(
+			( item, place ) => ( {
+				...item,
+				startsGroup: place === 0,
+				onSelect: () => saveAnd( item.onSelect ),
+			} )
+		),
+		...( article.allowed_actions.includes( 'correct' )
+			? [
+					{
+						key: 'correct',
+						label: __( 'Publish a correction', 'pressylo' ),
+						icon: FilePenLine,
+						startsGroup: true,
+						onSelect: () => setAsked( 'correct' ),
+					},
+					...( article.retracted_at
+						? []
+						: [
+								{
+									key: 'retract',
+									label: __(
+										'Retract the article',
+										'pressylo'
+									),
+									icon: FileX2,
+									isDanger: true,
+									onSelect: () => setAsked( 'retract' ),
+								},
+							] ),
+				]
+			: [] ),
+	];
+
+	const progressGroup = progress && (
+		<Group title={ __( 'Stage', 'pressylo' ) } isOpen={ ! isPublic }>
+			<ProgressGroup
+				progress={ progress }
+				canCheck={ canWrite || progress.may_send }
+			/>
+		</Group>
+	);
 	const settings = (
-		<fieldset disabled={ ! canWrite } className="min-w-0">
+		<fieldset disabled={ ! canWrite || isSuggesting } className="min-w-0">
 			<ArticleSettings
 				fields={ fields }
 				setFields={ setFields }
@@ -324,7 +490,7 @@ function Editor( {
 				</Link>
 				<h1 className="sr-only">{ nameArticle( article.headline ) }</h1>
 				<StageBadge stage={ article.stage } />
-				<SavingSign draft={ draft } />
+				<SavingSign draft={ draft } isSuggesting={ isSuggesting } />
 				<div className="ms-auto flex items-center gap-1.5">
 					<a
 						href={ article.preview_url }
@@ -364,12 +530,74 @@ function Editor( {
 								label={ __( 'Actions', 'pressylo' ) }
 							/>
 						}
-						items={ steps.getItems( {
-							...article,
-							...draft.getReference(),
-						} ) }
+						items={ [
+							...steps.getItems( {
+								...article,
+								...draft.getReference(),
+							} ),
+							...moreItems,
+						] }
 					/>
-					{ canWrite && isPublic && (
+					{ isSuggesting && (
+						<>
+							<Button
+								onPress={ () => {
+									draft.forget();
+									onReload();
+								} }
+							>
+								{ __( 'Cancel', 'pressylo' ) }
+							</Button>
+							<Button
+								kind="main"
+								isDisabled={ draft.state === 'saved' }
+								onPress={ () => setAsked( 'suggest' ) }
+							>
+								{ __( 'Send', 'pressylo' ) }
+							</Button>
+						</>
+					) }
+					{ ! isSuggesting &&
+						article.allowed_actions.includes( 'suggest' ) && (
+							<Button
+								kind="main"
+								onPress={ () =>
+									onReload( { isSuggesting: true } )
+								}
+							>
+								{ __( 'Suggest a change', 'pressylo' ) }
+							</Button>
+						) }
+					{ movable &&
+						! isPublic &&
+						isWide &&
+						movable.return_stages.includes( 'returned' ) && (
+							<Button
+								icon={ CornerUpLeft }
+								onPress={ () =>
+									saveAnd( () =>
+										stageSteps.goBack( movable, 'returned' )
+									)
+								}
+							>
+								{ __( 'Send back', 'pressylo' ) }
+							</Button>
+						) }
+					{ movable &&
+						! isPublic &&
+						movable.may_send &&
+						( ! canPublish || isBlocked ) && (
+							<Button
+								kind="main"
+								isPending={ stageSteps.isPending }
+								onPress={ () =>
+									saveAnd( () => stageSteps.send( movable ) )
+								}
+							>
+								{ nameSending( movable.stage ) }
+							</Button>
+						) }
+					{ canWrite && isPublic && ! isSuggesting && (
 						<Button
 							kind="main"
 							isPending={ draft.state === 'saving' }
@@ -379,9 +607,11 @@ function Editor( {
 							{ __( 'Update', 'pressylo' ) }
 						</Button>
 					) }
-					{ canWrite &&
-						( ! isPublic || article.status === 'future' ) &&
-						article.allowed_actions.includes( 'publish' ) && (
+					{ canPublish &&
+						! isProgressPending &&
+						( isPublic
+							? article.status === 'future'
+							: ! isBlocked ) && (
 							<Button
 								kind={ isPublic ? 'normal' : 'main' }
 								onPress={ () =>
@@ -399,6 +629,8 @@ function Editor( {
 			<Notices
 				draft={ draft }
 				lock={ lock }
+				progress={ progress }
+				isSuggesting={ isSuggesting }
 				onReload={ () => onReload() }
 				onShowAutosave={
 					first.autosave_id && ! hasNewerText && canWrite
@@ -407,7 +639,7 @@ function Editor( {
 									article_id: first.id,
 									from_revision_id: first.autosave_id,
 								} ).then(
-									( { from } ) => onReload( from ),
+									( { from } ) => onReload( { text: from } ),
 									showError
 								)
 						: null
@@ -417,6 +649,7 @@ function Editor( {
 				<WritingArea
 					article={ first }
 					isDisabled={ ! canWrite }
+					isSuggesting={ isSuggesting }
 					onChange={ draft.change }
 				>
 					{ ( block ) => {
@@ -424,8 +657,26 @@ function Editor( {
 							<SidePanel
 								tab={ tab }
 								onTab={ setTab }
-								settings={ settings }
+								settings={
+									<>
+										{ progressGroup }
+										{ settings }
+									</>
+								}
 								block={ block }
+								commentCount={
+									progress?.open_comment_count ?? 0
+								}
+								comments={
+									<ChosenText>
+										{ ( text ) => (
+											<EditorialCommentList
+												articleId={ first.id }
+												quote={ text }
+											/>
+										) }
+									</ChosenText>
+								}
 							/>
 						);
 						return isWide ? (
@@ -460,9 +711,32 @@ function Editor( {
 					onClose={ () => setPublishing( false ) }
 				/>
 			) }
+			{ asked === 'suggest' && (
+				<SuggestDialog
+					draft={ draft }
+					onFinished={ () => onReload() }
+					onClose={ () => setAsked( '' ) }
+				/>
+			) }
+			{ ( asked === 'correct' || asked === 'retract' ) && (
+				<CorrectionDialog
+					article={ article }
+					version={ draft.getReference().version }
+					isRetraction={ asked === 'retract' }
+					onRetracted={ draft.accept }
+					onClose={ () => setAsked( '' ) }
+				/>
+			) }
+			{ stageSteps.question }
 			{ steps.question }
 		</div>
 	);
+}
+
+interface ReloadOptions {
+	/** What this person had written and not published. */
+	text?: Partial< Article >;
+	isSuggesting?: boolean;
 }
 
 const WIDE = '(min-width: 1100px)';
@@ -496,7 +770,13 @@ export default function ArticleScreen() {
 		turn: number;
 		article: Article | null;
 		hasNewerText: boolean;
-	} >( { turn: 0, article: null, hasNewerText: false } );
+		isSuggesting: boolean;
+	} >( {
+		turn: 0,
+		article: null,
+		hasNewerText: false,
+		isSuggesting: false,
+	} );
 	useEffect( () => {
 		// The editor of WordPress comes with the page of the article.
 		if ( isKnown && ! isReady && ! isOwnPage ) {
@@ -511,6 +791,7 @@ export default function ArticleScreen() {
 				turn: turn + 1,
 				article: data,
 				hasNewerText: false,
+				isSuggesting: false,
 			} ) );
 		}
 	}, [ isOther, data ] );
@@ -520,13 +801,17 @@ export default function ArticleScreen() {
 	if ( ! isReady && ! isOwnPage ) {
 		return <Skeleton lines={ 8 } />;
 	}
-	const reload = async ( text?: Partial< Article > ) => {
+	const reload = async ( {
+		text,
+		isSuggesting = false,
+	}: ReloadOptions = {} ) => {
 		const newest = await question.refetch();
 		if ( newest.data ) {
 			setOpened( ( { turn } ) => ( {
 				turn: turn + 1,
 				article: { ...newest.data!, ...text },
 				hasNewerText: Boolean( text ),
+				isSuggesting,
 			} ) );
 		}
 	};
@@ -547,7 +832,8 @@ export default function ArticleScreen() {
 							key={ opened.turn }
 							article={ opened.article }
 							hasNewerText={ opened.hasNewerText }
-							onReload={ ( text ) => void reload( text ) }
+							isSuggesting={ opened.isSuggesting }
+							onReload={ ( options ) => void reload( options ) }
 						/>
 					)
 				)

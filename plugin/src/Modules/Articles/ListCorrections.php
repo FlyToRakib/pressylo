@@ -14,7 +14,6 @@ use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\InputFields;
-use Pressylo\Platform\Data\ListPage;
 use Pressylo\Platform\Data\ListQuery;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,16 +50,19 @@ final class ListCorrections extends Action {
 			ActionEffect::Read,
 			'access_newsroom',
 			InputFields::describe(
-				ListQuery::get_schema_fields(
-					array(
-						'article_id'      => InputFields::id(),
-						'correction_type' => InputFields::choice( array_column( CorrectionKind::cases(), 'value' ) ),
+				array_diff_key(
+					ListQuery::get_schema_fields(
+						array(
+							'article_id'      => InputFields::id(),
+							'correction_type' => InputFields::choice( array_column( CorrectionKind::cases(), 'value' ) ),
+						),
+						array( '-published' )
 					),
-					array( '-published' )
+					array( 'fields' => true )
 				),
 				array()
 			),
-			ListPage::get_schema( InputFields::describe( Corrections::get_fields() ) )
+			InputFields::describe_page( Corrections::get_fields() )
 		);
 	}
 

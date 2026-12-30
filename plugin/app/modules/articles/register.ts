@@ -5,7 +5,7 @@ import {
 	registerRoutes,
 } from '@pressylo/app';
 import { __ } from '@wordpress/i18n';
-import { Newspaper, PenLine } from 'lucide-react';
+import { FilePenLine, Newspaper, PenLine } from 'lucide-react';
 
 export function registerArticles() {
 	registerRoutes(
@@ -25,16 +25,33 @@ export function registerArticles() {
 			path: 'articles/$id/history',
 			load: () =>
 				import( /* webpackChunkName: "articles" */ './history-screen' ),
+		},
+		{
+			path: 'corrections',
+			load: () =>
+				import(
+					/* webpackChunkName: "articles" */ './corrections-screen'
+				),
 		}
 	);
-	registerNavItems( {
-		key: 'articles',
-		label: __( 'Articles', 'pressylo' ),
-		icon: Newspaper,
-		to: '/articles',
-		group: 'editorial',
-		order: 10,
-	} );
+	registerNavItems(
+		{
+			key: 'articles',
+			label: __( 'Articles', 'pressylo' ),
+			icon: Newspaper,
+			to: '/articles',
+			group: 'editorial',
+			order: 10,
+		},
+		{
+			key: 'corrections',
+			label: __( 'Corrections', 'pressylo' ),
+			icon: FilePenLine,
+			to: '/corrections',
+			group: 'editorial',
+			order: 40,
+		}
+	);
 	registerCommands( {
 		key: 'new-article',
 		label: __( 'Article', 'pressylo' ),

@@ -51,6 +51,16 @@ interface WordPress {
 		serialize: ( blocks: Block[] ) => string;
 		getBlockTypes: () => object[];
 	};
+	data: {
+		useSelect: < Value >(
+			read: (
+				select: ( store: 'core/block-editor' ) => {
+					getSelectedBlock: () => Block | null;
+				}
+			) => Value,
+			needs: unknown[]
+		) => Value;
+	};
 	components: { SlotFillProvider: ComponentType< { children: ReactNode } > };
 	compose: {
 		useStateWithHistory: ( first: History[ 'value' ] ) => History;

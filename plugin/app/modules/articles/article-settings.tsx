@@ -52,7 +52,7 @@ export interface GroupProps {
 }
 
 /** A part that can be closed. The browser remembers nothing, so few are open. */
-function Group( {
+export function Group( {
 	title,
 	isOpen = false,
 	children,

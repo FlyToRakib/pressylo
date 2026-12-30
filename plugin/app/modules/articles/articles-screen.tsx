@@ -8,6 +8,7 @@ import { can, formatDateTime, formatTimeAgo, useChange } from '@pressylo/data';
 import {
 	Badge,
 	Button,
+	getButtonClasses,
 	IconButton,
 	joinClasses,
 	Menu,
@@ -15,7 +16,7 @@ import {
 } from '@pressylo/ui';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { __ } from '@wordpress/i18n';
-import { Ellipsis, Newspaper, PenLine, Trash2 } from 'lucide-react';
+import { Columns3, Ellipsis, Newspaper, PenLine, Trash2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import {
 	createArticle,
@@ -62,11 +63,18 @@ function Headline( { article }: { article: ListedArticle } ) {
 					{ content }
 				</Link>
 			) }
-			{ ( article.is_breaking || article.needs_review ) && (
+			{ ( article.is_breaking ||
+				article.needs_review ||
+				article.retracted_at ) && (
 				<span className="flex flex-wrap gap-1">
 					{ article.is_breaking && (
 						<Badge tone="danger">
 							{ __( 'Breaking', 'pressylo' ) }
+						</Badge>
+					) }
+					{ article.retracted_at && (
+						<Badge tone="danger">
+							{ __( 'Retracted', 'pressylo' ) }
 						</Badge>
 					) }
 					{ article.needs_review && (
@@ -150,6 +158,13 @@ export default function ArticlesScreen() {
 				] }
 				actions={
 					<>
+						<Link
+							to="/articles/board"
+							className={ getButtonClasses() }
+						>
+							<Columns3 size={ 16 } aria-hidden />
+							{ __( 'Board', 'pressylo' ) }
+						</Link>
 						<Button
 							icon={ isTrash ? Newspaper : Trash2 }
 							onPress={ () =>

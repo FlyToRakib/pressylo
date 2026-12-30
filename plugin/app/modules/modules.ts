@@ -3,6 +3,7 @@
  */
 import { registerAccess } from './access/register';
 import { registerArticles } from './articles/register';
+import { registerAssignments } from './assignments/register';
 import { registerAuditLog } from './audit-log/register';
 import { registerAuthors } from './authors/register';
 import { registerHealth } from './health/register';
@@ -14,11 +15,14 @@ import { registerNotifications } from './notifications/register';
 import { registerPeople } from './people/register';
 import { registerSettings } from './settings/register';
 import { registerTaxonomy } from './taxonomy/register';
+import { registerWorkflow } from './workflow/register';
 
 export function registerModules() {
 	registerHome();
 	registerNotifications();
+	registerWorkflow();
 	registerArticles();
+	registerAssignments();
 	registerMediaLibrary();
 	registerTaxonomy();
 	registerAuthors();

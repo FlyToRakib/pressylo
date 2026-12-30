@@ -64,6 +64,18 @@ export const restoreArticle = defineAction(
 	'articles.restore_article',
 	'POST'
 );
+export const listCorrections = defineAction(
+	'articles.list_corrections',
+	'GET'
+);
+export const publishCorrection = defineAction(
+	'articles.publish_correction',
+	'POST'
+);
+export const retractArticle = defineAction(
+	'articles.retract_article',
+	'POST'
+);
 export const deleteArticle = defineAction( 'articles.delete_article', 'POST' );
 
 export type Article = ActionOutput< 'articles.get_article' >;

@@ -14,7 +14,6 @@ use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\InputFields;
-use Pressylo\Platform\Data\ListPage;
 use Pressylo\Platform\Data\ListQuery;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -49,21 +48,24 @@ final class ListAssignments extends Action {
 			ActionEffect::Read,
 			'access_newsroom',
 			InputFields::describe(
-				ListQuery::get_schema_fields(
-					array(
-						'assignment_id' => InputFields::id(),
-						'kind'          => InputFields::choice( array( 'pitch', 'assignment' ) ),
-						'state'         => InputFields::choice( array( 'open', 'closed' ) ),
-						'section_id'    => InputFields::id(),
-						'desk_id'       => InputFields::id(),
-						'assignee_id'   => InputFields::id(),
-						'article_id'    => InputFields::id(),
-						'is_own'        => array( 'type' => 'boolean' ),
-					)
+				array_diff_key(
+					ListQuery::get_schema_fields(
+						array(
+							'assignment_id' => InputFields::id(),
+							'kind'          => InputFields::choice( array( 'pitch', 'assignment' ) ),
+							'state'         => InputFields::choice( array( 'open', 'closed' ) ),
+							'section_id'    => InputFields::id(),
+							'desk_id'       => InputFields::id(),
+							'assignee_id'   => InputFields::id(),
+							'article_id'    => InputFields::id(),
+							'is_own'        => array( 'type' => 'boolean' ),
+						)
+					),
+					array( 'fields' => true )
 				),
 				array()
 			),
-			ListPage::get_schema( InputFields::describe( Assignments::get_fields() ) )
+			InputFields::describe_page( Assignments::get_fields() )
 		);
 	}
 
@@ -78,9 +80,11 @@ final class ListAssignments extends Action {
 		$filter   = $input['filter'];
 		$is_pitch = 'pitch' === ( $filter['kind'] ?? 'assignment' );
 		$state    = $filter['state'] ?? '';
+		$is_one   = isset( $filter['assignment_id'] );
+		// One that is known is found, whatever has become of it.
 		$statuses = array_filter(
 			AssignmentStatus::cases(),
-			static fn( AssignmentStatus $status ): bool => in_array( $status, AssignmentStatus::PITCHES, true ) === $is_pitch
+			static fn( AssignmentStatus $status ): bool => $is_one || in_array( $status, AssignmentStatus::PITCHES, true ) === $is_pitch
 				&& ( '' === $state || ( 'open' === $state ) === ( $status->is_open() || AssignmentStatus::Pitched === $status ) )
 		);
 		$is_own   = ! empty( $filter['is_own'] );

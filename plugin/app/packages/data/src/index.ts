@@ -15,8 +15,10 @@ export { type UploadedFile, uploadFile } from './media';
 export {
 	formatDate,
 	formatDateTime,
+	formatDayPart,
 	formatNumber,
 	formatHour,
+	formatTime,
 	formatTimeAgo,
 	formatWeekday,
 	getToday,
