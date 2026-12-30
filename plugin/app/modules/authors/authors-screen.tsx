@@ -17,8 +17,16 @@ import {
 	useAction,
 	useChange,
 } from '@pressylo/data';
-import { Avatar, Badge, Button, Dialog, showMessage } from '@pressylo/ui';
-import { __ } from '@wordpress/i18n';
+import {
+	Avatar,
+	Badge,
+	Button,
+	Dialog,
+	Notice,
+	showError,
+	showMessage,
+} from '@pressylo/ui';
+import { __, sprintf } from '@wordpress/i18n';
 import { Feather, Merge, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 
@@ -42,6 +50,51 @@ const getLinkNames = (): Record< string, string > => ( {
 	mastodon: 'Mastodon',
 	bluesky: 'Bluesky',
 } );
+
+const getOldAuthors = defineAction( 'authors.get_old_authors', 'GET' );
+const takeOverAuthors = defineAction( 'authors.take_over_old_authors', 'POST' );
+
+/** Offers names that a plugin for several authors has left. */
+function OldAuthors() {
+	const { data } = useAction( getOldAuthors, {} );
+	const takeOver = useChange( takeOverAuthors, {
+		refreshes: [ 'articles' ],
+	} );
+	if ( data?.state === 'running' ) {
+		return (
+			<Notice>
+				{ __(
+					'The authors are being taken over. You can go on working.',
+					'pressylo'
+				) }
+			</Notice>
+		);
+	}
+	return data?.state === 'none' && data.article_count ? (
+		<Notice
+			action={
+				<Button
+					isPending={ takeOver.isPending }
+					onPress={ () =>
+						takeOver.mutate( {}, { onError: showError } )
+					}
+				>
+					{ __( 'Take them over', 'pressylo' ) }
+				</Button>
+			}
+		>
+			{ sprintf(
+				/* translators: 1: number of authors, 2: number of articles. */
+				__(
+					'Another plugin has left %1$s authors of %2$s articles. Pressylo can take them over, also guests. Names you have chosen here stay.',
+					'pressylo'
+				),
+				formatNumber( data.author_count ),
+				formatNumber( data.article_count )
+			) }
+		</Notice>
+	) : null;
+}
 
 function MergeQuestion( {
 	author,
@@ -339,7 +392,11 @@ export default function AuthorsScreen() {
 						'pressylo'
 					),
 				} }
-			/>
+			>
+				<div className="mb-4 empty:hidden">
+					<OldAuthors />
+				</div>
+			</ListPage>
 			{ ( opened || state.new ) && (
 				<AuthorDialog
 					author={ opened }

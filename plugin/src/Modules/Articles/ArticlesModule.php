@@ -96,6 +96,15 @@ final class ArticlesModule extends Module {
 		add_filter( 'the_content', static fn( mixed $content ): string => $container->get( Corrections::class )->replace_retracted( (string) $content ), 100 );
 		// A draft may lose its last word, and an empty one can be thrown away.
 		add_filter( 'wp_insert_post_empty_content', static fn( bool $is_empty, array $post ): bool => $is_empty && ( empty( $post['ID'] ) || 'post' !== ( $post['post_type'] ?? '' ) ), 10, 2 );
+		add_action(
+			'pressylo_bylines_replaced',
+			static function ( int $id ) use ( $container ): void {
+				$post = get_post( $id );
+				if ( $post ) {
+					$container->get( ArticleSync::class )->sync( $post, may_change_stage: false );
+				}
+			}
+		);
 		add_action( 'wp_after_insert_post', static fn( int $id, WP_Post $post, bool $is_old, ?WP_Post $before ) => $container->get( ArticleSync::class )->on_saved( $id, $post, $before ), 10, 4 );
 		foreach ( array(
 			'set_object_terms'           => 3,

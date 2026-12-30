@@ -85,7 +85,10 @@ final class AuthorsModule extends Module {
 			GetAuthorProfile::class,
 			CreateAuthorProfile::class,
 			UpdateAuthorProfile::class,
-			MergeAuthorProfiles::class
+			MergeAuthorProfiles::class,
+			GetOldAuthors::class,
+			TakeOverOldAuthors::class
 		);
+		$registries->background_jobs->add( $container->get( TakeOverOldAuthorsJob::class ) );
 	}
 }
