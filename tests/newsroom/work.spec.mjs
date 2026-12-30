@@ -628,9 +628,7 @@ test( 'a page is written and enters a menu', async ( { page } ) => {
 	await expect( page ).toHaveURL( /pages\/\d+$/ );
 	const sheet = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	// The account reads WordPress in Bangla, so the name of this place is not in English.
-	await sheet
-		.locator( '.block-editor-default-block-appender__content' )
-		.click();
+	await sheet.getByRole( 'document' ).last().click();
 	await expect( sheet.locator( 'p[contenteditable]' ) ).toBeFocused();
 	await page.keyboard.type( 'We report from here since 1971.' );
 	await page.keyboard.press( 'Enter' );
