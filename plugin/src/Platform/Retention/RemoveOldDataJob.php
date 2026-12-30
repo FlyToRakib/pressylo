@@ -100,8 +100,8 @@ final class RemoveOldDataJob extends BackgroundJob {
 										$rule->label,
 										array(),
 										array(
-											'removed'     => $position['removed'],
-											'older_than'  => $moment,
+											'removed'    => $position['removed'],
+											'older_than' => $moment,
 										)
 									),
 								)

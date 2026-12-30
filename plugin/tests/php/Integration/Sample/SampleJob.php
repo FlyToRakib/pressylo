@@ -18,6 +18,11 @@ use RuntimeException;
  */
 final class SampleJob extends BackgroundJob {
 
+	/**
+	 * How often it was given up.
+	 *
+	 * @var int
+	 */
 	public static int $given_up = 0;
 
 	public function __construct( private readonly NoteRepository $notes ) {}
@@ -46,7 +51,7 @@ final class SampleJob extends BackgroundJob {
 								'title'      => "Note $number",
 							)
 						);
-						if ( $number === ( $arguments['fails_at'] ?? 0 ) ) {
+						if ( ( $arguments['fails_at'] ?? 0 ) === $number ) {
 							throw new RuntimeException( 'Stopped.' );
 						}
 					}

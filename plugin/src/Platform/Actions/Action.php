@@ -42,16 +42,6 @@ abstract class Action implements Registrable {
 	abstract public function run( array $input, ActionContext $context ): array;
 
 	/**
-	 * Whether everybody who is signed in may ask. Then the action itself has to
-	 * check what the person may do.
-	 *
-	 * @param array<string, mixed> $input Checked input.
-	 */
-	public function is_open_to_all( array $input ): bool { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Other actions decide by it.
-		return $this->get_definition()->is_about_own_account;
-	}
-
-	/**
 	 * Permission that is needed for this input.
 	 *
 	 * @param array<string, mixed> $input Checked input.

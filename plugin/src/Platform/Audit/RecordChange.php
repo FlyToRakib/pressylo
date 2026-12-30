@@ -34,12 +34,12 @@ final readonly class RecordChange {
 	/**
 	 * A change.
 	 *
-	 * @param string                               $record_type  Kind of record, e.g. "article".
-	 * @param int                                  $record_id    Its id. 0 when it has none.
-	 * @param string                               $record_label What it is called now, so the entry stays readable when it is gone.
-	 * @param array<string, array{mixed, mixed}>   $changes      Old and new value by field.
-	 * @param string                               $reason       Why, in the words of the person.
-	 * @param int                                  $revision_id  Saved version of a long text. 0 for none.
+	 * @param string                             $record_type  Kind of record, e.g. "article".
+	 * @param int                                $record_id    Its id. 0 when it has none.
+	 * @param string                             $record_label What it is called now, so the entry stays readable when it is gone.
+	 * @param array<string, array{mixed, mixed}> $changes      Old and new value by field.
+	 * @param string                             $reason       Why, in the words of the person.
+	 * @param int                                $revision_id  Saved version of a long text. 0 for none.
 	 */
 	private function __construct(
 		public string $record_type,

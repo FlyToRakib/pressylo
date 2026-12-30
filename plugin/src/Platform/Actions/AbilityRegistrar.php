@@ -73,8 +73,8 @@ final class AbilityRegistrar {
 					'permission_callback' => fn(): bool => $this->runner->is_available( $action, Actor::from_request( Surface::Mcp ) ),
 					'execute_callback'    => fn( mixed $input = array() ): array|WP_Error => $this->execute( $definition->name, $input ),
 					'meta'                => array(
-						'show_in_rest'          => false,
-						'annotations'           => array(
+						'show_in_rest'       => false,
+						'annotations'        => array(
 							'readonly'    => ActionEffect::Read === $definition->effect,
 							'destructive' => ActionEffect::Destructive === $definition->effect,
 							'idempotent'  => ActionEffect::Read === $definition->effect,

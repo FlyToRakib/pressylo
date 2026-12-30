@@ -205,6 +205,6 @@ final class ActionRoutes {
 	private static function read_input( WP_REST_Request $request ): array {
 		$input = 'GET' === $request->get_method() ? $request->get_query_params() : ( $request->get_json_params() ?? $request->get_body_params() );
 		// WordPress adds these itself: address without nice links, nonce, and language.
-		return array_diff_key( $input, array_flip( array( 'rest_route', '_wpnonce', '_locale' ) ) );
+		return array_diff_key( (array) $input, array_flip( array( 'rest_route', '_wpnonce', '_locale' ) ) );
 	}
 }

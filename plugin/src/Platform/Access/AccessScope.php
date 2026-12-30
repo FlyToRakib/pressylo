@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Everything, nothing, or records of certain sections, students and so on.
+ * Everything, nothing, or records of certain sections, authors and so on.
  */
 final readonly class AccessScope {
 

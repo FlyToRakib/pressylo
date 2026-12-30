@@ -21,11 +21,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class InputFields {
 
 	/**
-	 * Money in the smallest unit. More than this is a typing mistake.
-	 */
-	public const MOST_MONEY = 1000000000000;
-
-	/**
 	 * An object.
 	 *
 	 * @param array<string, array<string, mixed>> $fields Fields.
@@ -93,33 +88,6 @@ final class InputFields {
 	}
 
 	/**
-	 * An amount.
-	 *
-	 * @param int $least The smallest one.
-	 * @return array<string, mixed>
-	 */
-	public static function money( int $least = 1 ): array {
-		return array(
-			'type'    => 'integer',
-			'minimum' => $least,
-			'maximum' => self::MOST_MONEY,
-		);
-	}
-
-	/**
-	 * A percentage in hundredths, so 1250 is 12.5 %.
-	 *
-	 * @return array<string, mixed>
-	 */
-	public static function percentage(): array {
-		return array(
-			'type'    => 'integer',
-			'minimum' => 0,
-			'maximum' => 10000,
-		);
-	}
-
-	/**
 	 * A day.
 	 *
 	 * @return array<string, mixed>
@@ -130,19 +98,6 @@ final class InputFields {
 			'format'    => 'date',
 			'pattern'   => '^\\d{4}-\\d{2}-\\d{2}$',
 			'maxLength' => 10,
-		);
-	}
-
-	/**
-	 * A month.
-	 *
-	 * @return array<string, mixed>
-	 */
-	public static function month(): array {
-		return array(
-			'type'      => 'string',
-			'pattern'   => '^\\d{4}-(0[1-9]|1[0-2])$',
-			'maxLength' => 7,
 		);
 	}
 
@@ -185,16 +140,5 @@ final class InputFields {
 			'type'    => 'boolean',
 			'default' => false,
 		);
-	}
-
-	/**
-	 * Fields of an answer that are all of one type.
-	 *
-	 * @param list<string>        $names Fields.
-	 * @param string|list<string> $type Their type.
-	 * @return array<string, array<string, mixed>>
-	 */
-	public static function answer( array $names, string|array $type ): array {
-		return array_fill_keys( $names, array( 'type' => $type ) );
 	}
 }

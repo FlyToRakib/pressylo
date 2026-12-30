@@ -352,8 +352,7 @@ final class Database {
 	/**
 	 * What runs instead of ending the request.
 	 *
-	 * @return Closure(): never
-	 * @throws DatabaseException When it runs.
+	 * @return Closure(): never It throws a DatabaseException.
 	 */
 	public function get_stop_handler(): Closure {
 		return static fn(): never => throw DatabaseException::lost_connection();

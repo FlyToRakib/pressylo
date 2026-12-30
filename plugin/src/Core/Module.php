@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace Pressylo\Core;
 
 use Pressylo\Extension\ExtensionRegistries;
-use Pressylo\Extension\WebsiteBlock;
 use Pressylo\Platform\Data\Migration;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 abstract class Module {
 
 	/**
-	 * Name in code, e.g. "attendance".
+	 * Name in code, e.g. "comments".
 	 */
 	abstract public function get_key(): string;
 
@@ -79,34 +78,11 @@ abstract class Module {
 	}
 
 	/**
-	 * Kinds of records whose files, comments and places in the trash go when
-	 * the newspaper deletes all data of the module. Null when its records have
-	 * to be kept, such as money, marks and certificates.
-	 *
-	 * @return list<string>|null
-	 */
-	public function get_erasable_records(): ?array {
-		return null;
-	}
-
-	/**
 	 * Adds its hooks. Runs on every page, so it must cost almost nothing.
 	 *
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
-	}
-
-	/**
-	 * Parts for pages of the website. Runs after "init" on every page, so it
-	 * only describes them.
-	 *
-	 * @param Container $container Services.
-	 * @return WebsiteBlock[]
-	 */
-	public function get_website_blocks( Container $container ): array {
-		unset( $container );
-		return array();
 	}
 
 	/**

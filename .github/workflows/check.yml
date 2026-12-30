@@ -57,6 +57,7 @@ jobs:
           php-version: '8.3'
           coverage: none
       - run: composer install --no-interaction --no-progress
+      - run: composer install --working-dir=plugin --no-interaction --no-progress --no-dev
       - run: vendor/bin/phpcs
       # All three report, also when one finds something.
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G

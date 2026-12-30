@@ -34,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class WordPressChanges {
 
 	/**
-	 * Hook, and how many values it gives. The method has the same name.
+	 * Hook, and how many values it gives.
 	 */
 	private const HOOKS = array(
 		'wp_after_insert_post'      => 4,
@@ -85,7 +85,7 @@ final class WordPressChanges {
 	public static function register( Container $container ): void {
 		foreach ( self::HOOKS as $hook => $count ) {
 			// After WordPress has saved the version of a post.
-			add_action( $hook, static fn( mixed ...$values ) => $container->get( self::class )->hear( $hook, $values ), 20, $count );
+			add_action( $hook, static fn( mixed ...$values ) => $container->get( self::class )->hear( $hook, array_values( $values ) ), 20, $count );
 		}
 	}
 
@@ -134,10 +134,28 @@ final class WordPressChanges {
 			/**
 			 * One method for each hook.
 			 *
-			 * @var Closure(mixed ...): void $method
+			 * @var array<string, Closure> $methods
 			 */
-			$method = array( $this, "on_{$hook}" )( ... );
-			$method( ...$values );
+			$methods = array(
+				'wp_after_insert_post'      => $this->on_wp_after_insert_post( ... ),
+				'deleted_post'              => $this->on_deleted_post( ... ),
+				'created_term'              => $this->on_created_term( ... ),
+				'edited_term'               => $this->on_edited_term( ... ),
+				'delete_term'               => $this->on_delete_term( ... ),
+				'user_register'             => $this->on_user_register( ... ),
+				'profile_update'            => $this->on_profile_update( ... ),
+				'deleted_user'              => $this->on_deleted_user( ... ),
+				'set_user_role'             => $this->on_set_user_role( ... ),
+				'wp_login'                  => $this->on_wp_login( ... ),
+				'wp_logout'                 => $this->on_wp_logout( ... ),
+				'activated_plugin'          => $this->on_activated_plugin( ... ),
+				'deactivated_plugin'        => $this->on_deactivated_plugin( ... ),
+				'deleted_plugin'            => $this->on_deleted_plugin( ... ),
+				'upgrader_process_complete' => $this->on_upgrader_process_complete( ... ),
+				'switch_theme'              => $this->on_switch_theme( ... ),
+				'updated_option'            => $this->on_updated_option( ... ),
+			);
+			$methods[ $hook ]( ...$values );
 		} catch ( Throwable $error ) {
 			// WordPress and other plugins go on in any case.
 			$this->errors->report( $error, $hook );
@@ -157,12 +175,12 @@ final class WordPressChanges {
 		if ( ! self::is_for_readers( $post ) || 'auto-draft' === $post->post_status || wp_is_post_autosave( $id ) ) {
 			return;
 		}
-		$is_new = ! $before || 'auto-draft' === $before->post_status;
-		$old    = $is_new ? array() : self::describe_post( $before );
-		$new    = self::describe_post( $post );
-		$change = $is_new || $before->post_content !== $post->post_content;
+		$is_new  = ! $before || 'auto-draft' === $before->post_status;
+		$old     = $is_new ? array() : self::describe_post( $before );
+		$new     = self::describe_post( $post );
+		$change  = $is_new || $before->post_content !== $post->post_content;
 		$version = $change && post_type_supports( $post->post_type, 'revisions' ) ? wp_get_latest_revision_id_and_total_count( $id ) : null;
-		$entry  = RecordChange::create(
+		$entry   = RecordChange::create(
 			$post->post_type,
 			$id,
 			$post->post_title,
@@ -359,11 +377,11 @@ final class WordPressChanges {
 	 * Another theme is used.
 	 *
 	 * @param string   $name   Not needed.
-	 * @param WP_Theme $new    The new one.
+	 * @param WP_Theme $after  The new one.
 	 * @param WP_Theme $before The old one.
 	 */
-	private function on_switch_theme( string $name, WP_Theme $new, WP_Theme $before ): void {
-		$this->write( AuditGroup::Administration, 'switch_theme', RecordChange::create( 'theme', 0, $name, array( 'theme' => $before->get_stylesheet() ), array( 'theme' => $new->get_stylesheet() ) ) );
+	private function on_switch_theme( string $name, WP_Theme $after, WP_Theme $before ): void {
+		$this->write( AuditGroup::Administration, 'switch_theme', RecordChange::create( 'theme', 0, $name, array( 'theme' => $before->get_stylesheet() ), array( 'theme' => $after->get_stylesheet() ) ) );
 	}
 
 	/**
@@ -417,7 +435,7 @@ final class WordPressChanges {
 	 */
 	private function write( AuditGroup $group, string $action, RecordChange $change, ?Actor $actor = null ): void {
 		$actor ??= self::find_actor();
-		$this->database->run_transaction( fn() => $this->audit_log->add_entries( $actor, $group, "wordpress.{$action}", array( $change ) ) );
+		$this->database->run_transaction( fn() => $this->audit_log->add_entries( $actor, $group, "wordpress.{$action}", array( $change ) ) ); // phpcs:ignore WordPress.WP.CapitalPDangit.MisspelledInText -- Name of an action.
 	}
 
 	/**

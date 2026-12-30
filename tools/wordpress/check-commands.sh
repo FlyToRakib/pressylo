@@ -23,7 +23,7 @@ echo 'OK a key was replaced by another one'
 
 wp eval 'update_option( "pressylo_core", array( "delete_data" => true ) + get_option( "pressylo_core" ) );'
 wp plugin deactivate pressylo --quiet
-wp plugin delete pressylo --quiet
+wp plugin uninstall pressylo --quiet
 test -z "$(wp db query "SHOW TABLES LIKE '%pressylo%'" --skip-column-names)"
 test -z "$(wp option list --search='pressylo*' --field=option_name)"
 echo 'OK everything was removed as chosen'

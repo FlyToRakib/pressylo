@@ -98,7 +98,11 @@ final class SetModuleState extends Action {
 		if ( isset( $enabled[ $key ] ) !== $input['is_enabled'] ) {
 			$this->modules->set_enabled( $key, $input['is_enabled'] );
 			$context->record_change( RecordChange::create( 'module', 0, $module->get_label(), array( 'is_enabled' => ! $input['is_enabled'] ), array( 'is_enabled' => $input['is_enabled'] ) ) );
-			$this->database->after_commit( fn() => $this->updater->update( true ) );
+			$this->database->after_commit(
+				function (): void {
+					$this->updater->update( true );
+				}
+			);
 		}
 		return $input;
 	}

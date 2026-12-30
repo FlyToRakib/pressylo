@@ -43,11 +43,19 @@
 		</properties>
 	</rule>
 
+	<!-- Written exception (plan, Section 25.4): comments name exact types such as list<string>. PHPStan checks them. -->
+	<rule ref="Squiz.Commenting.FunctionComment.IncorrectTypeHint">
+		<severity>0</severity>
+	</rule>
+
 	<!-- PHPUnit decides names and comments of tests. -->
 	<rule ref="Squiz.Commenting.FunctionComment">
 		<exclude-pattern>*/tests/*</exclude-pattern>
 	</rule>
 	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.GlobalVariablesOverride">
 		<exclude-pattern>*/tests/*</exclude-pattern>
 	</rule>
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">

@@ -11,4 +11,8 @@ parameters:
 		- plugin/src
 		- plugin/lib/text/src
 		- theme
+	scanFiles:
+		- tools/phpstan/wp-cli.php
+	scanDirectories:
+		- plugin/vendor/woocommerce/action-scheduler
 	treatPhpDocTypesAsCertain: false

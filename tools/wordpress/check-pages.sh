@@ -20,7 +20,7 @@ echo 'OK not found page'
 wp eval 'if ( ! did_action( "pressylo_loaded" ) ) { WP_CLI::error( "Pressylo did not start." ); }'
 wp plugin deactivate pressylo
 curl -sf -o /dev/null http://127.0.0.1:8080/
-wp plugin delete pressylo
+wp plugin uninstall pressylo
 curl -sf -o /dev/null http://127.0.0.1:8080/
 echo 'OK theme without the plugin'
 test -n "$(wp db query "SHOW TABLES LIKE '%pressylo_audit_log_entries'" --skip-column-names)"
