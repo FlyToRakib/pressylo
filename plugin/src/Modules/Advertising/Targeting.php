@@ -31,17 +31,6 @@ final class Targeting {
 	 * @return array<string, mixed>
 	 */
 	public static function describe(): array {
-		/**
-		 * Some of these words.
-		 *
-		 * @param list<string> $choices The words.
-		 */
-		$words   = static fn( array $choices ): array => array(
-			'type'        => 'array',
-			'items'       => InputFields::choice( $choices ),
-			'uniqueItems' => true,
-			'default'     => array(),
-		);
 		$numbers = static fn( int $most ): array => array(
 			'type'        => 'array',
 			'items'       => array(
@@ -61,8 +50,8 @@ final class Targeting {
 				'excluded_section_ids' => InputFields::ids( 50 ),
 				'topic_ids'            => InputFields::ids( 50 ),
 				'excluded_topic_ids'   => InputFields::ids( 50 ),
-				'pages'                => $words( self::PAGES ),
-				'devices'              => $words( AdSlots::DEVICES ),
+				'pages'                => self::describe_words( self::PAGES ),
+				'devices'              => self::describe_words( AdSlots::DEVICES ),
 				'days'                 => $numbers( 6 ),
 				'hours'                => $numbers( 23 ),
 				'languages'            => array(
@@ -73,6 +62,21 @@ final class Targeting {
 				),
 			),
 			array()
+		);
+	}
+
+	/**
+	 * Some of these words.
+	 *
+	 * @param list<string> $choices The words.
+	 * @return array<string, mixed>
+	 */
+	private static function describe_words( array $choices ): array {
+		return array(
+			'type'        => 'array',
+			'items'       => InputFields::choice( $choices ),
+			'uniqueItems' => true,
+			'default'     => array(),
 		);
 	}
 
@@ -99,7 +103,7 @@ final class Targeting {
 		$topics   = $targeting['topic_ids'] ?? array();
 		return ( ! isset( $targeting['pages'] ) || in_array( $page->kind, $targeting['pages'], true ) )
 			&& ( ! isset( $targeting['languages'] ) || in_array( $page->language, $targeting['languages'], true ) )
-			&& ( ! $sections && ! $topics || array_intersect( $sections, $page->section_ids ) || array_intersect( $topics, $page->topic_ids ) )
+			&& ( ( ! $sections && ! $topics ) || array_intersect( $sections, $page->section_ids ) || array_intersect( $topics, $page->topic_ids ) )
 			&& ! array_intersect( $targeting['excluded_section_ids'] ?? array(), $page->section_ids )
 			&& ! array_intersect( $targeting['excluded_topic_ids'] ?? array(), $page->topic_ids );
 	}

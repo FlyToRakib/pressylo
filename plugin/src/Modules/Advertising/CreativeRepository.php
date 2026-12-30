@@ -41,6 +41,7 @@ final class CreativeRepository extends Repository {
 	 */
 	protected function get_filters(): array {
 		return array(
+			'id'            => 'id',
 			'campaign_id'   => 'campaign_id',
 			'review_status' => 'review_status',
 		);

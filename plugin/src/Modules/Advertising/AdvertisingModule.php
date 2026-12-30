@@ -183,20 +183,12 @@ final class AdvertisingModule extends Module {
 			new Permission( 'manage_ad_money', __( 'Write invoices and record payments', 'pressylo' ), 'advertising' ),
 			new Permission( 'view_ad_reports', __( 'See income from ads', 'pressylo' ), 'advertising' )
 		);
-		$scope = static fn( Closure $get_rows, string $advertiser ): Closure => static function ( int $id ) use ( $get_rows, $advertiser ): ?array {
-			$rows = $get_rows();
-			$row  = $rows instanceof Repository ? $rows->find( $id, AccessScope::everything() ) : null;
-			return $row ? array(
-				'own'        => $row['sales_user_id'],
-				'advertiser' => $row[ $advertiser ],
-			) : null;
-		};
 		$registries->record_types->add(
-			new RecordType( 'advertiser', __( 'Advertisers', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( static fn(): Repository => $container->get( AdvertiserRepository::class ), 'id' ) ),
-			new RecordType( 'ad_campaign', __( 'Campaigns', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( static fn(): Repository => $container->get( CampaignRepository::class ), 'advertiser_id' ) ),
-			new RecordType( 'ad_creative', __( 'Ads', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( static fn(): Repository => $container->get( CreativeRepository::class ), 'advertiser_id' ) ),
-			new RecordType( 'ad_order', __( 'Orders', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( static fn(): Repository => $container->get( AdOrderRepository::class ), 'advertiser_id' ) ),
-			new RecordType( 'ad_invoice', __( 'Invoices', 'pressylo' ), 'advertising', 'view_own_campaigns', $scope( static fn(): Repository => $container->get( AdInvoiceRepository::class ), 'advertiser_id' ) )
+			new RecordType( 'advertiser', __( 'Advertisers', 'pressylo' ), 'advertising', 'view_own_campaigns', self::find_owners( static fn(): Repository => $container->get( AdvertiserRepository::class ), 'id' ) ),
+			new RecordType( 'ad_campaign', __( 'Campaigns', 'pressylo' ), 'advertising', 'view_own_campaigns', self::find_owners( static fn(): Repository => $container->get( CampaignRepository::class ), 'advertiser_id' ) ),
+			new RecordType( 'ad_creative', __( 'Ads', 'pressylo' ), 'advertising', 'view_own_campaigns', self::find_owners( static fn(): Repository => $container->get( CreativeRepository::class ), 'advertiser_id' ) ),
+			new RecordType( 'ad_order', __( 'Orders', 'pressylo' ), 'advertising', 'view_own_campaigns', self::find_owners( static fn(): Repository => $container->get( AdOrderRepository::class ), 'advertiser_id' ) ),
+			new RecordType( 'ad_invoice', __( 'Invoices', 'pressylo' ), 'advertising', 'view_own_campaigns', self::find_owners( static fn(): Repository => $container->get( AdInvoiceRepository::class ), 'advertiser_id' ) )
 		);
 		$registries->settings_sections->add( AdSettings::describe_section() );
 		$registries->recurring_tasks->add(
@@ -256,5 +248,21 @@ final class AdvertisingModule extends Module {
 			GetAdReport::class,
 			GetAdIncome::class
 		);
+	}
+
+	/**
+	 * Says whose a record is.
+	 *
+	 * @param Closure(): Repository $get_rows   The records.
+	 * @param string                $advertiser Column with the company.
+	 */
+	private static function find_owners( Closure $get_rows, string $advertiser ): Closure {
+		return static function ( int $id ) use ( $get_rows, $advertiser ): ?array {
+			$row = $get_rows()->find( $id, AccessScope::everything() );
+			return $row ? array(
+				'own'        => $row['sales_user_id'],
+				'advertiser' => $row[ $advertiser ],
+			) : null;
+		};
 	}
 }

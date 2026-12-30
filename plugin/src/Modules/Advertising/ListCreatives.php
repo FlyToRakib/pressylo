@@ -53,6 +53,7 @@ final class ListCreatives extends Action {
 			InputFields::describe(
 				ListQuery::get_schema_fields(
 					array(
+						'id'            => InputFields::id(),
 						'campaign_id'   => InputFields::id(),
 						'review_status' => InputFields::choice( array_column( CreativeStatus::cases(), 'value' ) ),
 					)

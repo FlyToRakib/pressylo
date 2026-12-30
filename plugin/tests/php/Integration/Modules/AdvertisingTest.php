@@ -157,7 +157,7 @@ final class AdvertisingTest extends NewsroomTestCase {
 		$campaign = $this->add_campaign( $this->add_advertiser()['id'] );
 		self::assertSame( 'draft', $campaign['status'] );
 		$ad = $this->add_ad( $campaign['id'] );
-		self::assertSame( 'waiting', $ad['status'] );
+		self::assertSame( 'waiting', $ad['review_status'] );
 		self::assertSame( array( $ad['id'] ), $this->read_inbox()['advertising.creatives'] );
 		self::assertSame( 'not_ready', $this->run_refused( 'advertising.start_campaign', $this->refer_to( $campaign ) )->error_code );
 		self::assertSame( '', $this->render( $article ) );
@@ -417,6 +417,6 @@ final class AdvertisingTest extends NewsroomTestCase {
 			'target_url'    => 'https://example.com',
 		);
 		self::assertSame( 'invalid_input', $this->run_refused( 'advertising.submit_creative', $ad )->error_code );
-		self::assertSame( 'waiting', $this->run_action( 'advertising.submit_creative', $ad + array( 'paid_by' => 'The party' ) )['status'] );
+		self::assertSame( 'waiting', $this->run_action( 'advertising.submit_creative', $ad + array( 'paid_by' => 'The party' ) )['review_status'] );
 	}
 }
