@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Ai;
 
 use Pressylo\Modules\Articles\AdMode;
-use Pressylo\Modules\Articles\ArticleRecords;
 use Pressylo\Modules\Articles\ArticleWriter;
 use Pressylo\Modules\MediaLibrary\MediaDetailsRepository;
 use Pressylo\Modules\MediaLibrary\MediaItems;
@@ -35,14 +34,12 @@ final class SuggestionWriter {
 	 * What is needed.
 	 *
 	 * @param ArticleWriter          $writer  Saves articles.
-	 * @param ArticleRecords         $records Rows of articles.
 	 * @param AiChangeRepository     $changes What was filled in.
 	 * @param MediaItems             $media   Describes pictures.
 	 * @param MediaDetailsRepository $details Finds pictures.
 	 */
 	public function __construct(
 		private readonly ArticleWriter $writer,
-		private readonly ArticleRecords $records,
 		private readonly AiChangeRepository $changes,
 		private readonly MediaItems $media,
 		private readonly MediaDetailsRepository $details,

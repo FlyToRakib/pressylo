@@ -20,7 +20,7 @@ add_action(
 				 * Answers by the name of the field. Everything else is made up from its kind.
 				 */
 				private const ANSWERS = array(
-					'headline'           => 'New bridge over the river opens on Friday',
+					'headline'           => 'The ferry gets a rival: buses cross from Friday',
 					'standfirst'         => 'After three years of work the first buses cross the river. For many people the way to work is now half an hour shorter.',
 					'headlines'          => array( 'First buses cross the new bridge', 'Three years of work: the bridge is open', 'Half an hour less on the way to work' ),
 					'summary'            => 'The new bridge opens on Friday. Buses cross first, cars follow in May.',

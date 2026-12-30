@@ -104,7 +104,7 @@ final class GetAiWork extends Action {
 		$steps   = array();
 		$is_done = true;
 		foreach ( $draft ? AiDraftStep::get_all_for( $draft['kind'] ) : array() as $step ) {
-			$is_done = $is_done && ( 'finished' === $draft['status'] || $step->value !== $draft['step'] );
+			$is_done = $is_done && $draft && ( 'finished' === $draft['status'] || $step->value !== $draft['step'] );
 			$steps[] = array(
 				'label'   => $step->get_label(),
 				'is_done' => $is_done,

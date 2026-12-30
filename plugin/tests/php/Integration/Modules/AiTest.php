@@ -320,7 +320,7 @@ final class AiTest extends NewsroomTestCase {
 		self::assertCount( 1, $found['values']['links'] );
 		self::assertArrayNotHasKey( 'ad_mode', $found['values'] );
 		self::assertSame( array( 'Bridges' ), $found['new_topics'] );
-		self::assertSame( array(), $this->read( $article['id'] )['topic_ids'], 'A suggestion was saved by itself.' );
+		self::assertSame( array(), $this->read( $article['id'] )['topics'], 'A suggestion was saved by itself.' );
 
 		$saved = $this->run_action(
 			'ai.accept_suggestions',
@@ -331,18 +331,18 @@ final class AiTest extends NewsroomTestCase {
 				'values'     => $found['values'],
 			)
 		);
-		self::assertSame( array( $topic ), $saved['topic_ids'] );
+		self::assertSame( array( $topic ), array_column( $saved['topics'], 'id' ) );
 		self::assertSame( 'assisted', $saved['ai_use'] );
 		self::assertStringContainsString( '<!-- wp:pressylo/key-points', $saved['content'] );
 		self::assertStringContainsString( 'three years of work</a>', $saved['content'] );
-		self::assertSame( 'City bridge open for cars again', $saved['search_settings']['title'] );
+		self::assertSame( 'City bridge open for cars again', ( (array) $saved['search_settings'] )['title'] );
 
 		// What a person changes later stays, the rest goes back.
 		$changed = $this->run_action(
 			'articles.update_article',
 			array(
 				'article_id'     => $article['id'],
-				'version'        => $saved['lock_version'],
+				'version'        => $saved['version'],
 				'front_headline' => 'My own words',
 			)
 		);
@@ -352,13 +352,13 @@ final class AiTest extends NewsroomTestCase {
 			'ai.undo_ai_change',
 			array(
 				'article_id' => $article['id'],
-				'version'    => $changed['lock_version'],
+				'version'    => $changed['version'],
 				'change_id'  => $work['changes'][0]['id'],
 			)
 		);
 		self::assertSame( 'My own words', $back['front_headline'] );
-		self::assertSame( array(), $back['topic_ids'] );
-		self::assertSame( '', $back['search_settings']['title'] ?? '' );
+		self::assertSame( array(), $back['topics'] );
+		self::assertSame( '', ( (array) $back['search_settings'] )['title'] ?? '' );
 		self::assertSame( $article['content'], $back['content'] );
 		self::assertSame( array(), $this->run_action( 'ai.get_ai_work', array( 'article_id' => $article['id'] ) )['changes'] );
 	}

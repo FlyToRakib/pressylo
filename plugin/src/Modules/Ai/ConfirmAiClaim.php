@@ -78,7 +78,7 @@ final class ConfirmAiClaim extends Action {
 		$post   = $this->articles->find_editable( $input['article_id'], $context->actor )[0];
 		$draft  = $this->drafts->find_for( $post->ID );
 		$claims = $draft['claims'] ?? array();
-		if ( ! isset( $claims[ $input['number'] ] ) ) {
+		if ( ! $draft || ! isset( $claims[ $input['number'] ] ) ) {
 			throw ActionException::not_found();
 		}
 		$claims[ $input['number'] ]['is_confirmed'] = true;

@@ -142,6 +142,7 @@ final class AiAppRoutes {
 	 * @param array<string, mixed>  $data    What it says.
 	 * @param int                   $status  Its number.
 	 * @param array<string, string> $headers More headers.
+	 * @phpstan-param int<100, 599> $status
 	 */
 	private static function answer( array $data, int $status = 200, array $headers = array() ): WP_REST_Response {
 		return new WP_REST_Response( $data, $status, $headers + array( 'Cache-Control' => 'no-store' ) );

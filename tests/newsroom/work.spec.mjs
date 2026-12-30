@@ -798,7 +798,7 @@ test( 'AI helps and a person decides', async ( { page } ) => {
 	const problems = watchProblems( page );
 	await page.goto( `${ NEWSROOM }/articles` );
 	await page
-		.getByRole( 'link', { name: 'New bridge over the river opens' } )
+		.getByRole( 'link', { name: 'The ferry gets a rival' } )
 		.first()
 		.click();
 	const panel = page.getByRole( 'complementary', {
@@ -889,6 +889,19 @@ test( 'an AI app is connected and leaves again', async ( { page } ) => {
 	await expect( page ).toHaveURL(
 		/127\.0\.0\.1:9797\/back\?code=.+state=abc/
 	);
+	const keys = await page.request.post(
+		'/wp-json/pressylo/v1/ai-apps/token',
+		{
+			form: {
+				grant_type: 'authorization_code',
+				code: new URL( page.url() ).searchParams.get( 'code' ),
+				client_id: app,
+				redirect_uri: back,
+				code_verifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
+			},
+		}
+	);
+	expect( keys.status() ).toBe( 200 );
 	await page.goto( `${ NEWSROOM }/my-account/ai-apps` );
 	const row = page.getByRole( 'group', { name: 'Desk helper' } );
 	await expect( row ).toBeVisible();

@@ -296,7 +296,12 @@ final class McpTest extends NewsroomTestCase {
 		self::assertStringContainsString( 'mcp.read_data', (string) wp_json_encode( self::read_rows( 'audit_log_entries' ) ) );
 
 		// The token opens nothing else.
-		self::assertSame( 401, $this->send( $token, '', array(), '/pressylo/v1/articles/create-article' )->get_status() );
+		$request = new WP_REST_Request( 'GET', '/pressylo/v1/articles/list-articles' );
+		$request->set_header( 'Authorization', "Bearer {$token}" );
+		$person = get_current_user_id();
+		wp_set_current_user( 0 );
+		self::assertSame( 401, rest_do_request( $request )->get_status() );
+		wp_set_current_user( $person );
 		self::assertSame( 401, $this->send( $token, '', array(), '/wp/v2/posts' )->get_status() );
 	}
 

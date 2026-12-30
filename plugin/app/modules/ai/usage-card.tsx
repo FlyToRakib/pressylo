@@ -21,7 +21,11 @@ function getMonths() {
 
 export function UsageCard() {
 	const [ month, setMonth ] = useState( getToday().slice( 0, 7 ) );
-	const usage = useAction( getAiUsage, { month }, { keepsOld: true } );
+	const usage = useAction(
+		getAiUsage,
+		{ month: `${ month }-01` },
+		{ keepsOld: true }
+	);
 	return (
 		<Card
 			title={ __( 'What it costs', 'pressylo' ) }
