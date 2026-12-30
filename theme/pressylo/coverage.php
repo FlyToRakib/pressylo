@@ -20,6 +20,7 @@ get_template_part(
 	array(
 		'title'       => esc_html( $pressylo_daily_page['title'] ),
 		'description' => $pressylo_daily_package ? wpautop( esc_html( $pressylo_daily_package['introduction'] ) ) : '',
+		'has_sponsor' => (bool) $pressylo_daily_package,
 	)
 );
 if ( $pressylo_daily_package ) :

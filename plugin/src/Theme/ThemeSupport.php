@@ -57,6 +57,15 @@ final class ThemeSupport {
 	}
 
 	/**
+	 * Places for ads.
+	 *
+	 * @return array<string, array<string, mixed>> By key: "label", "sizes" and "largest" for "phone", "tablet" and "desktop".
+	 */
+	public static function get_ad_slots(): array {
+		return self::get( 'ad_slots' );
+	}
+
+	/**
 	 * Settings of the look.
 	 *
 	 * @return array<string, array<string, mixed>> By name: "label", "kind", "choices", "default" and "sets".

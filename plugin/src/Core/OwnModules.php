@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace Pressylo\Core;
 
 use Pressylo\Extension\ModuleRegistry;
+use Pressylo\Modules\Advertising\AdvertisingModule;
+use Pressylo\Modules\Analytics\AnalyticsModule;
 use Pressylo\Modules\Articles\ArticlesModule;
 use Pressylo\Modules\Assignments\AssignmentsModule;
 use Pressylo\Modules\Authors\AuthorsModule;
@@ -56,5 +58,7 @@ final class OwnModules {
 		$modules->add( new FrontPageModule() );
 		$modules->add( new LiveBlogsModule() );
 		$modules->add( new CoverageModule() );
+		$modules->add( new AnalyticsModule() );
+		$modules->add( new AdvertisingModule() );
 	}
 }

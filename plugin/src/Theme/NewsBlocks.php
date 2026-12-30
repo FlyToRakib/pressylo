@@ -215,6 +215,19 @@ final class NewsBlocks {
 				'icon'        => 'groups',
 				'fields'      => $title,
 			),
+			'ad-slot'       => array(
+				'title'       => __( 'Ad slot', 'pressylo' ),
+				'description' => __( 'A place for ads that your ad team made. Without an ad nobody sees it.', 'pressylo' ),
+				'icon'        => 'money-alt',
+				'fields'      => array(
+					'slotId' => array(
+						'type'    => 'integer',
+						'default' => 0,
+						'control' => 'ad-slot',
+						'label'   => __( 'Place', 'pressylo' ),
+					),
+				),
+			),
 			'breaking-bar'  => array(
 				'title'       => __( 'Breaking news', 'pressylo' ),
 				'description' => __( 'What is breaking now, for themes without a place for it.', 'pressylo' ),

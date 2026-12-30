@@ -155,6 +155,7 @@ final class PublicArticles {
 			'is_sponsored'    => $row['is_sponsored'],
 			'is_retracted'    => null !== $row['retracted_at'],
 			'sponsor'         => array(),
+			'sponsor_id'      => $row['sponsor_id'],
 			'section'         => self::describe_section( $row['main_section_id'] ),
 			'published_at'    => $published,
 			'updated_at'      => $updated > $published ? $updated : $published,
@@ -177,7 +178,9 @@ final class PublicArticles {
 		 * @param array<string, mixed> $article Everything but the text.
 		 */
 		$changed = apply_filters( 'pressylo_public_article', $article );
-		return is_array( $changed ) ? $changed : $article;
+		$article = is_array( $changed ) ? $changed : $article;
+		unset( $article['sponsor_id'] );
+		return $article;
 	}
 
 	/**

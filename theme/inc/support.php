@@ -65,12 +65,53 @@ function pressylo_daily_declare_support(): void {
 				),
 			),
 			'article_formats'    => array( 'standard', 'breaking', 'live_blog', 'video', 'audio', 'gallery', 'opinion', 'editorial', 'analysis', 'interview', 'review', 'explainer', 'fact_check', 'press_release', 'sponsored' ),
+			'ad_slots'           => pressylo_daily_get_ad_slots(),
 			'appearance_fields'  => pressylo_daily_get_appearance_fields(),
 		)
 	);
 	add_theme_support( 'pressylo', $support );
 }
 add_action( 'init', 'pressylo_daily_declare_support', 5 );
+
+/**
+ * Places for ads, each with the sizes for phone, tablet and computer. The
+ * first group is used at first, the last size is the largest one possible.
+ *
+ * @return array<string, array<string, mixed>>
+ */
+function pressylo_daily_get_ad_slots(): array {
+	$slot = static fn( string $label, array $phone, array $tablet, array $desktop, array $largest, bool $is_active = true ): array => array(
+		'label'     => $label,
+		'sizes'     => array(
+			'phone'   => $phone,
+			'tablet'  => $tablet,
+			'desktop' => $desktop,
+		),
+		'largest'   => array_combine( array( 'phone', 'tablet', 'desktop' ), $largest ),
+		'is_active' => $is_active,
+	);
+	$wide = array( '970x250', '970x90', '728x90' );
+	return array(
+		'header_top'     => $slot( __( 'Above the name of the newspaper', 'pressylo-daily' ), array( '320x100', '320x50' ), array( '728x90' ), array( '970x90', '728x90' ), array( '336x100', '728x90', '1280x250' ) ),
+		// Both at the top would be too much, so the ad team switches this one on when it is wanted.
+		'below_header'   => $slot( __( 'Below the menu', 'pressylo-daily' ), array( '320x100' ), array( '728x90' ), array( '970x250', '970x90' ), array( '336x100', '728x90', '1280x250' ), false ),
+		'sponsor_line'   => $slot( __( 'Sponsor beside the name of a section', 'pressylo-daily' ), array( '160x60' ), array( '160x60' ), array( '160x60' ), array( '160x60', '160x60', '160x60' ) ),
+		/* translators: %d: number of a place on the front page. */
+		'front_1'        => $slot( sprintf( __( 'Front page, place %d', 'pressylo-daily' ), 1 ), array( '300x250' ), array( '728x90' ), $wide, array( '336x480', '728x250', '1280x360' ) ),
+		/* translators: %d: number of a place on the front page. */
+		'front_2'        => $slot( sprintf( __( 'Front page, place %d', 'pressylo-daily' ), 2 ), array( '300x250' ), array( '728x90' ), $wide, array( '336x480', '728x250', '1280x360' ) ),
+		/* translators: %d: number of a place on the front page. */
+		'front_3'        => $slot( sprintf( __( 'Front page, place %d', 'pressylo-daily' ), 3 ), array( '300x250' ), array( '728x90' ), $wide, array( '336x480', '728x250', '1280x360' ) ),
+		'front_side'     => $slot( __( 'Front page, beside the newest articles', 'pressylo-daily' ), array(), array(), array( '300x250', '300x600' ), array( '', '', '300x600' ) ),
+		'section_top'    => $slot( __( 'Lists, below the heading', 'pressylo-daily' ), array( '320x100' ), array( '728x90' ), array( '970x90', '728x90' ), array( '336x280', '728x250', '1280x250' ) ),
+		'list_inline'    => $slot( __( 'Lists, between articles', 'pressylo-daily' ), array( '300x250' ), array( '728x90' ), array( '728x90' ), array( '336x480', '728x250', '970x250' ) ),
+		'article_top'    => $slot( __( 'Article, above the text', 'pressylo-daily' ), array( '320x100' ), array( '728x90', '468x60' ), array( '728x90' ), array( '336x280', '728x90', '728x90' ) ),
+		'article_inline' => $slot( __( 'Article, between paragraphs', 'pressylo-daily' ), array( '300x250' ), array( '300x250', '336x280' ), array( '300x250', '336x280' ), array( '336x480', '640x480', '640x480' ) ),
+		'article_end'    => $slot( __( 'Article, after the text', 'pressylo-daily' ), array( '300x250' ), array( '728x90', '468x60' ), array( '728x90' ), array( '336x480', '728x280', '728x280' ) ),
+		'article_side'   => $slot( __( 'Article, beside the text', 'pressylo-daily' ), array(), array(), array( '300x600', '160x600', '300x250' ), array( '', '', '300x600' ) ),
+		'phone_sticky'   => $slot( __( 'Phone, at the lower edge. Only own ads', 'pressylo-daily' ), array( '320x50' ), array(), array(), array( '336x100', '', '' ) ),
+	);
+}
 
 /**
  * Zones of a section page. The list of all articles follows below.

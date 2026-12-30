@@ -1,0 +1,181 @@
+/*
+ * Places for ads in any theme. The height is kept free, so nothing jumps. A
+ * theme sets --pressylo-block-line and --pressylo-block-surface.
+ */
+.pressylo-ad {
+	--pressylo-ad-height: var(--pressylo-ad-phone);
+
+	display: grid;
+	justify-items: center;
+	align-content: start;
+	box-sizing: border-box;
+	min-height: calc(var(--pressylo-ad-height) + 1.25rem);
+	margin-block: 24px;
+	overflow: clip;
+	text-align: center;
+}
+
+.pressylo-ad[hidden] {
+	display: none;
+}
+
+.pressylo-ad-label,
+.pressylo-ad-payer {
+	font-size: 0.6875rem;
+	line-height: 1.8;
+	opacity: 0.75;
+}
+
+.pressylo-ad-body {
+	max-width: 100%;
+}
+
+.pressylo-ad-link {
+	display: block;
+	color: inherit;
+	text-decoration: none;
+}
+
+.pressylo-ad-picture {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+.pressylo-ad-box {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: min(100vw - 2rem, 300px);
+	border: 1px dashed currentcolor;
+	font-size: 0.8125rem;
+	opacity: 0.75;
+}
+
+/* Text ads never look like an article: with a line and another background. */
+.pressylo-ad-body:is([data-type="text"], [data-type="native"]) {
+	box-sizing: border-box;
+	width: min(100%, 45rem);
+	padding: 0.75rem 1rem;
+	background: var(--pressylo-block-surface, color-mix(in srgb, currentcolor 5%, transparent));
+	border: 1px solid var(--pressylo-block-line, color-mix(in srgb, currentcolor 20%, transparent));
+	text-align: start;
+}
+
+.pressylo-ad-headline,
+.pressylo-ad-text {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-height: 1.35;
+}
+
+.pressylo-ad-link:is(:hover, :focus-visible) .pressylo-ad-headline {
+	text-decoration: underline;
+}
+
+[data-type="native"] .pressylo-ad-link {
+	display: grid;
+	grid-template-columns: 7.5rem minmax(0, 1fr);
+	column-gap: 1rem;
+	align-content: start;
+}
+
+[data-type="native"] .pressylo-ad-picture {
+	grid-row: span 2;
+	width: 100%;
+	aspect-ratio: 3 / 2;
+	object-fit: cover;
+}
+
+.pressylo-ad-video {
+	display: block;
+	width: min(100%, 25rem);
+	aspect-ratio: 16 / 9;
+}
+
+.pressylo-ad-video + .pressylo-ad-link {
+	padding-block: 0.5rem;
+	text-decoration: underline;
+}
+
+.pressylo-ad[data-slot="sponsor_line"] {
+	display: inline-flex;
+	gap: 0.75rem;
+	align-items: center;
+	min-height: var(--pressylo-ad-height);
+	margin-block: 0;
+}
+
+/* At the bottom edge of a phone. It covers no menu, and can be closed. */
+.pressylo-ad[data-slot="phone_sticky"] {
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 40;
+	min-height: 0;
+	margin: 0;
+	padding-block-end: env(safe-area-inset-bottom);
+	background: Canvas;
+	visibility: hidden;
+}
+
+.pressylo-ad[data-slot="phone_sticky"].is-filled {
+	visibility: visible;
+	border-block-start: 1px solid color-mix(in srgb, currentcolor 20%, transparent);
+}
+
+body:has(.pressylo-ad[data-slot="phone_sticky"].is-filled) {
+	padding-block-end: calc(var(--pressylo-ad-sticky, 50px) + 1.5rem);
+}
+
+.pressylo-ad-close {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: 0;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	background: Canvas;
+	border: 0;
+	color: CanvasText;
+	font-size: 1.5rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+@media (max-width: 599px) {
+
+	.pressylo-ad-not-phone {
+		display: none;
+	}
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+
+	.pressylo-ad {
+		--pressylo-ad-height: var(--pressylo-ad-tablet);
+	}
+
+	.pressylo-ad-not-tablet {
+		display: none;
+	}
+}
+
+@media (min-width: 900px) {
+
+	.pressylo-ad {
+		--pressylo-ad-height: var(--pressylo-ad-desktop);
+	}
+
+	.pressylo-ad-not-desktop {
+		display: none;
+	}
+}
+
+@media print {
+
+	.pressylo-ad {
+		display: none;
+	}
+}

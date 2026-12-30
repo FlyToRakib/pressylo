@@ -1,0 +1,422 @@
+<?php
+/**
+ * Tests of advertising.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Tests\Integration\Modules;
+
+use Pressylo\Modules\Advertising\AdCatalog;
+use Pressylo\Modules\Advertising\AdClock;
+use Pressylo\Modules\Advertising\AdNetworks;
+use Pressylo\Modules\Advertising\AdPlacementRules;
+use Pressylo\Modules\Advertising\AdSettings;
+use Pressylo\Modules\Advertising\AdSlots;
+use Pressylo\Modules\Advertising\AdSlotView;
+use Pressylo\Modules\Advertising\AdStopList;
+use Pressylo\Modules\Advertising\CampaignRepository;
+use Pressylo\Modules\Analytics\MetricEventRepository;
+use Pressylo\Modules\Analytics\VisitProcessor;
+use Pressylo\Modules\Analytics\VisitReceiver;
+use Pressylo\Modules\Articles\ArticleRecords;
+use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Cache\PreparedLists;
+use Pressylo\Theme\PublicPages;
+use WP_Query;
+use WP_User;
+
+/**
+ * From the first order over views and clicks to the credit note.
+ */
+final class AdvertisingTest extends NewsroomTestCase {
+
+	/**
+	 * Leads the ad team.
+	 *
+	 * @var WP_User
+	 */
+	private WP_User $manager;
+
+	/**
+	 * Sells ads.
+	 *
+	 * @var WP_User
+	 */
+	private WP_User $seller;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->manager = $this->create_person( 'advertising_manager' );
+		$this->seller  = $this->create_person( 'advertising_sales' );
+		update_option( 'pressylo_advertising_settings', array( 'is_active' => true ) );
+		update_option( 'pressylo_analytics_settings', array( 'is_counting' => true ) );
+		$this->open_session( $this->manager );
+	}
+
+	protected function tearDown(): void {
+		wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- The test has changed the main query.
+		parent::tearDown();
+	}
+
+	private function add_advertiser( array $input = array() ): array {
+		return $this->run_action(
+			'advertising.create_advertiser',
+			$input + array(
+				'name'  => 'Shop',
+				'email' => 'shop@example.com',
+			)
+		);
+	}
+
+	private function add_campaign( int $advertiser_id, array $input = array() ): array {
+		return $this->run_action(
+			'advertising.create_campaign',
+			$input + array(
+				'name'          => 'Summer',
+				'advertiser_id' => $advertiser_id,
+				'slot_keys'     => array( 'article_end' ),
+			)
+		);
+	}
+
+	private function add_ad( int $campaign_id, array $input = array() ): array {
+		return $this->run_action(
+			'advertising.submit_creative',
+			$input + array(
+				'campaign_id'   => $campaign_id,
+				'creative_type' => 'text',
+				'headline'      => 'Everything for half the price',
+				'target_url'    => 'https://example.com/shop',
+			)
+		);
+	}
+
+	/**
+	 * Makes a campaign with an approved ad that runs.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>}
+	 */
+	private function run_campaign( array $input = array() ): array {
+		$campaign = $this->add_campaign( $this->add_advertiser()['id'], $input );
+		$ad       = $this->approve( $this->add_ad( $campaign['id'] ) );
+		return array( $this->change( 'start_campaign', $campaign ), $ad );
+	}
+
+	private function approve( array $ad ): array {
+		return $this->run_action(
+			'advertising.approve_creative',
+			array(
+				'creative_id' => $ad['id'],
+				'version'     => $ad['version'],
+			)
+		);
+	}
+
+	private function change( string $action, array $campaign, array $more = array() ): array {
+		return $this->run_action( "advertising.{$action}", $this->refer_to( $campaign ) + $more );
+	}
+
+	private function refer_to( array $campaign ): array {
+		return array(
+			'campaign_id' => $campaign['id'],
+			'version'     => $this->run_action( 'advertising.get_campaign', array( 'campaign_id' => $campaign['id'] ) )['version'],
+		);
+	}
+
+	/**
+	 * What stands in a place on the page of an article.
+	 */
+	private function render( int $article_id, string $slot = 'article_end' ): string {
+		wp_set_current_user( 0 );
+		self::get( PreparedLists::class )->mark_as_old();
+		$GLOBALS['wp_query'] = new WP_Query( array( 'p' => $article_id ) );
+		$rules               = new AdPlacementRules( self::get( AdSettings::class ), self::get( ArticleRecords::class ), self::get( PublicPages::class ) );
+		self::get( AdSlots::class )->forget();
+		return ( new AdSlotView( $rules, self::get( AdSlots::class ), self::get( AdCatalog::class ), self::get( AdSettings::class ), self::get( AdNetworks::class ), self::get( AdStopList::class ), self::get( Policy::class ) ) )->render( $slot );
+	}
+
+	private function count_visit( int $ad_id, string $visitor, array $what, string $slot = 'article_end' ): void {
+		$ads = array_map(
+			static fn( string $kind ): array => array(
+				'id'     => $ad_id,
+				'slot'   => $slot,
+				'device' => 'phone',
+				'what'   => $kind,
+			),
+			$what
+		);
+		self::get( MetricEventRepository::class )->add( str_pad( $visitor, 32, '0' ), array( 'ads' => $ads ) );
+	}
+
+	public function test_an_ad_is_approved_shown_and_stopped(): void {
+		$article  = $this->publish( array( 'content' => '<!-- wp:paragraph --><p>' . str_repeat( 'Word ', 200 ) . '</p><!-- /wp:paragraph -->' ) );
+		$this->open_session( $this->manager );
+		$campaign = $this->add_campaign( $this->add_advertiser()['id'] );
+		self::assertSame( 'draft', $campaign['status'] );
+		$ad = $this->add_ad( $campaign['id'] );
+		self::assertSame( 'waiting', $ad['status'] );
+		self::assertSame( array( $ad['id'] ), $this->read_inbox()['advertising.creatives'] );
+		self::assertSame( 'not_ready', $this->run_refused( 'advertising.start_campaign', $this->refer_to( $campaign ) )->error_code );
+		self::assertSame( '', $this->render( $article ) );
+
+		$this->open_session( $this->manager );
+		$this->approve( $ad );
+		self::assertSame( 'running', $this->change( 'start_campaign', $campaign )['status'] );
+		self::assertStringContainsString( 'Everything for half the price', $this->render( $article ) );
+		self::assertSame( '', $this->render( $article, 'article_inline' ) );
+
+		$this->open_session( $this->manager );
+		$this->change( 'pause_campaign', $campaign );
+		self::assertSame( '', $this->render( $article ) );
+		self::assertSame( array( $campaign['id'] ), self::get( CampaignRepository::class )->find_stopped( 7 ) );
+	}
+
+	public function test_an_article_can_refuse_ads(): void {
+		$this->run_campaign();
+		$article = $this->publish( array( 'ad_mode' => 'none' ) );
+		self::assertSame( '', $this->render( $article ) );
+	}
+
+	public function test_a_paid_article_shows_only_its_sponsor(): void {
+		list( $campaign ) = $this->run_campaign();
+		$other            = $this->add_advertiser( array( 'name' => 'Bank' ) );
+		$article          = $this->publish(
+			array(
+				'is_sponsored' => true,
+				'sponsor_id'   => $other['id'],
+			)
+		);
+		self::assertSame( '', $this->render( $article ) );
+		self::assertSame( array( 'name' => 'Bank' ), pressylo_get_article( $article )['sponsor'] );
+		$article = $this->publish(
+			array(
+				'is_sponsored' => true,
+				'sponsor_id'   => $campaign['advertiser_id'],
+			)
+		);
+		self::assertStringContainsString( 'half the price', $this->render( $article ) );
+	}
+
+	public function test_views_and_clicks_are_counted_only_once(): void {
+		list( $campaign, $ad ) = $this->run_campaign();
+		$this->count_visit( $ad['id'], 'a', array( 'loaded', 'viewable', 'viewable', 'click', 'click' ) );
+		$this->count_visit( $ad['id'], 'a', array( 'loaded', 'viewable', 'click' ) );
+		$this->count_visit( $ad['id'], 'b', array( 'loaded', 'click' ) );
+		// It does not stand there, and the other one does not exist.
+		$this->count_visit( $ad['id'], 'c', array( 'viewable' ), 'header_top' );
+		$this->count_visit( 999999, 'c', array( 'viewable' ) );
+		self::get( VisitProcessor::class )->run();
+		self::assertSame( array(), self::read_rows( 'metric_events' ) );
+		$this->count_visit( $ad['id'], 'a', array( 'click' ) );
+		self::get( VisitProcessor::class )->run();
+
+		$today  = current_time( 'Y-m-d' );
+		$report = $this->run_action(
+			'advertising.get_ad_report',
+			array(
+				'campaign_id' => $campaign['id'],
+				'from'        => $today,
+				'until'       => $today,
+			)
+		);
+		self::assertSame(
+			array(
+				'loaded'   => 3,
+				'viewable' => 2,
+				'clicks'   => 2,
+			),
+			$report['total']
+		);
+		self::assertSame( 'Everything for half the price', $report['creatives'][0]['label'] );
+	}
+
+	public function test_a_campaign_ends_when_its_goal_is_reached(): void {
+		list( $campaign, $ad ) = $this->run_campaign( array( 'impression_goal' => 2 ) );
+		$this->count_visit( $ad['id'], 'a', array( 'viewable' ) );
+		$this->count_visit( $ad['id'], 'b', array( 'viewable' ) );
+		self::get( VisitProcessor::class )->run();
+		self::get( AdClock::class )->run_minute();
+		$after = $this->run_action( 'advertising.get_campaign', array( 'campaign_id' => $campaign['id'] ) );
+		self::assertSame( 'ended', $after['status'] );
+		self::assertSame( 'goal', self::read_rows( 'ad_campaigns' )[0]['stop_reason'] );
+	}
+
+	public function test_a_message_with_wrong_data_is_refused(): void {
+		$ad = array(
+			'id'     => 1,
+			'slot'   => 'article_end',
+			'device' => 'phone',
+			'what'   => 'click',
+		);
+		self::assertSame( array( 'ads' => array( $ad ) ), VisitReceiver::read( array( 'ads' => array( $ad + array( 'more' => 'x' ) ) ) ) );
+		foreach ( array( null, 'text', array(), array( 'ads' => array() ), array( 'ads' => array( array( 'what' => 'buy' ) + $ad ) ), array( 'ads' => array( array( 'slot' => '<b>' ) + $ad ) ), array( 'ads' => array( array( 'id' => '1' ) + $ad ) ), array( 'ads' => array_fill( 0, 100, $ad ) ) ) as $wrong ) {
+			self::assertNull( VisitReceiver::read( $wrong ) );
+		}
+	}
+
+	public function test_a_seller_sees_only_own_customers(): void {
+		$other = $this->add_advertiser();
+		$this->open_session( $this->seller );
+		$own = $this->add_advertiser( array( 'name' => 'Own' ) );
+		self::assertSame( array( $own['id'] ), array_column( $this->run_action( 'advertising.list_advertisers' )['items'], 'id' ) );
+		$campaign = array(
+			'name'          => 'Summer',
+			'advertiser_id' => $other['id'],
+		);
+		self::assertSame( 'not_found', $this->run_refused( 'advertising.create_campaign', $campaign )->error_code );
+		$campaign = $this->add_campaign( $own['id'] );
+		self::assertSame( 'permission_denied', $this->run_refused( 'advertising.start_campaign', $this->refer_to( $campaign ) )->error_code );
+	}
+
+	public function test_an_order_becomes_invoices_payments_and_a_credit(): void {
+		update_option(
+			'pressylo_advertising_settings',
+			array(
+				'is_active'      => true,
+				'tax_rate'       => 1500,
+				'invoice_prefix' => 'AD-',
+			)
+		);
+		$advertiser = $this->add_advertiser();
+		$order      = $this->run_action(
+			'advertising.create_ad_order',
+			array(
+				'advertiser_id'   => $advertiser['id'],
+				'discount_amount' => 10000,
+				'is_confirmed'    => true,
+				'lines'           => array(
+					array(
+						'line_type'   => 'other',
+						'label'       => 'Printed ad',
+						'quantity'    => 2,
+						'unit_amount' => 50000,
+					),
+				),
+			)
+		);
+		self::assertSame( array( 100000, 13500, 103500 ), array( $order['net_amount'], $order['tax_amount'], $order['total_amount'] ) );
+
+		$invoice = $this->run_action( 'advertising.issue_invoice', array( 'order_id' => $order['id'] ) );
+		self::assertSame( 'AD-00001', $invoice['invoice_number'] );
+		self::assertSame( 103500, $invoice['open_amount'] );
+		self::assertSame( 'nothing_open', $this->run_refused( 'advertising.issue_invoice', array( 'order_id' => $order['id'] ) )->error_code );
+
+		$invoice = $this->change_invoice( 'send_invoice', $invoice );
+		$this->run_jobs();
+		self::assertStringContainsString( 'AD-00001', $this->emails[0]['subject'] );
+
+		$invoice = $this->pay( $invoice, 3500 );
+		self::assertSame( 'issued', $invoice['status'] );
+		self::assertSame( 'invalid_input', $this->run_refused( 'advertising.record_ad_payment', $this->describe_payment( $invoice, 100001 ) )->error_code );
+		$invoice = $this->pay( $invoice, 100000 );
+		self::assertSame( 'paid', $invoice['status'] );
+		self::assertSame( 'wrong_state', $this->run_refused( 'advertising.cancel_invoice', self::name_invoice( $invoice ) )->error_code );
+
+		$credited = $this->change_invoice( 'credit_invoice', $invoice, array( 'reason' => 'It was not printed' ) );
+		self::assertSame( 103500, $credited['credited_amount'] );
+		$list = $this->run_action( 'advertising.list_invoices' )['items'];
+		self::assertSame( array( 'AD-00002', 'AD-00001' ), array_column( $list, 'invoice_number' ) );
+		self::assertSame( -103500, $list[0]['total_amount'] );
+
+		$income = $this->run_action(
+			'advertising.get_ad_income',
+			array(
+				'from'  => current_time( 'Y-m-d' ),
+				'until' => current_time( 'Y-m-d' ),
+			)
+		);
+		self::assertSame( 0, $income['net_amount'] );
+	}
+
+	private static function name_invoice( array $invoice ): array {
+		return array(
+			'invoice_id' => $invoice['id'],
+			'version'    => $invoice['version'],
+		);
+	}
+
+	private function change_invoice( string $action, array $invoice, array $more = array() ): array {
+		return $this->run_action( "advertising.{$action}", self::name_invoice( $invoice ) + $more );
+	}
+
+	private function describe_payment( array $invoice, int $amount ): array {
+		return self::name_invoice( $invoice ) + array(
+			'paid_on' => current_time( 'Y-m-d' ),
+			'amount'  => $amount,
+			'method'  => 'bank',
+		);
+	}
+
+	private function pay( array $invoice, int $amount ): array {
+		return $this->run_action( 'advertising.record_ad_payment', $this->describe_payment( $invoice, $amount ) );
+	}
+
+	public function test_views_are_billed_only_as_far_as_they_were_delivered(): void {
+		list( $campaign, $ad ) = $this->run_campaign(
+			array(
+				'price_model'     => 'cpm',
+				'unit_amount'     => 100000,
+				'impression_goal' => 1000,
+			)
+		);
+		$order = $this->run_action(
+			'advertising.create_ad_order',
+			array(
+				'advertiser_id' => $campaign['advertiser_id'],
+				'is_confirmed'  => true,
+				'lines'         => array(
+					array(
+						'line_type'   => 'campaign',
+						'label'       => 'Summer',
+						'campaign_id' => $campaign['id'],
+						'price_model' => 'cpm',
+						'unit_amount' => 100000,
+					),
+				),
+			)
+		);
+		self::assertSame( 0, $order['open_amount'] );
+		$this->count_visit( $ad['id'], 'a', array( 'viewable' ) );
+		$this->count_visit( $ad['id'], 'b', array( 'viewable' ) );
+		self::get( VisitProcessor::class )->run();
+		self::assertSame( 200, $this->run_action( 'advertising.get_ad_order', array( 'order_id' => $order['id'] ) )['open_amount'] );
+
+		$order = $this->run_action(
+			'advertising.cancel_ad_order',
+			array(
+				'order_id' => $order['id'],
+				'version'  => $order['version'],
+			)
+		);
+		self::assertSame( array( 'cancelled', 200 ), array( $order['status'], $order['open_amount'] ) );
+		self::assertSame( 'ended', $this->run_action( 'advertising.get_campaign', array( 'campaign_id' => $campaign['id'] ) )['status'] );
+	}
+
+	public function test_a_network_adds_its_line_to_ads_txt(): void {
+		$connect = fn( string $account ): array => array(
+			'network' => 'google_adsense',
+			'account' => $account,
+		);
+		self::assertSame( 'invalid_input', $this->run_refused( 'advertising.update_ad_network', $connect( '<script>' ) )->error_code );
+		$facts = $this->run_action( 'advertising.update_ad_network', $connect( 'pub-1234567890123456' ) );
+		self::assertSame( 'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0', $facts['ads_txt']['text'] );
+		$facts = $this->run_action( 'advertising.update_ads_txt', array( 'text' => "example.com, 12, RESELLER\n# ours" ) );
+		self::assertStringEndsWith( "example.com, 12, RESELLER\n# ours", $facts['ads_txt']['text'] );
+		self::assertSame( 'invalid_input', $this->run_refused( 'advertising.update_ads_txt', array( 'text' => 'nonsense' ) )->error_code );
+	}
+
+	public function test_a_political_ad_says_who_paid(): void {
+		$campaign = $this->add_campaign( $this->add_advertiser( array( 'category' => 'politics' ) )['id'] );
+		$ad       = array(
+			'campaign_id'   => $campaign['id'],
+			'creative_type' => 'text',
+			'headline'      => 'Vote for us',
+			'target_url'    => 'https://example.com',
+		);
+		self::assertSame( 'invalid_input', $this->run_refused( 'advertising.submit_creative', $ad )->error_code );
+		self::assertSame( 'waiting', $this->run_action( 'advertising.submit_creative', $ad + array( 'paid_by' => 'The party' ) )['status'] );
+	}
+}

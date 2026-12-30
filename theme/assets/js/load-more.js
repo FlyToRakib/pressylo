@@ -30,11 +30,15 @@
 					...page.querySelector( '[data-list]' ).children,
 				];
 				list.append( ...added );
-				list.dispatchEvent(
-					new window.CustomEvent( 'pressylo-daily-list-added', {
-						bubbles: true,
-					} )
-				);
+				// The second one is for the ads of the plugin.
+				for ( const name of [
+					'pressylo-daily-list-added',
+					'pressylo-content-added',
+				] ) {
+					list.dispatchEvent(
+						new window.CustomEvent( name, { bubbles: true } )
+					);
+				}
 				added[ 0 ]?.querySelector( 'a' )?.focus();
 				window.history.replaceState( null, '', address );
 				document

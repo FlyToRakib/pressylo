@@ -94,6 +94,16 @@ const readTitle = ( html: string ) =>
 		.textContent ?? '';
 
 /** Published articles and sections, as WordPress gives them to everybody. */
+/** Places that the ad team made. Others stand in the theme already. */
+const readAdSlots = async (): Promise< Choice[] > =>
+	(
+		await apiFetch< {
+			slots: Array< { id: number; name: string; origin: string } >;
+		} >( { path: '/pressylo/v1/ad-slots' } )
+	).slots
+		.filter( ( { origin } ) => origin === 'own' )
+		.map( ( { id, name } ) => ( { value: id, label: name } ) );
+
 const SOURCES = {
 	article: {
 		one: async ( id: number ): Promise< Choice > => {
@@ -113,6 +123,17 @@ const SOURCES = {
 				value: id,
 				label: readTitle( title.rendered ),
 			} ) ),
+	},
+	'ad-slot': {
+		one: async ( id: number ): Promise< Choice > =>
+			( await readAdSlots() ).find( ( { value } ) => value === id ) ?? {
+				value: id,
+				label: `#${ id }`,
+			},
+		search: async ( text: string ): Promise< Choice[] > =>
+			( await readAdSlots() ).filter( ( { label } ) =>
+				label.toLowerCase().includes( text.toLowerCase() )
+			),
 	},
 	section: {
 		one: async ( id: number ): Promise< Choice > => {

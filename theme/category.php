@@ -21,6 +21,7 @@ get_template_part(
 		'description' => category_description(),
 		'links'       => pressylo_daily_get_parts_of_section( $pressylo_daily_section ),
 		'can_follow'  => 'section',
+		'has_sponsor' => true,
 	)
 );
 $pressylo_daily_top   = is_paged() ? array( 'zones' => array() ) : pressylo_daily_get_section_page( $pressylo_daily_section );

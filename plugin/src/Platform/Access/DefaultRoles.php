@@ -75,8 +75,8 @@ final class DefaultRoles {
 			new Role( 'photo_editor', '', array( ...$newsroom, 'upload_media', 'manage_media', 'create_photocards' ), ScopeType::All ),
 			new Role( 'audience_editor', '', array( ...$newsroom, ...self::AUDIENCE, 'create_photocards', 'edit_seo', 'manage_redirects', 'use_ai', 'view_analytics' ), ScopeType::All ),
 			new Role( 'community_moderator', '', array( ...$newsroom, 'moderate_comments', 'view_news_tips' ), ScopeType::All ),
-			new Role( 'advertising_manager', '', array( ...$newsroom, ...self::ADVERTISING, 'manage_ad_money', 'upload_media' ), ScopeType::All ),
-			new Role( 'advertising_sales', '', array( ...$newsroom, 'manage_own_orders', 'view_ad_reports', 'upload_media' ), ScopeType::Own ),
+			new Role( 'advertising_manager', '', array( ...$newsroom, ...self::ADVERTISING, 'manage_ad_money', 'upload_media', 'view_own_campaigns' ), ScopeType::All ),
+			new Role( 'advertising_sales', '', array( ...$newsroom, 'manage_own_orders', 'view_ad_reports', 'upload_media', 'view_own_campaigns' ), ScopeType::Own ),
 			new Role( 'advertiser', '', array( ...$newsroom, 'view_own_campaigns' ), ScopeType::Advertiser ),
 			new Role( self::READER, '', array(), ScopeType::Own ),
 		);

@@ -24,7 +24,7 @@ final class ArticleFields {
 	/**
 	 * Fields that lie in our own row under the same name.
 	 */
-	public const DETAILS = array( 'story_format', 'desk_id', 'priority', 'due_at', 'embargo_until', 'expires_at', 'expiry_action', 'is_breaking', 'is_exclusive', 'is_sponsored', 'ad_mode', 'has_paid_links', 'lead_media', 'format_fields', 'search_settings', 'related_ids', 'place_name', 'kicker', 'dateline', 'source_name', 'front_headline', 'social_headline', 'label', 'push_mode', 'ai_use' );
+	public const DETAILS = array( 'story_format', 'desk_id', 'priority', 'due_at', 'embargo_until', 'expires_at', 'expiry_action', 'is_breaking', 'is_exclusive', 'is_sponsored', 'sponsor_id', 'ad_mode', 'has_paid_links', 'lead_media', 'format_fields', 'search_settings', 'related_ids', 'place_name', 'kicker', 'dateline', 'source_name', 'front_headline', 'social_headline', 'label', 'push_mode', 'ai_use' );
 
 	/**
 	 * Fields with a moment.
@@ -83,6 +83,7 @@ final class ArticleFields {
 			'is_breaking'     => $flag,
 			'is_exclusive'    => $flag,
 			'is_sponsored'    => $flag,
+			'sponsor_id'      => $id,
 			'ad_mode'         => InputFields::choice( array_column( AdMode::cases(), 'value' ) ),
 			'has_paid_links'  => $flag,
 			'lead_media'      => InputFields::describe(

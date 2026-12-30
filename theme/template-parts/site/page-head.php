@@ -10,6 +10,7 @@
  *     @type string  $description A short text. May have simple HTML.
  *     @type array[] $links       Each with "name", "url" and perhaps "is_current".
  *     @type string  $can_follow  "section" or "topic", when readers may follow it.
+ *     @type bool    $has_sponsor Whether a sponsor may stand beside the name.
  * }
  */
 
@@ -20,6 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 <header class="pressylo-daily-wide pressylo-daily-page-head">
 	<?php pressylo_daily_show_breadcrumbs(); ?>
 	<h1><?php echo wp_kses_post( $args['title'] ); ?></h1>
+	<?php
+	if ( ! empty( $args['has_sponsor'] ) ) {
+		pressylo_daily_show_ad( 'sponsor_line' );
+	}
+	?>
 	<?php if ( ! empty( $args['description'] ) ) : ?>
 		<div class="pressylo-daily-page-head__text"><?php echo wp_kses_post( $args['description'] ); ?></div>
 	<?php endif; ?>

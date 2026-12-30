@@ -73,6 +73,18 @@ final class DeleteMedia extends Action {
 		$ids = array_values( array_unique( $input['attachment_ids'] ) );
 		$this->items->find( $ids, $this->scope->get( $context->actor ) );
 		foreach ( $ids as $id ) {
+			/**
+			 * Whether something besides articles needs a file.
+			 *
+			 * @since 0.1.0
+			 *
+			 * @param string $reason Why it cannot be deleted. Empty when it can.
+			 * @param int    $id     The file.
+			 */
+			$reason = (string) apply_filters( 'pressylo_media_delete_problem', '', $id );
+			if ( '' !== $reason ) {
+				throw new ActionException( 'media_in_use', esc_html( $reason ), 409, array( 'attachment_id' => $id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- A number.
+			}
 			if ( $this->uses->count_articles( $id ) > 0 ) {
 				/* translators: %s: title of a file. */
 				throw new ActionException( 'media_in_use', esc_html( sprintf( __( '"%s" is used in an article, so it cannot be deleted.', 'pressylo' ), get_the_title( $id ) ) ), 409, array( 'attachment_id' => $id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- A number.
