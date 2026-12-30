@@ -121,16 +121,17 @@ function createRequest(
  * person is asked, and then the same request goes on. Nothing that was typed
  * is lost.
  *
- * @param action         The action.
- * @param input          Its input.
- * @param options        More.
- * @param options.signal Stops the request.
- * @param options.key    Same key for the same work: the server does it once.
+ * @param action            The action.
+ * @param input             Its input.
+ * @param options           More.
+ * @param options.signal    Stops the request.
+ * @param options.key       Same key for the same work: the server does it once.
+ * @param options.keepalive The request goes on when the page is closed.
  */
 export async function runAction< Name extends ActionName >(
 	action: ActionReference< Name >,
 	input: ActionInput< Name >,
-	options: { signal?: AbortSignal; key?: string } = {}
+	options: { signal?: AbortSignal; key?: string; keepalive?: boolean } = {}
 ): Promise< ActionOutput< Name > > {
 	const { url, body } = createRequest(
 		action,
@@ -141,6 +142,7 @@ export async function runAction< Name extends ActionName >(
 		sendRequest< ActionOutput< Name > >( url.href, {
 			method: action.method,
 			body,
+			keepalive: options.keepalive,
 			...( options.signal && { signal: options.signal } ),
 			headers: {
 				...headers,
