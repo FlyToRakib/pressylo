@@ -67,6 +67,16 @@ final class PublicAuthors {
 	}
 
 	/**
+	 * All public profiles, by name.
+	 *
+	 * @param int $limit Most of them.
+	 * @return list<array<string, mixed>>
+	 */
+	public function find_all( int $limit ): array {
+		return array_map( self::describe( ... ), $this->profiles->find_public( $limit ) );
+	}
+
+	/**
 	 * The profile behind the last part of an address. An account whose name was
 	 * there before leads to its profile.
 	 *

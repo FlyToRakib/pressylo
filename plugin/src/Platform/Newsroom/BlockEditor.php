@@ -24,7 +24,7 @@ final class BlockEditor {
 	/**
 	 * Files of WordPress. Some names are a script, some a stylesheet, most both.
 	 */
-	public const FILES = array( 'wp-components', 'wp-block-editor', 'wp-block-editor-content', 'wp-edit-blocks', 'wp-block-library', 'wp-format-library', 'wp-media-utils', 'wp-api-fetch' );
+	public const FILES = array( 'wp-components', 'wp-block-editor', 'wp-block-editor-content', 'wp-edit-blocks', 'wp-block-library', 'wp-format-library', 'wp-media-utils', 'wp-api-fetch', 'pressylo-blocks' );
 
 	/**
 	 * Two fixed lines that WordPress writes into the frame of the text.

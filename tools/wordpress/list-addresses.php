@@ -45,6 +45,7 @@ $pages  = array(
 	'nothing'     => home_url( '/?s=zzzqqq' ),
 	'day'         => get_month_link( (int) wp_date( 'Y' ), (int) wp_date( 'm' ) ),
 	'page'        => (string) get_permalink( get_page_by_path( 'sample-page' ) ),
+	'blocks'      => get_page_by_path( 'news-blocks' ) ? (string) get_permalink( get_page_by_path( 'news-blocks' ) ) : '',
 	'missing'     => home_url( '/this-does-not-exist-at-all/' ),
 	'latest'      => function_exists( 'pressylo_get_page_url' ) ? pressylo_get_page_url( 'latest' ) : '',
 	'coverage'    => function_exists( 'pressylo_get_coverage' ) ? pressylo_get_coverage()[0]['url'] ?? '' : '',

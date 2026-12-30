@@ -72,6 +72,16 @@ final class AuthorProfileRepository extends Repository {
 	}
 
 	/**
+	 * Profiles that readers may see, by name.
+	 *
+	 * @param int $limit Most of them.
+	 * @return list<array<string, mixed>>
+	 */
+	public function find_public( int $limit ): array {
+		return array_map( $this->convert_row( ... ), $this->database->select_rows( 'SELECT * FROM %i WHERE is_public = 1 ORDER BY display_name, id LIMIT %d', array( $this->get_full_table_name(), $limit ) ) );
+	}
+
+	/**
 	 * Name of the table.
 	 */
 	protected function get_table_name(): string {

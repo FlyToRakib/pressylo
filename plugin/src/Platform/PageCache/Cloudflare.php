@@ -261,7 +261,7 @@ final class Cloudflare implements CdnProvider {
 	 */
 	private function find_zone( string $token ): ?array {
 		$parts = explode( '.', self::get_host() );
-		while ( count( $parts ) >= 2 ) {
+		while ( isset( $parts[1] ) ) {
 			$zone = $this->ask( $token, 'GET', '/zones?name=' . rawurlencode( implode( '.', $parts ) ) )[0] ?? null;
 			if ( is_array( $zone ) && 1 === preg_match( '/^[a-f0-9]{32}$/D', (string) ( $zone['id'] ?? '' ) ) ) {
 				return array(

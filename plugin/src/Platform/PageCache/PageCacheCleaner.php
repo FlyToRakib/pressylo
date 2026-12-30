@@ -170,7 +170,7 @@ final class PageCacheCleaner {
 	 */
 	private function write_log( ChangedPages $pages, string $state ): void {
 		$entry = array(
-			'cleared_at' => gmdate( DATE_ATOM ),
+			'cleared_at' => gmdate( 'Y-m-d H:i:s' ),
 			'page_count' => count( $pages->addresses ),
 			'address'    => $pages->addresses[0] ?? '',
 			'is_all'     => $pages->is_all,

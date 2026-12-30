@@ -49,7 +49,7 @@ interface WordPress {
 	blocks: {
 		parse: ( content: string ) => Block[];
 		serialize: ( blocks: Block[] ) => string;
-		getBlockTypes: () => object[];
+		getBlockType: ( name: string ) => object | undefined;
 	};
 	data: {
 		useSelect: < Value >(
@@ -166,7 +166,7 @@ export function prepareBlockEditor( MediaUpload: ComponentType< never > ) {
 		'pressylo/media-library',
 		() => MediaUpload
 	);
-	if ( ! wp.blocks.getBlockTypes().length ) {
+	if ( ! wp.blocks.getBlockType( 'core/paragraph' ) ) {
 		wp.blockLibrary.registerCoreBlocks();
 	}
 }

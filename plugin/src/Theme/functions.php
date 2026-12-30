@@ -266,6 +266,18 @@ function pressylo_get_author( int $id = 0 ): array {
 }
 
 /**
+ * All authors with a public page, by name.
+ *
+ * @since 0.1.0
+ *
+ * @param array<string, mixed> $args "limit" (100).
+ * @return list<array<string, mixed>>
+ */
+function pressylo_get_authors( array $args = array() ): array {
+	return Plugin::get_container()->get( PublicAuthors::class )->find_all( max( 1, min( 200, (int) ( $args['limit'] ?? 100 ) ) ) );
+}
+
+/**
  * The way from the front page to the present page.
  *
  * @return list<array{label: string, url: string}>

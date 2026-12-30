@@ -46,14 +46,14 @@ final class UpdateLiveUpdate extends Action {
 		return new ActionDefinition(
 			'live_blogs.update_live_update',
 			__( 'Change a live entry', 'pressylo' ),
-			__( 'Changes text or picture of an entry in a live blog.', 'pressylo' ),
+			__( 'Changes text or picture of an entry in a live blog. What is not sent stays as it is.', 'pressylo' ),
 			ActionEffect::Write,
 			'manage_live_blogs',
 			InputFields::describe(
 				array(
 					'live_update_id' => InputFields::id(),
 					'version'        => InputFields::id(),
-				) + LiveBlogs::get_input_fields(),
+				) + InputFields::make_optional( LiveBlogs::get_input_fields() ),
 				array( 'live_update_id', 'version' )
 			),
 			InputFields::describe( LiveBlogs::get_fields() ),
@@ -71,7 +71,7 @@ final class UpdateLiveUpdate extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$row     = $this->live->find_update( $input['live_update_id'], $context->actor );
-		$changes = LiveBlogs::read( $input );
+		$changes = LiveBlogs::read( $input + $row );
 		$this->updates->update( $row['id'], $changes, $input['version'] );
 		$this->live->change( $row['article_id'] );
 		$context->record_change( RecordChange::create( 'live_update', $row['id'], get_the_title( $row['article_id'] ), array_intersect_key( $row, $changes ), $changes ) );

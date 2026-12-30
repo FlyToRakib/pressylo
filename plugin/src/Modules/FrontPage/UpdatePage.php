@@ -41,7 +41,7 @@ final class UpdatePage extends Action {
 				array(
 					'page_id' => InputFields::id(),
 					'version' => InputFields::id( 0 ),
-				) + SitePages::get_input_fields(),
+				) + InputFields::make_optional( SitePages::get_input_fields() ),
 				array( 'page_id', 'version' )
 			),
 			InputFields::describe( SitePages::get_fields() ),

@@ -52,7 +52,7 @@ final class ClearSiteCache extends Action {
 			__( 'Makes all caches forget one page, or every page. They are made again when readers open them.', 'pressylo' ),
 			ActionEffect::Write,
 			'manage_cache',
-			InputFields::describe( array(), array( 'url' => InputFields::text( 500 ) ) ),
+			InputFields::describe( array( 'url' => InputFields::text( 500 ) ), array() ),
 			InputFields::describe( PageCacheStatus::get_fields() ),
 			AuditGroup::Administration,
 			calls_per_minute: 10
@@ -69,7 +69,7 @@ final class ClearSiteCache extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$url = trim( $input['url'] ?? '' );
-		if ( '' !== $url && ( ! str_starts_with( $url, home_url( '/' ) ) || ! wp_http_validate_url( $url ) && ! wp_parse_url( $url, PHP_URL_HOST ) ) ) {
+		if ( '' !== $url && ! str_starts_with( $url, home_url( '/' ) ) ) {
 			throw ActionException::invalid_input( array( 'url' => esc_html__( 'This is no address of this website.', 'pressylo' ) ) );
 		}
 		$this->lists->mark_as_old();

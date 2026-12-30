@@ -90,12 +90,12 @@ abstract class FilePageCache implements PageCacheProvider {
 	/**
 	 * Calls a function of the plugin, if it is still there.
 	 *
-	 * @param string $function Its name.
+	 * @param string $name      Its name.
 	 * @param mixed  ...$values What it gets.
 	 */
-	protected static function call( string $function, mixed ...$values ): void {
-		if ( is_callable( $function ) ) {
-			$function( ...$values );
+	protected static function call( string $name, mixed ...$values ): void {
+		if ( is_callable( $name ) ) {
+			$name( ...$values );
 		}
 	}
 }

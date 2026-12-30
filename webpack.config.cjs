@@ -29,6 +29,7 @@ module.exports = {
 	entry: {
 		app: path.join( APP, 'shell/start.tsx' ),
 		'sign-in': path.join( APP, 'sign-in/start.tsx' ),
+		blocks: path.join( APP, 'blocks/start.tsx' ),
 	},
 	resolve: {
 		...wordpressConfig.resolve,

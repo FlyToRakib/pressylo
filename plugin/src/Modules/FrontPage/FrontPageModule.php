@@ -17,6 +17,7 @@ use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Cache\PreparedLists;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Theme\PublicPage;
+use Pressylo\Theme\NewsBlocks;
 use Pressylo\Theme\PublicPages;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -94,6 +95,7 @@ final class FrontPageModule extends Module {
 		PublicPages::register( $container );
 		Appearance::register( $container );
 		FrontPage::register( $container );
+		NewsBlocks::register();
 		SampleNewspaper::register();
 		PageChanges::register( $container );
 		foreach ( array( 'article_published', 'article_updated', 'article_unpublished', 'article_retracted', 'section_updated', 'section_deleted', 'topic_updated', 'topic_deleted' ) as $event ) {

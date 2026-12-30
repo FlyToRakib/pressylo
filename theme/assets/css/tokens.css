@@ -22,6 +22,9 @@
 	--pressylo-daily-light-area: #fff;
 	--pressylo-daily-note: light-dark(#fef5e4, #33270f);
 	--pressylo-daily-note-line: light-dark(#92400e, #fcd34d);
+	--pressylo-block-line: var(--pressylo-daily-line);
+	--pressylo-block-surface: var(--pressylo-daily-surface);
+	--pressylo-block-accent: var(--pressylo-daily-accent-text);
 	--pressylo-daily-shade: linear-gradient(transparent 15%, rgb(8 11 18 / 88%) 78%);
 	--pressylo-daily-headline-font: var(--wp--preset--font-family--serif);
 	--pressylo-daily-body-font: var(--wp--preset--font-family--sans);

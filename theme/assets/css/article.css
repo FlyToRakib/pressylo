@@ -348,6 +348,21 @@
 			border-top: 1px solid var(--pressylo-daily-line);
 		}
 
+		[class*="wp-block-pressylo-"] {
+			font-family: var(--pressylo-daily-interface-font);
+			font-size: 0.9em;
+			line-height: 1.55;
+
+			:is(blockquote) {
+				padding: 0;
+				border: 0;
+			}
+
+			a {
+				font-weight: 600;
+			}
+		}
+
 		.alignwide {
 			width: min(100vw - 32px, 960px);
 			max-width: none;

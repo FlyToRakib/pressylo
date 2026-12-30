@@ -50,12 +50,29 @@ coverage="$(run coverage.create_coverage_package '{"title":"Election","introduct
 run coverage.update_coverage_package "{\"coverage_id\":$coverage,\"version\":1,\"article_ids\":[$articles]}" > /dev/null
 run coverage.publish_coverage_package "{\"coverage_id\":$coverage,\"version\":2}" > /dev/null
 
+wp eval-file ../tools/wordpress/add-block-page.php
+
 look both
 for layout in broadsheet magazine local; do
 	wp theme mod set front_page_layout "$layout" --quiet
 	PRESSYLO_PAGES=front look "$layout"
 done
 wp theme mod remove front_page_layout --quiet
+
+# The child theme of the developer guide, exactly as it stands there.
+node ../tools/wordpress/write-child-theme.mjs ../docs/developer-guide.md wp-content/themes/my-newspaper
+wp theme mod set color_mode dark --quiet
+wp theme activate my-newspaper --quiet
+test "$(wp eval 'echo get_theme_mod( "color_mode" );')" = 'dark'
+wp theme mod set front_page_layout my_newspaper_weekend --quiet
+PRESSYLO_PAGES=front,article,section look child
+curl -s http://127.0.0.1:8080/ > child.html
+grep -q 'my-newspaper-zone--lead_story' child.html
+grep -q 'my-newspaper/style.css' child.html
+rm child.html
+echo 'OK the child theme of the developer guide works'
+wp theme activate pressylo-daily --quiet
+wp theme mod remove color_mode --quiet
 wp theme activate twentytwentyfive --quiet
 look plugin
 wp theme activate pressylo-daily --quiet
@@ -63,6 +80,7 @@ wp plugin deactivate pressylo --quiet
 wp rewrite flush --quiet
 look theme
 wp plugin activate pressylo --quiet
+wp post delete "$(wp post list --post_type=page --name=news-blocks --format=ids)" --force --quiet
 wp eval "$remove_samples"
 wp language core install bn_BD --activate --quiet
 wp eval "$add_samples"

@@ -3862,7 +3862,7 @@ export interface ActionTypes {
 	'platform.connect_cdn': {
 		method: 'POST';
 		input: {
-			api_token: string;
+			api_token?: string;
 		};
 		output: {
 			plugins: Array< {

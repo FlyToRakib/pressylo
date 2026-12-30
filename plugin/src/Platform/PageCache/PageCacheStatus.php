@@ -43,7 +43,7 @@ final class PageCacheStatus {
 	 */
 	public function describe(): array {
 		return array(
-			'plugins'             => array_map(
+			'plugins'              => array_map(
 				static fn( PageCacheProvider $plugin ): array => array(
 					'key'     => $plugin->get_key(),
 					'label'   => $plugin->get_label(),
@@ -51,25 +51,25 @@ final class PageCacheStatus {
 				),
 				$this->caches->get_active_plugins()
 			),
-			'networks'            => array_map(
+			'networks'             => array_map(
 				static fn( CdnProvider $network ): array => array(
 					'key'   => $network->get_key(),
 					'label' => $network->get_label(),
 				),
 				$this->caches->get_connected_networks()
 			),
-			'cloudflare'          => $this->cloudflare->is_connected() ? $this->cloudflare->describe() : null,
+			'cloudflare'           => $this->cloudflare->is_connected() ? $this->cloudflare->describe() : null,
 			'is_behind_cloudflare' => self::is_behind_cloudflare(),
-			'is_litespeed_server' => self::is_litespeed_server(),
-			'rules'               => array_map(
+			'is_litespeed_server'  => self::is_litespeed_server(),
+			'rules'                => array_map(
 				static fn( array $rule ): array => array(
 					'description' => $rule['description'],
 					'expression'  => $rule['expression'],
 				),
 				$this->cloudflare->get_rules()
 			),
-			'problems'            => $this->find_problems(),
-			'cleared'             => $this->cleaner->get_log(),
+			'problems'             => $this->find_problems(),
+			'cleared'              => $this->cleaner->get_log(),
 		);
 	}
 

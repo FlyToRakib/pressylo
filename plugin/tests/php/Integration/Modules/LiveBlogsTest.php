@@ -61,6 +61,26 @@ final class LiveBlogsTest extends NewsroomTestCase {
 		self::assertSame( array(), self::read_live( $id )['file']['updates'] );
 	}
 
+	public function test_a_change_keeps_what_is_not_sent(): void {
+		$id    = $this->publish( array( 'story_format' => 'live_blog' ) );
+		$entry = $this->add_entry(
+			$id,
+			array(
+				'headline' => 'Polls are closed',
+				'body'     => 'Counting begins.',
+			)
+		);
+		$entry = $this->run_action(
+			'live_blogs.update_live_update',
+			array(
+				'live_update_id' => $entry['id'],
+				'version'        => $entry['version'],
+				'headline'       => 'Polls are closed everywhere',
+			)
+		);
+		self::assertSame( array( 'Polls are closed everywhere', 'Counting begins.' ), array( $entry['headline'], $entry['body'] ) );
+	}
+
 	public function test_the_pinned_entry_comes_first(): void {
 		$id    = $this->publish( array( 'story_format' => 'live_blog' ) );
 		$first = $this->add_entry( $id, array( 'body' => 'First' ) );

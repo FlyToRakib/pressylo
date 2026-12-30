@@ -33,11 +33,15 @@ final class PageCacheTest extends NewsroomTestCase {
 
 	/**
 	 * Status of the answers to requests that clear marks.
+	 *
+	 * @var int
 	 */
 	private int $mark_status = 200;
 
 	protected function setUp(): void {
 		parent::setUp();
+		// What earlier tests left behind.
+		self::get( PageCacheCleaner::class )->finish();
 		add_filter( 'pre_http_request', array( $this, 'answer' ), 10, 3 );
 	}
 

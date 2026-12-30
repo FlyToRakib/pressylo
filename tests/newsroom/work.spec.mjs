@@ -627,8 +627,15 @@ test( 'a page is written and enters a menu', async ( { page } ) => {
 	await page.getByRole( 'button', { name: 'Create' } ).click();
 	await expect( page ).toHaveURL( /pages\/\d+$/ );
 	const sheet = page.frameLocator( 'iframe[name="editor-canvas"]' );
-	await sheet.getByRole( 'document', { name: 'Add default block' } ).click();
+	await sheet.getByRole( 'document' ).first().click();
 	await page.keyboard.type( 'We report from here since 1971.' );
+	await page.keyboard.press( 'Enter' );
+	await page.keyboard.type( '/Key points' );
+	await page.getByRole( 'option', { name: 'Key points' } ).click();
+	await expect(
+		sheet.locator( '.wp-block-pressylo-key-points h3' )
+	).toHaveText( 'Key points' );
+	await page.keyboard.type( 'Every day a new newspaper' );
 	await takePicture( page, 'work-page' );
 	await page.getByRole( 'button', { name: 'Publish' } ).click();
 	await expect(
@@ -652,5 +659,8 @@ test( 'a page is written and enters a menu', async ( { page } ) => {
 	await expect(
 		page.getByText( 'We report from here since 1971.' )
 	).toBeVisible();
+	await expect(
+		page.locator( '.wp-block-pressylo-key-points' )
+	).toContainText( 'Every day a new newspaper' );
 	expect( problems ).toEqual( [] );
 } );

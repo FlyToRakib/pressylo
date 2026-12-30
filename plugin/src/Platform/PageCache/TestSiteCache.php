@@ -117,6 +117,6 @@ final class TestSiteCache extends Action {
 	 * @param string $answer E.g. "HIT".
 	 */
 	private static function is_hit( string $answer ): bool {
-		return in_array( strtolower( strtok( $answer, ',' ) ), array( 'hit', 'stale', 'updating', 'revalidated' ), true );
+		return in_array( strtolower( explode( ',', $answer )[0] ), array( 'hit', 'stale', 'updating', 'revalidated' ), true );
 	}
 }

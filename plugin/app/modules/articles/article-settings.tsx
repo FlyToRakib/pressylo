@@ -20,6 +20,7 @@ import {
 	Switch,
 	TextField,
 } from '@pressylo/ui';
+import { Link } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
 import { ChevronDown, Plus, X } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
@@ -249,6 +250,15 @@ function FormatFields( { fields, set }: GroupProps ) {
 					/>
 				</>
 			);
+		case 'live_blog':
+			return can( 'manage_live_blogs' ) ? (
+				<Link
+					to={ `/live-blogs/${ fields.id }` }
+					className="inline-flex min-h-11 items-center font-semibold underline"
+				>
+					{ __( 'Write live entries', 'pressylo' ) }
+				</Link>
+			) : null;
 		case 'fact_check':
 			return (
 				<>

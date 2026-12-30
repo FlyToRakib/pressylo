@@ -1262,15 +1262,16 @@ Version 1. Constant `PRESSYLO_THEME_API`. Changes only add. Something removed ke
 | `pressylo_get_front_page()` | `layout`, `zones` in the order of the editor: key → `label`, `url`, `look`, `articles` |
 | `pressylo_get_trending_topics( $args )` | `label`, `url`. By hand first, then topics with the most new articles of 48 hours. Worked out by a job |
 | `pressylo_get_article_outline( $post )` | `id`, `label` of the main headings. The plugin gives the headings these ids when the article is saved for display |
-| `pressylo_get_section_page( $term )` | The same for a section |
+| `pressylo_get_section_page( $section_id )` | The same for a section |
 | `pressylo_get_related_articles( $post, $limit )` | Article ids, by hand first, then topic and section |
 | `pressylo_get_most_read( $args )` | Article ids. Empty while counting is off, then the theme shows "Latest" |
 | `pressylo_get_breaking_items()` | `text`, `url`, `article_id` |
 | `pressylo_get_corrections( $post )` | `type`, `label`, `body_html`, `published_at` |
-| `pressylo_get_live_updates( $post, $args )` | `status`, `updates` |
-| `pressylo_get_coverage( $slug )` | Title, introduction, cover, articles, live blog |
+| `pressylo_get_live_updates( $article_id, $limit )` | `status`, `label`, `updates` |
+| `pressylo_get_coverage( $args )` | Newest special coverages: title, introduction, cover, articles |
+| `pressylo_get_article_series( $post )` | Coverage of an article, its place, the one before and the next |
 | `pressylo_get_epaper_editions( $args )`, `pressylo_get_epaper_edition( $date )` | Editions, pages |
-| `pressylo_get_author( $id )` | Public profile |
+| `pressylo_get_author( $id )`, `pressylo_get_authors( $args )` | Public profile, all public profiles |
 | `pressylo_get_breadcrumbs()` | `label`, `url` |
 | `pressylo_get_share_links( $post )` | `network`, `label`, `url`. Plain links, no foreign script |
 | `pressylo_get_image_credit( $image_id )` | `credit`, `source`, `caption` |
@@ -1285,7 +1286,7 @@ Version 1. Constant `PRESSYLO_THEME_API`. Changes only add. Something removed ke
 | Key | Content |
 |---|---|
 | `api` | `1` |
-| `front_page_layouts` | Key → label, small picture, zones (`key`, `label`, `min`, `max`, `fill_modes`, `looks`, `is_movable`) |
+| `front_page_layouts` | Key → label, small picture, zones (`key`, `label`, `min`, `max`, `count`, `fill_modes`, `looks`, `look`, `is_movable`, `is_hideable`) |
 | `section_layouts` | The same |
 | `ad_slots` | Key → label, first sizes and largest width and height for phone, tablet and desktop |
 | `article_formats` | Formats with their own layout |
@@ -1314,7 +1315,15 @@ For `/account`, `/latest`, `/newsletters`, `/corrections`, `/coverage`, `/e-pape
 
 ### 22.6 Blocks
 
-`pressylo/key-points`, `fact-box`, `speaker-quote`, `timeline`, `related-story`, `live-updates`, `document`, `before-after`, `poll`, `correction`, `article-list`, `ad-slot`, `byline`, `breaking-bar`, `newsletter-form`, `contact-form`, `author-list` (for the team page). Printed by PHP where data can change. Text blocks save normal HTML, so the content stays readable without the plugin.
+`NewsBlocks` describes every block once in PHP. The editor script gets this list and needs no code for a new block.
+
+| Kind | Blocks | How |
+|---|---|---|
+| **Boxes** | `key-points`, `fact-box`, `speaker-quote`, `timeline`, `before-after` | Normal blocks of WordPress inside a frame, saved as normal HTML. The content stays readable without the plugin |
+| **Printed** | `related-story`, `article-list`, `live-updates`, `author-list`, `breaking-bar`, `byline`, `correction` | PHP prints them for each page, so they never show an article that was taken away. A theme can bring `pressylo/blocks/{name}.php` |
+| **With their module** | `poll`, `ad-slot`, `newsletter-form`, `contact-form` | Come with audience, ads and newsletter |
+
+Documents use the block "File" of WordPress, which shows a PDF in the page. A theme sets the variables `--pressylo-block-line`, `--pressylo-block-surface` and `--pressylo-block-accent`.
 
 ### 22.7 With another theme
 
@@ -1453,7 +1462,7 @@ event → list of addresses and marks → 1. prepare lists → 2. cache plugin �
 - `ServicePause` (§27.1) stands before Cloudflare too. While it is paused, new pages get the short time.
 
 **Cloudflare,** one adapter behind the interface `CdnProvider`, with `do_action( 'pressylo_register_cdn_providers', $registry )` for others:
-- `connect_cdn` checks key and domain, shows the two rules, and sets them after a click: (1) never keep `/newsroom`, `/account`, `/wp-admin`, `wp-login.php`, `/preview`, write routes, and requests with WordPress's sign-in, password or comment cookie · (2) keep other public pages as our header says.
+- `connect_cdn` checks key and domain, shows the two rules, and sets them after a click: (1) keep public pages as our header says, and nothing that says nothing · (2) never keep `/newsroom`, `/account`, `/wp-admin`, `wp-login.php`, `/preview`, write routes, and requests with WordPress's sign-in, password or comment cookie. The last rule that fits wins at Cloudflare, so this order matters.
 - Key refused the right for rules: the screen shows both rules to set by hand.
 - The key is stored encrypted in `connected_accounts`. It needs only: clear cache and change cache rules, for one domain (V11).
 - The test asks for a page twice and reads `CF-Cache-Status`. Then it checks that `/newsroom` is never kept.

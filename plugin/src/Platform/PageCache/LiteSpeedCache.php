@@ -119,8 +119,8 @@ final class LiteSpeedCache implements PageCacheProvider {
 	/**
 	 * Calls one of its actions.
 	 *
-	 * @param string $action Its name.
-	 * @param mixed  $value  What it gets.
+	 * @param non-empty-string $action Its name.
+	 * @param mixed            $value  What it gets.
 	 */
 	private static function tell( string $action, mixed $value ): void {
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- An action of LiteSpeed Cache.

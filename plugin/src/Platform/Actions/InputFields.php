@@ -121,6 +121,17 @@ final class InputFields {
 	}
 
 	/**
+	 * Fields of a record that is changed. What is not sent stays as it is, so
+	 * it must not be filled in with something empty.
+	 *
+	 * @param array<string, array<string, mixed>> $fields Fields of a new record.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function make_optional( array $fields ): array {
+		return array_map( static fn( array $field ): array => array_diff_key( $field, array( 'default' => true ) ), $fields );
+	}
+
+	/**
 	 * One of several words.
 	 *
 	 * @param list<string> $words All of them.

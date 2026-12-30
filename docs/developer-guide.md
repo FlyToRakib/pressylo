@@ -1,6 +1,6 @@
 # Pressylo: Developer Guide
 
-> **Status:** version 1, 30 December 2026. Written before the code, so names are the planned ones. Every example is run and corrected in Phase 7, and the guide is checked again before each release.
+> **Status:** version 1, 30 December 2026. The examples of sections 3 and 5 are taken out of this file and run by the tests.
 > **For developers only.** A normal user needs the plugin and the theme Pressylo Daily, and nothing from this file.
 
 ## Contents
@@ -44,6 +44,7 @@ A template asks for data, prints it, and decides nothing. No SQL, no `WP_Query` 
 
 **3.** Add `style.css`. The line `Template` connects both themes:
 
+<!-- file: style.css -->
 ```css
 /*
 Theme Name: My Newspaper
@@ -58,7 +59,7 @@ Text Domain: my-newspaper
 }
 ```
 
-**4.** Copy only the files you want to change, with the same path. Example: `template-parts/article/header-standard.php`.
+**4.** Copy only the files you want to change, with the same path. Example: `template-parts/article/header.php`.
 
 **5.** Activate the child theme under Appearance → Themes. Colors, fonts and menus are taken over once by itself.
 
@@ -70,11 +71,12 @@ Text Domain: my-newspaper
 
 | Part | File |
 |---|---|
-| News cards | `template-parts/card/{lead, standard, compact, headline, opinion, media}.php` |
-| Front page | `template-parts/front/layout-{key}.php`, `look-{key}.php` |
-| Top of an article | `template-parts/article/header-{format}.php` |
+| News cards | `template-parts/card/card.php`, or for one kind only `card-{lead, standard, compact, headline, list, opinion}.php` |
+| Front page | `template-parts/front/layout-{key}.php`, `look-{key}.php`. In names of looks `-` stands instead of `_` |
+| Parts of an article | `template-parts/article/{header, byline, lead-media, corrections, series, end, more}.php` |
 | Header, menu, breaking bar | `template-parts/site/…` |
-| Special coverage, e-paper, reader account and others | `pressylo/{page}.php` |
+| Special coverage, newest articles, corrections and other pages of the plugin | `pressylo/{page}.php` |
+| News blocks in the text | `pressylo/blocks/{name}.php`, for example `related-story.php`. `$args` holds what the editor chose |
 | Whole page types | `single.php`, `category.php`, `author.php` … Only if the parts above are not enough |
 
 - Data arrives in `$args`. The comment at the top of each file lists it.
@@ -87,6 +89,7 @@ Text Domain: my-newspaper
 
 **1. Declare it** in `functions.php` of the child theme. It then appears in the Newsroom beside our four, and editors fill it as usual:
 
+<!-- file: functions.php -->
 ```php
 <?php
 defined( 'ABSPATH' ) || exit;
@@ -108,7 +111,7 @@ function my_newspaper_add_layout( $support ) {
 				'label'      => __( 'Lead story', 'my-newspaper' ),
 				'min'        => 1,
 				'max'        => 1,
-				'fill_modes' => array( 'manual', 'newest' ),
+				'fill_modes' => array( 'mixed', 'newest' ),
 			),
 			array(
 				'key'        => 'in_depth',
@@ -128,6 +131,7 @@ function my_newspaper_add_layout( $support ) {
 
 **2. Print it** in `template-parts/front/layout-my_newspaper_weekend.php`:
 
+<!-- file: template-parts/front/layout-my_newspaper_weekend.php -->
 ```php
 <?php
 /**
@@ -151,11 +155,16 @@ foreach ( $args['zones'] as $key => $zone ) :
 		<?php endif; ?>
 
 		<?php
+		$kind = 'lead_story' === $key ? 'lead' : 'standard';
 		foreach ( $zone['articles'] as $article_id ) {
 			get_template_part(
-				'template-parts/card/' . ( 'lead_story' === $key ? 'lead' : 'standard' ),
-				null,
-				array( 'article_id' => $article_id )
+				'template-parts/card/card',
+				$kind,
+				array(
+					'article' => pressylo_get_article( $article_id ),
+					'kind'    => $kind,
+					'level'   => 'lead' === $kind ? 'h2' : 'h3',
+				)
 			);
 		}
 		?>
@@ -168,6 +177,7 @@ endforeach;
 ```
 
 - **Use our zone keys where the meaning is the same,** for example `lead_story`. Then the placed stories stay when somebody changes the layout.
+- `fill_modes`: `manual` only what editors place, `mixed` placed stories first and then the newest, `newest`, `live`, `coverage`, `most_read`, and `by_itself` for blocks without articles.
 - Own keys begin with the name of your theme.
 - If the child theme is switched off, the front page returns to our layout `modern`. No story is lost.
 
@@ -181,9 +191,9 @@ The full list with all fields is in [plugin-architecture.md](plugin-architecture
 |---|---|
 | Everything about an article | `pressylo_get_article( $post )` |
 | Authors of an article | `pressylo_get_byline( $post )` |
-| Front page, section page | `pressylo_get_front_page()`, `pressylo_get_section_page( $term )` |
+| Front page, section page | `pressylo_get_front_page()`, `pressylo_get_section_page( $section_id )` |
 | Newest, most read, related | `pressylo_get_latest_articles( $args )`, `pressylo_get_most_read( $args )`, `pressylo_get_related_articles( $post, $limit )` |
-| Breaking news, live blog, corrections | `pressylo_get_breaking_items()`, `pressylo_get_live_updates( $post, $args )`, `pressylo_get_corrections( $post )` |
+| Breaking news, live blog, corrections | `pressylo_get_breaking_items()`, `pressylo_get_live_updates( $article_id, $limit )`, `pressylo_get_corrections( $post )` |
 | Logo and colors | `pressylo_get_brand()` |
 | Name, imprint, social profiles | `pressylo_get_publication()` |
 
