@@ -45,7 +45,7 @@ final class AdminMenu {
 		add_menu_page( 'Pressylo', 'Pressylo', self::CAPABILITY, self::SLUG, array( $this->welcome, 'render' ), self::get_icon(), 3 );
 		add_submenu_page( self::SLUG, __( 'Welcome to Pressylo', 'pressylo' ), __( 'Welcome', 'pressylo' ), self::CAPABILITY, self::SLUG, array( $this->welcome, 'render' ) );
 		add_submenu_page( self::SLUG, __( 'Pressylo status', 'pressylo' ), __( 'Status', 'pressylo' ), self::CAPABILITY, self::STATUS_SLUG, array( $this->status, 'render' ) );
-		add_submenu_page( self::SLUG, __( 'Open the Newsroom', 'pressylo' ), __( 'Open the Newsroom', 'pressylo' ), self::CAPABILITY, $this->address->get_url() );
+		add_submenu_page( self::SLUG, __( 'Open the Newsroom', 'pressylo' ), __( 'Open the Newsroom', 'pressylo' ), self::CAPABILITY, $this->address->get_url() . '#' );
 	}
 
 	/**

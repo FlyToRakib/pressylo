@@ -45,8 +45,8 @@ final class PushSender {
 	 * Sends to one device.
 	 *
 	 * @param array{id: int, endpoint: string, key: string, secret: string} $device    Device.
-	 * @param array<string, mixed>                                                  $payload   What the service worker gets.
-	 * @param bool                                                                  $is_urgent Whether a sleeping phone is woken.
+	 * @param array<string, mixed>                                          $payload   What the service worker gets.
+	 * @param bool                                                          $is_urgent Whether a sleeping phone is woken.
 	 * @return bool False when the device does not exist any more. Then it is forgotten.
 	 * @throws RuntimeException When the service does not take it.
 	 */

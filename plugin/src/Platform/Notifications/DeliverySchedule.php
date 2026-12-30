@@ -90,7 +90,10 @@ final readonly class DeliverySchedule {
 	 */
 	private function skip_days_off( DateTimeImmutable $time, int $hour = 0 ): DateTimeImmutable {
 		// With all days off there is no better day.
-		for ( $days = 0; $days < 7 && in_array( (int) $time->format( 'w' ), $this->days_off, true ); $days++ ) {
+		for ( $days = 0; $days < 7; $days++ ) {
+			if ( ! in_array( (int) $time->format( 'w' ), $this->days_off, true ) ) {
+				break;
+			}
 			$time = $time->modify( '+1 day' )->setTime( max( $hour, $this->has_summary ? $this->summary_hour : 0 ), 0 );
 		}
 		return $time;

@@ -31,7 +31,7 @@ final class HttpClient {
 	 * What is needed.
 	 *
 	 * @param ServicePause $breaker      Pauses services that are down.
-	 * @param Installation   $installation Knows whether this is a copy of the site.
+	 * @param Installation $installation Knows whether this is a copy of the site.
 	 */
 	public function __construct(
 		private readonly ServicePause $breaker,

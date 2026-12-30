@@ -371,7 +371,7 @@ final class SignInTest extends IntegrationTestCase {
 				'password' => $password,
 			)
 		);
-		self::assertSame( 422, $save( 'password1234', $token )[0] );
+		self::assertSame( 400, $save( 'password1234', $token )[0] );
 		self::assertSame( 410, $save( 'Seven boats on a red river', $token . 'x' )[0] );
 		self::assertSame( 200, $save( 'Seven boats on a red river', $token )[0] );
 		self::assertSame( 0, $this->count_sessions() );

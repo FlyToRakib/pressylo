@@ -1,0 +1,25 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"lib": [ "ES2023", "DOM", "DOM.Iterable" ],
+		"types": [ "node" ],
+		"jsx": "react-jsx",
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noFallthroughCasesInSwitch": true,
+		"skipLibCheck": true,
+		"noEmit": true,
+		"allowJs": true,
+		"paths": {
+			"@pressylo/data": [ "./plugin/app/packages/data/src/index.ts" ],
+			"@pressylo/ui": [ "./plugin/app/packages/ui/src/index.ts" ],
+			"@pressylo/app": [ "./plugin/app/packages/app/src/index.ts" ]
+		}
+	},
+	"include": [ "plugin/app", "tests" ],
+	"exclude": [ "**/node_modules", "**/vendor", "**/build" ]
+}

@@ -135,9 +135,11 @@ final class MailTest extends IntegrationTestCase {
 		require_once ABSPATH . WPINC . '/PHPMailer/PHPMailer.php';
 		$mailer = new PHPMailer();
 		do_action_ref_array( 'phpmailer_init', array( &$mailer ) );
+		// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer's own names.
 		self::assertSame( 'mail', $mailer->Mailer );
 		update_option( 'pressylo_email_settings', array( 'is_for_all_emails' => true ) + (array) get_option( 'pressylo_email_settings' ) );
 		do_action_ref_array( 'phpmailer_init', array( &$mailer ) );
 		self::assertSame( array( 'smtp', 'localhost' ), array( $mailer->Mailer, $mailer->Host ) );
+		// phpcs:enable
 	}
 }

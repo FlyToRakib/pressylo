@@ -49,7 +49,7 @@ final class KnownDevices {
 				$name,
 				array(
 					'expires'  => time() + YEAR_IN_SECONDS,
-					'path'     => COOKIEPATH ? COOKIEPATH : '/',
+					'path'     => defined( 'COOKIEPATH' ) && '' !== constant( 'COOKIEPATH' ) ? constant( 'COOKIEPATH' ) : '/',
 					'domain'   => (string) COOKIE_DOMAIN,
 					'secure'   => is_ssl(),
 					'httponly' => true,
@@ -102,13 +102,13 @@ final class KnownDevices {
 		);
 		$system  = $find(
 			array(
-				'iPhone'   => 'iPhone',
-				'iPad'     => 'iPad',
-				'Android'  => 'Android',
-				'Windows'  => 'Windows',
-				'Mac OS'   => 'macOS',
-				'CrOS'     => 'ChromeOS',
-				'Linux'    => 'Linux',
+				'iPhone'  => 'iPhone',
+				'iPad'    => 'iPad',
+				'Android' => 'Android',
+				'Windows' => 'Windows',
+				'Mac OS'  => 'macOS',
+				'CrOS'    => 'ChromeOS',
+				'Linux'   => 'Linux',
 			)
 		);
 		if ( '' === $program || '' === $system ) {

@@ -96,7 +96,17 @@ final class MailModule extends Module {
 		$registries->settings_sections->add( new SettingsSection( EmailSettings::SECTION, __( 'Email', 'pressylo' ), 'mail', 'manage_settings', EmailSettings::get_schema(), EmailSettings::check( ... ), true ) );
 		$registries->background_jobs->add( $container->get( SendEmailsJob::class ) );
 		// Also finds emails whose turn has come and those of a stopped server.
-		$registries->recurring_tasks->add( new RecurringTask( 'mail.send_due_emails', __( 'Send waiting emails', 'pressylo' ), 'mail', 'minute', static fn() => $container->get( Mailer::class )->send_due( self::stop_after( 15 ) ) ) );
+		$registries->recurring_tasks->add(
+			new RecurringTask(
+				'mail.send_due_emails',
+				__( 'Send waiting emails', 'pressylo' ),
+				'mail',
+				'minute',
+				static function () use ( $container ): void {
+					$container->get( Mailer::class )->send_due( self::stop_after( 15 ) );
+				}
+			)
+		);
 		$registries->retention_rules->add(
 			new RetentionRule(
 				'mail.email_log',

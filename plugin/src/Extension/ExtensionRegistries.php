@@ -109,7 +109,7 @@ final readonly class ExtensionRegistries {
 	 * @param (Closure(ExtensionRegistries): void)|null $fill Lets the modules add their parts.
 	 */
 	public function __construct( ?Closure $fill = null ) {
-		$this->load              = function () use ( &$fill ): void {
+		$this->load               = function () use ( &$fill ): void {
 			$work = $fill;
 			if ( ! $work ) {
 				return;
@@ -123,15 +123,15 @@ final readonly class ExtensionRegistries {
 				throw $error;
 			}
 		};
-		$this->actions           = new ActionRegistry( $this->load );
-		$this->background_jobs   = new Registry( BackgroundJob::class, $this->load );
-		$this->permissions       = new Registry( Permission::class, $this->load );
-		$this->record_types      = new Registry( RecordType::class, $this->load );
-		$this->settings_sections = new Registry( SettingsSection::class, $this->load );
-		$this->recurring_tasks   = new Registry( RecurringTask::class, $this->load );
-		$this->health_checks     = new Registry( HealthCheck::class, $this->load );
-		$this->retention_rules   = new Registry( RetentionRule::class, $this->load );
-		$this->search_providers  = new Registry( SearchProvider::class, $this->load );
+		$this->actions            = new ActionRegistry( $this->load );
+		$this->background_jobs    = new Registry( BackgroundJob::class, $this->load );
+		$this->permissions        = new Registry( Permission::class, $this->load );
+		$this->record_types       = new Registry( RecordType::class, $this->load );
+		$this->settings_sections  = new Registry( SettingsSection::class, $this->load );
+		$this->recurring_tasks    = new Registry( RecurringTask::class, $this->load );
+		$this->health_checks      = new Registry( HealthCheck::class, $this->load );
+		$this->retention_rules    = new Registry( RetentionRule::class, $this->load );
+		$this->search_providers   = new Registry( SearchProvider::class, $this->load );
 		$this->notification_types = new Registry( NotificationType::class, $this->load );
 	}
 

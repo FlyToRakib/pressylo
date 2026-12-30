@@ -70,10 +70,20 @@ final class AddStaffDevice extends Action {
 		$session = UserSession::find_current();
 		$key     = Base64Url::decode( $input['key'] );
 		$secret  = Base64Url::decode( $input['secret'] );
-		if ( ! $session || ! str_starts_with( $input['endpoint'], 'https://' ) || ! wp_http_validate_url( $input['endpoint'] ) || 65 !== strlen( (string) $key ) || 16 !== strlen( (string) $secret ) ) {
+		if ( ! $session || ! self::is_service( $input['endpoint'] ) || 65 !== strlen( (string) $key ) || 16 !== strlen( (string) $secret ) ) {
 			throw new ActionException( 'invalid_device', esc_html__( 'This browser cannot get push messages.', 'pressylo' ), 422 );
 		}
 		$this->devices->save_for_staff( $context->actor->user_id, $session->id, $input['endpoint'], $input['key'], $input['secret'] );
 		return array( 'is_on' => true );
+	}
+
+	/**
+	 * Whether an address can belong to a push service. The address itself is
+	 * checked again before each message.
+	 *
+	 * @param string $endpoint Address that the browser has told.
+	 */
+	private static function is_service( string $endpoint ): bool {
+		return str_starts_with( $endpoint, 'https://' ) && false !== wp_http_validate_url( (string) $endpoint );
 	}
 }

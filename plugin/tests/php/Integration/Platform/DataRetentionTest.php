@@ -71,7 +71,7 @@ final class DataRetentionTest extends IntegrationTestCase {
 			)
 		);
 		self::assertSame( 0, $answer['due_count'] );
-		self::assertCount( 4, $answer['rules'] );
+		self::assertCount( 6, $answer['rules'] );
 		self::assertSame(
 			'step_up_required',
 			$this->run_refused(

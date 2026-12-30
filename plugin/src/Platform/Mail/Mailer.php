@@ -30,13 +30,6 @@ final class Mailer {
 	private const WAIT_SECONDS = array( 60, 300, 1800, 7200 );
 
 	/**
-	 * Whether the background was already told to begin.
-	 *
-	 * @var bool
-	 */
-	private bool $is_woken = false;
-
-	/**
 	 * What is needed.
 	 *
 	 * @param EmailLogEntryRepository    $log          The log.
@@ -94,9 +87,6 @@ final class Mailer {
 	 * @return bool Whether nothing is left for now.
 	 */
 	public function send_due( callable $must_pause ): bool {
-		// What is queued from now on needs a new call.
-		$this->is_woken = false;
-
 		$limit = $this->settings->get_minute_limit();
 		$left  = $limit > 0 ? $limit - $this->log->count_sent_since( time() - MINUTE_IN_SECONDS ) : PHP_INT_MAX;
 		while ( $left > 0 ) {
@@ -128,13 +118,10 @@ final class Mailer {
 	}
 
 	/**
-	 * Tells the background once in each request.
+	 * Tells the background that something waits.
 	 */
 	private function wake(): void {
-		if ( ! $this->is_woken ) {
-			$this->is_woken = true;
-			$this->jobs->add( SendEmailsJob::KEY, array(), 0, JobRunner::PRIORITY_URGENT );
-		}
+		$this->jobs->add_once( SendEmailsJob::KEY, JobRunner::PRIORITY_URGENT );
 	}
 
 	/**

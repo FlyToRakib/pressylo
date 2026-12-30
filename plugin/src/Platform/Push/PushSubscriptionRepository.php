@@ -55,7 +55,7 @@ final class PushSubscriptionRepository {
 	 * @param string $secret     Secret of the browser, encoded.
 	 */
 	public function save_for_staff( int $user_id, string $session_id, string $endpoint, string $key, string $secret ): void {
-		$keys = $this->encryptor->encrypt(
+		$keys  = $this->encryptor->encrypt(
 			(string) wp_json_encode(
 				array(
 					'key'    => $key,

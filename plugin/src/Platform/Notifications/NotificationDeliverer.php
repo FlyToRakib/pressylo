@@ -155,15 +155,15 @@ final class NotificationDeliverer {
 		}
 		$notification = $notifications[0];
 		$type         = $this->registries->notification_types->find( $notification['type'] );
-		$devices      = $this->devices->get_for_staff( $user->ID, array_map( static fn( UserSession $session ): string => $session->id, $this->sessions->get_all( $user->ID ) ) );
+		$devices      = $this->devices->get_for_staff( $user->ID, array_values( array_map( static fn( UserSession $session ): string => $session->id, $this->sessions->get_all( $user->ID ) ) ) );
 		if ( ! $devices || ! $type ) {
 			return;
 		}
-		$words   = $type->is_public( $notification['content'] ) ? $this->writer->write( $notification, NotificationWriter::APP, $user->display_name ) : array(
+		$words    = $type->is_public( $notification['content'] ) ? $this->writer->write( $notification, NotificationWriter::APP, $user->display_name ) : array(
 			'title' => $type->get_label(),
 			'text'  => '',
 		);
-		$payload = $words + array(
+		$payload  = $words + array(
 			'tag'       => '' === $notification['group_key'] ? "notification-{$notification['id']}" : $notification['group_key'],
 			'language'  => str_replace( '_', '-', determine_locale() ),
 			'direction' => is_rtl() ? 'rtl' : 'ltr',
@@ -242,6 +242,6 @@ final class NotificationDeliverer {
 	 * @return list<string>
 	 */
 	private static function split( string $text ): array {
-		return array_values( array_filter( array_map( trim( ... ), (array) preg_split( '/\n\s*\n/', $text ) ) ) );
+		return array_values( array_filter( array_map( trim( ... ), explode( "\n\n", (string) preg_replace( '/\n\s*\n/', "\n\n", $text ) ) ) ) );
 	}
 }

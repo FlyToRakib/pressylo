@@ -15,13 +15,54 @@
 		"check:authors": "node tools/checks/check-authors.mjs",
 		"lint:js": "wp-scripts lint-js . --max-warnings=0",
 		"lint:css": "wp-scripts lint-style \"{plugin,theme,design}/**/*.css\"",
-		"test:tools": "node --test \"tools/**/*.test.mjs\""
+		"test:tools": "node --test \"tools/**/*.test.mjs\"",
+		"build": "wp-scripts build",
+		"start": "wp-scripts start",
+		"check:types": "tsc --noEmit",
+		"types": "node tools/types/generate-action-types.mjs"
+	},
+	"dependencies": {
+		"@fontsource-variable/inter": "5.3.2",
+		"@fontsource-variable/noto-naskh-arabic": "5.3.1",
+		"@fontsource-variable/noto-sans-bengali": "5.3.1",
+		"@internationalized/date": "3.12.4",
+		"@tanstack/react-query": "5.108.9",
+		"@tanstack/react-router": "1.171.0",
+		"@wordpress/i18n": "7.4.1",
+		"lucide-react": "1.95.0",
+		"react-aria-components": "1.23.0",
+		"react-hook-form": "7.94.0"
 	},
 	"devDependencies": {
-		"@wordpress/scripts": "38.0.1"
+		"@axe-core/playwright": "4.14.1",
+		"@playwright/test": "1.66.1",
+		"@tailwindcss/postcss": "4.3.5",
+		"@types/node": "22.20.8",
+		"@types/react": "18.3.33",
+		"@types/react-dom": "18.3.7",
+		"@wordpress/scripts": "38.0.1",
+		"react": "18.3.1",
+		"react-dom": "18.3.1",
+		"tailwindcss": "4.3.5",
+		"typescript": "6.0.3"
 	},
 	"overrides": {
+		"react": "$react",
+		"react-dom": "$react-dom",
 		"css-what": "^8.1.0",
-		"domutils": "^4.1.2"
+		"domutils": "^4.1.2",
+		"smol-toml": "^1.9.1",
+		"katex": "^0.19.1",
+		"qs": "^6.17.2",
+		"markdownlint-cli": {
+			"js-yaml": "^5.6.1",
+			"minimatch": "^11.0.22"
+		},
+		"rimraf": {
+			"glob": "^15.0.9"
+		},
+		"test-exclude": {
+			"glob": "^15.0.9"
+		}
 	}
 }

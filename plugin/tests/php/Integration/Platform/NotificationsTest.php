@@ -100,6 +100,15 @@ final class NotificationsTest extends IntegrationTestCase {
 		);
 	}
 
+	/**
+	 * The message for this person. Others get their own.
+	 */
+	private function read_own_row(): array {
+		$rows = array_filter( self::read_rows( 'notifications' ), fn( array $row ): bool => (int) $row['user_id'] === $this->user->ID );
+		self::assertCount( 1, $rows );
+		return reset( $rows );
+	}
+
 	private function deliver(): void {
 		self::get( NotificationDeliverer::class )->deliver_due( static fn(): bool => false );
 	}
@@ -122,7 +131,23 @@ final class NotificationsTest extends IntegrationTestCase {
 		self::assertSame( 'aes128gcm', $this->pushed[0]['headers']['Content-Encoding'] );
 		self::assertStringNotContainsString( 'password', $this->pushed[0]['body'] );
 		self::assertSame( 'Your password was changed', $this->run_action( 'platform.list_notifications' )['items'][0]['title'] );
-		self::assertStringContainsString( 'cannot be switched off', (string) wp_json_encode( $this->run_refused( 'platform.update_notification_preferences', array( 'choices' => array( array( 'type' => 'accounts.security_changed', 'channel' => 'email', 'is_on' => false ) ) ) )->details ) );
+		self::assertStringContainsString(
+			'cannot be switched off',
+			(string) wp_json_encode(
+				$this->run_refused(
+					'platform.update_notification_preferences',
+					array(
+						'choices' => array(
+							array(
+								'type'    => 'accounts.security_changed',
+								'channel' => 'email',
+								'is_on'   => false,
+							),
+						),
+					)
+				)->details
+			)
+		);
 	}
 
 	public function test_the_same_event_makes_one_message_and_email_waits(): void {
@@ -134,11 +159,11 @@ final class NotificationsTest extends IntegrationTestCase {
 		$this->deliver();
 		$this->run_jobs();
 		self::assertCount( 0, $this->emails );
-		$row = self::read_rows( 'notifications' )[0];
+		$row = $this->read_own_row();
 		self::assertGreaterThan( time() + 14 * 60, (int) $row['email_after'] );
 		// Who has read it gets no email.
 		self::assertSame( 0, $this->run_action( 'platform.mark_notifications_read', array( 'ids' => $items[0]['ids'] ) )['unread_count'] );
-		self::assertNull( self::read_rows( 'notifications' )[0]['email_after'] );
+		self::assertNull( $this->read_own_row()['email_after'] );
 	}
 
 	public function test_only_those_who_may_know_hear_it(): void {
@@ -173,8 +198,7 @@ final class NotificationsTest extends IntegrationTestCase {
 		self::assertSame( array( 5 ), $answer['schedule']['days_off'] );
 		self::assertSame( 87, strlen( $answer['push_key'] ) );
 		$this->report_problem();
-		$rows = array_filter( self::read_rows( 'notifications' ), fn( array $row ): bool => (int) $row['user_id'] === $this->user->ID );
-		self::assertNull( reset( $rows )['email_after'] );
+		self::assertNull( $this->read_own_row()['email_after'] );
 	}
 
 	public function test_a_device_ends_with_its_session(): void {
@@ -215,7 +239,13 @@ final class NotificationsTest extends IntegrationTestCase {
 			'channel'  => 'email',
 			'language' => 'en_US',
 		);
-		$this->run_action( 'platform.update_message_template', $key + array( 'subject' => 'Hello {recipient_name}', 'body' => '<b>New role</b>' ) );
+		$this->run_action(
+			'platform.update_message_template',
+			$key + array(
+				'subject' => 'Hello {recipient_name}',
+				'body'    => '<b>New role</b>',
+			)
+		);
 		Events::send( 'role_changed', array( 'user_id' => $this->user->ID ), Actor::for_system() );
 		$this->deliver();
 		$this->run_jobs();

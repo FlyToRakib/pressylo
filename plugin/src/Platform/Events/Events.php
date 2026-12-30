@@ -52,6 +52,6 @@ final class Events {
 		 * @param array<string, mixed> $payload What happened.
 		 * @param Actor                $actor   Who did it.
 		 */
-		do_action( self::ALL, $name, $payload, $actor );
+		do_action( 'pressylo_event', $name, $payload, $actor );
 	}
 }

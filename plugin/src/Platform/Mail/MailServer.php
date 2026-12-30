@@ -57,21 +57,20 @@ final class MailServer {
 		if ( ! $this->settings->uses_own_server() || ( ! $this->is_own_email && ! $this->settings->is_for_all_emails() ) ) {
 			return;
 		}
+		$server = array(
+			'host'       => '',
+			'port'       => 25,
+			'encryption' => 'none',
+			'username'   => '',
+			'password'   => '',
+		);
 		try {
-			$server        = $this->settings->get_server();
-			$this->problem = self::find_address_problem( $server['host'], $server['encryption'] );
+			$wanted        = $this->settings->get_server();
+			$this->problem = self::find_address_problem( $wanted['host'], $wanted['encryption'] );
+			// Otherwise there is no server. Other plugins must only see that the email failed.
+			$server = '' === $this->problem ? $wanted : $server;
 		} catch ( EncryptionException ) {
 			$this->problem = __( 'The saved password of the mail server cannot be read any more. Please enter it again.', 'pressylo' );
-		}
-		if ( '' !== $this->problem ) {
-			// Other plugins send emails, too. They must only see that it failed. Without a server it does.
-			$server = array(
-				'host'       => '',
-				'port'       => 25,
-				'encryption' => 'none',
-				'username'   => '',
-				'password'   => '',
-			);
 		}
 		$mailer->isSMTP();
 		// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer's own names.

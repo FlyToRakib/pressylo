@@ -91,7 +91,7 @@ final class PreviewMessageTemplate extends Action {
 		$words = $this->writer->fill( array( wp_strip_all_tags( $input['subject'] ), wp_strip_all_tags( $input['body'] ) ), $type->get_placeholders(), $context->actor->name );
 		$page  = '';
 		if ( NotificationWriter::EMAIL === $input['channel'] ) {
-			$lines = array_values( array_filter( array_map( trim( ... ), (array) preg_split( '/\n\s*\n/', $words['text'] ) ) ) );
+			$lines = array_values( array_filter( array_map( trim( ... ), explode( "\n\n", (string) preg_replace( '/\n\s*\n/', "\n\n", $words['text'] ) ) ) ) );
 			$page  = $this->layout->create_page( new EmailMessage( '', $type->get_key(), $input['language'], $words['title'], $lines, __( 'Open the Newsroom', 'pressylo' ), $this->address->get_url() ) );
 		}
 		return $words + array( 'page' => $page );

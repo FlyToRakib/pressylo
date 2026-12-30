@@ -11,6 +11,12 @@ module.exports = [
 		rules: { 'import/no-extraneous-dependencies': 'off' },
 	},
 	{
+		files: [ 'plugin/assets/service-worker.js' ],
+		languageOptions: {
+			globals: { self: 'readonly', caches: 'readonly' },
+		},
+	},
+	{
 		// These tests need no package, only Node.
 		files: [ 'tools/**/*.test.mjs' ],
 		rules: { 'vitest/no-import-node-test': 'off' },

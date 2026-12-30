@@ -61,14 +61,14 @@ final class ListEmailLogEntries extends Action {
 			ListPage::get_schema(
 				InputFields::describe(
 					array(
-						'id'           => array( 'type' => 'integer' ),
-						'recipient'    => $text,
-						'type'         => $text,
-						'subject'      => $text,
-						'status'       => $text,
-						'error'        => $text,
-						'created_at'   => $text,
-						'sent_at'      => array( 'type' => array( 'string', 'null' ) ),
+						'id'            => array( 'type' => 'integer' ),
+						'recipient'     => $text,
+						'type'          => $text,
+						'subject'       => $text,
+						'status'        => $text,
+						'error'         => $text,
+						'created_at'    => $text,
+						'sent_at'       => array( 'type' => array( 'string', 'null' ) ),
 						'can_be_resent' => array( 'type' => 'boolean' ),
 					)
 				)

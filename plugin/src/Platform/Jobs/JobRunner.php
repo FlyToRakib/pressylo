@@ -168,10 +168,11 @@ final class JobRunner {
 	 * that has not begun yet is enough, however many things are added.
 	 *
 	 * @param string $job_type Kind of job.
+	 * @param int    $priority Small numbers run first.
 	 */
-	public function add_once( string $job_type ): void {
+	public function add_once( string $job_type, int $priority = self::PRIORITY_NORMAL ): void {
 		if ( ! $this->jobs->is_due( $job_type ) ) {
-			$this->add( $job_type, array() );
+			$this->add( $job_type, array(), 0, $priority );
 		}
 	}
 
