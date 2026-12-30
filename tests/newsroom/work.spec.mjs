@@ -628,9 +628,12 @@ test( 'a page is written and enters a menu', async ( { page } ) => {
 	await expect( page ).toHaveURL( /pages\/\d+$/ );
 	const sheet = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	// The account reads WordPress in Bangla, so the name of this place is not in English.
-	await sheet.getByRole( 'document' ).last().click();
 	const lines = sheet.locator( 'p[contenteditable]' );
-	await expect( lines ).toBeFocused();
+	// Like a person: the editor may still be loading, then one clicks again.
+	await expect( async () => {
+		await sheet.getByRole( 'document' ).last().click();
+		await expect( lines ).toBeFocused( { timeout: 1000 } );
+	} ).toPass();
 	await page.keyboard.type( 'We report from here since 1971.' );
 	await page.keyboard.press( 'Enter' );
 	await expect( lines.nth( 1 ) ).toBeFocused();
