@@ -1,0 +1,222 @@
+<?php
+/**
+ * Tests of photocards.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Tests\Integration\Modules;
+
+use Pressylo\Modules\Photocards\CardDesign;
+use Pressylo\Modules\Photocards\CardSize;
+use Pressylo\Platform\Settings\SettingsRepository;
+
+/**
+ * Cards by themselves, cards of people, and what happens when an article changes.
+ */
+final class PhotocardsTest extends NewsroomTestCase {
+
+	/**
+	 * Cards of an article.
+	 *
+	 * @param int $article_id The article.
+	 * @return list<array<string, mixed>>
+	 */
+	private function list_cards( int $article_id ): array {
+		$this->open_session( $this->editor );
+		return $this->run_action( 'photocards.list_photocards', array( 'filter' => array( 'article_id' => $article_id ) ) )['items'];
+	}
+
+	/**
+	 * Where the file of a card lies.
+	 *
+	 * @param array<string, mixed> $card The card.
+	 */
+	private static function find_file( array $card ): string {
+		$uploads = wp_upload_dir( null, false );
+		return str_replace( set_url_scheme( $uploads['baseurl'] ), $uploads['basedir'], $card['url'] );
+	}
+
+	public function test_a_new_article_gets_its_card_by_itself(): void {
+		$id = $this->publish( array( 'headline' => 'A bridge opens' ) );
+		$this->run_jobs();
+		$cards = $this->list_cards( $id );
+		self::assertCount( 1, $cards );
+		self::assertSame( array( 'ready', 'square', 'no_photo', true ), array( $cards[0]['status'], $cards[0]['size'], $cards[0]['template_key'], $cards[0]['is_automatic'] ) );
+		$size = getimagesize( self::find_file( $cards[0] ) );
+		self::assertIsArray( $size );
+		self::assertSame( array( 1080, 1080 ), array( $size[0], $size[1] ) );
+
+		self::get( SettingsRepository::class )->update( 'photocards', array( 'is_automatic' => false ) );
+		$quiet = $this->publish();
+		$this->run_jobs();
+		self::assertSame( array(), $this->list_cards( $quiet ) );
+	}
+
+	public function test_a_change_renews_automatic_cards_and_only_marks_those_of_people(): void {
+		$id = $this->publish( array( 'headline' => 'A bridge opens' ) );
+		$this->run_jobs();
+		$own    = $this->run_action(
+			'photocards.create_photocard',
+			array(
+				'article_id' => $id,
+				'sizes'      => array( 'story' ),
+				'fields'     => array( 'label' => 'Look here' ),
+			)
+		)['photocards'][0];
+		$before = array_column( $this->list_cards( $id ), null, 'size' );
+		$this->act( 'articles.update_article', $id, array( 'headline' => 'A bridge opens at last' ) );
+		$this->run_jobs();
+		$after = array_column( $this->list_cards( $id ), null, 'size' );
+		self::assertSame( 'ready', $after['square']['status'] );
+		self::assertNotSame( $before['square']['url'], $after['square']['url'] );
+		self::assertFileDoesNotExist( self::find_file( $before['square'] ) );
+		self::assertSame( 'outdated', $after['story']['status'] );
+		self::assertSame( $own['url'], $after['story']['url'] );
+	}
+
+	public function test_the_file_goes_with_the_article(): void {
+		$id = $this->publish();
+		$this->run_jobs();
+		$card = $this->list_cards( $id )[0];
+		self::assertFileExists( self::find_file( $card ) );
+		$this->act( 'articles.unpublish_article', $id );
+		self::assertFileDoesNotExist( self::find_file( $card ) );
+		self::assertSame( array( 'waiting', '' ), array( $this->list_cards( $id )[0]['status'], $this->list_cards( $id )[0]['url'] ) );
+
+		$this->act( 'articles.publish_article', $id );
+		$this->run_jobs();
+		self::assertSame( array( 'ready' ), array_column( $this->list_cards( $id ), 'status' ) );
+		wp_delete_post( $id, true );
+		self::assertSame( array(), $this->read_rows( 'photocards' ) );
+	}
+
+	public function test_a_card_of_a_draft_can_only_be_looked_at(): void {
+		$this->open_session( $this->editor );
+		$id      = $this->write( array( 'headline' => 'Not yet public' ) )['id'];
+		$preview = $this->run_action( 'photocards.preview_photocard', array( 'article_id' => $id ) );
+		self::assertStringStartsWith( 'data:image/', $preview['image'] );
+		$card = $this->run_action( 'photocards.create_photocard', array( 'article_id' => $id ) )['photocards'][0];
+		self::assertSame( array( 'waiting', '' ), array( $card['status'], $card['url'] ) );
+	}
+
+	public function test_people_see_what_is_wrong(): void {
+		$id      = $this->publish();
+		$preview = $this->run_action(
+			'photocards.preview_photocard',
+			array(
+				'article_id'   => $id,
+				'template_key' => 'quote',
+			)
+		);
+		self::assertSame( '', $preview['image'] );
+		self::assertStringContainsString( 'who said it', $preview['problem'] );
+		$preview = $this->run_action(
+			'photocards.preview_photocard',
+			array(
+				'article_id' => $id,
+				'fields'     => array( 'headline' => str_repeat( 'A very long headline ', 14 ) ),
+			)
+		);
+		self::assertStringContainsString( 'too long', $preview['problem'] );
+	}
+
+	public function test_a_photo_with_an_ended_licence_is_never_used(): void {
+		$id      = $this->publish();
+		$picture = self::create_picture( 'River' );
+		set_post_thumbnail( $id, $picture );
+		self::assertSame( 'standard', $this->run_action( 'photocards.create_photocard', array( 'article_id' => $id ) )['photocards'][0]['template_key'] );
+		$this->run_action(
+			'media_library.update_media',
+			array(
+				'attachment_ids'  => array( $picture ),
+				'licence_ends_on' => '2020-01-01',
+			)
+		);
+		self::assertSame( 'no_photo', $this->run_action( 'photocards.create_photocard', array( 'article_id' => $id ) )['photocards'][0]['template_key'] );
+	}
+
+	public function test_top_stories_stand_on_one_card(): void {
+		$ids   = array( $this->publish( array( 'headline' => 'First' ) ), $this->publish( array( 'headline' => 'Second' ) ) );
+		$cards = $this->run_action(
+			'photocards.create_top_stories_cards',
+			array(
+				'article_ids'   => $ids,
+				'with_articles' => true,
+			)
+		)['photocards'];
+		self::assertSame( array( 0, ...$ids ), array_column( $cards, 'article_id' ) );
+		self::assertSame( array( 'ready', 'ready', 'ready' ), array_column( $cards, 'status' ) );
+	}
+
+	public function test_a_newspaper_has_own_templates(): void {
+		$this->sign_in();
+		$template = $this->run_action(
+			'photocards.create_photocard_template',
+			array(
+				'name'     => 'Sport',
+				'design'   => 'no_photo',
+				'settings' => array( 'color' => '#ffe000' ),
+			)
+		);
+		self::assertTrue( $template['is_own'] );
+		$standard = $this->run_action(
+			'photocards.update_photocard_template',
+			array(
+				'template_key' => 'no_photo',
+				'version'      => 0,
+				'is_active'    => false,
+			)
+		);
+		self::assertSame( array( false, 1 ), array( $standard['is_active'], $standard['version'] ) );
+		$id = $this->publish();
+		$this->run_jobs();
+		self::assertSame( array( $template['template_key'] ), array_column( $this->list_cards( $id ), 'template_key' ) );
+	}
+
+	public function test_every_design_can_be_drawn_in_every_size(): void {
+		$this->open_session( $this->editor );
+		$picture = self::create_picture( 'River' );
+		$fields  = array(
+			'headline'        => 'সংসদে নতুন বাজেট পাস',
+			'photo_id'        => $picture,
+			'second_photo_id' => $picture,
+			'portrait_id'     => $picture,
+			'person_name'     => 'Rehana Akter',
+			'person_role'     => 'Economist',
+			'number'          => '42%',
+			'sponsor'         => 'River Bank',
+			'article_ids'     => array( $this->publish(), $this->publish() ),
+		);
+		foreach ( CardDesign::cases() as $design ) {
+			foreach ( CardSize::cases() as $size ) {
+				$card = $this->run_action(
+					'photocards.preview_photocard',
+					array(
+						'template_key' => $design->value,
+						'size'         => $size->value,
+						'fields'       => $fields,
+					)
+				);
+				self::assertSame( '', $card['problem'], "{$design->value} {$size->value}" );
+			}
+		}
+	}
+
+	public function test_a_wide_card_becomes_the_picture_of_shared_links(): void {
+		self::get( SettingsRepository::class )->update(
+			'photocards',
+			array(
+				'sizes'          => array( 'wide' ),
+				'is_share_image' => true,
+			)
+		);
+		$id = $this->publish();
+		$this->run_jobs();
+		$image = apply_filters( 'pressylo_share_image', null, $id );
+		self::assertIsArray( $image );
+		self::assertSame( array( 1200, 630 ), array( $image['width'], $image['height'] ) );
+	}
+}

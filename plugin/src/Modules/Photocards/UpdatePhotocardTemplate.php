@@ -80,7 +80,7 @@ final class UpdatePhotocardTemplate extends Action {
 			'is_active' => $input['is_active'] ?? $old['is_active'],
 		);
 		$this->templates->save( $input['template_key'], $values, $input['version'], $context->actor->user_id );
-		$context->record_change( RecordChange::create( 'photocard_template', $input['template_key'], $values['name'], array_intersect_key( $old, $values ), $values ) );
+		$context->record_change( RecordChange::create( 'photocard_template', 0, $values['name'], array_intersect_key( $old, $values ), $values ) );
 		return $this->templates->find( $input['template_key'] );
 	}
 }

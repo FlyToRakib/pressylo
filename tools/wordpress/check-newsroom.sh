@@ -13,6 +13,10 @@ done
 wp user update anna --display_name='Anna Rahman' --role=pressylo_owner --quiet
 wp user update rafi --display_name='Rafi Islam' --role=pressylo_reporter --quiet
 wp eval-file ../tools/wordpress/add-visits.php
+# Photocards of every design, to look at.
+photos="$(wp media import ../plugin/samples/picture-river.jpg ../plugin/samples/picture-market.jpg ../plugin/samples/portrait-1.jpg --porcelain | tr '\n' ' ')"
+# shellcheck disable=SC2086 # Three ids.
+wp eval-file ../tools/wordpress/draw-photocards.php $photos ../test-results/screens/photocards
 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t . ../tools/wordpress/router.php >/dev/null 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT

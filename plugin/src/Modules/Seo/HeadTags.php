@@ -127,6 +127,15 @@ final class HeadTags {
 		self::print_meta( 'property', 'og:title', $page->social_title );
 		self::print_meta( 'property', 'og:description', $page->description );
 		self::print_meta( 'property', 'og:url', $page->url );
+		if ( isset( $page->article['id'] ) ) {
+			/**
+			 * Changes the picture of an article for shared links.
+			 *
+			 * @param array{url: string, width: int, height: int, alt: string}|null $image      The picture.
+			 * @param int                                                           $article_id The article.
+			 */
+			$image = apply_filters( 'pressylo_share_image', $image, $page->article['id'] );
+		}
 		if ( $image ) {
 			self::print_meta( 'property', 'og:image', $image['url'] );
 			self::print_meta( 'property', 'og:image:width', (string) $image['width'] );

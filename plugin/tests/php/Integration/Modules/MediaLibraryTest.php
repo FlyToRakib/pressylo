@@ -22,26 +22,6 @@ final class MediaLibraryTest extends IntegrationTestCase {
 		$this->sign_in();
 	}
 
-	private static function create_picture( string $title ): int {
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		$path  = wp_tempnam( 'river.png' );
-		$image = imagecreatetruecolor( 60, 40 );
-		self::assertNotFalse( $image );
-		imagepng( $image, $path );
-		$id = media_handle_sideload(
-			array(
-				'name'     => 'river.png',
-				'tmp_name' => $path,
-			),
-			0,
-			$title
-		);
-		self::assertIsInt( $id );
-		return $id;
-	}
-
 	private function list_ids( array $filter ): array {
 		return array_column( $this->run_action( 'media_library.list_media', array( 'filter' => $filter ) )['items'], 'id' );
 	}

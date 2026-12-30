@@ -29,15 +29,15 @@ final readonly class CardLook {
 	/**
 	 * A look.
 	 *
-	 * @param int  $color        Main color.
-	 * @param bool $shows_date   Whether the date is printed.
-	 * @param bool $shows_label  Whether the section is printed.
-	 * @param bool $shows_credit Whether the photographer is named.
-	 * @param bool $has_frame    Whether a line runs around the card.
+	 * @param int    $color        Main color.
+	 * @param string $corner       "date", "address" or "none".
+	 * @param bool   $shows_label  Whether the section is printed.
+	 * @param bool   $shows_credit Whether the photographer is named.
+	 * @param bool   $has_frame    Whether a line runs around the card.
 	 */
 	public function __construct(
 		public int $color,
-		public bool $shows_date = true,
+		public string $corner = 'date',
 		public bool $shows_label = true,
 		public bool $shows_credit = true,
 		public bool $has_frame = false,

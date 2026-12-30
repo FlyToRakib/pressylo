@@ -26,6 +26,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Photocards {
 
+	private const PICTURES = array( 'photo_id', 'second_photo_id', 'portrait_id' );
+
 	/**
 	 * What is needed.
 	 *
@@ -245,6 +247,8 @@ final class Photocards {
 			'width'        => $number,
 			'height'       => $number,
 			'fields'       => InputFields::describe( CardContents::get_fields(), array() ),
+			// Addresses of the photos that a person has chosen.
+			'pictures'     => InputFields::describe( array_fill_keys( self::PICTURES, $text ) ),
 			'status'       => InputFields::choice( array_column( CardStatus::cases(), 'value' ) ),
 			'problem'      => $text,
 			'is_automatic' => InputFields::flag(),
@@ -273,6 +277,7 @@ final class Photocards {
 			'width'        => $size->get_width(),
 			'height'       => $size->get_height(),
 			'fields'       => (object) $card['fields'],
+			'pictures'     => array_map( static fn( string $field ): string => (string) wp_get_attachment_image_url( $card['fields'][ $field ] ?? 0, 'medium' ), array_combine( self::PICTURES, self::PICTURES ) ),
 			'status'       => $card['status'],
 			'problem'      => CardException::describe( $card['problem'] ),
 			'is_automatic' => $card['is_automatic'],

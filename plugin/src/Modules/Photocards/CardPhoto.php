@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Photocards;
 
+use GdImage;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -32,6 +34,14 @@ final readonly class CardPhoto {
 	 * @param string $credit  Who took it.
 	 */
 	public function __construct( public int $id, public int $focal_x = 50, public int $focal_y = 50, public string $credit = '' ) {
+	}
+
+	/**
+	 * Width divided by height.
+	 */
+	public function get_ratio(): float {
+		$metadata = wp_get_attachment_metadata( $this->id );
+		return is_array( $metadata ) && ! empty( $metadata['width'] ) && ! empty( $metadata['height'] ) ? $metadata['width'] / $metadata['height'] : 1.0;
 	}
 
 	/**

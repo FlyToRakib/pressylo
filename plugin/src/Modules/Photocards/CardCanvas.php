@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Photocards;
 
+use Closure;
+use GdImage;
 use Pressylo\Text\Drawing\TextPainter;
 use Pressylo\Text\Font\FontSet;
 use Pressylo\Text\Layout\Fitter;
@@ -58,7 +60,7 @@ final class CardCanvas {
 	 * @param TextPainter $painter Paints letters.
 	 * @throws CardException When there is no memory for it.
 	 */
-	public function __construct( public readonly int $width, public readonly int $height, private readonly bool $is_rtl, FontSet $fonts, private readonly TextPainter $painter ) {
+	public function __construct( public readonly int $width, public readonly int $height, public readonly bool $is_rtl, FontSet $fonts, private readonly TextPainter $painter ) {
 		$image = imagecreatetruecolor( $width, $height );
 		if ( ! $image ) {
 			throw new CardException( 'no_library' );
@@ -81,6 +83,21 @@ final class CardCanvas {
 	public function fill( float $x, float $y, float $width, float $height, int $color, float $alpha = 1.0 ): void {
 		$left = $this->mirror( $x, $width );
 		imagefilledrectangle( $this->image, (int) round( $left ), (int) round( $y ), (int) round( $left + $width ) - 1, (int) round( $y + $height ) - 1, ( (int) round( 127 * ( 1 - $alpha ) ) << 24 ) | $color );
+	}
+
+	/**
+	 * Draws something that lets the ground through.
+	 *
+	 * @param int     $percent 100 is solid.
+	 * @param Closure $draw    Draws it.
+	 */
+	public function blend( int $percent, Closure $draw ): void {
+		$before = imagecreatetruecolor( $this->width, $this->height );
+		if ( $before ) {
+			imagecopy( $before, $this->image, 0, 0, 0, 0, $this->width, $this->height );
+			$draw();
+			imagecopymerge( $this->image, $before, 0, 0, 0, 0, $this->width, $this->height, 100 - $percent );
+		}
 	}
 
 	/**
@@ -182,13 +199,13 @@ final class CardCanvas {
 	/**
 	 * Text in the largest size that fits.
 	 *
-	 * @param string            $text     The text.
-	 * @param float             $width    Width of the area.
-	 * @param float             $height   Height of the area.
-	 * @param int               $most     Most lines.
-	 * @param array{int, int}   $sizes    Smallest and largest size in units.
-	 * @param int               $color    Its color.
-	 * @param bool              $is_bold  Whether it is bold.
+	 * @param string             $text    The text.
+	 * @param float              $width   Width of the area.
+	 * @param float              $height  Height of the area.
+	 * @param int                $most    Most lines.
+	 * @param array{int, int}    $sizes   Smallest and largest size in units.
+	 * @param int                $color   Its color.
+	 * @param bool               $is_bold Whether it is bold.
 	 * @param array<string, int> $marked  Colors of single words.
 	 * @return CardText|null Null when it is too long.
 	 */

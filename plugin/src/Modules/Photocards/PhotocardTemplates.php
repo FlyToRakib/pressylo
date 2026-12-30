@@ -46,7 +46,8 @@ final class PhotocardTemplates {
 				'pattern' => '^(#[0-9a-fA-F]{6})?$',
 				'default' => '',
 			),
-			'shows_date'   => array( 'default' => true ) + InputFields::flag(),
+			// What stands beside the name of the newspaper.
+			'corner'       => array( 'default' => 'date' ) + InputFields::choice( array( 'date', 'address', 'none' ) ),
 			'shows_label'  => array( 'default' => true ) + InputFields::flag(),
 			'shows_credit' => array( 'default' => true ) + InputFields::flag(),
 			'has_frame'    => InputFields::flag(),
@@ -142,7 +143,7 @@ final class PhotocardTemplates {
 	public function get_look( array $settings ): CardLook {
 		return new CardLook(
 			CardLook::read( '' === $settings['color'] ? $this->brand->get_accent_color() : $settings['color'] ),
-			$settings['shows_date'],
+			$settings['corner'],
 			$settings['shows_label'],
 			$settings['shows_credit'],
 			$settings['has_frame']

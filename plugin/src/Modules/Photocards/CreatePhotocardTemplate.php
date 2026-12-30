@@ -73,7 +73,7 @@ final class CreatePhotocardTemplate extends Action {
 			'is_active' => true,
 		);
 		$key    = $this->templates->save( '', $values, 0, $context->actor->user_id );
-		$context->record_change( RecordChange::create( 'photocard_template', $key, $values['name'], array(), $values ) );
+		$context->record_change( RecordChange::create( 'photocard_template', 0, $values['name'], array(), $values ) );
 		return $this->templates->find( $key );
 	}
 }
