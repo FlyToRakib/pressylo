@@ -39,5 +39,7 @@ final class Lifecycle {
 		if ( function_exists( 'as_unschedule_all_actions' ) && class_exists( 'ActionScheduler', false ) && \ActionScheduler::is_initialized() ) {
 			as_unschedule_all_actions( '', array(), self::JOB_GROUP );
 		}
+		// Another plugin with the same queue sets it again at its next start.
+		wp_unschedule_hook( 'action_scheduler_run_queue' );
 	}
 }
