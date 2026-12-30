@@ -90,6 +90,8 @@ jobs:
       - run: sh tools/wordpress/install.sh latest
       - run: composer install --no-interaction --no-progress
       - run: vendor/bin/phpunit -c phpunit-integration.xml.dist
+      - run: sh tools/wordpress/check-sign-in.sh
+        if: ${{ ! cancelled() }}
       - run: sh tools/wordpress/check-pages.sh
         if: ${{ ! cancelled() }}
       - run: sh tools/wordpress/check-commands.sh

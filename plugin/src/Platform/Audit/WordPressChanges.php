@@ -111,6 +111,7 @@ final class WordPressChanges {
 			'wordpress.change_password'   => __( 'Password changed', 'pressylo' ),
 			'wordpress.sign_in'           => __( 'Signed in', 'pressylo' ),
 			'wordpress.sign_out'          => __( 'Signed out', 'pressylo' ),
+			'wordpress.lock_account'      => __( 'Account locked after wrong passwords', 'pressylo' ),
 			'wordpress.activate_plugin'   => __( 'Plugin switched on', 'pressylo' ),
 			'wordpress.deactivate_plugin' => __( 'Plugin switched off', 'pressylo' ),
 			'wordpress.delete_plugin'     => __( 'Plugin deleted', 'pressylo' ),
@@ -306,7 +307,7 @@ final class WordPressChanges {
 	}
 
 	/**
-	 * Somebody signed in. Readers are not written down.
+	 * Somebody signed in, also in the Newsroom. Readers are not written down.
 	 *
 	 * @param string  $login Not needed.
 	 * @param WP_User $user  Who.
@@ -420,7 +421,7 @@ final class WordPressChanges {
 	 * @param WP_User $user   Who.
 	 */
 	private function write_sign_in( string $action, WP_User $user ): void {
-		if ( user_can( $user, 'edit_posts' ) ) {
+		if ( user_can( $user, 'edit_posts' ) || user_can( $user, 'pressylo_access_newsroom' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- One of our permissions.
 			$this->write( AuditGroup::Security, $action, RecordChange::viewed( 'user', $user->ID, $user->display_name ), Actor::for_user( $user->ID, Surface::WordPressAdmin, is_present: true ) );
 		}
 	}

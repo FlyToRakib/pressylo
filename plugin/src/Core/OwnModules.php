@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Core;
 
 use Pressylo\Extension\ModuleRegistry;
+use Pressylo\Platform\AccountsModule;
 use Pressylo\Platform\PlatformModule;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -28,5 +29,6 @@ final class OwnModules {
 	 */
 	public static function add( ModuleRegistry $modules ): void {
 		$modules->add( new PlatformModule() );
+		$modules->add( new AccountsModule() );
 	}
 }

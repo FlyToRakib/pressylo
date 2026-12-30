@@ -155,6 +155,15 @@ final class ActionRoutes {
 		} catch ( ActionException $error ) {
 			$response = self::create_error( $error );
 		}
+		return self::protect( $response );
+	}
+
+	/**
+	 * An answer is never stored, shown as a page or found by search engines.
+	 *
+	 * @param WP_REST_Response $response The answer.
+	 */
+	public static function protect( WP_REST_Response $response ): WP_REST_Response {
 		$response->header( 'Cache-Control', 'no-store, private' );
 		$response->header( 'X-Content-Type-Options', 'nosniff' );
 		$response->header( 'X-Robots-Tag', 'noindex' );

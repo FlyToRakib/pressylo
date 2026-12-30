@@ -84,6 +84,20 @@ final class ActionException extends RuntimeException {
 	}
 
 	/**
+	 * The person must confirm who they are.
+	 */
+	public static function step_up_required(): self {
+		return new self( 'step_up_required', __( 'Please confirm that it is you.', 'pressylo' ), 403 );
+	}
+
+	/**
+	 * The code of the second step is wrong.
+	 */
+	public static function wrong_code(): self {
+		return new self( 'wrong_code', __( 'This code is not right.', 'pressylo' ), 400 );
+	}
+
+	/**
 	 * Somebody asks too often.
 	 *
 	 * @param int $wait_seconds When it is allowed again.

@@ -15,6 +15,7 @@ use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
+use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputValidator;
 use Pressylo\Platform\Audit\AuditGroup;
 use Pressylo\Platform\Audit\RecordChange;
@@ -87,12 +88,16 @@ final class UpdateSettings extends Action {
 	 * @param array<string, mixed> $input   Checked input.
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
+	 * @throws ActionException When the person must confirm who they are.
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$section    = $input['section'];
 		$sent       = (array) $input['values'];
 		$definition = $this->registries->settings_sections->find( $section );
 		$schema     = $definition->schema ?? array();
+		if ( $definition && $definition->needs_step_up && ! $context->actor->has_recent_step_up && ! $context->actor->is_system ) {
+			throw ActionException::step_up_required();
+		}
 		// Defaults of settings that were not sent must not be written.
 		$values = array_intersect_key( $this->validator->validate( $sent, array( 'required' => array() ) + $schema ), $sent );
 

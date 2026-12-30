@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Access;
 
+use Pressylo\Platform\Auth\UserSession;
 use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,6 +32,7 @@ final readonly class Actor {
 	 * @param bool    $is_interactive     A person who uses the Newsroom in a browser.
 	 * @param bool    $has_recent_step_up The person has just confirmed who they are.
 	 * @param string  $address            Internet address of the connection.
+	 * @param bool    $has_second_step    The person has signed in with a second step or a passkey.
 	 */
 	private function __construct(
 		public int $user_id,
@@ -41,6 +43,7 @@ final readonly class Actor {
 		public bool $is_interactive = false,
 		public bool $has_recent_step_up = false,
 		public string $address = '',
+		public bool $has_second_step = false,
 	) {
 	}
 
@@ -54,13 +57,23 @@ final readonly class Actor {
 		// WordPress sets this only when the sign-in cookie was valid. Together
 		// with the nonce it proves that a person uses the Newsroom in a browser.
 		$has_cookie = true === ( $GLOBALS['wp_rest_auth_cookie'] ?? null ) && null === rest_get_authenticated_app_password();
+		$session    = $has_cookie ? UserSession::find_current() : null;
 		return new self(
 			$user->ID,
 			self::get_user_name( $user ),
 			Surface::Newsroom === $surface && ! $has_cookie ? Surface::Api : $surface,
 			is_interactive: Surface::Newsroom === $surface && $has_cookie && $user->ID > 0,
+			has_recent_step_up: $session && $session->is_recently_confirmed(),
 			address: self::read_address(),
+			has_second_step: $session && $session->has_second_step,
 		);
+	}
+
+	/**
+	 * Somebody who has not signed in yet.
+	 */
+	public static function for_visitor(): self {
+		return new self( 0, '', Surface::Newsroom, address: self::read_address() );
 	}
 
 	/**

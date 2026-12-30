@@ -12,23 +12,56 @@ namespace Pressylo\Tests\Integration;
 use PHPUnit\Framework\TestCase;
 use Pressylo\Core\Plugin;
 use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Access\RoleAssignment;
+use Pressylo\Platform\Access\RoleAssignmentRepository;
+use Pressylo\Platform\Access\RoleRepository;
+use Pressylo\Platform\Access\ScopeType;
 use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\ActionRunner;
+use Pressylo\Platform\Auth\SignInOrigin;
+use Pressylo\Platform\Auth\UserSession;
+use Pressylo\Platform\Auth\UserSessionRepository;
 use Pressylo\Platform\Data\Database;
+use Pressylo\Platform\Jobs\JobRunner;
 use WP_REST_Request;
 use WP_REST_Response;
+use WP_Session_Tokens;
+use WP_User;
 
 /**
  * Each test begins without data of Pressylo and without a person.
  */
 abstract class IntegrationTestCase extends TestCase {
 
+	/**
+	 * Emails that would have been sent.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	protected array $emails = array();
+
 	protected function setUp(): void {
 		parent::setUp();
 		wp_set_current_user( 0 );
 		$GLOBALS['wp_rest_auth_cookie'] = null;
+		$this->emails = array();
+		add_filter( 'pre_wp_mail', $this->keep_email( ... ), 10, 2 );
+		$this->sign_out();
 		$this->clean();
+	}
+
+	protected function tearDown(): void {
+		remove_all_filters( 'pre_wp_mail' );
+		parent::tearDown();
+	}
+
+	/**
+	 * Keeps an email instead of sending it.
+	 */
+	private function keep_email( mixed $unused, array $email ): bool {
+		$this->emails[] = $email;
+		return true;
 	}
 
 	/**
@@ -42,6 +75,8 @@ abstract class IntegrationTestCase extends TestCase {
 		foreach ( array( 'pressylo_retention', 'pressylo_sample_settings', 'pressylo_emptied_addresses', 'pressylo_recent_errors' ) as $option ) {
 			delete_option( $option );
 		}
+		// Most tests are not about the second step.
+		$this->set_security( array() );
 	}
 
 	/**
@@ -74,6 +109,103 @@ abstract class IntegrationTestCase extends TestCase {
 		$GLOBALS['wp_rest_auth_cookie'] = true;
 		$this->clean();
 		return $id;
+	}
+
+	/**
+	 * Changes the rules of the sign-in.
+	 */
+	protected function set_security( array $values ): void {
+		update_option( 'pressylo_security_settings', $values + array( 'second_step_for' => 'nobody' ) );
+	}
+
+	/**
+	 * Makes a person with a role of the newspaper. Data of others stays.
+	 */
+	protected function create_person( string $role, string $password = '', bool $is_signed_out = true ): WP_User {
+		$login = 'person_' . bin2hex( random_bytes( 4 ) );
+		$id    = wp_insert_user(
+			array(
+				'user_login'   => $login,
+				'user_pass'    => '' === $password ? wp_generate_password() : $password,
+				'user_email'   => "$login@example.com",
+				'display_name' => 'Mira Sen',
+				'role'         => '',
+			)
+		);
+		self::assertIsInt( $id );
+		$user = get_userdata( $id );
+		self::assertInstanceOf( WP_User::class, $user );
+		$type = self::get( RoleRepository::class )->find( $role )?->scope_type;
+		self::assertNotNull( $type, $role );
+		self::get( RoleAssignmentRepository::class )->save( $user, array( new RoleAssignment( $role, $type->needs_ids() ? ScopeType::All : $type ) ) );
+		if ( $is_signed_out ) {
+			$this->sign_out();
+		}
+		return $user;
+	}
+
+	/**
+	 * Signs a person in as a browser does, with a session.
+	 */
+	protected function open_session( WP_User $user, bool $has_second_step = false ): void {
+		$expires = time() + HOUR_IN_SECONDS;
+		$token   = WP_Session_Tokens::get_instance( $user->ID )->create( $expires );
+		wp_set_current_user( 0 );
+		$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( $user->ID, $expires, 'logged_in', $token );
+		wp_set_current_user( $user->ID );
+		$GLOBALS['wp_rest_auth_cookie'] = true;
+		if ( $has_second_step ) {
+			$this->change_session( array( 'second_step_site_id' => get_current_blog_id() ) );
+		}
+	}
+
+	/**
+	 * Changes our part of the session of this person.
+	 */
+	protected function change_session( array $changes ): void {
+		self::get( UserSessionRepository::class )->update( get_current_user_id(), UserSession::find_current()->id ?? '', $changes );
+	}
+
+	/**
+	 * Forgets who was signed in.
+	 */
+	protected function sign_out(): void {
+		wp_set_current_user( 0 );
+		unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
+		$GLOBALS['wp_rest_auth_cookie'] = null;
+	}
+
+	/**
+	 * Sends a request as somebody who is not signed in.
+	 *
+	 * @return array{0: int, 1: array<string, mixed>}
+	 */
+	protected function post( string $path, array $input, ?string $origin = null ): array {
+		$this->sign_out();
+		$request = new WP_REST_Request( 'POST', "/pressylo/v1/$path" );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_header( 'Origin', $origin ?? SignInOrigin::get() );
+		$request->set_body( (string) wp_json_encode( (object) $input ) );
+		$answer = rest_do_request( $request );
+		$this->sign_out();
+		return array( $answer->get_status(), (array) $answer->get_data() );
+	}
+
+	/**
+	 * Runs all jobs that wait.
+	 */
+	protected function run_jobs(): void {
+		self::get( JobRunner::class )->run_due( 15 );
+	}
+
+	/**
+	 * Counters begin again every minute. A test must not fall on that moment.
+	 */
+	protected function wait_for_a_new_window(): void {
+		$left = 60 - time() % 60;
+		if ( $left < 8 ) {
+			sleep( $left );
+		}
 	}
 
 	/**

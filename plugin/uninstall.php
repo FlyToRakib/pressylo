@@ -41,6 +41,13 @@ function pressylo_uninstall_site() {
 		delete_option( $option );
 	}
 	// phpcs:enable
+
+	foreach ( array_keys( wp_roles()->roles ) as $role ) {
+		if ( str_starts_with( $role, 'pressylo_' ) ) {
+			remove_role( $role );
+		}
+	}
+	delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . 'pressylo_account_status', '', true );
 }
 
 if ( is_multisite() ) {

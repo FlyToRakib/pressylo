@@ -15,6 +15,7 @@ use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Audit\AuditLog;
+use Pressylo\Platform\Auth\TwoFactorRequirement;
 use Pressylo\Platform\Crypto\Encryptor;
 use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Data\EditConflictException;
@@ -55,6 +56,7 @@ final class ActionRunner {
 	 * @param AuditLog                 $audit_log        Log of all changes.
 	 * @param IdempotencyKeyRepository $idempotency_keys Requests that were done already.
 	 * @param ErrorReporter            $errors           Remembers unexpected errors.
+	 * @param TwoFactorRequirement     $second_step      Asks for the second step.
 	 */
 	public function __construct(
 		private readonly ExtensionRegistries $registries,
@@ -65,6 +67,7 @@ final class ActionRunner {
 		private readonly AuditLog $audit_log,
 		private readonly IdempotencyKeyRepository $idempotency_keys,
 		private readonly ErrorReporter $errors,
+		private readonly TwoFactorRequirement $second_step,
 	) {
 	}
 
@@ -172,6 +175,7 @@ final class ActionRunner {
 		if ( '' !== $definition->permission && ! $this->policy->can( $actor, $definition->permission ) ) {
 			throw ActionException::permission_denied();
 		}
+		$this->second_step->check( $actor, $definition );
 	}
 
 	/**
@@ -183,7 +187,7 @@ final class ActionRunner {
 	 */
 	private function check_step_up( ActionDefinition $definition, Actor $actor ): void {
 		if ( $definition->needs_step_up && ! $actor->has_recent_step_up && ! $actor->is_system ) {
-			throw new ActionException( 'step_up_required', esc_html__( 'Please confirm that it is you.', 'pressylo' ), 403 );
+			throw ActionException::step_up_required();
 		}
 	}
 

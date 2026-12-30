@@ -26,6 +26,7 @@ wp plugin deactivate pressylo --quiet
 wp plugin uninstall pressylo --quiet
 test -z "$(wp db query "SHOW TABLES LIKE '%pressylo%'" --skip-column-names)"
 test -z "$(wp option list --search='pressylo*' --field=option_name)"
+test -z "$(wp role list --field=role | grep pressylo)"
 echo 'OK everything was removed as chosen'
 if [ -s wp-content/debug.log ]; then
 	cat wp-content/debug.log

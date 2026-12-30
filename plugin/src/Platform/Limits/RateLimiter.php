@@ -86,6 +86,21 @@ final class RateLimiter {
 	}
 
 	/**
+	 * Takes one call back, because it was a right one.
+	 *
+	 * @param string $bucket  What was counted.
+	 * @param int    $seconds Length of the window.
+	 */
+	public function take_back( string $bucket, int $seconds ): void {
+		$hash = self::create_hash( $bucket, $seconds );
+		if ( wp_using_ext_object_cache() ) {
+			wp_cache_decr( $hash, 1, self::CACHE_GROUP );
+			return;
+		}
+		$this->database->execute( 'UPDATE %i SET hit_count = hit_count - 1 WHERE bucket_hash = %s AND hit_count > 0', array( $this->database->get_table( 'rate_limits' ), $hash ) );
+	}
+
+	/**
 	 * Name of a counter. The key keeps addresses and names out of the table.
 	 *
 	 * @param string $bucket  What is counted.

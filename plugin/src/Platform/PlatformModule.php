@@ -109,9 +109,9 @@ final class PlatformModule extends Module {
 	 */
 	public function register( ExtensionRegistries $registries, Container $container ): void {
 		$registries->permissions->add(
-			new Permission( 'manage_settings', __( 'Change settings', 'pressylo' ), 'platform' ),
-			new Permission( 'view_audit_log', __( 'See the audit log', 'pressylo' ), 'platform' ),
-			new Permission( 'view_health', __( 'See health', 'pressylo' ), 'platform' ),
+			new Permission( 'manage_settings', __( 'Change settings', 'pressylo' ), 'platform', true ),
+			new Permission( 'view_audit_log', __( 'See the audit log', 'pressylo' ), 'platform', true ),
+			new Permission( 'view_health', __( 'See health', 'pressylo' ), 'platform', true ),
 		);
 		$registries->actions->add_classes(
 			$container,
