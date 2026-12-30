@@ -7,6 +7,7 @@ mkdir -p site
 cd site
 wp core download --version="$version" --quiet
 wp config create --dbname=pressylo --dbuser=root --dbpass=root --dbhost=127.0.0.1 --quiet --extra-php <<'PHP'
+define( 'WP_ENVIRONMENT_TYPE', 'local' );
 define( 'WP_DEBUG', true );
 define( 'WP_DEBUG_LOG', true );
 define( 'WP_DEBUG_DISPLAY', false );

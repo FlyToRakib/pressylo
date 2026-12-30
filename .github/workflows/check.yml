@@ -87,7 +87,12 @@ jobs:
           tools: wp-cli
       - run: sh tools/release/package.sh
       - run: sh tools/wordpress/install.sh latest
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/phpunit -c phpunit-integration.xml.dist
       - run: sh tools/wordpress/check-pages.sh
+        if: ${{ ! cancelled() }}
+      - run: sh tools/wordpress/check-commands.sh
+        if: ${{ ! cancelled() }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages

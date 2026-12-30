@@ -1,0 +1,112 @@
+<?php
+/**
+ * The few facts that every page needs.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Core;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The only option of Pressylo that WordPress loads on each page.
+ */
+final class Installation {
+
+	private const OPTION = 'pressylo_core';
+
+	/**
+	 * What is stored.
+	 *
+	 * @return array{database_version?: string, site_address?: string, modules?: array<string, bool>, delete_data?: bool}
+	 */
+	private function read(): array {
+		$stored = get_option( self::OPTION, array() );
+		return is_array( $stored ) ? $stored : array();
+	}
+
+	/**
+	 * Changes a part of it.
+	 *
+	 * @param array{database_version?: string, site_address?: string, modules?: array<string, bool>, delete_data?: bool} $changes New values.
+	 */
+	private function write( array $changes ): void {
+		update_option( self::OPTION, $changes + $this->read(), true );
+	}
+
+	/**
+	 * Which database steps are done. Empty before the first one.
+	 */
+	public function get_database_version(): string {
+		return $this->read()['database_version'] ?? '';
+	}
+
+	/**
+	 * Remembers that the database is ready, and at which address.
+	 *
+	 * @param string $version Short sum of all steps.
+	 */
+	public function save_database_version( string $version ): void {
+		$this->write(
+			array(
+				'database_version' => $version,
+				'site_address'     => $this->read()['site_address'] ?? $this->get_current_address(),
+			)
+		);
+	}
+
+	/**
+	 * Whether this is still the site it was installed on. A copy on another
+	 * address must not contact anybody.
+	 */
+	public function is_original_site(): bool {
+		$address = $this->read()['site_address'] ?? '';
+		return '' === $address || $address === $this->get_current_address();
+	}
+	/**
+	 * Somebody has said that this is the real site at a new address.
+	 */
+	public function confirm_address(): void {
+		$this->write( array( 'site_address' => $this->get_current_address() ) );
+	}
+
+
+	/**
+	 * Whether the newspaper switched a module on or off.
+	 *
+	 * @param string $module Key of the module.
+	 * @return bool|null Null when nobody decided.
+	 */
+	public function get_module_choice( string $module ): ?bool {
+		return $this->read()['modules'][ $module ] ?? null;
+	}
+
+	/**
+	 * Switches a module on or off. Its data stays.
+	 *
+	 * @param string $module     Key of the module.
+	 * @param bool   $is_enabled On or off.
+	 */
+	public function save_module_choice( string $module, bool $is_enabled ): void {
+		$this->write( array( 'modules' => array( $module => $is_enabled ) + ( $this->read()['modules'] ?? array() ) ) );
+	}
+
+	/**
+	 * Whether everything goes when somebody deletes the plugin.
+	 */
+	public function is_data_deleted_at_the_end(): bool {
+		return true === ( $this->read()['delete_data'] ?? false );
+	}
+
+	/**
+	 * Address without "https" and "www", so switching those on is no move.
+	 */
+	private function get_current_address(): string {
+		return (string) preg_replace( '~^https?://(www\.)?~i', '', untrailingslashit( home_url() ) );
+	}
+}

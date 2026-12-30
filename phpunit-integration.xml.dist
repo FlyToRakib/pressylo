@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+	bootstrap="plugin/tests/php/bootstrap-integration.php"
+	cacheResult="false"
+	colors="true"
+	failOnDeprecation="true"
+	failOnNotice="true"
+	failOnRisky="true"
+	failOnWarning="true"
+	displayDetailsOnTestsThatTriggerDeprecations="true"
+	displayDetailsOnTestsThatTriggerNotices="true"
+	displayDetailsOnTestsThatTriggerWarnings="true">
+	<testsuites>
+		<testsuite name="integration">
+			<directory suffix="Test.php">plugin/tests/php/Integration</directory>
+		</testsuite>
+	</testsuites>
+	<source ignoreIndirectDeprecations="true">
+		<include>
+			<directory>plugin/src</directory>
+		</include>
+	</source>
+</phpunit>

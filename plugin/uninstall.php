@@ -2,12 +2,58 @@
 /**
  * Runs when somebody deletes the plugin.
  *
- * Pressylo stores nothing yet. From Phase 1 on, this file removes only what can
- * be made again, unless the owner has chosen that everything goes.
+ * Jobs and values that can be made again always go. Everything else goes only
+ * when the owner has chosen it before. Articles, pictures, comments, sections
+ * and accounts are never deleted.
  *
  * @package Pressylo
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
+}
+
+/**
+ * Cleans one website.
+ */
+function pressylo_uninstall_site() {
+	global $wpdb;
+
+	$core = get_option( 'pressylo_core' );
+
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery -- WordPress has no functions for tables, and nothing is cached here.
+	$group_table = $wpdb->prefix . 'actionscheduler_groups';
+	if ( $group_table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $group_table ) ) ) ) {
+		$wpdb->query( $wpdb->prepare( 'DELETE a FROM %i a JOIN %i g ON g.group_id = a.group_id WHERE g.slug = %s', $wpdb->prefix . 'actionscheduler_actions', $group_table, 'pressylo' ) );
+	}
+
+	foreach ( array( 'pressylo_action_map', 'pressylo_database_problem', 'pressylo_last_job_runs', 'pressylo_recent_errors' ) as $option ) {
+		delete_option( $option );
+	}
+	if ( ! is_array( $core ) || empty( $core['delete_data'] ) ) {
+		return;
+	}
+
+	foreach ( $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'pressylo_' ) . '%' ) ) as $table ) {
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- The owner has chosen it.
+	}
+	foreach ( $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( 'pressylo_' ) . '%' ) ) as $option ) {
+		delete_option( $option );
+	}
+	// phpcs:enable
+}
+
+if ( is_multisite() ) {
+	foreach ( get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	) as $pressylo_site_id ) {
+		switch_to_blog( $pressylo_site_id );
+		pressylo_uninstall_site();
+		restore_current_blog();
+	}
+} else {
+	pressylo_uninstall_site();
 }

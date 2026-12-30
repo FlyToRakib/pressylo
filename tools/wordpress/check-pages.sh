@@ -23,6 +23,9 @@ curl -sf -o /dev/null http://127.0.0.1:8080/
 wp plugin delete pressylo
 curl -sf -o /dev/null http://127.0.0.1:8080/
 echo 'OK theme without the plugin'
+test -n "$(wp db query "SHOW TABLES LIKE '%pressylo_audit_log_entries'" --skip-column-names)"
+echo 'OK data stays when nobody chose otherwise'
+wp plugin install ../dist/pressylo.zip --activate
 if [ -s wp-content/debug.log ]; then
 	cat wp-content/debug.log
 	exit 1
