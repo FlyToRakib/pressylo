@@ -111,7 +111,7 @@ final class ArticleSync {
 	public function on_terms_changed( int $id ): void {
 		$post = get_post( $id );
 		if ( $post instanceof WP_Post && 'post' === $post->post_type && 'auto-draft' !== $post->post_status && $this->details->find( $id, AccessScope::everything() ) ) {
-			$this->sync( $post, false );
+			$this->sync( $post, false, false );
 		}
 	}
 
@@ -132,12 +132,16 @@ final class ArticleSync {
 	/**
 	 * Brings all our tables up to date for one article.
 	 *
-	 * @param WP_Post $post    The post.
-	 * @param bool    $is_edit It was edited outside of the Newsroom.
+	 * @param WP_Post $post             The post.
+	 * @param bool    $is_edit          It was edited outside of the Newsroom.
+	 * @param bool    $may_change_stage False when only sections or topics changed. WordPress does that while it saves, before it knows the new status.
 	 */
-	public function sync( WP_Post $post, bool $is_edit = false ): void {
+	public function sync( WP_Post $post, bool $is_edit = false, bool $may_change_stage = true ): void {
 		$row    = $this->details->find( $post->ID, AccessScope::everything() );
 		$copies = ArticleRecords::describe_copies( $post, ArticleStage::tryFrom( $row['stage'] ?? '' ) ?? ArticleStage::Writing, $row['main_section_id'] ?? 0 );
+		if ( $row && ! $may_change_stage ) {
+			$copies['stage'] = $row['stage'];
+		}
 		if ( $row ) {
 			$this->details->update_copies( $post->ID, $copies, $is_edit );
 		} else {

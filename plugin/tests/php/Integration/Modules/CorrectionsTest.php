@@ -42,7 +42,7 @@ final class CorrectionsTest extends NewsroomTestCase {
 
 		$this->open_session( $this->reporter );
 		self::assertCount( 0, $this->run_action( 'articles.list_corrections' )['items'], 'An article of somebody else.' );
-		self::assertSame( 'not_found', $this->run_refused( 'articles.publish_correction', $text )->error_code );
+		self::assertSame( 'permission_denied', $this->run_refused( 'articles.publish_correction', $text )->error_code );
 	}
 
 	public function test_a_retracted_article_explains_itself(): void {

@@ -57,7 +57,7 @@ final class AssignmentAnswered extends AssignmentNotification {
 	 * @return array{title: string, text: string}
 	 */
 	public function write( array $content ): array {
-		return AssignmentStatus::Accepted->value === $content['status'] ? array(
+		return AssignmentStatus::Accepted->value === ( $content['status'] ?? AssignmentStatus::Accepted->value ) ? array(
 			'title' => __( 'An assignment was accepted', 'pressylo' ),
 			'text'  => __( '"{title}" is under way.', 'pressylo' ),
 		) : array(

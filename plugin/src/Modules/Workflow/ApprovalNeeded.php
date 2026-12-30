@@ -72,7 +72,7 @@ final class ApprovalNeeded extends ArticleNotification {
 	public function write( array $content ): array {
 		return array(
 			'title' => __( 'An article waits for you', 'pressylo' ),
-			'text'  => str_replace( '{stage}', ArticleStage::from( $content['stage'] )->get_label(), __( '"{headline}" waits at: {stage}.', 'pressylo' ) ),
+			'text'  => __( '"{headline}" waits at: {stage}.', 'pressylo' ),
 		);
 	}
 
@@ -83,6 +83,16 @@ final class ApprovalNeeded extends ArticleNotification {
 	 */
 	public function get_start_channels(): array {
 		return array( 'push' );
+	}
+
+	/**
+	 * The name of the stage instead of its key.
+	 *
+	 * @param array<string, mixed> $content What was remembered.
+	 * @return array<string, mixed>
+	 */
+	public function get_values( array $content ): array {
+		return array( 'stage' => ArticleStage::tryFrom( $content['stage'] ?? '' )?->get_label() ?? '' ) + $content;
 	}
 
 	/**

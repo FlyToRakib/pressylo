@@ -68,7 +68,7 @@ final class PendingEditDecided extends ArticleNotification {
 	 * @return array{title: string, text: string}
 	 */
 	public function write( array $content ): array {
-		return $content['is_accepted'] ? array(
+		return $content['is_accepted'] ?? true ? array(
 			'title' => __( 'Your change was accepted', 'pressylo' ),
 			'text'  => __( 'Readers now see your change of "{headline}".', 'pressylo' ),
 		) : array(

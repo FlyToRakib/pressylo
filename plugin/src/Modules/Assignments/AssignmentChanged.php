@@ -57,7 +57,7 @@ final class AssignmentChanged extends AssignmentNotification {
 	 * @return array{title: string, text: string}
 	 */
 	public function write( array $content ): array {
-		return AssignmentStatus::Cancelled->value === $content['status'] ? array(
+		return AssignmentStatus::Cancelled->value === ( $content['status'] ?? '' ) ? array(
 			'title' => __( 'Your assignment was cancelled', 'pressylo' ),
 			'text'  => __( '"{title}" is not needed any more.', 'pressylo' ),
 		) : array(

@@ -70,8 +70,7 @@ final class ArticleDecided extends ArticleNotification {
 	 * @return array{title: string, text: string}
 	 */
 	public function write( array $content ): array {
-		$stage = ArticleStage::from( $content['stage'] );
-		return match ( $stage ) {
+		return match ( ArticleStage::tryFrom( $content['stage'] ?? '' ) ) {
 			ArticleStage::Returned => array(
 				'title' => __( 'Your article came back', 'pressylo' ),
 				'text'  => __( 'Something is missing in "{headline}". Open it to see the reason.', 'pressylo' ),
@@ -82,7 +81,7 @@ final class ArticleDecided extends ArticleNotification {
 			),
 			default                => array(
 				'title' => __( 'Your article goes on', 'pressylo' ),
-				'text'  => str_replace( '{stage}', $stage->get_label(), __( '"{headline}" is now at: {stage}.', 'pressylo' ) ),
+				'text'  => __( '"{headline}" is now at: {stage}.', 'pressylo' ),
 			),
 		};
 	}
@@ -94,6 +93,16 @@ final class ArticleDecided extends ArticleNotification {
 	 */
 	public function get_start_channels(): array {
 		return array( 'push' );
+	}
+
+	/**
+	 * The name of the stage instead of its key.
+	 *
+	 * @param array<string, mixed> $content What was remembered.
+	 * @return array<string, mixed>
+	 */
+	public function get_values( array $content ): array {
+		return array( 'stage' => ArticleStage::tryFrom( $content['stage'] ?? '' )?->get_label() ?? '' ) + $content;
 	}
 
 	/**

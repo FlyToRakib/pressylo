@@ -99,7 +99,11 @@ final class GetWorkflowBoard extends Action {
 	public function run( array $input, ActionContext $context ): array {
 		$filters = array_filter( array_intersect_key( $input, array_flip( array( 'section_id', 'desk_id', 'author_id' ) ) ) );
 		$columns = array();
-		foreach ( $this->list_stages() as $stage ) {
+		$used    = $this->list_used_stages();
+		foreach ( ArticleStage::cases() as $stage ) {
+			if ( ArticleStage::Published === $stage ) {
+				continue;
+			}
 			$page = $this->articles->list(
 				$context->actor,
 				new ListQuery(
@@ -111,7 +115,8 @@ final class GetWorkflowBoard extends Action {
 					limit: 50
 				)
 			);
-			if ( ! $page->rows && in_array( $stage, array( ArticleStage::Returned, ArticleStage::Spiked ), true ) ) {
+			// What lies in a stage that nobody uses any more must not get lost.
+			if ( ! $page->rows && ! in_array( $stage, $used, true ) ) {
 				continue;
 			}
 			$columns[] = array(
@@ -128,14 +133,13 @@ final class GetWorkflowBoard extends Action {
 	 *
 	 * @return list<ArticleStage>
 	 */
-	private function list_stages(): array {
-		$used = array();
+	private function list_used_stages(): array {
+		$used = array( ArticleStage::Writing, ArticleStage::Scheduled );
 		$keys = array_keys( array_filter( $this->workflows->get_section_choices() ) );
 		foreach ( array_unique( array( $this->workflows->get_start_key(), ...$keys ) ) as $key ) {
 			$used = array( ...$used, ...array_column( $this->workflows->find( $key )->stages, 'stage' ) );
 		}
-		// What lies in a stage that nobody uses any more must not get lost.
-		return array_values( array_filter( ArticleStage::cases(), static fn( ArticleStage $stage ): bool => in_array( $stage, $used, true ) || in_array( $stage, array( ArticleStage::Writing, ArticleStage::Returned, ArticleStage::SectionEdit, ArticleStage::Scheduled ), true ) ) );
+		return $used;
 	}
 
 	/**

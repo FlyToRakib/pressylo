@@ -68,7 +68,7 @@ final class NotificationWriter {
 			);
 		}
 		$changed = $this->templates->find( $type->get_key(), $channel, determine_locale() );
-		return $this->fill( $changed ? array( $changed['subject'], $changed['body'] ) : array_values( $type->write( $notification['content'] ) ), $notification['content'], $recipient_name );
+		return $this->fill( $changed ? array( $changed['subject'], $changed['body'] ) : array_values( $type->write( $notification['content'] ) ), $type->get_values( $notification['content'] ), $recipient_name );
 	}
 
 	/**

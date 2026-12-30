@@ -49,6 +49,7 @@ final class AssignmentRepository extends Repository {
 	 */
 	protected function get_filters(): array {
 		return array(
+			'assignment_id'   => 'id',
 			'status'          => 'status',
 			'section_id'      => 'section_id',
 			'desk_id'         => 'desk_id',

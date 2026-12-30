@@ -57,7 +57,7 @@ final class PitchDecided extends AssignmentNotification {
 	 * @return array{title: string, text: string}
 	 */
 	public function write( array $content ): array {
-		return AssignmentStatus::Refused->value === $content['status'] ? array(
+		return AssignmentStatus::Refused->value === ( $content['status'] ?? '' ) ? array(
 			'title' => __( 'Your pitch was declined', 'pressylo' ),
 			'text'  => __( '"{title}" will not be done. Open it to see the reason.', 'pressylo' ),
 		) : array(

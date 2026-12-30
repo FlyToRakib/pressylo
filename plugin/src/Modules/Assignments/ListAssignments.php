@@ -51,13 +51,14 @@ final class ListAssignments extends Action {
 			InputFields::describe(
 				ListQuery::get_schema_fields(
 					array(
-						'kind'        => InputFields::choice( array( 'pitch', 'assignment' ) ),
-						'state'       => InputFields::choice( array( 'open', 'closed' ) ),
-						'section_id'  => InputFields::id(),
-						'desk_id'     => InputFields::id(),
-						'assignee_id' => InputFields::id(),
-						'article_id'  => InputFields::id(),
-						'is_own'      => array( 'type' => 'boolean' ),
+						'assignment_id' => InputFields::id(),
+						'kind'          => InputFields::choice( array( 'pitch', 'assignment' ) ),
+						'state'         => InputFields::choice( array( 'open', 'closed' ) ),
+						'section_id'    => InputFields::id(),
+						'desk_id'       => InputFields::id(),
+						'assignee_id'   => InputFields::id(),
+						'article_id'    => InputFields::id(),
+						'is_own'        => array( 'type' => 'boolean' ),
 					)
 				),
 				array()

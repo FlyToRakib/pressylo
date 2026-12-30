@@ -86,6 +86,7 @@ abstract class IntegrationTestCase extends TestCase {
 		foreach ( array( 'pressylo_retention', 'pressylo_sample_settings', 'pressylo_emptied_addresses', 'pressylo_recent_errors', 'pressylo_workflow_settings', 'pressylo_workflow_last_look' ) as $option ) {
 			delete_option( $option );
 		}
+		delete_metadata( 'term', 0, 'pressylo_workflow', '', true );
 		// Most tests are not about the second step.
 		$this->set_security( array() );
 	}

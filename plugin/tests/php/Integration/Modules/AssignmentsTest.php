@@ -76,7 +76,7 @@ final class AssignmentsTest extends NewsroomTestCase {
 
 	public function test_an_assignment_changes_and_is_cancelled(): void {
 		$this->open_session( $this->editor );
-		$photographer = $this->create_person( 'photographer', '', false );
+		$photographer = $this->create_person( 'photo_editor', '', false );
 		$assignment   = $this->run_action(
 			'assignments.create_assignment',
 			array(

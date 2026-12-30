@@ -61,6 +61,16 @@ abstract class NotificationType implements Registrable {
 	abstract public function write( array $content ): array;
 
 	/**
+	 * Values for the placeholders, as people read them. E.g. the name of a stage and not its key.
+	 *
+	 * @param array<string, mixed> $content What was remembered.
+	 * @return array<string, mixed>
+	 */
+	public function get_values( array $content ): array {
+		return $content;
+	}
+
+	/**
 	 * What the words may use, each with an explanation.
 	 *
 	 * @return array<string, string>
