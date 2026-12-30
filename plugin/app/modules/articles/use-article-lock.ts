@@ -26,9 +26,12 @@ export function useArticleLock( id: number, isWanted: boolean ) {
 				// The next turn tries again. Saving has its own check.
 				.catch( () => {} );
 		const release = () =>
-			void runAction( releaseArticleLock, { article_id: id } ).catch(
-				() => {}
-			);
+			// Also when the window is closed. Otherwise others wait for minutes.
+			void runAction(
+				releaseArticleLock,
+				{ article_id: id },
+				{ keepalive: true }
+			).catch( () => {} );
 		lock();
 		const timer = window.setInterval( lock, INTERVAL );
 		window.addEventListener( 'pagehide', release );
