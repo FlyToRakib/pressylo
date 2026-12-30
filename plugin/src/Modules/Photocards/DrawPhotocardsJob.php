@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Photocards;
 
+use Pressylo\Modules\FrontPage\SampleNewspaper;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Jobs\BackgroundJob;
@@ -87,6 +88,15 @@ final class DrawPhotocardsJob extends BackgroundJob {
 	}
 
 	/**
+	 * Whether an article will get its first card in a moment.
+	 *
+	 * @param int $article_id The article.
+	 */
+	public function will_draw( int $article_id ): bool {
+		return $this->is_wanted( $article_id ) && ! $this->cards->find_for_article( $article_id );
+	}
+
+	/**
 	 * Whether this article gets cards by itself.
 	 *
 	 * @param int $article_id The article.
@@ -95,7 +105,7 @@ final class DrawPhotocardsJob extends BackgroundJob {
 		$settings = $this->settings->read();
 		$post     = get_post( $article_id );
 		// An old article that comes back or was imported needs none.
-		if ( ! $settings['is_automatic'] || ! $post instanceof WP_Post || 'publish' !== $post->post_status || (int) get_post_time( 'U', true, $post ) < time() - DAY_IN_SECONDS ) {
+		if ( ! $settings['is_automatic'] || ! $post instanceof WP_Post || 'publish' !== $post->post_status || get_post_meta( $article_id, SampleNewspaper::MARK, true ) || (int) get_post_time( 'U', true, $post ) < time() - DAY_IN_SECONDS ) {
 			return false;
 		}
 		return ! $settings['section_ids'] || array_intersect( $settings['section_ids'], (array) wp_get_post_categories( $article_id ) );

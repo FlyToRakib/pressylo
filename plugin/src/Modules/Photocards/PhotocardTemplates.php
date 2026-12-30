@@ -91,7 +91,7 @@ final class PhotocardTemplates {
 			);
 		}
 		foreach ( $this->rows->find_all() as $row ) {
-			$known                              = $templates[ $row['template_key'] ] ?? null;
+			$known                             = $templates[ $row['template_key'] ] ?? null;
 			$templates[ $row['template_key'] ] = array(
 				'template_key' => $row['template_key'],
 				'version'      => $row['lock_version'],

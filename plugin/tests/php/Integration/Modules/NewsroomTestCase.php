@@ -99,24 +99,4 @@ abstract class NewsroomTestCase extends IntegrationTestCase {
 		$groups = $this->run_action( 'workflow.list_inbox_items' )['groups'];
 		return array_map( static fn( array $items ): array => array_column( $items, 'record_id' ), array_column( $groups, 'items', 'key' ) );
 	}
-
-	protected static function create_picture( string $title ): int {
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		$path  = wp_tempnam( 'river.png' );
-		$image = imagecreatetruecolor( 60, 40 );
-		self::assertNotFalse( $image );
-		imagepng( $image, $path );
-		$id = media_handle_sideload(
-			array(
-				'name'     => 'river.png',
-				'tmp_name' => $path,
-			),
-			0,
-			$title
-		);
-		self::assertIsInt( $id );
-		return $id;
-	}
 }

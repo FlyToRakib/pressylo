@@ -21,6 +21,7 @@ use Pressylo\Modules\LiveBlogs\LiveBlogsModule;
 use Pressylo\Modules\MediaLibrary\MediaLibraryModule;
 use Pressylo\Modules\Photocards\PhotocardsModule;
 use Pressylo\Modules\Seo\SeoModule;
+use Pressylo\Modules\SocialPublishing\SocialPublishingModule;
 use Pressylo\Modules\Taxonomy\TaxonomyModule;
 use Pressylo\Modules\Workflow\WorkflowModule;
 use Pressylo\Platform\AccountsModule;
@@ -64,5 +65,6 @@ final class OwnModules {
 		$modules->add( new AnalyticsModule() );
 		$modules->add( new AdvertisingModule() );
 		$modules->add( new PhotocardsModule() );
+		$modules->add( new SocialPublishingModule() );
 	}
 }

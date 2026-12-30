@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\SocialPublishing;
 
-use Pressylo\Extension\SocialNetwork;
+use Pressylo\Extension\SocialSignIn;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * API v2. A person signs in at X once. The keys are renewed every two hours.
  */
-final class XProfile implements SocialNetwork {
+final class XProfile implements SocialSignIn {
 
 	private const API         = 'https://api.x.com/2';
 	private const SIGN_IN     = 'https://x.com/i/oauth2/authorize';

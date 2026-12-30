@@ -23,15 +23,15 @@ final class Fitter {
 	 * Lines at the largest fitting size, or null when even the smallest
 	 * size is too large.
 	 *
-	 * @param Typesetter $typesetter Typesetter.
-	 * @param string     $text       Text.
-	 * @param Style      $style      Style. Its size is replaced.
-	 * @param float      $width      Width of the area.
-	 * @param float      $height     Height of the area.
-	 * @param int        $most_lines Lines allowed.
-	 * @param int        $smallest   Smallest size.
-	 * @param int        $largest    Largest size.
-	 * @param string     $align      Alignment.
+	 * @param Typesetter         $typesetter Typesetter.
+	 * @param string             $text       Text.
+	 * @param Style              $style      Style. Its size is replaced.
+	 * @param float              $width      Width of the area.
+	 * @param float              $height     Height of the area.
+	 * @param int                $most_lines Lines allowed.
+	 * @param int                $smallest   Smallest size.
+	 * @param int                $largest    Largest size.
+	 * @param string             $align      Alignment.
 	 * @param array<string, int> $marked Colors of single words.
 	 * @return array<int, Line>|null
 	 */

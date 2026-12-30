@@ -56,7 +56,7 @@ final class CreateTopStoriesCards extends Action {
 			'create_photocards',
 			InputFields::describe(
 				array(
-					'article_ids'   => array( 'minItems' => 2 ) + InputFields::make_optional( array( InputFields::ids( 5 ) ) )[0],
+					'article_ids'   => InputFields::ids( 5, 2 ),
 					'headline'      => InputFields::text( 80 ),
 					'size'          => array( 'default' => CardSize::Square->value ) + InputFields::choice( array_column( CardSize::cases(), 'value' ) ),
 					'with_articles' => InputFields::flag(),

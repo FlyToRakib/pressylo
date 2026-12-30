@@ -46,17 +46,17 @@ final class PhotocardSettings {
 	 */
 	public static function get_fields(): array {
 		return array(
-			'is_automatic'    => array( 'default' => true ) + InputFields::flag(),
-			'sizes'           => array(
+			'is_automatic'   => array( 'default' => true ) + InputFields::flag(),
+			'sizes'          => array(
 				'type'        => 'array',
 				'items'       => InputFields::choice( array_column( CardSize::cases(), 'value' ) ),
 				'uniqueItems' => true,
 				'default'     => array( CardSize::Square->value ),
 			),
 			// Empty means all of them.
-			'section_ids'     => InputFields::ids( 200 ),
+			'section_ids'    => InputFields::ids( 200 ),
 			// The card instead of the clean photo when somebody shares the article.
-			'is_share_image'  => InputFields::flag(),
+			'is_share_image' => InputFields::flag(),
 		);
 	}
 

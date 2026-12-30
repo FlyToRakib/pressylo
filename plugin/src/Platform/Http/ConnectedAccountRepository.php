@@ -23,7 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class ConnectedAccountRepository extends Repository {
 
-	private const PURPOSE = 'connected_accounts';
+	private const PURPOSE  = 'connected_accounts';
+	private const PATIENCE = 30;
 
 	/**
 	 * What is needed.
@@ -77,6 +78,92 @@ final class ConnectedAccountRepository extends Repository {
 			),
 			$user_id
 		);
+	}
+
+	/**
+	 * Accounts of a group of services.
+	 *
+	 * @param string $prefix How their names begin.
+	 * @return list<array<string, mixed>>
+	 */
+	public function find_group( string $prefix ): array {
+		return array_map( $this->convert_row( ... ), $this->database->select_rows( 'SELECT * FROM %i WHERE service LIKE %s ORDER BY id LIMIT 200', array( $this->get_full_table_name(), $this->database->escape_like( $prefix ) . '%' ) ) );
+	}
+
+	/**
+	 * Adds an account at a service that may have several.
+	 *
+	 * @param string               $service     Name of the service.
+	 * @param string               $name        Name that people see.
+	 * @param array<string, mixed> $credentials Keys and names.
+	 * @param int                  $user_id     Who connects it.
+	 * @param string               $status      Its state.
+	 * @param string|null          $expires_at  When its keys end.
+	 */
+	public function add( string $service, string $name, array $credentials, int $user_id, string $status, ?string $expires_at = null ): int {
+		return $this->insert(
+			array(
+				'service'               => $service,
+				'name'                  => mb_substr( $name, 0, 190 ),
+				'credentials_encrypted' => $this->encryptor->encrypt( (string) wp_json_encode( $credentials ), self::PURPOSE ),
+				'status'                => $status,
+				'expires_at'            => $expires_at,
+			),
+			$user_id
+		);
+	}
+
+	/**
+	 * Changes an account.
+	 *
+	 * @param array<string, mixed> $row         The account.
+	 * @param array<string, mixed> $credentials Keys and names.
+	 * @param string               $status      Its state.
+	 * @param string|null          $expires_at  When its keys end.
+	 * @param string               $name        Name that people see.
+	 */
+	public function change( array $row, array $credentials, string $status, ?string $expires_at, string $name ): void {
+		$this->update(
+			$row['id'],
+			array(
+				'name'                  => mb_substr( $name, 0, 190 ),
+				'credentials_encrypted' => $this->encryptor->encrypt( (string) wp_json_encode( $credentials ), self::PURPOSE ),
+				'status'                => $status,
+				'expires_at'            => $expires_at,
+			),
+			$row['lock_version']
+		);
+	}
+
+	/**
+	 * Does something that only one process may do for an account.
+	 *
+	 * @template Result
+	 *
+	 * @param int               $id   The account.
+	 * @param callable(): Result $work What to do.
+	 * @return Result
+	 * @throws OutsideRequestException When another process takes too long.
+	 */
+	public function run_alone( int $id, callable $work ): mixed {
+		$lock = 'pressylo_' . substr( hash( 'sha256', DB_NAME . '|' . $this->get_full_table_name() . "|{$id}" ), 0, 40 );
+		if ( '1' !== $this->database->select_value( 'SELECT GET_LOCK( %s, %d )', array( $lock, self::PATIENCE ) ) ) {
+			throw new OutsideRequestException( esc_html__( 'This account is busy. It is tried again later.', 'pressylo' ) );
+		}
+		try {
+			return $work();
+		} finally {
+			$this->database->select_value( 'SELECT RELEASE_LOCK( %s )', array( $lock ) );
+		}
+	}
+
+	/**
+	 * Removes one account.
+	 *
+	 * @param int $id The account.
+	 */
+	public function forget_one( int $id ): void {
+		$this->database->execute( 'DELETE FROM %i WHERE id = %d', array( $this->get_full_table_name(), $id ) );
 	}
 
 	/**

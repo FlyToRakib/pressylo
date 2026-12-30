@@ -5870,6 +5870,383 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'photocards.create_photocard': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			template_key?: string;
+			sizes?: Array< 'square' | 'portrait' | 'story' | 'wide' >;
+			fields?: {
+				headline?: string;
+				marked_words?: string;
+				label?: string;
+				photo_id?: number;
+				second_photo_id?: number;
+				portrait_id?: number;
+				person_name?: string;
+				person_role?: string;
+				number?: string;
+				text?: string;
+				sponsor?: string;
+				article_ids?: Array< number >;
+			};
+		};
+		output: {
+			photocards: Array< {
+				id: number;
+				version: number;
+				article_id: number;
+				headline: string;
+				article_url: string;
+				template_key: string;
+				size: 'square' | 'portrait' | 'story' | 'wide';
+				width: number;
+				height: number;
+				fields: {
+					headline?: string;
+					marked_words?: string;
+					label?: string;
+					photo_id?: number;
+					second_photo_id?: number;
+					portrait_id?: number;
+					person_name?: string;
+					person_role?: string;
+					number?: string;
+					text?: string;
+					sponsor?: string;
+					article_ids?: Array< number >;
+				};
+				pictures: {
+					photo_id: string;
+					second_photo_id: string;
+					portrait_id: string;
+				};
+				status: 'waiting' | 'ready' | 'outdated' | 'failed';
+				problem: string;
+				is_automatic: boolean;
+				url: string;
+				updated_at: string;
+			} >;
+		};
+	};
+	'photocards.create_photocard_template': {
+		method: 'POST';
+		input: {
+			name: string;
+			design:
+				| 'standard'
+				| 'breaking'
+				| 'quote'
+				| 'opinion'
+				| 'two_photos'
+				| 'number'
+				| 'live'
+				| 'coverage'
+				| 'no_photo'
+				| 'top_stories';
+			settings: {
+				color?: string;
+				corner?: 'date' | 'address' | 'none';
+				shows_label?: boolean;
+				shows_credit?: boolean;
+				has_frame?: boolean;
+			};
+		};
+		output: {
+			template_key: string;
+			version: number;
+			name: string;
+			design:
+				| 'standard'
+				| 'breaking'
+				| 'quote'
+				| 'opinion'
+				| 'two_photos'
+				| 'number'
+				| 'live'
+				| 'coverage'
+				| 'no_photo'
+				| 'top_stories';
+			is_active: boolean;
+			is_own: boolean;
+			settings: {
+				color: string;
+				corner: 'date' | 'address' | 'none';
+				shows_label: boolean;
+				shows_credit: boolean;
+				has_frame: boolean;
+			};
+		};
+	};
+	'photocards.create_top_stories_cards': {
+		method: 'POST';
+		input: {
+			article_ids: Array< number >;
+			headline?: string;
+			size?: 'square' | 'portrait' | 'story' | 'wide';
+			with_articles?: boolean;
+		};
+		output: {
+			photocards: Array< {
+				id: number;
+				version: number;
+				article_id: number;
+				headline: string;
+				article_url: string;
+				template_key: string;
+				size: 'square' | 'portrait' | 'story' | 'wide';
+				width: number;
+				height: number;
+				fields: {
+					headline?: string;
+					marked_words?: string;
+					label?: string;
+					photo_id?: number;
+					second_photo_id?: number;
+					portrait_id?: number;
+					person_name?: string;
+					person_role?: string;
+					number?: string;
+					text?: string;
+					sponsor?: string;
+					article_ids?: Array< number >;
+				};
+				pictures: {
+					photo_id: string;
+					second_photo_id: string;
+					portrait_id: string;
+				};
+				status: 'waiting' | 'ready' | 'outdated' | 'failed';
+				problem: string;
+				is_automatic: boolean;
+				url: string;
+				updated_at: string;
+			} >;
+		};
+	};
+	'photocards.delete_photocard': {
+		method: 'POST';
+		input: {
+			photocard_id: number;
+		};
+		output: {
+			is_deleted: boolean;
+		};
+	};
+	'photocards.list_photocard_templates': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			templates: Array< {
+				template_key: string;
+				version: number;
+				name: string;
+				design:
+					| 'standard'
+					| 'breaking'
+					| 'quote'
+					| 'opinion'
+					| 'two_photos'
+					| 'number'
+					| 'live'
+					| 'coverage'
+					| 'no_photo'
+					| 'top_stories';
+				is_active: boolean;
+				is_own: boolean;
+				settings: {
+					color: string;
+					corner: 'date' | 'address' | 'none';
+					shows_label: boolean;
+					shows_credit: boolean;
+					has_frame: boolean;
+				};
+			} >;
+		};
+	};
+	'photocards.list_photocards': {
+		method: 'GET';
+		input: {
+			filter?: {
+				article_id?: number;
+				status?: 'waiting' | 'ready' | 'outdated' | 'failed';
+				size?: 'square' | 'portrait' | 'story' | 'wide';
+				template_key?: string;
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				article_id: number;
+				headline: string;
+				article_url: string;
+				template_key: string;
+				size: 'square' | 'portrait' | 'story' | 'wide';
+				width: number;
+				height: number;
+				fields: {
+					headline?: string;
+					marked_words?: string;
+					label?: string;
+					photo_id?: number;
+					second_photo_id?: number;
+					portrait_id?: number;
+					person_name?: string;
+					person_role?: string;
+					number?: string;
+					text?: string;
+					sponsor?: string;
+					article_ids?: Array< number >;
+				};
+				pictures: {
+					photo_id: string;
+					second_photo_id: string;
+					portrait_id: string;
+				};
+				status: 'waiting' | 'ready' | 'outdated' | 'failed';
+				problem: string;
+				is_automatic: boolean;
+				url: string;
+				updated_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'photocards.preview_photocard': {
+		method: 'GET';
+		input: {
+			article_id?: number;
+			template_key?: string;
+			size?: 'square' | 'portrait' | 'story' | 'wide';
+			fields?: {
+				headline?: string;
+				marked_words?: string;
+				label?: string;
+				photo_id?: number;
+				second_photo_id?: number;
+				portrait_id?: number;
+				person_name?: string;
+				person_role?: string;
+				number?: string;
+				text?: string;
+				sponsor?: string;
+				article_ids?: Array< number >;
+			};
+			settings?: {
+				color?: string;
+				corner?: 'date' | 'address' | 'none';
+				shows_label?: boolean;
+				shows_credit?: boolean;
+				has_frame?: boolean;
+			};
+		};
+		output: {
+			image: string;
+			problem: string;
+		};
+	};
+	'photocards.update_photocard': {
+		method: 'POST';
+		input: {
+			photocard_id: number;
+			version: number;
+			template_key?: string;
+			fields?: {
+				headline?: string;
+				marked_words?: string;
+				label?: string;
+				photo_id?: number;
+				second_photo_id?: number;
+				portrait_id?: number;
+				person_name?: string;
+				person_role?: string;
+				number?: string;
+				text?: string;
+				sponsor?: string;
+				article_ids?: Array< number >;
+			};
+		};
+		output: {
+			id: number;
+			version: number;
+			article_id: number;
+			headline: string;
+			article_url: string;
+			template_key: string;
+			size: 'square' | 'portrait' | 'story' | 'wide';
+			width: number;
+			height: number;
+			fields: {
+				headline?: string;
+				marked_words?: string;
+				label?: string;
+				photo_id?: number;
+				second_photo_id?: number;
+				portrait_id?: number;
+				person_name?: string;
+				person_role?: string;
+				number?: string;
+				text?: string;
+				sponsor?: string;
+				article_ids?: Array< number >;
+			};
+			pictures: {
+				photo_id: string;
+				second_photo_id: string;
+				portrait_id: string;
+			};
+			status: 'waiting' | 'ready' | 'outdated' | 'failed';
+			problem: string;
+			is_automatic: boolean;
+			url: string;
+			updated_at: string;
+		};
+	};
+	'photocards.update_photocard_template': {
+		method: 'POST';
+		input: {
+			template_key: string;
+			version?: number;
+			name?: string;
+			settings?: {
+				color?: string;
+				corner?: 'date' | 'address' | 'none';
+				shows_label?: boolean;
+				shows_credit?: boolean;
+				has_frame?: boolean;
+			};
+			is_active?: boolean;
+		};
+		output: {
+			template_key: string;
+			version: number;
+			name: string;
+			design:
+				| 'standard'
+				| 'breaking'
+				| 'quote'
+				| 'opinion'
+				| 'two_photos'
+				| 'number'
+				| 'live'
+				| 'coverage'
+				| 'no_photo'
+				| 'top_stories';
+			is_active: boolean;
+			is_own: boolean;
+			settings: {
+				color: string;
+				corner: 'date' | 'address' | 'none';
+				shows_label: boolean;
+				shows_credit: boolean;
+				has_frame: boolean;
+			};
+		};
+	};
 	'platform.add_staff_device': {
 		method: 'POST';
 		input: {

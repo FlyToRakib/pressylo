@@ -14,6 +14,7 @@ wp user update anna --display_name='Anna Rahman' --role=pressylo_owner --quiet
 wp user update rafi --display_name='Rafi Islam' --role=pressylo_reporter --quiet
 wp eval-file ../tools/wordpress/add-visits.php
 # Photocards of every design, to look at.
+mkdir -p ../test-results/screens/photocards
 photos="$(wp media import ../plugin/samples/picture-river.jpg ../plugin/samples/picture-market.jpg ../plugin/samples/portrait-1.jpg --porcelain | tr '\n' ' ')"
 # shellcheck disable=SC2086 # Three ids.
 wp eval-file ../tools/wordpress/draw-photocards.php $photos ../test-results/screens/photocards

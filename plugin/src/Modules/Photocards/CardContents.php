@@ -219,12 +219,12 @@ final class CardContents {
 				if ( 'core/image' === $part['blockName'] ) {
 					$found['image_id'] = (int) ( $part['attrs']['id'] ?? 0 );
 				} elseif ( 'core/quote' === $part['blockName'] ) {
-					$html           = render_block( $part );
-					$cite           = 1 === preg_match( '#<cite>(.*?)</cite>#s', $html, $match ) ? self::clean( $match[1] ) : '';
-					$names          = array_map( trim( ... ), explode( ',', $cite, 2 ) );
-					$found['text']  = (string) preg_replace( '/^[“”"„«»\s]+|[“”"„«»\s]+$/u', '', self::clean( (string) preg_replace( '#<cite>.*?</cite>#s', '', $html ) ) );
-					$found['name']  = $names[0];
-					$found['role']  = $names[1] ?? '';
+					$html          = render_block( $part );
+					$cite          = 1 === preg_match( '#<cite>(.*?)</cite>#s', $html, $match ) ? self::clean( $match[1] ) : '';
+					$names         = array_map( trim( ... ), explode( ',', $cite, 2 ) );
+					$found['text'] = (string) preg_replace( '/^[“”"„«»\s]+|[“”"„«»\s]+$/u', '', self::clean( (string) preg_replace( '#<cite>.*?</cite>#s', '', $html ) ) );
+					$found['name'] = $names[0];
+					$found['role'] = $names[1] ?? '';
 				}
 			}
 			break;

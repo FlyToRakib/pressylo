@@ -83,7 +83,7 @@ abstract class IntegrationTestCase extends TestCase {
 		foreach ( array_diff( $database->list_tables(), array( 'database_migrations' ) ) as $table ) {
 			$database->execute( 'DELETE FROM %i', array( $database->get_table( $table ) ) );
 		}
-		foreach ( array( 'pressylo_retention', 'pressylo_sample_settings', 'pressylo_emptied_addresses', 'pressylo_recent_errors', 'pressylo_workflow_settings', 'pressylo_workflow_last_look', 'pressylo_addresses', 'pressylo_page_rules', 'pressylo_sample_newspaper', 'pressylo_lists_changed_at', 'pressylo_breaking_bar', 'pressylo_advertising_settings', 'pressylo_analytics_settings', 'pressylo_ad_networks', 'pressylo_ads_txt', 'pressylo_ad_reports_month' ) as $option ) {
+		foreach ( array( 'pressylo_retention', 'pressylo_sample_settings', 'pressylo_emptied_addresses', 'pressylo_recent_errors', 'pressylo_workflow_settings', 'pressylo_workflow_last_look', 'pressylo_addresses', 'pressylo_page_rules', 'pressylo_sample_newspaper', 'pressylo_lists_changed_at', 'pressylo_breaking_bar', 'pressylo_advertising_settings', 'pressylo_analytics_settings', 'pressylo_ad_networks', 'pressylo_ads_txt', 'pressylo_ad_reports_month', 'pressylo_photocards_settings' ) as $option ) {
 			delete_option( $option );
 		}
 		delete_metadata( 'term', 0, 'pressylo_workflow', '', true );
@@ -259,5 +259,30 @@ abstract class IntegrationTestCase extends TestCase {
 	protected static function read_rows( string $table ): array {
 		$database = self::get( Database::class );
 		return $database->select_rows( 'SELECT * FROM %i ORDER BY 1', array( $database->get_table( $table ) ) );
+	}
+
+	/**
+	 * A small picture in the media library.
+	 *
+	 * @param string $title Its name.
+	 */
+	protected static function create_picture( string $title ): int {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		$path  = wp_tempnam( 'river.png' );
+		$image = imagecreatetruecolor( 60, 40 );
+		self::assertNotFalse( $image );
+		imagepng( $image, $path );
+		$id = media_handle_sideload(
+			array(
+				'name'     => 'river.png',
+				'tmp_name' => $path,
+			),
+			0,
+			$title
+		);
+		self::assertIsInt( $id );
+		return $id;
 	}
 }

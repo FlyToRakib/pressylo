@@ -116,8 +116,9 @@ final class PhotocardsTest extends NewsroomTestCase {
 		$preview = $this->run_action(
 			'photocards.preview_photocard',
 			array(
-				'article_id' => $id,
-				'fields'     => array( 'headline' => str_repeat( 'A very long headline ', 14 ) ),
+				'article_id'   => $id,
+				'template_key' => 'breaking',
+				'fields'       => array( 'headline' => str_repeat( 'A very long headline ', 14 ) ),
 			)
 		);
 		self::assertStringContainsString( 'too long', $preview['problem'] );

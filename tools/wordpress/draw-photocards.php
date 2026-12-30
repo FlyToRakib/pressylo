@@ -17,7 +17,6 @@ use Pressylo\Modules\Photocards\CardSize;
 $pressylo_painter = Plugin::get_container()->get( CardPainter::class );
 $pressylo_photos  = array_map( static fn( string $id ): CardPhoto => new CardPhoto( (int) $id, 50, 40, 'ছবি: ফোকাস বাংলা' ), array_slice( $args, 0, 3 ) );
 $pressylo_folder  = $args[3];
-wp_mkdir_p( $pressylo_folder );
 $pressylo_texts = array(
 	'bangla'  => array(
 		'headline'  => 'পদ্মা সেতুর নতুন টোল হার কার্যকর হচ্ছে আগামী মাস থেকে, জানাল সেতু কর্তৃপক্ষ',

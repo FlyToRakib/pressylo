@@ -112,6 +112,7 @@ final class PhotocardsModule extends Module {
 			10,
 			2
 		);
+		add_filter( 'pressylo_social_card', static fn( ?array $card, int $id, int $card_id ): ?array => $card ?? self::find_social_card( $id, $card_id, $container ), 10, 3 );
 		add_filter( 'pressylo_share_image', static fn( ?array $image, int $id ): ?array => self::find_share_image( $id, $container ) ?? $image, 10, 2 );
 	}
 
@@ -137,6 +138,40 @@ final class PhotocardsModule extends Module {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * The card for a post in a social network.
+	 *
+	 * @param int       $article_id   The article.
+	 * @param int       $photocard_id Chosen card, or 0 for the first one.
+	 * @param Container $container    Services.
+	 * @return array{status: string, url: string, path: string}|null Null when there will be none.
+	 */
+	private static function find_social_card( int $article_id, int $photocard_id, Container $container ): ?array {
+		$files = $container->get( PublicFiles::class );
+		$found = null;
+		foreach ( $container->get( PhotocardRepository::class )->find_for_article( $article_id ) as $card ) {
+			// Stories are too high for a post.
+			if ( $photocard_id ? $photocard_id !== $card['id'] : CardSize::Story->value === $card['size'] ) {
+				continue;
+			}
+			if ( '' !== $card['file_name'] ) {
+				return array(
+					'status' => 'ready',
+					'url'    => $files->get_picture_url( $card['file_name'] ),
+					'path'   => $files->get_picture_path( $card['file_name'] ),
+				);
+			}
+			$found = CardStatus::Waiting->value === $card['status'] ? 'waiting' : $found;
+		}
+		// The first card of a new article is not in the list before its job has begun.
+		$is_coming = 'waiting' === $found || $container->get( DrawPhotocardsJob::class )->will_draw( $article_id );
+		return $is_coming ? array(
+			'status' => 'waiting',
+			'url'    => '',
+			'path'   => '',
+		) : null;
 	}
 
 	/**

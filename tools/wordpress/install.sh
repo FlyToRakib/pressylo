@@ -16,3 +16,4 @@ wp db create --quiet
 wp core install --url=http://127.0.0.1:8080 --title='Test newspaper' --admin_user=owner --admin_password="$(openssl rand -hex 16)" --admin_email=owner@example.com --skip-email --quiet
 wp plugin install ../dist/pressylo.zip --activate
 wp theme install ../dist/pressylo-daily.zip --activate
+wp eval-file ../tools/wordpress/switch-modules-on.php
