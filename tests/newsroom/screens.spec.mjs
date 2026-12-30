@@ -1,0 +1,69 @@
+/**
+ * Every screen: it opens without an error, a machine finds nothing that keeps
+ * people out, and nothing is cut off.
+ */
+import { expect, test } from '@playwright/test';
+import { checkAccess, NEWSROOM, takePicture, watchProblems } from './tools.mjs';
+
+const SCREENS = [
+	'',
+	'people',
+	'people?new=1',
+	'people/1',
+	'roles',
+	'audit-log',
+	'health',
+	'notifications',
+	'help',
+	'my-account',
+	'my-account/security',
+	'my-account/notifications',
+	'settings',
+	'settings/brand',
+	'settings/email',
+	'settings/email-log',
+	'settings/message-texts',
+	'settings/notifications',
+	'settings/security',
+	'settings/data-retention',
+	'this-does-not-exist',
+];
+
+for ( const path of SCREENS ) {
+	test( `screen ${ path || 'home' }`, async ( { page }, { project } ) => {
+		const problems = watchProblems( page );
+		await page.goto( `${ NEWSROOM }/${ path }` );
+		await expect( page.locator( 'main h1' ) ).toBeVisible();
+		await page.waitForLoadState( 'networkidle' );
+		await expect( page.getByText( 'Loading…' ) ).toHaveCount( 0 );
+		await expect( page.getByText( 'This could not be shown' ) ).toHaveCount(
+			0
+		);
+		await takePicture(
+			page,
+			`${ project.name }-${ path.replace( /\W+/g, '-' ) || 'home' }`
+		);
+		await checkAccess( page );
+		expect( problems ).toEqual( [] );
+	} );
+}
+
+test( 'the menu and the search', async ( { page, isMobile }, { project } ) => {
+	await page.goto( NEWSROOM );
+	if ( isMobile ) {
+		await page.getByRole( 'button', { name: 'More' } ).click();
+		await expect( page.getByRole( 'dialog' ) ).toBeVisible();
+		await takePicture( page, `${ project.name }-menu` );
+		await checkAccess( page );
+		await page.getByRole( 'button', { name: 'Close' } ).click();
+	}
+	await page.getByRole( 'button', { name: /Search or jump/ } ).click();
+	await page.getByRole( 'searchbox' ).fill( 'brand' );
+	await expect(
+		page.getByRole( 'menuitem', { name: 'Brand' } ).first()
+	).toBeVisible();
+	await takePicture( page, `${ project.name }-search` );
+	await checkAccess( page );
+	await page.keyboard.press( 'Enter' );
+	await expect( page ).toHaveURL( /settings\/brand$/ );
+} );

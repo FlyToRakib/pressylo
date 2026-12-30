@@ -1,0 +1,152 @@
+import { Form, Loaded } from '@pressylo/app';
+import { getStart, useAction, useChange } from '@pressylo/data';
+import {
+	Avatar,
+	Card,
+	Facts,
+	getButtonClasses,
+	PageHeader,
+	SelectField,
+	showError,
+	showMessage,
+} from '@pressylo/ui';
+import { Link } from '@tanstack/react-router';
+import { __ } from '@wordpress/i18n';
+import { Bell, ShieldCheck } from 'lucide-react';
+import { getMyAccount, updateMyAccount } from './my-account-actions';
+
+function LanguageField( { name, current }: { name: string; current: string } ) {
+	const update = useChange( updateMyAccount, {
+		onFinished: () => window.location.reload(),
+	} );
+	return (
+		<SelectField
+			label={ __( 'Language', 'pressylo' ) }
+			choices={ [
+				{ value: '', label: __( 'Like the website', 'pressylo' ) },
+				...getStart().languages.map( ( [ value, label ] ) => ( {
+					value,
+					label,
+				} ) ),
+			] }
+			value={ current }
+			isDisabled={ update.isPending }
+			onChange={ ( locale ) =>
+				update.mutate(
+					{ display_name: name, locale },
+					{ onError: showError }
+				)
+			}
+		/>
+	);
+}
+
+export default function MyAccountScreen() {
+	const account = useAction( getMyAccount, {} );
+	const labels = getStart().role_labels;
+	return (
+		<Loaded questions={ [ account ] }>
+			{ () => {
+				const own = account.data!;
+				return (
+					<div className="mx-auto max-w-160">
+						<PageHeader
+							title={ own.display_name }
+							description={ own.roles
+								.map( ( role ) => labels[ role ] ?? role )
+								.join( ', ' ) }
+							start={
+								<Avatar name={ own.display_name } isLarge />
+							}
+							actions={
+								<>
+									<Link
+										to="/my-account/notifications"
+										className={ getButtonClasses() }
+									>
+										<Bell size={ 16 } aria-hidden />
+										{ __( 'My notifications', 'pressylo' ) }
+									</Link>
+									<Link
+										to="/my-account/security"
+										className={ getButtonClasses() }
+									>
+										<ShieldCheck size={ 16 } aria-hidden />
+										{ __(
+											'Sign-in and security',
+											'pressylo'
+										) }
+									</Link>
+								</>
+							}
+						/>
+						<div className="grid gap-4">
+							<Card title={ __( 'About you', 'pressylo' ) }>
+								<div className="grid gap-4">
+									<Facts
+										facts={ [
+											[
+												__( 'Email', 'pressylo' ),
+												<span
+													key="email"
+													className="break-all"
+												>
+													{ own.email }
+												</span>,
+											],
+											[
+												__( 'Username', 'pressylo' ),
+												own.username,
+											],
+										] }
+									/>
+									<Form
+										action={ updateMyAccount }
+										fixedInput={ { locale: own.locale } }
+										values={ {
+											display_name: own.display_name,
+										} }
+										fields={ [
+											{
+												name: 'display_name',
+												label: __( 'Name', 'pressylo' ),
+												kind: 'text',
+												maxLength: 100,
+												isRequired: true,
+												help: __(
+													'This is how your colleagues see you.',
+													'pressylo'
+												),
+											},
+										] }
+										submitLabel={ __( 'Save', 'pressylo' ) }
+										onFinished={ () =>
+											showMessage(
+												__(
+													'Your name was saved.',
+													'pressylo'
+												)
+											)
+										}
+									/>
+									<p className="text-muted">
+										{ __(
+											'If your email address has changed, please tell an administrator.',
+											'pressylo'
+										) }
+									</p>
+								</div>
+							</Card>
+							<Card>
+								<LanguageField
+									name={ own.display_name }
+									current={ own.locale }
+								/>
+							</Card>
+						</div>
+					</div>
+				);
+			} }
+		</Loaded>
+	);
+}

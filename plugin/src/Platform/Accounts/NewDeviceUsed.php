@@ -48,7 +48,7 @@ final class NewDeviceUsed extends NotificationType {
 	 * @param array<string, mixed> $payload "user_id" and "device".
 	 */
 	public function describe( array $payload ): NewNotification {
-		return new NewNotification( 'device:' . wp_generate_uuid4(), 'account/security', array( 'device' => $payload['device'] ), 'user', $payload['user_id'] );
+		return new NewNotification( 'device:' . wp_generate_uuid4(), 'my-account/security', array( 'device' => $payload['device'] ), 'user', $payload['user_id'] );
 	}
 
 	/**

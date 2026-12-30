@@ -44,29 +44,19 @@ final class ListStaffAccounts extends Action {
 			'manage_people',
 			InputFields::describe(
 				array(
-					'search' => InputFields::text( 100 ),
-					'role'   => InputFields::text( 60 ),
-					'status' => array(
-						'type'    => 'string',
-						'enum'    => array( '', ...array_column( AccountStatus::cases(), 'value' ) ),
-						'default' => '',
+					'filter' => array( 'default' => array() ) + InputFields::describe(
+						array(
+							'search' => InputFields::text( 100 ),
+							'role'   => InputFields::text( 60 ),
+							'status' => InputFields::choice( array_column( AccountStatus::cases(), 'value' ) ),
+						),
+						array()
 					),
-					'page'   => InputFields::id() + array(
-						'maximum' => 10000,
-						'default' => 1,
-					),
+					'cursor' => InputFields::text( 10 ),
 				),
 				array()
 			),
-			InputFields::describe(
-				array(
-					'items' => array(
-						'type'  => 'array',
-						'items' => StaffAccounts::get_schema(),
-					),
-					'total' => array( 'type' => 'integer' ),
-				)
-			),
+			InputFields::describe_page( StaffAccounts::get_schema()['properties'] ),
 			is_interactive_only: true
 		);
 	}
@@ -79,6 +69,7 @@ final class ListStaffAccounts extends Action {
 	 * @return array<string, mixed>
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		return $this->accounts->list( trim( $input['search'] ), $input['role'], $input['status'], $input['page'] );
+		$filter = $input['filter'];
+		return $this->accounts->list( trim( $filter['search'] ?? '' ), $filter['role'] ?? '', $filter['status'] ?? '', max( 1, (int) $input['cursor'] ) );
 	}
 }

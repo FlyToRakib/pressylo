@@ -60,7 +60,7 @@ function toObjectType( schema, indent ) {
 	const required = schema.required ?? [];
 	const lines = fields.map(
 		( [ name, field ] ) =>
-			`${ indent }\t${ name }${ required.includes( name ) ? '' : '?' }: ${ toType( field, `${ indent }\t` ) };`
+			`${ indent }\t${ /^\w+$/.test( name ) ? name : `'${ name }'` }${ required.includes( name ) ? '' : '?' }: ${ toType( field, `${ indent }\t` ) };`
 	);
 	return `{\n${ lines.join( '\n' ) }\n${ indent }}`;
 }

@@ -32,6 +32,7 @@ use Pressylo\Platform\Accounts\CreateStaffAccount;
 use Pressylo\Platform\Accounts\EndOtherSessions;
 use Pressylo\Platform\Accounts\EndOwnSession;
 use Pressylo\Platform\Accounts\GetOwnAccount;
+use Pressylo\Platform\Accounts\GetStaffAccount;
 use Pressylo\Platform\Accounts\InviteStaff;
 use Pressylo\Platform\Accounts\ListOwnSessions;
 use Pressylo\Platform\Accounts\ListStaffAccounts;
@@ -150,6 +151,7 @@ final class AccountsModule extends Module {
 			EndOwnSession::class,
 			EndOtherSessions::class,
 			ListStaffAccounts::class,
+			GetStaffAccount::class,
 			CreateStaffAccount::class,
 			UpdateStaffAccount::class,
 			InviteStaff::class,

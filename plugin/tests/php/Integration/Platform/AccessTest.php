@@ -69,8 +69,8 @@ final class AccessTest extends IntegrationTestCase {
 		self::assertSame( 'reporter', $created['roles'][0]['role'] );
 		$this->run_jobs();
 		self::assertSame( array( 'rina.das@example.com' ), array_column( $this->emails, 'to' ) );
-		$listed = $this->run_action( 'accounts.list_staff_accounts', array( 'search' => 'rina' ) );
-		self::assertSame( array( 1, $created['id'] ), array( $listed['total'], $listed['items'][0]['id'] ) );
+		$listed = $this->run_action( 'accounts.list_staff_accounts', array( 'filter' => array( 'search' => 'rina' ) ) );
+		self::assertSame( array( $created['id'] ), array_column( $listed['items'], 'id' ) );
 
 		$user = self::read_user( $created['id'] );
 		self::assertTrue( self::get( Policy::class )->is_staff( $user ) );
@@ -87,7 +87,8 @@ final class AccessTest extends IntegrationTestCase {
 		self::assertSame( array(), WP_Session_Tokens::get_instance( $user->ID )->get_all() );
 		self::assertSame( array(), self::get( Policy::class )->get_permissions( $user ) );
 		self::assertFalse( $user->has_cap( 'edit_posts' ) );
-		self::assertSame( 1, $this->run_action( 'accounts.list_staff_accounts', array( 'status' => 'suspended' ) )['total'] );
+		self::assertCount( 1, $this->run_action( 'accounts.list_staff_accounts', array( 'filter' => array( 'status' => 'suspended' ) ) )['items'] );
+		self::assertSame( 'suspended', $this->run_action( 'accounts.get_staff_account', array( 'user_id' => $created['id'] ) )['status'] );
 		$this->run_action( 'accounts.reactivate_staff_account', array( 'user_id' => $user->ID ) );
 		self::assertNotSame( array(), self::get( Policy::class )->get_permissions( self::read_user( $user->ID ) ) );
 	}

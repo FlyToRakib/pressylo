@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Platform\Access;
 
 use Pressylo\Extension\ExtensionRegistries;
+use Pressylo\Extension\ModuleRegistry;
 use Pressylo\Extension\Permission;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
@@ -31,12 +32,12 @@ final class ListRoles extends Action {
 	 *
 	 * @param RoleRepository      $roles      All roles.
 	 * @param ExtensionRegistries $registries All permissions.
-	 * @param Policy              $policy     Which roles the person may give.
-	 */
+	(m)=>m+"	 * @param ModuleRegistry      $modules    Names of the modules.\n"	 */
 	public function __construct(
 		private readonly RoleRepository $roles,
 		private readonly ExtensionRegistries $registries,
 		private readonly Policy $policy,
+		private readonly ModuleRegistry $modules,
 	) {
 	}
 
@@ -63,6 +64,7 @@ final class ListRoles extends Action {
 							'key'           => $text,
 							'label'         => $text,
 							'module'        => $text,
+							'module_label'  => $text,
 							'ignores_scope' => array( 'type' => 'boolean' ),
 						)
 					),
@@ -127,10 +129,11 @@ final class ListRoles extends Action {
 			'roles'       => array_values( array_map( fn( Role $role ): array => self::describe_role( $role, $this->policy->can_give_role( $context->actor, $role ) ), $this->roles->get_all() ) ),
 			'permissions' => array_values(
 				array_map(
-					static fn( Permission $permission ): array => array(
+					fn( Permission $permission ): array => array(
 						'key'           => $permission->key,
 						'label'         => $permission->label,
 						'module'        => $permission->module,
+						'module_label'  => ( $this->modules->get_all()[ $permission->module ] ?? null )?->get_label() ?? $permission->module,
 						'ignores_scope' => $permission->ignores_scope,
 					),
 					$this->registries->permissions->get_all()

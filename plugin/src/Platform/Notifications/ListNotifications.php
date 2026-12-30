@@ -54,10 +54,10 @@ final class ListNotifications extends OwnAccountAction {
 			ActionEffect::Read,
 			array(
 				'is_unread_only' => InputFields::flag(),
-				'before_id'      => InputFields::id( 0 ),
+				'cursor'         => InputFields::text( 20 ),
 			),
 			array(
-				'items'   => InputFields::describe_list(
+				'items'       => InputFields::describe_list(
 					array(
 						'ids'        => array(
 							'type'  => 'array',
@@ -71,7 +71,7 @@ final class ListNotifications extends OwnAccountAction {
 						'created_at' => $text,
 					)
 				),
-				'next_id' => array( 'type' => 'integer' ),
+				'next_cursor' => array( 'type' => array( 'string', 'null' ) ),
 			)
 		);
 	}
@@ -81,11 +81,11 @@ final class ListNotifications extends OwnAccountAction {
 	 *
 	 * @param array<string, mixed> $input   Which ones.
 	 * @param ActionContext        $context Who is asking.
-	 * @return array{items: list<array<string, mixed>>, next_id: int}
+	 * @return array{items: list<array<string, mixed>>, next_cursor: string|null}
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$user  = self::get_user( $context );
-		$rows  = $this->notifications->get_for( $user->ID, $input['is_unread_only'], $input['before_id'], self::PAGE_SIZE );
+		$rows  = $this->notifications->get_for( $user->ID, $input['is_unread_only'], (int) $input['cursor'], self::PAGE_SIZE );
 		$items = array();
 		foreach ( $rows as $row ) {
 			$type = $this->registries->notification_types->find( $row['type'] );
@@ -108,8 +108,8 @@ final class ListNotifications extends OwnAccountAction {
 			) + $this->writer->write( $row, NotificationWriter::APP, $user->display_name );
 		}
 		return array(
-			'items'   => array_values( $items ),
-			'next_id' => count( $rows ) < self::PAGE_SIZE ? 0 : $rows[ self::PAGE_SIZE - 1 ]['id'],
+			'items'       => array_values( $items ),
+			'next_cursor' => count( $rows ) < self::PAGE_SIZE ? null : (string) $rows[ self::PAGE_SIZE - 1 ]['id'],
 		);
 	}
 }

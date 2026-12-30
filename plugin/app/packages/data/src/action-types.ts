@@ -1,0 +1,1073 @@
+/**
+ * Made by tools/types/generate-action-types.mjs from the schemas in PHP.
+ * Changes by hand are lost.
+ */
+export interface ActionTypes {
+	'access.assign_role': {
+		method: 'POST';
+		input: {
+			user_id: number;
+			roles: Array< {
+				role: string;
+				scope_type?:
+					'' | 'all' | 'desk' | 'section' | 'own' | 'advertiser';
+				scope_ids?: Array< number >;
+				ends_at?: string | null;
+			} >;
+		};
+		output: {
+			id: number;
+			username: string;
+			display_name: string;
+			email: string;
+			status: string;
+			is_administrator: boolean;
+			roles: Array< {
+				role: string;
+				scope_type: string;
+				scope_ids: Array< number >;
+				ends_at: string | null;
+			} >;
+			created_at: string;
+		};
+	};
+	'access.create_role': {
+		method: 'POST';
+		input: {
+			label: string;
+			permissions: Array< string >;
+			scope_type: 'all' | 'desk' | 'section' | 'own' | 'advertiser';
+		};
+		output: {
+			key: string;
+			label: string;
+			permissions: Array< string >;
+			scope_type: string;
+			is_custom: boolean;
+			version: number;
+			can_be_given: boolean;
+		};
+	};
+	'access.delete_role': {
+		method: 'POST';
+		input: {
+			role: string;
+			replacement?: string;
+		};
+		output: {
+			changed_people: number;
+		};
+	};
+	'access.list_roles': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			roles: Array< {
+				key: string;
+				label: string;
+				permissions: Array< string >;
+				scope_type: string;
+				is_custom: boolean;
+				version: number;
+				can_be_given: boolean;
+			} >;
+			permissions: Array< {
+				key: string;
+				label: string;
+				module: string;
+				module_label: string;
+				ignores_scope: boolean;
+			} >;
+		};
+	};
+	'access.update_role': {
+		method: 'POST';
+		input: {
+			role: string;
+			label?: string;
+			permissions?: Array< string >;
+			scope_type?: 'all' | 'desk' | 'section' | 'own' | 'advertiser';
+			version: number;
+		};
+		output: {
+			key: string;
+			label: string;
+			permissions: Array< string >;
+			scope_type: string;
+			is_custom: boolean;
+			version: number;
+			can_be_given: boolean;
+		};
+	};
+	'accounts.add_passkey': {
+		method: 'POST';
+		input: {
+			name: string;
+			client_data_json: string;
+			attestation_object: string;
+		};
+		output: {
+			id: number;
+		};
+	};
+	'accounts.add_second_step': {
+		method: 'POST';
+		input: {
+			method: 'authenticator_app' | 'email_code';
+		};
+		output: {
+			secret: string;
+			address: string;
+		};
+	};
+	'accounts.change_own_password': {
+		method: 'POST';
+		input: {
+			password: string;
+		};
+		output: {
+			is_changed: boolean;
+		};
+	};
+	'accounts.confirm_identity': {
+		method: 'POST';
+		input: {
+			proof: string;
+			method: 'password' | 'authenticator_app';
+		};
+		output: {
+			is_confirmed: boolean;
+		};
+	};
+	'accounts.confirm_second_step': {
+		method: 'POST';
+		input: {
+			method: 'authenticator_app' | 'email_code';
+			code: string;
+		};
+		output: {
+			recovery_codes: Array< string >;
+		};
+	};
+	'accounts.create_recovery_codes': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			recovery_codes: Array< string >;
+		};
+	};
+	'accounts.create_staff_account': {
+		method: 'POST';
+		input: {
+			display_name: string;
+			email: string;
+			username?: string;
+			roles: Array< {
+				role: string;
+				scope_type?:
+					'' | 'all' | 'desk' | 'section' | 'own' | 'advertiser';
+				scope_ids?: Array< number >;
+				ends_at?: string | null;
+			} >;
+			with_invitation?: boolean;
+		};
+		output: {
+			id: number;
+			username: string;
+			display_name: string;
+			email: string;
+			status: string;
+			is_administrator: boolean;
+			roles: Array< {
+				role: string;
+				scope_type: string;
+				scope_ids: Array< number >;
+				ends_at: string | null;
+			} >;
+			created_at: string;
+		};
+	};
+	'accounts.end_other_sessions': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			is_done: boolean;
+		};
+	};
+	'accounts.end_own_session': {
+		method: 'POST';
+		input: {
+			session: string;
+		};
+		output: {
+			is_current: boolean;
+		};
+	};
+	'accounts.get_own_account': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			id: number;
+			username: string;
+			display_name: string;
+			email: string;
+			locale: string;
+			is_administrator: boolean;
+			roles: Array< string >;
+			permissions: Array< string >;
+			second_steps: Array< string >;
+			recovery_code_count: number;
+			passkeys: Array< {
+				id: number;
+				name: string;
+				created_at: string;
+				last_used_at: string | null;
+			} >;
+			must_set_up_second_step: boolean;
+			is_recently_confirmed: boolean;
+		};
+	};
+	'accounts.invite_staff': {
+		method: 'POST';
+		input: {
+			user_id: number;
+		};
+		output: {
+			id: number;
+			username: string;
+			display_name: string;
+			email: string;
+			status: string;
+			is_administrator: boolean;
+			roles: Array< {
+				role: string;
+				scope_type: string;
+				scope_ids: Array< number >;
+				ends_at: string | null;
+			} >;
+			created_at: string;
+		};
+	};
+	'accounts.list_own_sessions': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			items: Array< {
+				id: string;
+				is_current: boolean;
+				started_at: number;
+				last_active_at: number;
+				ip_address: string;
+				user_agent: string;
+			} >;
+		};
+	};
+	'accounts.get_staff_account': {
+		method: 'GET';
+		input: {
+			user_id: number;
+		};
+		output: {
+			id: number;
+			username: string;
+			display_name: string;
+			email: string;
+			status: string;
+			is_administrator: boolean;
+			roles: Array< {
+				role: string;
+				scope_type: string;
+				scope_ids: Array< number >;
+				ends_at: string | null;
+			} >;
+			created_at: string;
+		};
+	};
+	'accounts.list_staff_accounts': {
+		method: 'GET';
+		input: {
+			filter?: {
+				search?: string;
+				role?: string;
+				status?: 'active' | 'suspended';
+			};
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				username: string;
+				display_name: string;
+				email: string;
+				status: string;
+				is_administrator: boolean;
+				roles: Array< {
+					role: string;
+					scope_type: string;
+					scope_ids: Array< number >;
+					ends_at: string | null;
+				} >;
+				created_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'accounts.reactivate_staff_account': {
+		method: 'POST';
+		input: {
+			user_id: number;
+		};
+		output: {
+			id: number;
+			username: string;
+			display_name: string;
+			email: string;
+			status: string;
+			is_administrator: boolean;
+			roles: Array< {
+				role: string;
+				scope_type: string;
+				scope_ids: Array< number >;
+				ends_at: string | null;
+			} >;
+			created_at: string;
+		};
+	};
+	'accounts.remove_passkey': {
+		method: 'POST';
+		input: {
+			id: number;
+		};
+		output: {
+			id: number;
+		};
+	};
+	'accounts.remove_second_step': {
+		method: 'POST';
+		input: {
+			method: 'authenticator_app' | 'email_code';
+		};
+		output: {
+			is_removed: boolean;
+		};
+	};
+	'accounts.rename_passkey': {
+		method: 'POST';
+		input: {
+			id: number;
+			name: string;
+		};
+		output: {
+			id: number;
+		};
+	};
+	'accounts.reset_second_step': {
+		method: 'POST';
+		input: {
+			user_id: number;
+		};
+		output: {
+			id: number;
+			username: string;
+			display_name: string;
+			email: string;
+			status: string;
+			is_administrator: boolean;
+			roles: Array< {
+				role: string;
+				scope_type: string;
+				scope_ids: Array< number >;
+				ends_at: string | null;
+			} >;
+			created_at: string;
+		};
+	};
+	'accounts.start_passkey': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			options: Record< string, unknown >;
+		};
+	};
+	'accounts.suspend_staff_account': {
+		method: 'POST';
+		input: {
+			user_id: number;
+			reason?: string;
+		};
+		output: {
+			id: number;
+			username: string;
+			display_name: string;
+			email: string;
+			status: string;
+			is_administrator: boolean;
+			roles: Array< {
+				role: string;
+				scope_type: string;
+				scope_ids: Array< number >;
+				ends_at: string | null;
+			} >;
+			created_at: string;
+		};
+	};
+	'accounts.update_own_account': {
+		method: 'POST';
+		input: {
+			display_name: string;
+			locale: string;
+		};
+		output: {
+			display_name: string;
+			locale: string;
+		};
+	};
+	'accounts.update_staff_account': {
+		method: 'POST';
+		input: {
+			user_id: number;
+			display_name?: string;
+			email?: string;
+		};
+		output: {
+			id: number;
+			username: string;
+			display_name: string;
+			email: string;
+			status: string;
+			is_administrator: boolean;
+			roles: Array< {
+				role: string;
+				scope_type: string;
+				scope_ids: Array< number >;
+				ends_at: string | null;
+			} >;
+			created_at: string;
+		};
+	};
+	'platform.add_staff_device': {
+		method: 'POST';
+		input: {
+			endpoint: string;
+			key: string;
+			secret: string;
+		};
+		output: {
+			is_on: boolean;
+		};
+	};
+	'platform.check_email_domain': {
+		method: 'GET';
+		input: {
+			dkim_selector?: string;
+		};
+		output: {
+			domain: string;
+			results: Array< {
+				check: string;
+				state: string;
+				text: string;
+			} >;
+		};
+	};
+	'platform.confirm_site_address': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			status: string;
+		};
+	};
+	'platform.delete_saved_view': {
+		method: 'POST';
+		input: {
+			id: number;
+		};
+		output: {
+			id: number;
+		};
+	};
+	'platform.get_brand': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			name: string;
+			tagline: string;
+			pictures: {
+				logo: {
+					id: number;
+					url: string;
+				};
+				logo_dark: {
+					id: number;
+					url: string;
+				};
+				mark: {
+					id: number;
+					url: string;
+				};
+				site_icon: {
+					id: number;
+					url: string;
+				};
+				site_icon_dark: {
+					id: number;
+					url: string;
+				};
+				share_image: {
+					id: number;
+					url: string;
+				};
+			};
+			accent_color: string;
+			accent_color_dark: string;
+			watermark: {
+				kind: 'off' | 'logo' | 'text';
+				corner:
+					'top_left' | 'top_right' | 'bottom_left' | 'bottom_right';
+				size: 'small' | 'medium' | 'large';
+				strength: number;
+				is_on_own_photos: boolean;
+			};
+			palette: {
+				light: {
+					accent: string;
+					'accent-hover': string;
+					'accent-text': string;
+					'accent-subtle': string;
+				};
+				dark: {
+					accent: string;
+					'accent-hover': string;
+					'accent-text': string;
+					'accent-subtle': string;
+				};
+			};
+		};
+	};
+	'platform.get_data_retention': {
+		method: 'GET';
+		input: {
+			preview?: {
+				key: string;
+				days: number;
+			};
+		};
+		output: {
+			rules: Array< {
+				key: string;
+				label: string;
+				fewest_days: number;
+				days: number;
+				next_days: number | null;
+				starts_at: string | null;
+			} >;
+			due_count: number | null;
+		};
+	};
+	'platform.get_health': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			checks: Array< {
+				key: string;
+				label: string;
+				is_advice: boolean;
+				problems: Array< string >;
+			} >;
+			errors: Array< {
+				reference: string;
+				happened_at: string;
+				place: string;
+				error: string;
+				file: string;
+			} >;
+		};
+	};
+	'platform.get_notification_preferences': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			types: Array< {
+				type: string;
+				label: string;
+				is_required: boolean;
+				push: boolean;
+				email: boolean;
+			} >;
+			schedule: {
+				quiet_from: number;
+				quiet_to: number;
+				days_off: Array< number >;
+				has_summary: boolean;
+				summary_hour: number;
+			};
+			push_key: string;
+		};
+	};
+	'platform.get_settings': {
+		method: 'GET';
+		input: {
+			section: string;
+		};
+		output: {
+			values: Record< string, unknown >;
+			set_secrets: Array< string >;
+		};
+	};
+	'platform.get_updates': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			version: string;
+			counters: Record< string, number >;
+		};
+	};
+	'platform.list_audit_log_entries': {
+		method: 'GET';
+		input: {
+			filter?: {
+				entry_group?:
+					'editorial' | 'administration' | 'money' | 'security';
+				actor_id?: number;
+				action?: string;
+				record_type?: string;
+				record_id?: number;
+				surface?:
+					| 'newsroom'
+					| 'wp_admin'
+					| 'api'
+					| 'mcp'
+					| 'ai'
+					| 'automation'
+					| 'import'
+					| 'system';
+				request_id?: string;
+				from?: string;
+				to?: string;
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id?: number;
+				actor_id?: number;
+				surface_id?: number;
+				record_id?: number;
+				revision_id?: number;
+				entry_group?: string;
+				actor_name?: string;
+				surface?: string;
+				address?: string;
+				action?: string;
+				action_label?: string;
+				record_type?: string;
+				record_label?: string;
+				reason?: string;
+				request_id?: string;
+				created_at?: string;
+				changes?: Record< string, Array< unknown > >;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'platform.list_email_log_entries': {
+		method: 'GET';
+		input: {
+			filter?: {
+				status?:
+					| 'queued'
+					| 'sending'
+					| 'sent'
+					| 'failed'
+					| 'held'
+					| 'suppressed'
+					| 'bounced';
+				recipient?: string;
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id?: number;
+				recipient?: string;
+				type?: string;
+				subject?: string;
+				status?: string;
+				error?: string;
+				created_at?: string;
+				sent_at?: string | null;
+				can_be_resent?: boolean;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'platform.list_message_templates': {
+		method: 'GET';
+		input: {
+			language: string;
+		};
+		output: {
+			items: Array< {
+				type: string;
+				label: string;
+				channel: string;
+				is_changed: boolean;
+				subject: string;
+				body: string;
+				placeholders: Array< {
+					name: string;
+					label: string;
+				} >;
+			} >;
+		};
+	};
+	'platform.list_notifications': {
+		method: 'GET';
+		input: {
+			is_unread_only?: boolean;
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				ids: Array< number >;
+				type: string;
+				title: string;
+				text: string;
+				path: string;
+				is_read: boolean;
+				created_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'platform.list_record_history': {
+		method: 'GET';
+		input: {
+			record_type: string;
+			record_id: number;
+			filter?: Record< string, never >;
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id?: number;
+				actor_id?: number;
+				surface_id?: number;
+				record_id?: number;
+				revision_id?: number;
+				entry_group?: string;
+				actor_name?: string;
+				surface?: string;
+				address?: string;
+				action?: string;
+				action_label?: string;
+				record_type?: string;
+				record_label?: string;
+				reason?: string;
+				request_id?: string;
+				created_at?: string;
+				changes?: Record< string, Array< unknown > >;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'platform.list_saved_views': {
+		method: 'GET';
+		input: {
+			screen: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				name: string;
+				filters: Record< string, string >;
+				is_shared: boolean;
+				is_own: boolean;
+			} >;
+		};
+	};
+	'platform.mark_notifications_read': {
+		method: 'POST';
+		input: {
+			ids?: Array< number >;
+		};
+		output: {
+			unread_count: number;
+		};
+	};
+	'platform.preview_message_template': {
+		method: 'GET';
+		input: {
+			type: string;
+			channel: 'app' | 'email';
+			language: string;
+			subject: string;
+			body?: string;
+		};
+		output: {
+			title: string;
+			text: string;
+			page: string;
+		};
+	};
+	'platform.remove_staff_device': {
+		method: 'POST';
+		input: {
+			endpoint: string;
+		};
+		output: {
+			is_on: boolean;
+		};
+	};
+	'platform.resend_email': {
+		method: 'POST';
+		input: {
+			id: number;
+		};
+		output: {
+			status: string;
+		};
+	};
+	'platform.save_view': {
+		method: 'POST';
+		input: {
+			screen: string;
+			name: string;
+			filters: Record< string, string >;
+			is_shared?: boolean;
+		};
+		output: {
+			id: number;
+		};
+	};
+	'platform.search_records': {
+		method: 'GET';
+		input: {
+			text: string;
+		};
+		output: {
+			items: Array< {
+				kind: string;
+				group: string;
+				record_id: number;
+				title: string;
+				subtitle: string;
+				route: string;
+			} >;
+		};
+	};
+	'platform.send_test_email': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			recipient: string;
+		};
+	};
+	'platform.set_module_state': {
+		method: 'POST';
+		input: {
+			module: string;
+			is_enabled: boolean;
+		};
+		output: {
+			module: string;
+			is_enabled: boolean;
+		};
+	};
+	'platform.update_brand': {
+		method: 'POST';
+		input: {
+			name?: string;
+			tagline?: string;
+			logo_id?: number;
+			logo_dark_id?: number;
+			mark_id?: number;
+			site_icon_id?: number;
+			site_icon_dark_id?: number;
+			share_image_id?: number;
+			accent_color?: string;
+			accent_color_dark?: string;
+			watermark?: {
+				kind: 'off' | 'logo' | 'text';
+				corner:
+					'top_left' | 'top_right' | 'bottom_left' | 'bottom_right';
+				size: 'small' | 'medium' | 'large';
+				strength: number;
+				is_on_own_photos: boolean;
+			};
+		};
+		output: {
+			name: string;
+			tagline: string;
+			pictures: {
+				logo: {
+					id: number;
+					url: string;
+				};
+				logo_dark: {
+					id: number;
+					url: string;
+				};
+				mark: {
+					id: number;
+					url: string;
+				};
+				site_icon: {
+					id: number;
+					url: string;
+				};
+				site_icon_dark: {
+					id: number;
+					url: string;
+				};
+				share_image: {
+					id: number;
+					url: string;
+				};
+			};
+			accent_color: string;
+			accent_color_dark: string;
+			watermark: {
+				kind: 'off' | 'logo' | 'text';
+				corner:
+					'top_left' | 'top_right' | 'bottom_left' | 'bottom_right';
+				size: 'small' | 'medium' | 'large';
+				strength: number;
+				is_on_own_photos: boolean;
+			};
+			palette: {
+				light: {
+					accent: string;
+					'accent-hover': string;
+					'accent-text': string;
+					'accent-subtle': string;
+				};
+				dark: {
+					accent: string;
+					'accent-hover': string;
+					'accent-text': string;
+					'accent-subtle': string;
+				};
+			};
+		};
+	};
+	'platform.update_data_retention': {
+		method: 'POST';
+		input: {
+			key: string;
+			days: number;
+		};
+		output: {
+			rules: Array< {
+				key: string;
+				label: string;
+				fewest_days: number;
+				days: number;
+				next_days: number | null;
+				starts_at: string | null;
+			} >;
+			due_count: number | null;
+		};
+	};
+	'platform.update_message_template': {
+		method: 'POST';
+		input: {
+			type: string;
+			channel: 'app' | 'email';
+			language: string;
+			subject?: string;
+			body?: string;
+		};
+		output: {
+			type: string;
+			label: string;
+			channel: string;
+			is_changed: boolean;
+			subject: string;
+			body: string;
+			placeholders: Array< {
+				name: string;
+				label: string;
+			} >;
+		};
+	};
+	'platform.update_notification_preferences': {
+		method: 'POST';
+		input: {
+			choices?: Array< {
+				type: string;
+				channel: 'push' | 'email';
+				is_on: boolean;
+			} >;
+			schedule?: {
+				quiet_from: number;
+				quiet_to: number;
+				days_off: Array< number >;
+				has_summary: boolean;
+				summary_hour: number;
+			};
+		};
+		output: {
+			types: Array< {
+				type: string;
+				label: string;
+				is_required: boolean;
+				push: boolean;
+				email: boolean;
+			} >;
+			schedule: {
+				quiet_from: number;
+				quiet_to: number;
+				days_off: Array< number >;
+				has_summary: boolean;
+				summary_hour: number;
+			};
+			push_key: string;
+		};
+	};
+	'platform.update_own_preferences': {
+		method: 'POST';
+		input: {
+			color_mode?: 'system' | 'light' | 'dark';
+			is_sidebar_small?: boolean;
+			hidden_items?: Array< string >;
+			item_order?: Array< string >;
+			pinned_items?: Array< string >;
+			open_groups?: Array< string >;
+			hidden_columns?: Array< string >;
+			seen_tours?: Array< string >;
+			seen_version?: string;
+		};
+		output: {
+			color_mode: 'system' | 'light' | 'dark';
+			is_sidebar_small: boolean;
+			hidden_items: Array< string >;
+			item_order: Array< string >;
+			pinned_items: Array< string >;
+			open_groups: Array< string >;
+			hidden_columns: Array< string >;
+			seen_tours: Array< string >;
+			seen_version: string;
+		};
+	};
+	'platform.update_settings': {
+		method: 'POST';
+		input: {
+			section: string;
+			values: Record< string, unknown >;
+		};
+		output: {
+			values: Record< string, unknown >;
+			set_secrets: Array< string >;
+		};
+	};
+}

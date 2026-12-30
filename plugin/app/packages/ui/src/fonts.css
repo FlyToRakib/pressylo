@@ -1,0 +1,7 @@
+/**
+ * Fonts from our own server. The browser loads only the letters that a page
+ * really shows.
+ */
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/noto-sans-bengali/index.css";
+@import "@fontsource-variable/noto-naskh-arabic/index.css";

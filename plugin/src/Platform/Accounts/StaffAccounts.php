@@ -31,6 +31,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class StaffAccounts {
 
+	private const PAGE_SIZE = 50;
+
 	/**
 	 * What is needed.
 	 *
@@ -202,7 +204,7 @@ final class StaffAccounts {
 	 * @param string $role_key Only this role, or empty.
 	 * @param string $status   Only this state, or empty.
 	 * @param int    $page     Number of the page.
-	 * @return array{items: list<array<string, mixed>>, total: int}
+	 * @return array{items: list<array<string, mixed>>, next_cursor: string|null}
 	 */
 	public function list( string $search, string $role_key, string $status, int $page ): array {
 		$names = array( 'administrator' );
@@ -214,13 +216,13 @@ final class StaffAccounts {
 		$query = array(
 			'role__in' => '' === $role_key ? $names : array_intersect( $names, array( 'administrator' === $role_key ? $role_key : Role::PREFIX . $role_key ) ),
 			'orderby'  => 'display_name',
-			'number'   => 50,
+			'number'   => self::PAGE_SIZE,
 			'paged'    => $page,
 		);
 		if ( ! $query['role__in'] ) {
 			return array(
-				'items' => array(),
-				'total' => 0,
+				'items'       => array(),
+				'next_cursor' => null,
 			);
 		}
 		if ( '' !== $search ) {
@@ -232,8 +234,8 @@ final class StaffAccounts {
 		}
 		$found = new WP_User_Query( $query );
 		return array(
-			'items' => array_values( array_map( $this->describe( ... ), array_filter( $found->get_results(), static fn( mixed $user ): bool => $user instanceof WP_User ) ) ),
-			'total' => (int) $found->get_total(),
+			'items'       => array_values( array_map( $this->describe( ... ), array_filter( $found->get_results(), static fn( mixed $user ): bool => $user instanceof WP_User ) ) ),
+			'next_cursor' => $page * self::PAGE_SIZE < (int) $found->get_total() ? (string) ( $page + 1 ) : null,
 		);
 	}
 

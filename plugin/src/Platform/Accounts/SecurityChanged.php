@@ -48,7 +48,7 @@ final class SecurityChanged extends NotificationType {
 	 * @param array<string, mixed> $payload "user_id" and "change".
 	 */
 	public function describe( array $payload ): NewNotification {
-		return new NewNotification( 'security:' . wp_generate_uuid4(), 'account/security', array( 'change' => $payload['change'] ), 'user', $payload['user_id'] );
+		return new NewNotification( 'security:' . wp_generate_uuid4(), 'my-account/security', array( 'change' => $payload['change'] ), 'user', $payload['user_id'] );
 	}
 
 	/**

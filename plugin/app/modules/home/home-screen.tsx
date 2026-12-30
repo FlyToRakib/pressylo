@@ -1,0 +1,77 @@
+import { widgets } from '@pressylo/app';
+import { can, formatDate, getStart, getToday } from '@pressylo/data';
+import { EmptyState, joinClasses, LoadingCard, PageHeader } from '@pressylo/ui';
+import { __, sprintf } from '@wordpress/i18n';
+import { CircleCheckBig } from 'lucide-react';
+import { Suspense } from 'react';
+
+/** Good morning, afternoon or evening, by the clock of the device. */
+function getGreeting( name: string ) {
+	const hour = new Date().getHours();
+	if ( hour >= 4 && hour < 12 ) {
+		/* translators: %s: name of the person. */
+		return sprintf( __( 'Good morning, %s', 'pressylo' ), name );
+	}
+	if ( hour >= 12 && hour < 17 ) {
+		/* translators: %s: name of the person. */
+		return sprintf( __( 'Good afternoon, %s', 'pressylo' ), name );
+	}
+	/* translators: %s: name of the person. */
+	return sprintf( __( 'Good evening, %s', 'pressylo' ), name );
+}
+
+export default function HomeScreen() {
+	const { account } = getStart();
+	const shown = widgets
+		.getAll()
+		.filter( ( { permission } ) => ! permission || can( permission ) )
+		.sort( ( a, b ) => a.order - b.order );
+	const columns = [
+		shown.filter( ( { isWide } ) => isWide ),
+		shown.filter( ( { isWide } ) => ! isWide ),
+	].filter( ( column ) => column.length > 0 );
+	return (
+		<>
+			<PageHeader
+				title={ getGreeting( account.display_name ) }
+				description={ formatDate( getToday() ) }
+			/>
+			<div className="group">
+				<div
+					className={ joinClasses(
+						'grid items-start gap-4',
+						columns.length > 1 && 'xl:grid-cols-[3fr_2fr]'
+					) }
+				>
+					{ columns.map( ( column, place ) => (
+						<div
+							key={ place }
+							className="grid min-w-0 gap-4 empty:hidden"
+						>
+							{ column.map( ( { key, component: Widget } ) => (
+								<Suspense
+									key={ key }
+									fallback={ <LoadingCard /> }
+								>
+									<Widget />
+								</Suspense>
+							) ) }
+						</div>
+					) ) }
+				</div>
+				{ /* Cards that have nothing to say do not appear at all. */ }
+				<div className="rounded-lg border border-line bg-card group-has-[section]:hidden">
+					<EmptyState
+						icon={ CircleCheckBig }
+						title={ __( 'Nothing waits for you', 'pressylo' ) }
+					>
+						{ __(
+							'News and things that need your decision appear here.',
+							'pressylo'
+						) }
+					</EmptyState>
+				</div>
+			</div>
+		</>
+	);
+}

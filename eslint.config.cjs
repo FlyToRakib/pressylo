@@ -17,6 +17,15 @@ module.exports = [
 		},
 	},
 	{
+		// TypeScript describes the parameters itself.
+		files: [ 'plugin/app/**/*.{ts,tsx}' ],
+		rules: {
+			'jsdoc/require-param': 'off',
+			// Only in dialogs and on pages with one thing to do, where the focus must go somewhere.
+			'jsx-a11y/no-autofocus': 'off',
+		},
+	},
+	{
 		// These tests need no package, only Node.
 		files: [ 'tools/**/*.test.mjs' ],
 		rules: { 'vitest/no-import-node-test': 'off' },

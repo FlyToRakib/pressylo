@@ -1,0 +1,89 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect } from '@playwright/test';
+import { createHmac } from 'node:crypto';
+
+export const NEWSROOM = '/newsroom';
+export const PASSWORD = process.env.PRESSYLO_TEST_PASSWORD;
+
+/**
+ * The code that an authenticator app shows (RFC 6238).
+ *
+ * @param {string} secret Key in base 32.
+ * @param {number} later  How many codes later.
+ */
+export function createCode( secret, later = 0 ) {
+	const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+	const bits = [ ...secret.replace( /\s/g, '' ) ]
+		.map( ( letter ) =>
+			letters.indexOf( letter ).toString( 2 ).padStart( 5, '0' )
+		)
+		.join( '' );
+	const key = Buffer.from(
+		bits.match( /.{8}/g ).map( ( byte ) => parseInt( byte, 2 ) )
+	);
+	const counter = Buffer.alloc( 8 );
+	counter.writeBigUInt64BE(
+		BigInt( Math.floor( Date.now() / 30_000 ) + later )
+	);
+	const hash = createHmac( 'sha1', key ).update( counter ).digest();
+	const place = hash.at( -1 ) % 16;
+	const number = hash.readUInt32BE( place ) % 2 ** 31;
+	return String( number % 1_000_000 ).padStart( 6, '0' );
+}
+
+/**
+ * Remembers everything that the browser complains about.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ */
+export function watchProblems( page ) {
+	const problems = [];
+	page.on( 'pageerror', ( error ) => problems.push( error.message ) );
+	page.on( 'console', ( message ) => {
+		if ( message.type() === 'error' ) {
+			problems.push( message.text() );
+		}
+	} );
+	return problems;
+}
+
+/**
+ * Checks what a machine can check of WCAG 2.2 AA, and that nothing is wider
+ * than the screen.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ */
+export async function checkAccess( page ) {
+	const { violations } = await new AxeBuilder( { page } )
+		.withTags( [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ] )
+		.analyze();
+	expect
+		.soft(
+			violations.flatMap( ( { id, nodes } ) =>
+				nodes.map(
+					( { html, any } ) =>
+						`${ id }: ${ html.slice( 0, 160 ) } ${ any[ 0 ]?.message ?? '' }`
+				)
+			)
+		)
+		.toEqual( [] );
+	const tooWide = await page.evaluate(
+		() =>
+			document.documentElement.scrollWidth -
+			document.documentElement.clientWidth
+	);
+	expect.soft( tooWide, 'wider than the screen' ).toBeLessThanOrEqual( 0 );
+}
+
+/**
+ * Keeps a picture of the whole page.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ * @param {string}                          name Name of the file.
+ */
+export const takePicture = ( page, name ) =>
+	page.screenshot( {
+		path: `test-results/screens/${ name }.png`,
+		fullPage: true,
+		animations: 'disabled',
+	} );

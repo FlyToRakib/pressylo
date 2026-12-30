@@ -1,0 +1,109 @@
+/**
+ * Design tokens and basics (plan, Section 8.5). The four accent colors come
+ * from the color of the publication: PHP writes them into the page.
+ */
+@import "tailwindcss" source(none);
+@import "./theme.css";
+@source "../../../**/*.{ts,tsx}";
+@source "../../../../templates/newsroom.php";
+
+:root {
+	--pressylo-accent: #b80000;
+	--pressylo-accent-hover: #930000;
+	--pressylo-accent-text: #b80000;
+	--pressylo-accent-subtle: #fdf0f0;
+	--pressylo-page: #f7f8fa;
+	--pressylo-card: #fff;
+	--pressylo-sunken: #eef1f5;
+	--pressylo-line: #e2e8f0;
+	--pressylo-line-strong: #7c8798;
+	--pressylo-ink: #0f172a;
+	--pressylo-muted: #475569;
+	--pressylo-subtle: #566275;
+	--pressylo-success: #166534;
+	--pressylo-success-subtle: #e9f7ee;
+	--pressylo-warning: #92400e;
+	--pressylo-warning-subtle: #fef5e4;
+	--pressylo-danger: #9f1239;
+	--pressylo-danger-subtle: #fff1f3;
+	--pressylo-info: #0369a1;
+	--pressylo-info-subtle: #e8f4fb;
+	color-scheme: light;
+}
+
+:root[data-color-mode="dark"] {
+	--pressylo-accent-text: #ff8a80;
+	--pressylo-accent-subtle: #3b1719;
+	--pressylo-page: #15171c;
+	--pressylo-card: #1e2128;
+	--pressylo-sunken: #282c35;
+	--pressylo-line: #343a46;
+	--pressylo-line-strong: #7d8899;
+	--pressylo-ink: #f1f5f9;
+	--pressylo-muted: #a9b4c4;
+	--pressylo-subtle: #9aa6b8;
+	--pressylo-success: #86efac;
+	--pressylo-success-subtle: #17301f;
+	--pressylo-warning: #fcd34d;
+	--pressylo-warning-subtle: #33270f;
+	--pressylo-danger: #fda4af;
+	--pressylo-danger-subtle: #3a1720;
+	--pressylo-info: #7dd3fc;
+	--pressylo-info-subtle: #122a38;
+	color-scheme: dark;
+}
+
+@keyframes appear {
+
+	from {
+		opacity: 0;
+		translate: 0 4px;
+	}
+}
+
+@layer base {
+
+	html {
+		font-family: var(--font-sans);
+		-webkit-text-size-adjust: 100%;
+	}
+
+	body {
+		background: var(--pressylo-page);
+		color: var(--pressylo-ink);
+		font-size: 14px;
+		line-height: 1.5;
+		overflow-wrap: break-word;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--pressylo-accent-text);
+		outline-offset: 2px;
+	}
+
+	button:not(:disabled),
+	[role="button"]:not([aria-disabled="true"]) {
+		cursor: pointer;
+	}
+
+	/* Phones zoom into fields with smaller text. */
+	@media (max-width: 767px) {
+
+		input,
+		select,
+		textarea {
+			font-size: 16px !important;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		*,
+		::before,
+		::after {
+			transition-duration: 0.01ms !important;
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+		}
+	}
+}
