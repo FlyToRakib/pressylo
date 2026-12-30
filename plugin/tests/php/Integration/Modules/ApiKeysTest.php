@@ -55,7 +55,7 @@ final class ApiKeysTest extends NewsroomTestCase {
 			'api.create_api_key',
 			$input + array(
 				'name'        => 'Print system',
-				'permissions' => array( 'edit_others_articles', 'edit_own_articles' ),
+				'permissions' => array( 'edit_articles', 'edit_published_articles' ),
 			)
 		);
 	}

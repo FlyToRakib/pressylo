@@ -21,7 +21,7 @@ $actor = Actor::for_user( $owner->ID, Surface::Newsroom );
 $get( ApiKeys::class )->create(
 	array(
 		'name'        => 'Print system',
-		'permissions' => array( 'edit_others_articles' ),
+		'permissions' => array( 'edit_articles' ),
 	),
 	$actor
 );

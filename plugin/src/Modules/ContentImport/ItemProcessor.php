@@ -227,7 +227,6 @@ final class ItemProcessor {
 	 *
 	 * @param array<string, mixed> $item The item.
 	 * @return string Why not, or empty.
-	 * @throws ActionException When an action refuses it.
 	 */
 	private function publish_now( array $item ): string {
 		return $this->database->run_transaction(

@@ -32,6 +32,11 @@ final class ApiKeys {
 	public const PREFIX = 'pressylo_';
 	public const MOST   = 100;
 
+	/**
+	 * Nothing works without it, so every key has it and nobody is asked.
+	 */
+	private const ALWAYS = 'access_newsroom';
+
 	private const USED_SECONDS = 5 * MINUTE_IN_SECONDS;
 
 	/**
@@ -106,22 +111,27 @@ final class ApiKeys {
 	}
 
 	/**
-	 * Permissions that a program can get from this person.
+	 * Permissions that a program can get from this person. Many are not named
+	 * by an action, because they depend on the record. Only those that nothing
+	 * but the Newsroom itself uses are left out.
 	 *
 	 * @param Actor $actor The person.
 	 * @return list<array{key: string, label: string}>
 	 */
 	public function list_permissions( Actor $actor ): array {
-		$keys = array();
+		$open   = array();
+		$closed = array( self::ALWAYS => true );
 		foreach ( $this->registries->actions->get_all() as $action ) {
 			$definition = $action->get_definition();
-			if ( '' !== $definition->permission && ! $definition->is_interactive_only && ! $definition->needs_step_up ) {
-				$keys[ $definition->permission ] = true;
+			if ( $definition->is_interactive_only || $definition->needs_step_up ) {
+				$closed[ $definition->permission ] = true;
+			} elseif ( self::ALWAYS !== $definition->permission ) {
+				$open[ $definition->permission ] = true;
 			}
 		}
 		$list = array();
 		foreach ( $this->registries->permissions->get_all() as $key => $permission ) {
-			if ( isset( $keys[ $key ] ) && $this->policy->can( $actor, $key ) ) {
+			if ( ( isset( $open[ $key ] ) || ! isset( $closed[ $key ] ) ) && $this->policy->can( $actor, $key ) ) {
 				$list[] = array(
 					'key'   => $key,
 					'label' => $permission->label,
@@ -174,7 +184,7 @@ final class ApiKeys {
 				'key_hash'          => hash( 'sha256', $key ),
 				'key_hint'          => substr( $key, 0, strlen( self::PREFIX ) + 4 ),
 				'user_id'           => $actor->user_id,
-				'permissions'       => array_values( array_unique( $input['permissions'] ) ),
+				'permissions'       => array_values( array_unique( array( self::ALWAYS, ...$input['permissions'] ) ) ),
 				'section_ids'       => $sections,
 				'allowed_addresses' => $addresses,
 				'expires_at'        => $expires_at,
@@ -253,7 +263,7 @@ final class ApiKeys {
 			'name'              => $row['name'],
 			'key_hint'          => $row['key_hint'],
 			'owner_name'        => $owner ? (string) $owner->display_name : '',
-			'permissions'       => $row['permissions'],
+			'permissions'       => array_values( array_diff( $row['permissions'], array( self::ALWAYS ) ) ),
 			'section_ids'       => $row['section_ids'],
 			'allowed_addresses' => $row['allowed_addresses'],
 			'state'             => self::get_state( $row ),
