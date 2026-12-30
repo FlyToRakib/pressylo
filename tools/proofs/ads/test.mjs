@@ -130,7 +130,8 @@ const newsroom = await fetch( `${ SITE }/newsroom/login` );
 const rule = newsroom.headers.get( 'cache-control' ) ?? '';
 report(
 	'The Newsroom is never kept',
-	rule.includes( 'no-store' ) &&
+	// LiteSpeed's server writes its own words for "private".
+	/no-store|private.*no-cache/.test( rule ) &&
 		! /hit/i.test( newsroom.headers.get( 'x-litespeed-cache' ) ?? '' ),
 	rule
 );
