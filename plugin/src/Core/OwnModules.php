@@ -19,6 +19,7 @@ use Pressylo\Modules\Coverage\CoverageModule;
 use Pressylo\Modules\FrontPage\FrontPageModule;
 use Pressylo\Modules\LiveBlogs\LiveBlogsModule;
 use Pressylo\Modules\MediaLibrary\MediaLibraryModule;
+use Pressylo\Modules\Seo\SeoModule;
 use Pressylo\Modules\Taxonomy\TaxonomyModule;
 use Pressylo\Modules\Workflow\WorkflowModule;
 use Pressylo\Platform\AccountsModule;
@@ -58,6 +59,7 @@ final class OwnModules {
 		$modules->add( new FrontPageModule() );
 		$modules->add( new LiveBlogsModule() );
 		$modules->add( new CoverageModule() );
+		$modules->add( new SeoModule() );
 		$modules->add( new AnalyticsModule() );
 		$modules->add( new AdvertisingModule() );
 	}

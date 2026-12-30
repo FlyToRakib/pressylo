@@ -111,6 +111,25 @@ final class PageDescriber {
 	}
 
 	/**
+	 * How an article will look in a search result, also before it is public.
+	 *
+	 * @param WP_Post $post The article.
+	 * @return array{title: string, description: string, url: string, image_id: int}
+	 */
+	public function preview( WP_Post $post ): array {
+		$row    = $this->records->get( $post );
+		$search = is_array( $row['search_settings'] ) ? $row['search_settings'] : array();
+		$own    = (string) ( $search['title'] ?? '' );
+		$image  = (int) get_post_thumbnail_id( $post );
+		return array(
+			'title'       => '' === $own ? self::read_text( $post->post_title ) : $own,
+			'description' => $this->write_description( $post, (string) ( $search['description'] ?? '' ), null !== $row['retracted_at'] ),
+			'url'         => Redirects::get_public_address( $post ),
+			'image_id'    => $image ? $image : self::find_first_picture( $post ),
+		);
+	}
+
+	/**
 	 * Finds out which page it is.
 	 */
 	private function describe(): PageDescription {

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\LiveBlogs;
 
 use Pressylo\Modules\Articles\PublicArticles;
+use Pressylo\Modules\Articles\StoryFormat;
 use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Platform\Brand\DateLine;
 
@@ -92,6 +93,44 @@ final class LiveBlogView {
 			'is_pinned'     => $row['is_pinned'],
 			'published_at'  => (string) mysql2date( DATE_ATOM, $row['published_at'], false ),
 		);
+	}
+
+	/**
+	 * Tells search engines about the entries.
+	 *
+	 * @param array<string, mixed> $data    Data about the article for machines.
+	 * @param array<string, mixed> $article The article.
+	 * @return array<string, mixed>
+	 */
+	public function add_data( array $data, array $article ): array {
+		$view = StoryFormat::LiveBlog->value === $article['format'] && ! $article['is_retracted'] ? $this->get( $article['id'] ) : null;
+		if ( ! $view || ! $view['updates'] ) {
+			return $data;
+		}
+		$changed                   = array_column( $view['updates'], 'published_at' );
+		$data['@type']             = 'LiveBlogPosting';
+		$data['coverageStartTime'] = $article['published_at'];
+		$data['dateModified']      = max( $data['dateModified'], ...$changed );
+		if ( LiveBlogStatus::Ended->value === $view['status'] ) {
+			$data['coverageEndTime'] = max( $changed );
+		}
+		$data['liveBlogUpdate'] = array_map(
+			static fn( array $update ): array => array_filter(
+				array(
+					'@type'         => 'BlogPosting',
+					'headline'      => self::get_title( $update ),
+					'articleBody'   => trim( wp_strip_all_tags( $update['body_html'] ) ),
+					'datePublished' => $update['published_at'],
+					'url'           => "{$article['url']}#update-{$update['id']}",
+					'author'        => '' === $update['author_name'] ? array() : array(
+						'@type' => 'Person',
+						'name'  => $update['author_name'],
+					),
+				)
+			),
+			$view['updates']
+		);
+		return $data;
 	}
 
 	/**

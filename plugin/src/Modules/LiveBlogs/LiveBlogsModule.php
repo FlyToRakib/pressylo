@@ -93,6 +93,7 @@ final class LiveBlogsModule extends Module {
 		add_filter( 'the_content', static fn( mixed $content ): string => self::add_entries( (string) $content, $container ), 100 );
 		add_filter( 'pressylo_running_live_blogs', static fn( mixed $ids ): array => $container->get( LiveBlogRepository::class )->keep_running( array_values( array_map( intval( ... ), is_array( $ids ) ? $ids : array() ) ) ) );
 		add_filter( 'pressylo_public_article', static fn( array $article ): array => self::add_state( $article, $container ) );
+		add_filter( 'pressylo_article_data', static fn( array $data, array $article ): array => $container->get( LiveBlogView::class )->add_data( $data, $article ), 10, 2 );
 		add_action(
 			'pressylo_sample_article_added',
 			static function ( int $id, string $format, string $language ) use ( $container ): void {
