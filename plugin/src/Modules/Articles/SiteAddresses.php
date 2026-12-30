@@ -376,8 +376,9 @@ final class SiteAddresses {
 			}
 		} elseif ( is_category() && $object instanceof WP_Term ) {
 			$first  = get_term_link( $object );
-			$target = is_paged() && is_string( $first ) ? get_pagenum_link( (int) get_query_var( 'paged' ), false ) : $first;
-			$target = is_string( $first ) && ! str_starts_with( (string) $target, $first ) ? $first : $target;
+			$first  = is_string( $first ) ? $first : '';
+			$target = is_paged() ? get_pagenum_link( (int) get_query_var( 'paged' ), false ) : $first;
+			$target = str_starts_with( $target, $first ) ? $target : $first;
 		}
 		$here = self::read_path();
 		if ( is_string( $target ) && self::get_path( $target ) === $here ) {

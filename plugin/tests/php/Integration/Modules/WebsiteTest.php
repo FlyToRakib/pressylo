@@ -83,11 +83,13 @@ final class WebsiteTest extends NewsroomTestCase {
 		$addresses->register();
 		$section = get_term( $this->section_id, 'category' );
 		self::assertInstanceOf( \WP_Term::class, $section );
-		$id = $this->publish();
+		$id    = $this->publish();
+		$words = get_post_field( 'post_name', $id );
 
-		self::assertSame( home_url( "/{$section->slug}/{$id}/new-bridge-opens/" ), get_permalink( $id ) );
+		self::assertStringStartsWith( 'new-bridge-opens', $words );
+		self::assertSame( home_url( "/{$section->slug}/{$id}/{$words}/" ), get_permalink( $id ) );
 		self::assertSame( home_url( "/{$section->slug}/" ), get_category_link( $section ) );
-		self::assertSame( home_url( "/{$section->slug}/{$id}/new-bridge-opens/" ), pressylo_get_article( $id )['url'] );
+		self::assertSame( home_url( "/{$section->slug}/{$id}/{$words}/" ), pressylo_get_article( $id )['url'] );
 	}
 
 	public function test_readers_get_only_what_is_public(): void {
@@ -124,21 +126,23 @@ final class WebsiteTest extends NewsroomTestCase {
 		$this->sign_in();
 		self::assertSame( '#b80000', strtolower( pressylo_get_brand()['accent_color'] ) );
 		$saved = $this->run_action( 'front_page.update_appearance', array( 'values' => array( 'accent_color' => '#0b4f9e' ) ) );
-		self::assertSame( '#0b4f9e', $saved['values']['accent_color'] );
+		self::assertSame( '#0b4f9e', ( (array) $saved['values'] )['accent_color'] );
 		self::assertSame( '#0b4f9e', pressylo_get_brand()['accent_color'] );
 		self::assertSame( 'invalid_input', $this->run_refused( 'front_page.update_appearance', array( 'values' => array( 'accent_color' => '#ffff00' ) ) )->error_code );
 		self::assertSame( 'invalid_input', $this->run_refused( 'front_page.update_appearance', array( 'values' => array( 'masthead_style' => 'upside_down' ) ) )->error_code );
 	}
 
 	public function test_the_sample_newspaper_comes_and_goes(): void {
-		$own    = $this->publish();
-		$sample = self::get( SampleNewspaper::class );
-		$total  = $sample->count_articles();
+		$this->publish();
+		$before   = self::find_all_articles();
+		$pictures = array_sum( (array) wp_count_attachments() );
+		$sample   = self::get( SampleNewspaper::class );
+		$total    = $sample->count_articles();
 		for ( $number = 0; $number < $total; $number++ ) {
 			$sample->add_article( $number );
 		}
 		$sample->add_article( 0 );
-		self::assertSame( $total + 1, (int) wp_count_posts()->publish );
+		self::assertSame( $total + count( $before ), (int) wp_count_posts()->publish );
 		$zones = pressylo_get_front_page()['zones'];
 		foreach ( array( 'lead_story', 'top_stories', 'latest', 'live_now', 'section_row_1', 'video', 'opinion', 'in_depth' ) as $zone ) {
 			self::assertNotSame( array(), $zones[ $zone ]['articles'] ?? array(), $zone );
@@ -147,7 +151,21 @@ final class WebsiteTest extends NewsroomTestCase {
 		while ( $sample->remove( 50 ) > 0 && $rounds < 20 ) {
 			++$rounds;
 		}
-		self::assertSame( array( $own ), array_map( intval( ... ), get_posts( array( 'fields' => 'ids' ) ) ) );
-		self::assertSame( array(), get_posts( 'post_type=attachment&fields=ids' ) );
+		self::assertSame( $before, self::find_all_articles() );
+		self::assertSame( $pictures, array_sum( (array) wp_count_attachments() ) );
+	}
+
+	/**
+	 * All public articles.
+	 *
+	 * @return int[]
+	 */
+	private static function find_all_articles(): array {
+		return get_posts(
+			array(
+				'fields'      => 'ids',
+				'numberposts' => -1,
+			)
+		);
 	}
 }

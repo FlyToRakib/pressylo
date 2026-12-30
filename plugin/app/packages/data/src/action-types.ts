@@ -859,6 +859,18 @@ export interface ActionTypes {
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
+	'articles.get_address_settings': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			style: string;
+			styles: Array< {
+				key: string;
+				example: string;
+			} >;
+			article_count: number;
+		};
+	};
 	'articles.get_article': {
 		method: 'GET';
 		input: {
@@ -1825,6 +1837,24 @@ export interface ActionTypes {
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
+	'articles.update_address_settings': {
+		method: 'POST';
+		input: {
+			style:
+				| 'wordpress'
+				| 'section_number_words'
+				| 'section_number'
+				| 'own_script';
+		};
+		output: {
+			style: string;
+			styles: Array< {
+				key: string;
+				example: string;
+			} >;
+			article_count: number;
+		};
+	};
 	'articles.update_article': {
 		method: 'POST';
 		input: {
@@ -2587,6 +2617,80 @@ export interface ActionTypes {
 			version: number;
 		};
 	};
+	'front_page.add_sample_newspaper': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			state: 'none' | 'adding' | 'ready' | 'removing';
+			done: number;
+			total: number;
+			article_count: number;
+		};
+	};
+	'front_page.get_appearance': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			theme_name: string;
+			is_supported: boolean;
+			preview_url: string;
+			fields: Array< {
+				key: string;
+				label: string;
+				help: string;
+				kind: 'choice' | 'color' | 'switch';
+				choices: Array< {
+					value: string;
+					label: string;
+					sets: Record< string, string | boolean >;
+				} >;
+			} >;
+			values: Record< string, string | boolean >;
+		};
+	};
+	'front_page.get_sample_newspaper': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			state: 'none' | 'adding' | 'ready' | 'removing';
+			done: number;
+			total: number;
+			article_count: number;
+		};
+	};
+	'front_page.remove_sample_newspaper': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			state: 'none' | 'adding' | 'ready' | 'removing';
+			done: number;
+			total: number;
+			article_count: number;
+		};
+	};
+	'front_page.update_appearance': {
+		method: 'POST';
+		input: {
+			values: Record< string, string | boolean >;
+		};
+		output: {
+			theme_name: string;
+			is_supported: boolean;
+			preview_url: string;
+			fields: Array< {
+				key: string;
+				label: string;
+				help: string;
+				kind: 'choice' | 'color' | 'switch';
+				choices: Array< {
+					value: string;
+					label: string;
+					sets: Record< string, string | boolean >;
+				} >;
+			} >;
+			values: Record< string, string | boolean >;
+		};
+	};
 	'media_library.crop_media': {
 		method: 'POST';
 		input: {
@@ -3145,6 +3249,16 @@ export interface ActionTypes {
 				filters: Record< string, string >;
 				is_shared: boolean;
 				is_own: boolean;
+			} >;
+		};
+	};
+	'platform.list_website_pages': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			pages: Array< {
+				id: number;
+				title: string;
 			} >;
 		};
 	};
