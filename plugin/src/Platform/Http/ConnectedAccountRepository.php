@@ -140,13 +140,17 @@ final class ConnectedAccountRepository extends Repository {
 	 *
 	 * @template Result
 	 *
+	 * @global wpdb $wpdb Knows the name of the database.
+	 *
 	 * @param int               $id   The account.
 	 * @param callable(): Result $work What to do.
 	 * @return Result
 	 * @throws OutsideRequestException When another process takes too long.
 	 */
 	public function run_alone( int $id, callable $work ): mixed {
-		$lock = 'pressylo_' . substr( hash( 'sha256', DB_NAME . '|' . $this->get_full_table_name() . "|{$id}" ), 0, 40 );
+		global $wpdb;
+		// These names are the same for all databases of a server.
+		$lock = 'pressylo_' . substr( hash( 'sha256', $wpdb->dbname . '|' . $this->get_full_table_name() . "|{$id}" ), 0, 40 );
 		if ( '1' !== $this->database->select_value( 'SELECT GET_LOCK( %s, %d )', array( $lock, self::PATIENCE ) ) ) {
 			throw new OutsideRequestException( esc_html__( 'This account is busy. It is tried again later.', 'pressylo' ) );
 		}

@@ -96,6 +96,15 @@ final class SocialPublishingTest extends NewsroomTestCase {
 	}
 
 	/**
+	 * The owner, who has just confirmed who they are.
+	 */
+	private function open_owner_session(): void {
+		$this->sign_in();
+		$this->open_session( wp_get_current_user(), true );
+		$this->change_session( array( 'confirmed_at' => time() ) );
+	}
+
+	/**
 	 * Connects an account.
 	 *
 	 * @param string                $network The network.
@@ -104,7 +113,7 @@ final class SocialPublishingTest extends NewsroomTestCase {
 	 * @return array<string, mixed>
 	 */
 	private function connect( string $network, array $keys, array $options = array() ): array {
-		$this->sign_in();
+		$this->open_owner_session();
 		$pairs = array();
 		foreach ( $keys as $name => $value ) {
 			$pairs[] = compact( 'name', 'value' );
@@ -184,7 +193,7 @@ final class SocialPublishingTest extends NewsroomTestCase {
 
 	public function test_keys_are_checked_and_never_shown(): void {
 		$this->answers['/getChatMember'] = array( 200, array( 'ok' => true, 'result' => array( 'can_post_messages' => false ) ) );
-		$this->sign_in();
+		$this->open_owner_session();
 		$input = array(
 			'network' => 'telegram_channel',
 			'keys'    => array(
@@ -292,7 +301,7 @@ final class SocialPublishingTest extends NewsroomTestCase {
 	}
 
 	public function test_a_person_signs_in_at_x(): void {
-		$this->sign_in();
+		$this->open_owner_session();
 		$start = $this->run_action(
 			'social_publishing.connect_account',
 			array(

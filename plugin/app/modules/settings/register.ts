@@ -6,6 +6,7 @@ import {
 import { __ } from '@wordpress/i18n';
 import {
 	Bell,
+	Blocks,
 	Building2,
 	DatabaseZap,
 	Link2,
@@ -47,6 +48,17 @@ export function registerSettings() {
 		order: 50,
 	} );
 	registerSettingsPages(
+		{
+			key: 'modules',
+			label: __( 'Modules', 'pressylo' ),
+			group: 'system',
+			icon: Blocks,
+			order: 5,
+			permission: PERMISSION,
+			keywords: __( 'switch on off parts features', 'pressylo' ),
+			load: () =>
+				import( /* webpackChunkName: "settings" */ './modules-page' ),
+		},
 		{
 			key: 'brand',
 			label: __( 'Brand', 'pressylo' ),

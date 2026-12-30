@@ -63,7 +63,7 @@ final class SocialPostFailed extends NotificationType {
 	 *
 	 * @param array<string, mixed> $payload "social_post_id", "article_id", "network" and "problem".
 	 */
-	public function describe( array $payload ): ?NewNotification {
+	public function describe( array $payload ): NewNotification {
 		$title = get_the_title( $payload['article_id'] );
 		return new NewNotification(
 			"social_post_failed:{$payload['social_post_id']}:" . gmdate( 'YmdHi' ),

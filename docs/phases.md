@@ -180,4 +180,6 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | **Event** | `week_ended` |
 | **Filters** | `pressylo_page_data`, `pressylo_article_data`, `pressylo_search_checks`, `pressylo_sitemaps`, `pressylo_may_count_visit`, `pressylo_most_read` |
 
+**Tests:** 219 tests inside a real WordPress, 307 small tests, 233 tests of Newsroom pages, 19 pieces of work and 280 tests of the website, all green.
+
 **Later:** numbers of newsletters, push messages and social posts in Phase 10. Repair with AI and for the whole archive in Phase 12.

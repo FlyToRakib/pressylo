@@ -85,7 +85,12 @@ final class ScheduleSocialPost extends Action {
 		if ( ( isset( $input['send_at'] ) && $time <= time() ) || ( ! $time && ArticleVisibility::is_public( $article, $row ) ) ) {
 			throw ActionException::invalid_input( array( 'send_at' => esc_html__( 'Please choose a time in the future.', 'pressylo' ) ) );
 		}
-		$post = $this->posts->plan( $article->ID, $account, $input, $time ? gmdate( 'Y-m-d H:i:s', $time ) : null, $context->actor->user_id );
+		$values = array(
+			'text'         => (string) ( $input['text'] ?? '' ),
+			'image'        => (string) $input['image'],
+			'photocard_id' => (int) ( $input['photocard_id'] ?? 0 ),
+		);
+		$post = $this->posts->plan( $article->ID, $account, $values, $time ? gmdate( 'Y-m-d H:i:s', $time ) : null, $context->actor->user_id );
 		$context->record_change( RecordChange::create( 'social_post', $post['id'], "{$account['name']}: {$article->post_title}", array(), array( 'status' => $post['status'] ) ) );
 		return $this->posts->describe( $post );
 	}

@@ -205,6 +205,7 @@ final class PhotocardsModule extends Module {
 		$registries->actions->add_classes(
 			$container,
 			ListPhotocards::class,
+			GetPhotocard::class,
 			PreviewPhotocard::class,
 			CreatePhotocard::class,
 			UpdatePhotocard::class,

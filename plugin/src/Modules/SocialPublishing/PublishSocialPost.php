@@ -83,7 +83,12 @@ final class PublishSocialPost extends Action {
 			throw ActionException::invalid_input( array( 'article_id' => esc_html__( 'The article is not public yet.', 'pressylo' ) ) );
 		}
 		$account = $this->accounts->find( $input['account_id'] );
-		$post    = $this->posts->plan( $article->ID, $account, $input, gmdate( 'Y-m-d H:i:s' ), $context->actor->user_id );
+		$values = array(
+			'text'         => (string) ( $input['text'] ?? '' ),
+			'image'        => (string) $input['image'],
+			'photocard_id' => (int) ( $input['photocard_id'] ?? 0 ),
+		);
+		$post    = $this->posts->plan( $article->ID, $account, $values, gmdate( 'Y-m-d H:i:s' ), $context->actor->user_id );
 		$context->record_change( RecordChange::create( 'social_post', $post['id'], "{$account['name']}: {$article->post_title}", array(), array( 'status' => $post['status'] ) ) );
 		return $this->posts->describe( $post );
 	}

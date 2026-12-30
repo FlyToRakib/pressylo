@@ -6033,6 +6033,45 @@ export interface ActionTypes {
 			is_deleted: boolean;
 		};
 	};
+	'photocards.get_photocard': {
+		method: 'GET';
+		input: { photocard_id: number };
+		output: {
+			id: number;
+			version: number;
+			article_id: number;
+			headline: string;
+			article_url: string;
+			template_key: string;
+			size: 'square' | 'portrait' | 'story' | 'wide';
+			width: number;
+			height: number;
+			fields: {
+				headline?: string;
+				marked_words?: string;
+				label?: string;
+				photo_id?: number;
+				second_photo_id?: number;
+				portrait_id?: number;
+				person_name?: string;
+				person_role?: string;
+				number?: string;
+				text?: string;
+				sponsor?: string;
+				article_ids?: Array< number >;
+			};
+			pictures: {
+				photo_id: string;
+				second_photo_id: string;
+				portrait_id: string;
+			};
+			status: 'waiting' | 'ready' | 'outdated' | 'failed';
+			problem: string;
+			is_automatic: boolean;
+			url: string;
+			updated_at: string;
+		};
+	};
 	'photocards.list_photocard_templates': {
 		method: 'GET';
 		input: Record< string, never >;
@@ -6669,6 +6708,19 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'platform.list_modules': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			modules: Array< {
+				module: string;
+				label: string;
+				description: string;
+				is_enabled: boolean;
+				needs: Array< string >;
+			} >;
+		};
+	};
 	'platform.list_notifications': {
 		method: 'GET';
 		input: {
@@ -7237,6 +7289,286 @@ export interface ActionTypes {
 				text: string;
 				repaired_by: string;
 			} >;
+		};
+	};
+	'social_publishing.cancel_social_post': {
+		method: 'POST';
+		input: {
+			social_post_id: number;
+		};
+		output: {
+			id: number;
+			article_id: number;
+			headline: string;
+			account_id: number;
+			network: string;
+			label: string;
+			account_name: string;
+			text: string;
+			image: string;
+			status:
+				| 'waiting'
+				| 'sending'
+				| 'sent'
+				| 'failed'
+				| 'canceled'
+				| 'removed';
+			send_at: string;
+			sent_at: string;
+			is_outdated: boolean;
+			url: string;
+			problem: string;
+		};
+	};
+	'social_publishing.connect_account': {
+		method: 'POST';
+		input: {
+			network: string;
+			account_id?: number;
+			keys: Array< {
+				name: string;
+				value: string;
+			} >;
+		};
+		output: {
+			sign_in_url: string;
+			name: string;
+		};
+	};
+	'social_publishing.disconnect_account': {
+		method: 'POST';
+		input: {
+			account_id: number;
+		};
+		output: {
+			is_disconnected: boolean;
+		};
+	};
+	'social_publishing.finish_account_sign_in': {
+		method: 'POST';
+		input: {
+			state: string;
+			code: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			network: string;
+			label: string;
+			name: string;
+			is_working: boolean;
+			expires_at: string;
+			text_limit: number;
+			options: {
+				is_automatic: boolean;
+				section_ids: Array< number >;
+				text: string;
+				image: 'card' | 'photo' | 'link';
+			};
+		};
+	};
+	'social_publishing.list_connected_accounts': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			accounts: Array< {
+				id: number;
+				version: number;
+				network: string;
+				label: string;
+				name: string;
+				is_working: boolean;
+				expires_at: string;
+				text_limit: number;
+				options: {
+					is_automatic: boolean;
+					section_ids: Array< number >;
+					text: string;
+					image: 'card' | 'photo' | 'link';
+				};
+			} >;
+			return_address: string;
+			networks: Array< {
+				key: string;
+				label: string;
+				has_sign_in: boolean;
+				fields: Array< {
+					name: string;
+					label: string;
+					help: string;
+					is_secret: boolean;
+				} >;
+			} >;
+		};
+	};
+	'social_publishing.list_social_posts': {
+		method: 'GET';
+		input: {
+			filter?: {
+				article_id?: number;
+				account_id?: number;
+				network?: string;
+				status?:
+					| 'waiting'
+					| 'sending'
+					| 'sent'
+					| 'failed'
+					| 'canceled'
+					| 'removed';
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				article_id: number;
+				headline: string;
+				account_id: number;
+				network: string;
+				label: string;
+				account_name: string;
+				text: string;
+				image: string;
+				status:
+					| 'waiting'
+					| 'sending'
+					| 'sent'
+					| 'failed'
+					| 'canceled'
+					| 'removed';
+				send_at: string;
+				sent_at: string;
+				is_outdated: boolean;
+				url: string;
+				problem: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'social_publishing.publish_social_post': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			account_id: number;
+			text?: string;
+			image?: '' | 'card' | 'photo' | 'link';
+			photocard_id?: number;
+		};
+		output: {
+			id: number;
+			article_id: number;
+			headline: string;
+			account_id: number;
+			network: string;
+			label: string;
+			account_name: string;
+			text: string;
+			image: string;
+			status:
+				| 'waiting'
+				| 'sending'
+				| 'sent'
+				| 'failed'
+				| 'canceled'
+				| 'removed';
+			send_at: string;
+			sent_at: string;
+			is_outdated: boolean;
+			url: string;
+			problem: string;
+		};
+	};
+	'social_publishing.retry_social_post': {
+		method: 'POST';
+		input: {
+			social_post_id: number;
+		};
+		output: {
+			id: number;
+			article_id: number;
+			headline: string;
+			account_id: number;
+			network: string;
+			label: string;
+			account_name: string;
+			text: string;
+			image: string;
+			status:
+				| 'waiting'
+				| 'sending'
+				| 'sent'
+				| 'failed'
+				| 'canceled'
+				| 'removed';
+			send_at: string;
+			sent_at: string;
+			is_outdated: boolean;
+			url: string;
+			problem: string;
+		};
+	};
+	'social_publishing.schedule_social_post': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			account_id: number;
+			send_at?: string | null;
+			text?: string;
+			image?: '' | 'card' | 'photo' | 'link';
+			photocard_id?: number;
+		};
+		output: {
+			id: number;
+			article_id: number;
+			headline: string;
+			account_id: number;
+			network: string;
+			label: string;
+			account_name: string;
+			text: string;
+			image: string;
+			status:
+				| 'waiting'
+				| 'sending'
+				| 'sent'
+				| 'failed'
+				| 'canceled'
+				| 'removed';
+			send_at: string;
+			sent_at: string;
+			is_outdated: boolean;
+			url: string;
+			problem: string;
+		};
+	};
+	'social_publishing.update_connected_account': {
+		method: 'POST';
+		input: {
+			account_id: number;
+			options: {
+				is_automatic?: boolean;
+				section_ids?: Array< number >;
+				text?: string;
+				image?: 'card' | 'photo' | 'link';
+			};
+		};
+		output: {
+			id: number;
+			version: number;
+			network: string;
+			label: string;
+			name: string;
+			is_working: boolean;
+			expires_at: string;
+			text_limit: number;
+			options: {
+				is_automatic: boolean;
+				section_ids: Array< number >;
+				text: string;
+				image: 'card' | 'photo' | 'link';
+			};
 		};
 	};
 	'taxonomy.create_desk': {

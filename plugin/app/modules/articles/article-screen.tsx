@@ -53,6 +53,8 @@ import {
 	markAsReviewed,
 } from './article-actions';
 import { nameArticle } from './article-names';
+import { ArticlePhotocards } from '../photocards/article-photocards';
+import { ArticleSocial } from '../social-publishing/article-social';
 import { ArticleSearch } from './article-search';
 import { ArticleSettings, type Fields, Group } from './article-settings';
 import { hasBlockEditor } from './block-editor';
@@ -486,6 +488,17 @@ function Editor( {
 			/>
 		</Group>
 	);
+	const cardsGroup = can( 'create_photocards' ) && (
+		<Group title={ __( 'Photocards', 'pressylo' ) }>
+			<ArticlePhotocards articleId={ first.id } />
+		</Group>
+	);
+	const socialGroup = isModuleOn( 'social_publishing' ) &&
+		can( 'publish_social' ) && (
+			<Group title={ __( 'Social networks', 'pressylo' ) }>
+				<ArticleSocial articleId={ first.id } isPublic={ isPublic } />
+			</Group>
+		);
 	const settings = (
 		<fieldset disabled={ ! canWrite || isSuggesting } className="min-w-0">
 			<ArticleSettings
@@ -684,6 +697,8 @@ function Editor( {
 										{ progressGroup }
 										{ settings }
 										{ searchGroup }
+										{ cardsGroup }
+										{ socialGroup }
 									</>
 								}
 								block={ block }

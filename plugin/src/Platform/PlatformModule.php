@@ -31,6 +31,7 @@ use Pressylo\Platform\Jobs\JobRepository;
 use Pressylo\Platform\Jobs\JobRunner;
 use Pressylo\Platform\Jobs\RecurringJobs;
 use Pressylo\Platform\Limits\RateLimiter;
+use Pressylo\Platform\Modules\ListModules;
 use Pressylo\Platform\Modules\SetModuleState;
 use Pressylo\Platform\Rest\ActionRoutes;
 use Pressylo\Platform\Retention\DataRetention;
@@ -117,6 +118,7 @@ final class PlatformModule extends Module {
 			$container,
 			GetSettings::class,
 			UpdateSettings::class,
+			ListModules::class,
 			SetModuleState::class,
 			GetDataRetention::class,
 			UpdateDataRetention::class,

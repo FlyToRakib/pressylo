@@ -63,7 +63,7 @@ final class SocialPostOutdated extends NotificationType {
 	 *
 	 * @param array<string, mixed> $payload "article_id", "reason" and "networks".
 	 */
-	public function describe( array $payload ): ?NewNotification {
+	public function describe( array $payload ): NewNotification {
 		$title = get_the_title( $payload['article_id'] );
 		return new NewNotification(
 			"social_post_outdated:{$payload['article_id']}:" . gmdate( 'YmdHi' ),
@@ -97,7 +97,7 @@ final class SocialPostOutdated extends NotificationType {
 	public function write( array $content ): array {
 		return array(
 			'title' => __( 'Look at the posts: {headline}', 'pressylo' ),
-			'text'  => match ( $content['reason'] ) {
+			'text'  => match ( $content['reason'] ?? '' ) {
 				'withdrawn'  => __( 'The article is not public any more, but its posts in social networks are still there.', 'pressylo' ),
 				'correction' => __( 'The article was corrected. Its posts in social networks still show the old state.', 'pressylo' ),
 				default      => __( 'The headline has changed. Posts in social networks still show the old one.', 'pressylo' ),

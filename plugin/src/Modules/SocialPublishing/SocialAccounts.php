@@ -27,6 +27,7 @@ final class SocialAccounts {
 
 	public const IMAGES = array( 'card', 'photo', 'link' );
 
+	private const TEXT            = "{headline}\n\n{url}";
 	private const PREFIX          = 'social_';
 	private const WAITING         = 'waiting';
 	private const CONNECTED       = 'connected';
@@ -58,8 +59,8 @@ final class SocialAccounts {
 			'is_automatic' => InputFields::flag(),
 			// Empty means all of them.
 			'section_ids'  => InputFields::ids( 200 ),
-			'text'         => array( 'default' => "{headline}\n\n{url}" ) + InputFields::text( 1000 ),
-			'image'        => array( 'default' => 'card' ) + InputFields::choice( self::IMAGES ),
+			'text'         => array( 'default' => self::TEXT ) + InputFields::text( 1000 ),
+			'image'        => array( 'default' => self::IMAGES[0] ) + InputFields::choice( self::IMAGES ),
 		);
 	}
 
@@ -136,8 +137,13 @@ final class SocialAccounts {
 	 * @return array{is_automatic: bool, section_ids: list<int>, text: string, image: string}
 	 */
 	public function get_options( array $row ): array {
-		$start = array_map( static fn( array $field ): mixed => $field['default'], self::get_option_fields() );
-		return array_intersect_key( $this->accounts->read_credentials( $row )['options'] ?? array(), $start ) + $start;
+		$options = $this->accounts->read_credentials( $row )['options'] ?? array();
+		return array(
+			'is_automatic' => (bool) ( $options['is_automatic'] ?? false ),
+			'section_ids'  => array_map( intval( ... ), array_values( $options['section_ids'] ?? array() ) ),
+			'text'         => (string) ( $options['text'] ?? self::TEXT ),
+			'image'        => (string) ( $options['image'] ?? self::IMAGES[0] ),
+		);
 	}
 
 	/**
