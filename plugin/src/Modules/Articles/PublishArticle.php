@@ -48,7 +48,16 @@ final class PublishArticle extends Action {
 			__( 'Publishes an article now.', 'pressylo' ),
 			ActionEffect::Write,
 			'publish_articles',
-			InputFields::describe( ArticleFields::get_reference_fields() ),
+			InputFields::describe(
+				ArticleFields::get_reference_fields() + array(
+					// Only for articles that were published somewhere before.
+					'first_published_at' => array(
+						'type'   => 'string',
+						'format' => 'date-time',
+					),
+				),
+				array( 'article_id', 'version' )
+			),
 			InputFields::describe( Articles::get_fields() ),
 			AuditGroup::Editorial,
 			needs_confirmation: true
@@ -68,7 +77,11 @@ final class PublishArticle extends Action {
 		if ( in_array( $post->post_status, array( 'publish', 'trash' ), true ) ) {
 			throw new ActionException( 'wrong_state', esc_html__( 'This article is already published or in the trash.', 'pressylo' ), 409 );
 		}
-		$context->record_change( $this->publisher->publish( $post, $row, $input['version'], $context->actor ) );
+		$time = isset( $input['first_published_at'] ) ? (int) strtotime( $input['first_published_at'] ) : 0;
+		if ( $time < 0 || $time > time() ) {
+			throw ActionException::invalid_input( array( 'first_published_at' => esc_html__( 'Please choose a time in the past.', 'pressylo' ) ) );
+		}
+		$context->record_change( $this->publisher->publish( $post, $row, $input['version'], $context->actor, $time ) );
 		return $this->articles->describe( $post->ID, $context->actor );
 	}
 }

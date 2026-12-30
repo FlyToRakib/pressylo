@@ -92,6 +92,28 @@ final class AddressGuard {
 	}
 
 	/**
+	 * Whether an address is one of a list that a person has written.
+	 *
+	 * @param string       $address IPv4 or IPv6.
+	 * @param list<string> $allowed Addresses and ranges such as "203.0.113.0/24".
+	 */
+	public static function is_listed( string $address, array $allowed ): bool {
+		$bytes = false !== filter_var( $address, FILTER_VALIDATE_IP ) ? inet_pton( $address ) : false;
+		return false !== $bytes && self::is_in_one_of( $bytes, array_map( static fn( string $range ): string => str_contains( $range, '/' ) ? $range : $range . ( str_contains( $range, ':' ) ? '/128' : '/32' ), $allowed ) );
+	}
+
+	/**
+	 * Whether a person has written a correct address or range.
+	 *
+	 * @param string $range E.g. "203.0.113.7" or "203.0.113.0/24".
+	 */
+	public static function is_range( string $range ): bool {
+		list( $address, $bits ) = array_pad( explode( '/', $range, 2 ), 2, null );
+		$most                   = str_contains( (string) $address, ':' ) ? 128 : 32;
+		return false !== filter_var( $address, FILTER_VALIDATE_IP ) && ( null === $bits || ( ctype_digit( $bits ) && (int) $bits > 0 && (int) $bits <= $most ) );
+	}
+
+	/**
 	 * Whether an address belongs to one of some ranges.
 	 *
 	 * @param string       $bytes  Address as bytes.

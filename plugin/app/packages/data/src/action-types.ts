@@ -2509,6 +2509,192 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'api.create_api_key': {
+		method: 'POST';
+		input: {
+			name: string;
+			permissions: string[];
+			section_ids?: number[];
+			allowed_addresses?: string[];
+			expires_at?: string | null;
+		};
+		output: {
+			id: number;
+			name: string;
+			key_hint: string;
+			owner_name: string;
+			permissions: string[];
+			section_ids: number[];
+			allowed_addresses: string[];
+			state: 'active' | 'expired' | 'revoked';
+			expires_at: string;
+			last_used_at: string;
+			created_at: string;
+		} & { secret: string };
+	};
+	'api.create_webhook': {
+		method: 'POST';
+		input: {
+			name: string;
+			url: string;
+			events: string[];
+			status?: 'active' | 'paused';
+		};
+		output: {
+			id: number;
+			version: number;
+			name: string;
+			url: string;
+			events: string[];
+			status: 'active' | 'paused';
+			failure_count: number;
+			last_code: number;
+			last_sent_at: string;
+		} & { secret: string };
+	};
+	'api.delete_webhook': {
+		method: 'POST';
+		input: { webhook_id: number };
+		output: { webhook_id: number };
+	};
+	'api.list_api_actions': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			items: Array< {
+				name: string;
+				label: string;
+				description: string;
+				module: string;
+				method: string;
+				path: string;
+				permission: string;
+				input: string;
+				output: string;
+			} >;
+		};
+	};
+	'api.list_api_keys': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			keys: Array< {
+				id: number;
+				name: string;
+				key_hint: string;
+				owner_name: string;
+				permissions: string[];
+				section_ids: number[];
+				allowed_addresses: string[];
+				state: 'active' | 'expired' | 'revoked';
+				expires_at: string;
+				last_used_at: string;
+				created_at: string;
+			} >;
+			permissions: Array< { key: string; label: string } >;
+			address: string;
+		};
+	};
+	'api.list_webhook_deliveries': {
+		method: 'GET';
+		input: {
+			filter?: {
+				webhook_id?: number;
+				status?: 'waiting' | 'done' | 'failed';
+			};
+			sort?: string;
+			cursor?: string;
+			limit?: number;
+			fields?: string[];
+		};
+		output: {
+			items: Array< {
+				id: number;
+				webhook_id: number;
+				event: string;
+				status: 'waiting' | 'done' | 'failed';
+				attempt_count: number;
+				response_code: number;
+				problem: string;
+				message: string;
+				next_try_at: string;
+				created_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'api.list_webhooks': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			webhooks: Array< {
+				id: number;
+				version: number;
+				name: string;
+				url: string;
+				events: string[];
+				status: 'active' | 'paused';
+				failure_count: number;
+				last_code: number;
+				last_sent_at: string;
+			} >;
+			events: Array< { key: string; label: string } >;
+		};
+	};
+	'api.renew_webhook_secret': {
+		method: 'POST';
+		input: { webhook_id: number };
+		output: { secret: string };
+	};
+	'api.resend_webhook_delivery': {
+		method: 'POST';
+		input: { delivery_id: number };
+		output: { delivery_id: number };
+	};
+	'api.revoke_api_key': {
+		method: 'POST';
+		input: { key_id: number };
+		output: {
+			id: number;
+			name: string;
+			key_hint: string;
+			owner_name: string;
+			permissions: string[];
+			section_ids: number[];
+			allowed_addresses: string[];
+			state: 'active' | 'expired' | 'revoked';
+			expires_at: string;
+			last_used_at: string;
+			created_at: string;
+		};
+	};
+	'api.test_webhook': {
+		method: 'POST';
+		input: { webhook_id: number };
+		output: { is_ok: boolean; code: number; problem: string };
+	};
+	'api.update_webhook': {
+		method: 'POST';
+		input: {
+			webhook_id: number;
+			version: number;
+			name?: string;
+			url?: string;
+			events?: string[];
+			status?: 'active' | 'paused';
+		};
+		output: {
+			id: number;
+			version: number;
+			name: string;
+			url: string;
+			events: string[];
+			status: 'active' | 'paused';
+			failure_count: number;
+			last_code: number;
+			last_sent_at: string;
+		};
+	};
 	'articles.autosave_article': {
 		method: 'POST';
 		input: {
@@ -5155,6 +5341,398 @@ export interface ActionTypes {
 			closes_after_days: number;
 			waiting_words: string;
 			blocked_words: string;
+		};
+	};
+	'content_import.accept_imported_item': {
+		method: 'POST';
+		input: { item_id: number };
+		output: {
+			id: number;
+			version: number;
+			source_id: number;
+			title: string;
+			original_url: string;
+			article_id: number;
+			article_url: string;
+			status:
+				| 'received'
+				| 'working'
+				| 'draft'
+				| 'idea'
+				| 'waiting'
+				| 'published'
+				| 'skipped';
+			wait_reason: string;
+			created_at: string;
+		};
+	};
+	'content_import.create_import_source': {
+		method: 'POST';
+		input: {
+			source_type: 'app' | 'feed' | 'api' | 'file';
+			name: string;
+			url?: string;
+			rules?: {
+				section_id?: number;
+				author_profile_id?: number;
+				needed_words?: string[];
+				refused_words?: string[];
+				accepts_updates?: boolean;
+				image_licence?:
+					| ''
+					| 'own'
+					| 'agency'
+					| 'permission'
+					| 'press_photo'
+					| 'creative_commons'
+					| 'public_domain';
+				list_path?: string;
+				paths?: Record< string, string >;
+			};
+			rights?: 'own' | 'licensed' | 'facts_only';
+			result_mode?: 'draft' | 'approval' | 'publish';
+			is_indexed_before_review?: boolean;
+			hourly_limit?: number;
+			daily_limit?: number;
+			minutes_between?: number;
+			status?: 'active' | 'paused';
+			secret?: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			source_type: 'app' | 'feed' | 'api' | 'file';
+			name: string;
+			url: string;
+			rules: {
+				section_id?: number;
+				author_profile_id?: number;
+				needed_words?: string[];
+				refused_words?: string[];
+				accepts_updates?: boolean;
+				image_licence?:
+					| ''
+					| 'own'
+					| 'agency'
+					| 'permission'
+					| 'press_photo'
+					| 'creative_commons'
+					| 'public_domain';
+				list_path?: string;
+				paths?: Record< string, string >;
+			};
+			rights: 'own' | 'licensed' | 'facts_only';
+			result_mode: 'draft' | 'approval' | 'publish';
+			is_indexed_before_review: boolean;
+			hourly_limit: number;
+			daily_limit: number;
+			minutes_between: number;
+			status: 'active' | 'paused';
+			has_secret: boolean;
+			is_trusted: boolean;
+			trusted_by_name: string;
+			last_run_at: string;
+			next_run_at: string;
+			last_problem: string;
+			waiting_count: number;
+		} & { key: string };
+	};
+	'content_import.delete_import_source': {
+		method: 'POST';
+		input: { source_id: number };
+		output: { source_id: number };
+	};
+	'content_import.get_submitted_item': {
+		method: 'GET';
+		input: { item_id: number };
+		output: {
+			id: number;
+			version: number;
+			source_id: number;
+			title: string;
+			original_url: string;
+			article_id: number;
+			article_url: string;
+			status:
+				| 'received'
+				| 'working'
+				| 'draft'
+				| 'idea'
+				| 'waiting'
+				| 'published'
+				| 'skipped';
+			wait_reason: string;
+			created_at: string;
+		};
+	};
+	'content_import.list_import_sources': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			sources: Array< {
+				id: number;
+				version: number;
+				source_type: 'app' | 'feed' | 'api' | 'file';
+				name: string;
+				url: string;
+				rules: {
+					section_id?: number;
+					author_profile_id?: number;
+					needed_words?: string[];
+					refused_words?: string[];
+					accepts_updates?: boolean;
+					image_licence?:
+						| ''
+						| 'own'
+						| 'agency'
+						| 'permission'
+						| 'press_photo'
+						| 'creative_commons'
+						| 'public_domain';
+					list_path?: string;
+					paths?: Record< string, string >;
+				};
+				rights: 'own' | 'licensed' | 'facts_only';
+				result_mode: 'draft' | 'approval' | 'publish';
+				is_indexed_before_review: boolean;
+				hourly_limit: number;
+				daily_limit: number;
+				minutes_between: number;
+				status: 'active' | 'paused';
+				has_secret: boolean;
+				is_trusted: boolean;
+				trusted_by_name: string;
+				last_run_at: string;
+				next_run_at: string;
+				last_problem: string;
+				waiting_count: number;
+			} >;
+		};
+	};
+	'content_import.list_imported_items': {
+		method: 'GET';
+		input: {
+			filter?: {
+				source_id?: number;
+				status?:
+					| 'received'
+					| 'working'
+					| 'draft'
+					| 'idea'
+					| 'waiting'
+					| 'published'
+					| 'skipped';
+			};
+			sort?: string;
+			cursor?: string;
+			limit?: number;
+			fields?: string[];
+		};
+		output: {
+			items: Array< {
+				id: number;
+				version: number;
+				source_id: number;
+				title: string;
+				original_url: string;
+				article_id: number;
+				article_url: string;
+				status:
+					| 'received'
+					| 'working'
+					| 'draft'
+					| 'idea'
+					| 'waiting'
+					| 'published'
+					| 'skipped';
+				wait_reason: string;
+				created_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'content_import.run_import_source': {
+		method: 'POST';
+		input: { source_id: number };
+		output: { new_count: number; problem: string };
+	};
+	'content_import.skip_imported_item': {
+		method: 'POST';
+		input: { item_id: number };
+		output: {
+			id: number;
+			version: number;
+			source_id: number;
+			title: string;
+			original_url: string;
+			article_id: number;
+			article_url: string;
+			status:
+				| 'received'
+				| 'working'
+				| 'draft'
+				| 'idea'
+				| 'waiting'
+				| 'published'
+				| 'skipped';
+			wait_reason: string;
+			created_at: string;
+		};
+	};
+	'content_import.stop_automatic_publishing': {
+		method: 'POST';
+		input: { source_id?: number };
+		output: { stopped_count: number };
+	};
+	'content_import.submit_item': {
+		method: 'POST';
+		input: {
+			source_id?: number;
+			external_id: string;
+			headline: string;
+			body: string;
+			standfirst?: string;
+			section?: string | number;
+			topics?: string[];
+			original_url?: string;
+			published_at?: string;
+			image_url?: string;
+			image_credit?: string;
+			source_urls?: string[];
+			is_ai_written?: boolean;
+		};
+		output: {
+			id: number;
+			version: number;
+			source_id: number;
+			title: string;
+			original_url: string;
+			article_id: number;
+			article_url: string;
+			status:
+				| 'received'
+				| 'working'
+				| 'draft'
+				| 'idea'
+				| 'waiting'
+				| 'published'
+				| 'skipped';
+			wait_reason: string;
+			created_at: string;
+		};
+	};
+	'content_import.trust_import_source': {
+		method: 'POST';
+		input: { source_id: number; version: number; is_trusted: boolean };
+		output: {
+			id: number;
+			version: number;
+			source_type: 'app' | 'feed' | 'api' | 'file';
+			name: string;
+			url: string;
+			rules: {
+				section_id?: number;
+				author_profile_id?: number;
+				needed_words?: string[];
+				refused_words?: string[];
+				accepts_updates?: boolean;
+				image_licence?:
+					| ''
+					| 'own'
+					| 'agency'
+					| 'permission'
+					| 'press_photo'
+					| 'creative_commons'
+					| 'public_domain';
+				list_path?: string;
+				paths?: Record< string, string >;
+			};
+			rights: 'own' | 'licensed' | 'facts_only';
+			result_mode: 'draft' | 'approval' | 'publish';
+			is_indexed_before_review: boolean;
+			hourly_limit: number;
+			daily_limit: number;
+			minutes_between: number;
+			status: 'active' | 'paused';
+			has_secret: boolean;
+			is_trusted: boolean;
+			trusted_by_name: string;
+			last_run_at: string;
+			next_run_at: string;
+			last_problem: string;
+			waiting_count: number;
+		};
+	};
+	'content_import.update_import_source': {
+		method: 'POST';
+		input: {
+			source_id: number;
+			version: number;
+			name?: string;
+			url?: string;
+			rules?: {
+				section_id?: number;
+				author_profile_id?: number;
+				needed_words?: string[];
+				refused_words?: string[];
+				accepts_updates?: boolean;
+				image_licence?:
+					| ''
+					| 'own'
+					| 'agency'
+					| 'permission'
+					| 'press_photo'
+					| 'creative_commons'
+					| 'public_domain';
+				list_path?: string;
+				paths?: Record< string, string >;
+			};
+			rights?: 'own' | 'licensed' | 'facts_only';
+			result_mode?: 'draft' | 'approval' | 'publish';
+			is_indexed_before_review?: boolean;
+			hourly_limit?: number;
+			daily_limit?: number;
+			minutes_between?: number;
+			status?: 'active' | 'paused';
+			secret?: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			source_type: 'app' | 'feed' | 'api' | 'file';
+			name: string;
+			url: string;
+			rules: {
+				section_id?: number;
+				author_profile_id?: number;
+				needed_words?: string[];
+				refused_words?: string[];
+				accepts_updates?: boolean;
+				image_licence?:
+					| ''
+					| 'own'
+					| 'agency'
+					| 'permission'
+					| 'press_photo'
+					| 'creative_commons'
+					| 'public_domain';
+				list_path?: string;
+				paths?: Record< string, string >;
+			};
+			rights: 'own' | 'licensed' | 'facts_only';
+			result_mode: 'draft' | 'approval' | 'publish';
+			is_indexed_before_review: boolean;
+			hourly_limit: number;
+			daily_limit: number;
+			minutes_between: number;
+			status: 'active' | 'paused';
+			has_secret: boolean;
+			is_trusted: boolean;
+			trusted_by_name: string;
+			last_run_at: string;
+			next_run_at: string;
+			last_problem: string;
+			waiting_count: number;
 		};
 	};
 	'coverage.archive_coverage_package': {

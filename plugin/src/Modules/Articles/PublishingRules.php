@@ -59,4 +59,25 @@ final class PublishingRules {
 		 */
 		return true === apply_filters( 'pressylo_needs_review_after_publishing', false, $row, $actor );
 	}
+
+	/**
+	 * What an article may not do until somebody has read it.
+	 *
+	 * @param array<string, mixed> $row   The article.
+	 * @param Actor                $actor Who publishes it.
+	 * @return string "" for nothing, "ads" for only our own ads, "all" for also not in search engines.
+	 */
+	public static function get_review_limits( array $row, Actor $actor ): string {
+		/**
+		 * Limits an article that no person has read before it was published.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param string               $limits "", "ads" or "all".
+		 * @param array<string, mixed> $row    The article.
+		 * @param Actor                $actor  Who publishes it.
+		 */
+		$limits = apply_filters( 'pressylo_review_limits', '', $row, $actor );
+		return in_array( $limits, array( 'ads', 'all' ), true ) ? $limits : '';
+	}
 }

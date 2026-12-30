@@ -96,7 +96,7 @@ final class PageDescriber {
 			$this->write_description( $post, (string) ( $search['description'] ?? '' ), null !== $row['retracted_at'] ),
 			$is_open
 				&& empty( $search['is_hidden'] )
-				&& ! $row['needs_review']
+				&& 'all' !== $row['review_limits']
 				&& ( ! $row['is_sponsored'] || $settings['is_sponsored_indexed'] )
 				&& ! in_array( $row['main_section_id'], $settings['hidden_section_ids'], true ),
 			match ( true ) {

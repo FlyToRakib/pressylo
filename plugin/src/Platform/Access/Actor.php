@@ -33,6 +33,7 @@ final readonly class Actor {
 	 * @param bool    $has_recent_step_up The person has just confirmed who they are.
 	 * @param string  $address            Internet address of the connection.
 	 * @param bool    $has_second_step    The person has signed in with a second step or a passkey.
+	 * @param ActorLimits|null $limits    What a program may do at most. Null for a person.
 	 */
 	private function __construct(
 		public int $user_id,
@@ -44,6 +45,7 @@ final readonly class Actor {
 		public bool $has_recent_step_up = false,
 		public string $address = '',
 		public bool $has_second_step = false,
+		public ?ActorLimits $limits = null,
 	) {
 	}
 
@@ -94,6 +96,19 @@ final readonly class Actor {
 	public static function for_user( int $user_id, Surface $surface, int $surface_id = 0, bool $is_present = false ): self {
 		$user = get_userdata( $user_id );
 		return new self( $user ? $user_id : 0, $user ? self::get_user_name( $user ) : '', $surface, $surface_id, address: $is_present ? self::read_address() : '' );
+	}
+
+	/**
+	 * A program with a key or connection of a person.
+	 *
+	 * @param int         $user_id    WordPress user.
+	 * @param Surface     $surface    Api or Mcp.
+	 * @param int         $surface_id Key or connection.
+	 * @param ActorLimits $limits     What it may do at most.
+	 */
+	public static function for_program( int $user_id, Surface $surface, int $surface_id, ActorLimits $limits ): self {
+		$user = get_userdata( $user_id );
+		return new self( $user ? $user_id : 0, $user ? self::get_user_name( $user ) : '', $surface, $surface_id, address: self::read_address(), limits: $limits );
 	}
 
 	/**

@@ -115,6 +115,12 @@ const getAllExamples = (): Example[] => [
 			text: '{url}',
 		},
 	},
+	{
+		key: 'webhook',
+		title: __( 'Tell another program about a new article', 'pressylo' ),
+		event: 'article_published',
+		step: 'call_webhook',
+	},
 ];
 
 /** Only examples whose modules are on. */

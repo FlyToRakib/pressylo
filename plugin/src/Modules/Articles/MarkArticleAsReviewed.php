@@ -67,9 +67,10 @@ final class MarkArticleAsReviewed extends Action {
 	public function run( array $input, ActionContext $context ): array {
 		list( $post, $row ) = $this->articles->find_with( $input['article_id'], 'publish_articles', $context->actor );
 		$state              = array(
-			'needs_review' => false,
-			'reviewed_by'  => $context->actor->user_id,
-			'reviewed_at'  => gmdate( 'Y-m-d H:i:s' ),
+			'needs_review'  => false,
+			'review_limits' => '',
+			'reviewed_by'   => $context->actor->user_id,
+			'reviewed_at'   => gmdate( 'Y-m-d H:i:s' ),
 		);
 		$this->writer->save( $post, $row, $input['version'], array(), $context->actor, keeps_version: false, state: $state );
 		$context->record_change( RecordChange::create( 'post', $post->ID, $post->post_title, array( 'needs_review' => $row['needs_review'] ), array( 'needs_review' => false ) ) );

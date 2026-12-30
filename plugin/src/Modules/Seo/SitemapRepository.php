@@ -24,7 +24,7 @@ final class SitemapRepository extends Repository {
 	/**
 	 * What search engines may see. The same rules as in PageDescriber.
 	 */
-	private const OPEN = "post_status = 'publish' AND needs_review = 0 AND ( embargo_until IS NULL OR embargo_until <= %s ) AND search_settings NOT LIKE %s AND search_settings NOT LIKE %s";
+	private const OPEN = "post_status = 'publish' AND review_limits <> 'all' AND ( embargo_until IS NULL OR embargo_until <= %s ) AND search_settings NOT LIKE %s AND search_settings NOT LIKE %s";
 
 	/**
 	 * Some articles, the oldest first.

@@ -148,6 +148,26 @@ final class ReaderLists {
 	}
 
 	/**
+	 * One page of the newest articles of a section, a topic or an author.
+	 *
+	 * @param string $kind "term" or "author".
+	 * @param int    $id   Section, topic or profile.
+	 * @param int    $size Articles on a page.
+	 * @param int    $page Number of the page.
+	 * @return array{ids: list<int>, count: int}
+	 */
+	public function get_page_of( string $kind, int $id, int $size, int $page ): array {
+		$offset = ( $page - 1 ) * $size;
+		return 'author' === $kind ? array(
+			'ids'   => $this->articles->keep_listed( $this->lists->find_by_author( $id, $size, $offset ) ),
+			'count' => $this->count( "author:{$id}", fn(): int => $this->lists->count_by_author( $id ) ),
+		) : array(
+			'ids'   => $this->articles->keep_listed( $this->lists->find_in_term( $id, $size, $offset ) ),
+			'count' => $this->count( "term:{$id}", fn(): int => $this->lists->count_in_term( $id ) ),
+		);
+	}
+
+	/**
 	 * Newest articles of a section or topic.
 	 *
 	 * @param int $term_id Section or topic.
@@ -283,14 +303,25 @@ final class ReaderLists {
 	 * @return list<int>
 	 */
 	private function search( WP_Query $query, int $section_id ): array {
-		$text  = mb_strtolower( mb_substr( (string) $query->get( 's' ), 0, 100 ) );
+		$period = $query->get( self::PERIOD_PARAMETER );
+		return $this->find_by_words( (string) $query->get( 's' ), $section_id, is_string( $period ) ? self::PERIODS[ $period ] ?? 0 : 0 );
+	}
+
+	/**
+	 * Finds public articles by words.
+	 *
+	 * @param string $text       What was typed.
+	 * @param int    $section_id Only in this section. 0 for all.
+	 * @param int    $days       Only so new. 0 for all.
+	 * @return list<int>
+	 */
+	public function find_by_words( string $text, int $section_id = 0, int $days = 0 ): array {
+		$text  = mb_strtolower( mb_substr( $text, 0, 100 ) );
 		$words = array_values( array_filter( (array) preg_split( '/[^\p{L}\p{M}\p{N}]+/u', $text ) ) );
 		$words = array_slice( array_map( strval( ... ), $words ), 0, 8 );
 		if ( ! $words ) {
 			return array();
 		}
-		$period = $query->get( self::PERIOD_PARAMETER );
-		$days   = is_string( $period ) ? self::PERIODS[ $period ] ?? 0 : 0;
 		// Whole hours, so the answer can be remembered.
 		$from = $days ? gmdate( 'Y-m-d H:00:00', time() - $days * DAY_IN_SECONDS ) : '';
 		$long = array_values( array_filter( $words, static fn( string $word ): bool => mb_strlen( $word ) > 2 ) );

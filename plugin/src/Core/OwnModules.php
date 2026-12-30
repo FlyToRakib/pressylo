@@ -12,11 +12,13 @@ namespace Pressylo\Core;
 use Pressylo\Extension\ModuleRegistry;
 use Pressylo\Modules\Advertising\AdvertisingModule;
 use Pressylo\Modules\Analytics\AnalyticsModule;
+use Pressylo\Modules\Api\ApiModule;
 use Pressylo\Modules\Articles\ArticlesModule;
 use Pressylo\Modules\Assignments\AssignmentsModule;
 use Pressylo\Modules\Authors\AuthorsModule;
 use Pressylo\Modules\Automations\AutomationsModule;
 use Pressylo\Modules\Comments\CommentsModule;
+use Pressylo\Modules\ContentImport\ContentImportModule;
 use Pressylo\Modules\Coverage\CoverageModule;
 use Pressylo\Modules\FrontPage\FrontPageModule;
 use Pressylo\Modules\LiveBlogs\LiveBlogsModule;
@@ -80,5 +82,7 @@ final class OwnModules {
 		$modules->add( new WebPushModule() );
 		$modules->add( new NewsTipsModule() );
 		$modules->add( new PollsModule() );
+		$modules->add( new ApiModule() );
+		$modules->add( new ContentImportModule() );
 	}
 }

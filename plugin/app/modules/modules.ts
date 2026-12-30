@@ -4,12 +4,14 @@
 import { registerAccess } from './access/register';
 import { registerAdvertising } from './advertising/register';
 import { registerAnalytics } from './analytics/register';
+import { registerApi } from './api/register';
 import { registerArticles } from './articles/register';
 import { registerAssignments } from './assignments/register';
 import { registerAuditLog } from './audit-log/register';
 import { registerAutomations } from './automations/register';
 import { registerAuthors } from './authors/register';
 import { registerComments } from './comments/register';
+import { registerContentImport } from './content-import/register';
 import { registerCoverage } from './coverage/register';
 import { registerFrontPage } from './front-page/register';
 import { registerHealth } from './health/register';
@@ -55,6 +57,8 @@ export function registerModules() {
 	registerPhotocards();
 	registerSocialPublishing();
 	registerAutomations();
+	registerContentImport();
+	registerApi();
 	registerAuditLog();
 	registerSettings();
 	registerFrontPage();

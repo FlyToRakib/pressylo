@@ -134,10 +134,21 @@ final class ActionRunner {
 		if ( $actor->is_system || $definition->is_public ) {
 			return true;
 		}
-		if ( $definition->is_interactive_only && ! $actor->is_interactive ) {
+		if ( ! self::is_open_for( $definition, $actor ) ) {
 			return false;
 		}
 		return '' === $definition->permission ? $actor->user_id > 0 : $this->policy->can( $actor, $definition->permission );
+	}
+
+	/**
+	 * Whether this kind of caller may do it at all. A program works for a
+	 * person, but the account itself is none of its business.
+	 *
+	 * @param ActionDefinition $definition The action.
+	 * @param Actor            $actor      Who is asking.
+	 */
+	private static function is_open_for( ActionDefinition $definition, Actor $actor ): bool {
+		return $actor->is_interactive || ( ! $definition->is_interactive_only && ! ( $actor->limits && $definition->is_about_own_account ) );
 	}
 
 	/**
@@ -170,7 +181,7 @@ final class ActionRunner {
 			throw new ActionException( 'sign_in_required', esc_html__( 'Please sign in.', 'pressylo' ), 401 );
 		}
 		$this->check_rate_limit( $definition, $actor );
-		if ( $definition->is_interactive_only && ! $actor->is_interactive ) {
+		if ( ! self::is_open_for( $definition, $actor ) ) {
 			throw new ActionException( 'interactive_only', esc_html__( 'This can only be done by a person who is signed in to the Newsroom.', 'pressylo' ), 403 );
 		}
 		if ( '' !== $definition->permission && ! $this->policy->can( $actor, $definition->permission ) ) {
@@ -200,12 +211,16 @@ final class ActionRunner {
 	 * @throws ActionException When there were too many calls.
 	 */
 	private function check_rate_limit( ActionDefinition $definition, Actor $actor ): void {
-		$caller       = $actor->user_id > 0 ? "user:{$actor->user_id}" : 'address:' . RateLimiter::get_connection( $actor->address );
+		$caller       = match ( true ) {
+			null !== $actor->limits => "{$actor->surface->value}:{$actor->surface_id}",
+			$actor->user_id > 0     => "user:{$actor->user_id}",
+			default                 => 'address:' . RateLimiter::get_connection( $actor->address ),
+		};
 		$wait_seconds = 0;
 		if ( $definition->calls_per_minute > 0 ) {
 			$wait_seconds = $this->rate_limiter->count( "action:{$definition->name}:{$caller}", $definition->calls_per_minute, MINUTE_IN_SECONDS );
 		}
-		if ( 0 === $wait_seconds && Surface::Api === $actor->surface ) {
+		if ( 0 === $wait_seconds && in_array( $actor->surface, array( Surface::Api, Surface::Mcp ), true ) ) {
 			$wait_seconds = $this->rate_limiter->count( "api:{$caller}", RateLimiter::API_CALLS_PER_MINUTE, MINUTE_IN_SECONDS );
 		}
 		if ( $wait_seconds > 0 ) {
@@ -254,6 +269,7 @@ final class ActionRunner {
 	private function run_and_save( Action $action, array $input, Actor $actor, string $idempotency_key ): array {
 		$definition = $action->get_definition();
 		$caller     = $actor->user_id > 0 ? (string) $actor->user_id : $actor->address;
+		$caller    .= $actor->limits ? ":{$actor->surface->value}:{$actor->surface_id}" : '';
 		$key        = '' === $idempotency_key ? '' : "{$caller}|{$definition->name}|{$idempotency_key}";
 		return $this->database->run_transaction(
 			function () use ( $action, $input, $actor, $definition, $key ): array {

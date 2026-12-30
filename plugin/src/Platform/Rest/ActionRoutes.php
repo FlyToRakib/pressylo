@@ -10,8 +10,6 @@ declare( strict_types=1 );
 namespace Pressylo\Platform\Rest;
 
 use Pressylo\Extension\ExtensionRegistries;
-use Pressylo\Platform\Access\Actor;
-use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\ActionRunner;
@@ -52,10 +50,12 @@ final class ActionRoutes {
 	 *
 	 * @param ExtensionRegistries $registries All actions.
 	 * @param ActionRunner        $runner     Runs them.
+	 * @param RequestCaller       $caller     Who is asking.
 	 */
 	public function __construct(
 		private readonly ExtensionRegistries $registries,
 		private readonly ActionRunner $runner,
+		private readonly RequestCaller $caller,
 	) {
 	}
 
@@ -130,7 +130,7 @@ final class ActionRoutes {
 	 * @param Action $action The action.
 	 */
 	private function check_permission( Action $action ): bool|WP_Error {
-		if ( $this->runner->is_available( $action, Actor::from_request( Surface::Newsroom ) ) ) {
+		if ( $this->runner->is_available( $action, $this->caller->get() ) ) {
 			return true;
 		}
 		return is_user_logged_in()
@@ -151,7 +151,7 @@ final class ActionRoutes {
 			if ( strlen( (string) $request->get_body() ) > self::MOST_BODY_LENGTH || strlen( $idempotency_key ) > 100 ) {
 				throw new ActionException( 'too_large', esc_html__( 'This is too much data for one request.', 'pressylo' ), 413 );
 			}
-			$response = new WP_REST_Response( $this->runner->run( $action->get_key(), self::read_input( $request ), Actor::from_request( Surface::Newsroom ), $idempotency_key ) );
+			$response = new WP_REST_Response( $this->runner->run( $action->get_key(), self::read_input( $request ), $this->caller->get(), $idempotency_key ) );
 		} catch ( ActionException $error ) {
 			$response = self::create_error( $error );
 		}

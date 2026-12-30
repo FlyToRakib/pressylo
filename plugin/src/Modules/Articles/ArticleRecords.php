@@ -130,6 +130,7 @@ final class ArticleRecords {
 			'ai_use'            => 'none',
 			'ai_fields'         => array(),
 			'needs_review'      => false,
+			'review_limits'     => '',
 			'reviewed_by'       => 0,
 			'reviewed_at'       => null,
 			'updated_public_at' => null,

@@ -68,7 +68,10 @@ final class ArticlePublisher {
 			'post_date'     => get_date_from_gmt( $date ),
 			'post_date_gmt' => $date,
 		) );
-		$state      = array( 'retracted_at' => null ) + ( PublishingRules::needs_review( $row, $actor ) ? array( 'needs_review' => true ) : array() );
+		$state      = array( 'retracted_at' => null ) + ( PublishingRules::needs_review( $row, $actor ) ? array(
+			'needs_review'  => true,
+			'review_limits' => PublishingRules::get_review_limits( $row, $actor ),
+		) : array() );
 		return $this->writer->save( $post, $row, $version, array(), $actor, state: $state, core: $core );
 	}
 }

@@ -47,6 +47,17 @@ final class Policy {
 		if ( '' === $permission ) {
 			return AccessScope::nothing();
 		}
+		$scope = $this->get_scope_of_person( $actor, $permission );
+		return $actor->limits ? $actor->limits->limit( $scope, $permission, $this->registries->permissions->find( $permission )->ignores_scope ?? false ) : $scope;
+	}
+
+	/**
+	 * What the roles of a person allow, whoever acts for this person.
+	 *
+	 * @param Actor  $actor      Who is asking.
+	 * @param string $permission A permission.
+	 */
+	private function get_scope_of_person( Actor $actor, string $permission ): AccessScope {
 		if ( $actor->is_system ) {
 			return AccessScope::everything();
 		}
