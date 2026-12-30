@@ -113,8 +113,7 @@ final class SeoTest extends NewsroomTestCase {
 	}
 
 	public function test_an_old_address_leads_on_in_one_step(): void {
-		$this->open_session( $this->editor );
-		wp_set_current_user( $this->sign_in() );
+		$this->open_session( $this->create_person( 'owner' ) );
 		$first = $this->run_action( 'seo.create_redirect', array( 'path' => home_url( '/old/' ), 'target' => '/newer' ) );
 		self::assertSame( array( '/old', '/newer', 301 ), array( $first['path'], $first['target'], $first['status_code'] ) );
 		// The target moves, too. Both lead to the newest address.
@@ -162,7 +161,7 @@ final class SeoTest extends NewsroomTestCase {
 	}
 
 	public function test_a_partner_has_an_own_address(): void {
-		$this->open_session( self::create_owner() );
+		$this->open_session( $this->create_person( 'owner' ) );
 		$feed = $this->run_action( 'seo.create_partner_feed', array( 'name' => 'News app' ) );
 		$key  = basename( $feed['url'] );
 		self::assertSame( $feed['id'], self::get( PartnerFeedRepository::class )->find_by_key( $key )['id'] );

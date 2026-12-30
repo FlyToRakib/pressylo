@@ -11,6 +11,7 @@ namespace Pressylo\Modules\Seo;
 
 use Pressylo\Core\Container;
 use Pressylo\Modules\Articles\PublicArticles;
+use WP;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

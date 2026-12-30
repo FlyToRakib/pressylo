@@ -16,6 +16,7 @@ use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Data\Migration;
+use WP;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

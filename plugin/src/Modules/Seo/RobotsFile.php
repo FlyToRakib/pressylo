@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Seo;
 
-use Pressylo\Platform\Newsroom\NewsroomPage;
+use Pressylo\Platform\Newsroom\NewsroomAddress;
 use Pressylo\Theme\PublicPages;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -26,12 +26,12 @@ final class RobotsFile {
 	 * What is needed.
 	 *
 	 * @param SearchSettings $settings Robots that are refused.
-	 * @param NewsroomPage   $newsroom Address of the Newsroom.
-	 * @param PublicPages    $pages    Address of the reader area.
+	 * @param NewsroomAddress$newsroom Address of the Newsroom.
+	 * @param PublicPages $pages Address of the reader area.
 	 */
 	public function __construct(
 		private readonly SearchSettings $settings,
-		private readonly NewsroomPage $newsroom,
+		private readonly NewsroomAddress $newsroom,
 		private readonly PublicPages $pages,
 	) {
 	}

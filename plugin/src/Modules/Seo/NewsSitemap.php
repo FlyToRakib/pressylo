@@ -14,6 +14,7 @@ use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Modules\Articles\ReaderListRepository;
 use Pressylo\Platform\Brand\Brand;
 use Pressylo\Platform\Cache\PreparedLists;
+use WP;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {

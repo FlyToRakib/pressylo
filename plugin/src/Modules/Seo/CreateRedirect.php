@@ -58,8 +58,7 @@ final class CreateRedirect extends Action {
 				array( 'path' )
 			),
 			InputFields::describe( Redirects::get_fields() ),
-			AuditGroup::Administration,
-			needs_confirmation: true
+			AuditGroup::Administration
 		);
 	}
 

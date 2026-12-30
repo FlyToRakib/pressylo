@@ -11,6 +11,7 @@ namespace Pressylo\Modules\Seo;
 
 use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Brand\Publication;
+use WP;
 use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {

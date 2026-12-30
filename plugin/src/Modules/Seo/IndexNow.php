@@ -13,6 +13,7 @@ use Pressylo\Core\Container;
 use Pressylo\Modules\Articles\ArticleRecords;
 use Pressylo\Platform\Http\HttpClient;
 use Pressylo\Platform\Http\OutsideRequestException;
+use WP;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
