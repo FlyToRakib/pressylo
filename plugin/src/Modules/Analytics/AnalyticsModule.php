@@ -62,14 +62,25 @@ final class AnalyticsModule extends Module {
 	 */
 	public function start( Container $container ): void {
 		if ( VisitReceiver::is_message() ) {
-			if ( ! $container->get( VisitCounting::class )->is_on() ) {
-				status_header( 404 );
-				exit;
-			}
-			$container->get( VisitReceiver::class )->answer();
+			// Settings can be read from "init" on. Nothing else is needed for the answer.
+			add_action( 'init', static fn() => self::answer_message( $container ), 2 );
+			return;
 		}
 		// Before the script of the ads, which reports to it.
 		add_action( 'wp_enqueue_scripts', static fn() => $container->get( VisitCounting::class )->enqueue(), 5 );
+	}
+
+	/**
+	 * Keeps the message of a visit and ends the request.
+	 *
+	 * @param Container $container Services.
+	 */
+	private static function answer_message( Container $container ): never {
+		if ( ! $container->get( VisitCounting::class )->is_on() ) {
+			status_header( 404 );
+			exit;
+		}
+		$container->get( VisitReceiver::class )->answer();
 	}
 
 	/**
