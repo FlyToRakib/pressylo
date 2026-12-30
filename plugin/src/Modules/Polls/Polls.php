@@ -193,7 +193,7 @@ final class Polls {
 	/**
 	 * A poll for people and programs.
 	 *
-	 * @param array<string, mixed>                                               $row     The poll.
+	 * @param array<string, mixed>                                     $row     The poll.
 	 * @param list<array{id: int, text: string, vote_count: int}>|null $options Its answers, when they are known.
 	 * @return array<string, mixed>
 	 */

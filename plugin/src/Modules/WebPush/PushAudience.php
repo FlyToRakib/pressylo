@@ -26,10 +26,10 @@ final readonly class PushAudience {
 	/**
 	 * Describes the group.
 	 *
-	 * @param string                                                       $kind                One of KINDS.
-	 * @param int                                                          $most_a_day          Whoever had so many today gets no more. 0 for no limit.
+	 * @param string                                                            $kind                One of KINDS.
+	 * @param int                                                               $most_a_day          Whoever had so many today gets no more. 0 for no limit.
 	 * @param array{section?: list<int>, topic?: list<int>, author?: list<int>} $topics              For FOLLOWERS.
-	 * @param bool                                                         $is_without_breaking Leaves out those who got it as breaking news.
+	 * @param bool                                                              $is_without_breaking Leaves out those who got it as breaking news.
 	 */
 	public function __construct(
 		public string $kind,

@@ -165,6 +165,7 @@ final class PushMessageRepository extends Repository {
 	 */
 	protected function get_columns(): array {
 		return array(
+			'id'                   => 'int',
 			'article_id'           => 'int',
 			'title'                => 'text',
 			'body'                 => 'text',
@@ -176,6 +177,10 @@ final class PushMessageRepository extends Repository {
 			'click_count'          => 'int',
 			'last_subscription_id' => 'int',
 			'problem'              => 'text',
+			'created_at'           => 'text',
+			'created_by'           => 'int',
+			'updated_at'           => 'text',
+			'lock_version'         => 'int',
 		);
 	}
 
@@ -184,6 +189,7 @@ final class PushMessageRepository extends Repository {
 	 */
 	public static function get_table_definition(): string {
 		return '
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				article_id bigint(20) unsigned DEFAULT NULL,
 				title varchar(200) NOT NULL,
 				body varchar(300) NOT NULL,
@@ -195,6 +201,11 @@ final class PushMessageRepository extends Repository {
 				click_count int(10) unsigned NOT NULL,
 				last_subscription_id bigint(20) unsigned NOT NULL,
 				problem varchar(300) NOT NULL,
+				created_at datetime NOT NULL,
+				created_by bigint(20) unsigned NOT NULL,
+				updated_at datetime NOT NULL,
+				lock_version int(10) unsigned NOT NULL,
+				PRIMARY KEY  (id),
 				UNIQUE KEY article_audience (article_id,audience),
 				KEY status_id (status,id)';
 	}

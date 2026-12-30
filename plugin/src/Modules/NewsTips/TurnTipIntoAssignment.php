@@ -53,8 +53,8 @@ final class TurnTipIntoAssignment extends Action {
 			'view_news_tips',
 			InputFields::describe(
 				array(
-					'tip_id'  => InputFields::id(),
-					'version' => InputFields::id(),
+					'tip_id'      => InputFields::id(),
+					'version'     => InputFields::id(),
 					'title'       => InputFields::text( 300, 1 ),
 					'brief'       => InputFields::text( 10000 ),
 					'assignee_id' => InputFields::id(),
@@ -75,6 +75,7 @@ final class TurnTipIntoAssignment extends Action {
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
 	 * @throws ActionException When there is one already, or it is not allowed.
+	 * @throws EditConflictException When somebody else has changed it.
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$old = $this->tips->find( $input['tip_id'] );
@@ -88,7 +89,7 @@ final class TurnTipIntoAssignment extends Action {
 			'assignments.create_assignment',
 			array(
 				'title'       => $input['title'],
-				'brief'       => $input['brief'],
+				'brief'       => $input['brief'] ?? '',
 				'assignee_id' => $input['assignee_id'],
 			),
 			$context->actor

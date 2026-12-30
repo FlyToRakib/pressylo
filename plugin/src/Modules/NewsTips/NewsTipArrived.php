@@ -56,7 +56,7 @@ final class NewsTipArrived extends NotificationType {
 	 *
 	 * @param array<string, mixed> $payload "tip_id".
 	 */
-	public function describe( array $payload ): ?NewNotification {
+	public function describe( array $payload ): NewNotification {
 		return new NewNotification( 'news_tip_arrived:' . gmdate( 'Y-m-d H' ), 'tips', array(), 'news_tip', $payload['tip_id'], 'news_tip_arrived' );
 	}
 
@@ -89,8 +89,6 @@ final class NewsTipArrived extends NotificationType {
 	 * @return array<string, string>
 	 */
 	public function get_placeholders(): array {
-		return array(
-
-		);
+		return array();
 	}
 }

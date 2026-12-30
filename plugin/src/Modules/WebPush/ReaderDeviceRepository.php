@@ -38,10 +38,10 @@ final class ReaderDeviceRepository {
 	/**
 	 * Remembers a device with its choice. An older choice is replaced.
 	 *
-	 * @param string                               $endpoint       Address of the push service.
-	 * @param string                               $key            Key of the browser, encoded.
-	 * @param string                               $secret         Secret of the browser, encoded.
-	 * @param bool                                 $wants_breaking Breaking news.
+	 * @param string                             $endpoint       Address of the push service.
+	 * @param string                             $key            Key of the browser, encoded.
+	 * @param string                             $secret         Secret of the browser, encoded.
+	 * @param bool                               $wants_breaking Breaking news.
 	 * @param list<array{type: string, id: int}> $topics         Sections, topics and authors.
 	 */
 	public function save( string $endpoint, string $key, string $secret, bool $wants_breaking, array $topics ): void {

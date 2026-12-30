@@ -228,7 +228,7 @@ final class NewsBlocks {
 					),
 				),
 			),
-			'poll'          => array(
+			'poll'            => array(
 				'title'       => __( 'Poll', 'pressylo' ),
 				'description' => __( 'One question to readers. Make it under “Polls” first.', 'pressylo' ),
 				'icon'        => 'chart-bar',
@@ -241,7 +241,7 @@ final class NewsBlocks {
 					),
 				),
 			),
-			'contact-form'  => array(
+			'contact-form'    => array(
 				'title'       => __( 'Contact form', 'pressylo' ),
 				'description' => __( 'Readers write to you. It comes as an email.', 'pressylo' ),
 				'icon'        => 'format-chat',

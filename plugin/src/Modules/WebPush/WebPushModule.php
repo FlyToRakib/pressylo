@@ -101,11 +101,14 @@ final class WebPushModule extends Module {
 			10,
 			3
 		);
-		add_action( 'pressylo_visits_counted', static function ( array $visits ) use ( $container ): void {
-			foreach ( CampaignVisits::count( $visits, ReaderPush::CAMPAIGN ) as $id => $count ) {
-				$container->get( PushMessageRepository::class )->add( $id, 'click_count', $count );
+		add_action(
+			'pressylo_visits_counted',
+			static function ( array $visits ) use ( $container ): void {
+				foreach ( CampaignVisits::count( $visits, ReaderPush::CAMPAIGN ) as $id => $count ) {
+					$container->get( PushMessageRepository::class )->add( $id, 'click_count', $count );
+				}
 			}
-		} );
+		);
 	}
 
 	/**

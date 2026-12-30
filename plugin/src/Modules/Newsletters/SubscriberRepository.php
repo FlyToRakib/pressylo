@@ -210,7 +210,7 @@ final class SubscriberRepository {
 	 * @return array<int, int> By newsletter.
 	 */
 	public function count_by_newsletter(): array {
-		$rows = $this->database->select_rows( "SELECT l.newsletter_id, COUNT(*) AS people FROM %i l JOIN %i s ON s.id = l.subscriber_id WHERE l.status = 'active' AND s.status = 'active' GROUP BY l.newsletter_id", array( $this->get_links_table(), $this->get_table() ) );
+		$rows   = $this->database->select_rows( "SELECT l.newsletter_id, COUNT(*) AS people FROM %i l JOIN %i s ON s.id = l.subscriber_id WHERE l.status = 'active' AND s.status = 'active' GROUP BY l.newsletter_id", array( $this->get_links_table(), $this->get_table() ) );
 		$counts = array();
 		foreach ( $rows as $row ) {
 			$counts[ (int) $row['newsletter_id'] ] = (int) $row['people'];
@@ -224,7 +224,7 @@ final class SubscriberRepository {
 	 * @return array<string, int>
 	 */
 	public function count_by_status(): array {
-		$rows = $this->database->select_rows( 'SELECT status, COUNT(*) AS people FROM %i GROUP BY status', array( $this->get_table() ) );
+		$rows   = $this->database->select_rows( 'SELECT status, COUNT(*) AS people FROM %i GROUP BY status', array( $this->get_table() ) );
 		$counts = array_fill_keys( self::STATES, 0 );
 		foreach ( $rows as $row ) {
 			$counts[ (string) $row['status'] ] = (int) $row['people'];

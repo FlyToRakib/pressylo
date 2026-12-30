@@ -104,11 +104,14 @@ final class NewslettersModule extends Module {
 		add_action( 'pressylo_newsletter_panel', static fn() => $container->get( NewslettersPage::class )->print_panel() );
 		add_action( 'pressylo_newsletter_form', static fn( mixed $args = array() ) => $container->get( NewslettersPage::class )->print_form( (int) ( is_array( $args ) ? $args['newsletter_id'] ?? 0 : 0 ) ) );
 		add_action( 'pressylo_reader_messages_panel', static fn( WP_User $user ) => $container->get( NewslettersPage::class )->print_choice( $user ) );
-		add_action( 'pressylo_visits_counted', static function ( array $visits ) use ( $container ): void {
-			foreach ( CampaignVisits::count( $visits, NewsletterIssues::CAMPAIGN ) as $id => $count ) {
-				$container->get( NewsletterIssueRepository::class )->add( $id, 'click_count', $count );
+		add_action(
+			'pressylo_visits_counted',
+			static function ( array $visits ) use ( $container ): void {
+				foreach ( CampaignVisits::count( $visits, NewsletterIssues::CAMPAIGN ) as $id => $count ) {
+					$container->get( NewsletterIssueRepository::class )->add( $id, 'click_count', $count );
+				}
 			}
-		} );
+		);
 		add_action(
 			'deleted_user',
 			static function ( int $id, ?int $reassign, WP_User $user ) use ( $container ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- WordPress decides their order.

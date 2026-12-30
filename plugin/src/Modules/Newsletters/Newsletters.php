@@ -191,7 +191,7 @@ final class Newsletters {
 	private function create_slug( string $name ): string {
 		$base = mb_substr( sanitize_title( $name ), 0, 60 );
 		// Other letters would be long codes in an address.
-		$base = '' === $base || str_contains( $base, '%' ) ? 'newsletter' : $base;
+		$base   = '' === $base || str_contains( $base, '%' ) ? 'newsletter' : $base;
 		$slug   = $base;
 		$number = 2;
 		while ( in_array( $slug, array( 'confirm', 'leave' ), true ) || $this->newsletters->find_by_slug( $slug ) ) {
