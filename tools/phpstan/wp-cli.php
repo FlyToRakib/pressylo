@@ -7,6 +7,7 @@
  */
 
 define( 'SITECOOKIEPATH', '/' );
+define( 'WPINC', 'wp-includes' );
 
 /**
  * Commands of WordPress.

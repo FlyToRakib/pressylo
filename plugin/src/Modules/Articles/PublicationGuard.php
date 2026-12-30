@@ -70,7 +70,7 @@ final class PublicationGuard {
 	 */
 	public function limit_list( string $where, WP_Query $query ): string {
 		$user = wp_get_current_user();
-		if ( 0 === $user->ID || ( ! is_admin() && ! wp_is_serving_rest_request() ) || $this->runner->is_running() || array( 'publish' ) === (array) $query->get( 'post_status' ) || ! array_intersect( array( 'post', 'any', '' ), (array) $query->get( 'post_type' ) ) || ! $this->access->is_limited( $user ) ) {
+		if ( 0 === $user->ID || ( ! is_admin() && ! wp_is_rest_endpoint() ) || $this->runner->is_running() || array( 'publish' ) === (array) $query->get( 'post_status' ) || ! array_intersect( array( 'post', 'any', '' ), (array) $query->get( 'post_type' ) ) || ! $this->access->is_limited( $user ) ) {
 			return $where;
 		}
 		$scope = $this->access->get_visible_scope( Actor::for_user( $user->ID, Surface::WordPressAdmin ) );

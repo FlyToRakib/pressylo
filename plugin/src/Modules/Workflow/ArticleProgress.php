@@ -12,6 +12,7 @@ namespace Pressylo\Modules\Workflow;
 use Pressylo\Modules\Articles\ArticleAccess;
 use Pressylo\Modules\Articles\ArticleStage;
 use Pressylo\Platform\Access\Actor;
+use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -100,7 +101,7 @@ final class ArticleProgress {
 			)
 		);
 		foreach ( $versions as $version ) {
-			if ( ! wp_is_post_autosave( $version ) ) {
+			if ( $version instanceof WP_Post && ! wp_is_post_autosave( $version ) ) {
 				return (int) $version->post_author === $actor->user_id;
 			}
 		}

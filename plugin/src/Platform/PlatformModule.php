@@ -47,6 +47,7 @@ use Pressylo\Platform\Settings\UpdateSettings;
 use Pressylo\Platform\Setup\CloseNextSteps;
 use Pressylo\Platform\Setup\FinishSetup;
 use Pressylo\Platform\Setup\GetSetupProgress;
+use Pressylo\Platform\Setup\PrivacyText;
 use Pressylo\Platform\Setup\SaveSetupStep;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -97,6 +98,7 @@ final class PlatformModule extends Module {
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
+		add_action( 'admin_init', array( PrivacyText::class, 'add' ) );
 		add_action( 'rest_api_init', static fn() => $container->get( ActionRoutes::class )->register() );
 		add_action( 'wp_abilities_api_categories_init', static fn() => $container->get( AbilityRegistrar::class )->register_category() );
 		add_action( 'wp_abilities_api_init', static fn() => $container->get( AbilityRegistrar::class )->register_abilities() );

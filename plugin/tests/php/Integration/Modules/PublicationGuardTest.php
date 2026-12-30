@@ -45,11 +45,6 @@ final class PublicationGuardTest extends IntegrationTestCase {
 		$this->other_section = (int) wp_insert_term( 'City ' . bin2hex( random_bytes( 3 ) ), 'category' )['term_id'];
 	}
 
-	protected function tearDown(): void {
-		remove_filter( 'wp_is_serving_rest_request', '__return_true' );
-		parent::tearDown();
-	}
-
 	private function write( int $section_id, string $status = 'draft', int $author_id = 0 ): int {
 		$id = wp_insert_post(
 			array(
@@ -197,7 +192,6 @@ final class PublicationGuardTest extends IntegrationTestCase {
 	 * @return WP_REST_Request<array<string, mixed>>
 	 */
 	private static function ask_for_drafts(): WP_REST_Request {
-		add_filter( 'wp_is_serving_rest_request', '__return_true' );
 		$request = new WP_REST_Request( 'GET', '/wp/v2/posts' );
 		$request->set_param( 'status', 'draft' );
 		return $request;

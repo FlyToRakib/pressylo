@@ -64,7 +64,17 @@ final class WordPressSignIn {
 		add_action( 'application_password_did_authenticate', static fn( WP_User $user ) => $container->get( SignIn::class )->remember_program( $user->ID ) );
 		// A link for a new address that was asked for with the old password.
 		add_action( 'wp_set_password', static fn( string $password, int $user_id ) => $container->get( AccessTokenRepository::class )->delete( TokenPurpose::EmailChange, 'user', $user_id ), 10, 2 );
-		add_action( 'profile_update', static fn( int $user_id, WP_User $before ) => get_userdata( $user_id )->user_pass === $before->user_pass ? null : $container->get( AccessTokenRepository::class )->delete( TokenPurpose::EmailChange, 'user', $user_id ), 10, 2 );
+		add_action(
+			'profile_update',
+			static function ( int $user_id, WP_User $before ) use ( $container ): void {
+				$user = get_userdata( $user_id );
+				if ( $user && $user->user_pass !== $before->user_pass ) {
+					$container->get( AccessTokenRepository::class )->delete( TokenPurpose::EmailChange, 'user', $user_id );
+				}
+			},
+			10,
+			2
+		);
 		add_action( 'login_form_' . self::SECOND_STEP, static fn() => $container->get( self::class )->show_page() );
 		add_filter( 'wp_is_application_passwords_available_for_user', static fn( bool $is_available, WP_User $user ): bool => $is_available && $container->get( self::class )->may_use_programs( $user ), 10, 2 );
 		add_filter( 'allow_password_reset', static fn( mixed $is_allowed, int $user_id ): mixed => AccountStatus::Suspended === AccountStatus::get( $user_id ) ? false : $is_allowed, 10, 2 );

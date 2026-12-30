@@ -27,7 +27,9 @@ wp eval 'set_transient( "pressylo_test", 1, 100 ); update_user_meta( 1, "pressyl
 wp plugin uninstall pressylo --quiet
 test -z "$(wp db query "SHOW TABLES LIKE '%pressylo%'" --skip-column-names)"
 test -z "$(wp option list --search='pressylo*' --field=option_name)"
-test -z "$(wp db query "SELECT meta_key FROM wp_usermeta WHERE meta_key LIKE '%pressylo%' UNION SELECT meta_key FROM wp_postmeta WHERE meta_key LIKE '%pressylo%' UNION SELECT meta_key FROM wp_termmeta WHERE meta_key LIKE '%pressylo%' UNION SELECT meta_key FROM wp_commentmeta WHERE meta_key LIKE '%pressylo%' UNION SELECT option_name FROM wp_options WHERE option_name LIKE '%pressylo%' AND option_name NOT LIKE '%update_plugins%'" --skip-column-names)"
+# The options of a theme belong to the theme.
+left="$(wp db query "SELECT meta_key FROM wp_usermeta WHERE meta_key LIKE '%pressylo%' UNION SELECT meta_key FROM wp_postmeta WHERE meta_key LIKE '%pressylo%' UNION SELECT meta_key FROM wp_termmeta WHERE meta_key LIKE '%pressylo%' UNION SELECT meta_key FROM wp_commentmeta WHERE meta_key LIKE '%pressylo%' UNION SELECT option_name FROM wp_options WHERE option_name LIKE '%pressylo%' AND option_name NOT LIKE 'theme_mods_%'" --skip-column-names)"
+if [ -n "$left" ]; then echo "This was not removed: $left"; exit 1; fi
 test -z "$(wp role list --field=role | grep pressylo)"
 echo 'OK everything was removed as chosen'
 if [ -s wp-content/debug.log ]; then
