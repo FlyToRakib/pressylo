@@ -1,0 +1,85 @@
+<?php
+/**
+ * The files that belong to one entry of the library.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Modules\MediaLibrary;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * A picture has one file for each size. Paths begin in the folder for uploads.
+ */
+final class MediaFiles {
+
+	/**
+	 * What is needed.
+	 *
+	 * @param string                $path      The main file.
+	 * @param string                $mime_type E.g. "image/jpeg".
+	 * @param array<string, mixed>  $metadata  From WordPress.
+	 * @param array<string, string> $sizes     Further files by size.
+	 */
+	private function __construct(
+		public readonly string $path,
+		private readonly string $mime_type,
+		private readonly array $metadata,
+		private readonly array $sizes,
+	) {
+	}
+
+	/**
+	 * Files of an entry.
+	 *
+	 * @param int $id The entry.
+	 */
+	public static function read( int $id ): self {
+		$path     = (string) get_post_meta( $id, '_wp_attached_file', true );
+		$metadata = wp_get_attachment_metadata( $id, true );
+		$metadata = is_array( $metadata ) ? $metadata : array();
+		$folder   = str_contains( $path, '/' ) ? dirname( $path ) . '/' : '';
+		$sizes    = array_map( static fn( array $size ): string => $folder . $size['file'], array_filter( $metadata['sizes'] ?? array(), static fn( mixed $size ): bool => is_array( $size ) && isset( $size['file'] ) ) );
+		if ( isset( $metadata['original_image'] ) ) {
+			$sizes['original_image'] = $folder . $metadata['original_image'];
+		}
+		return new self( $path, (string) get_post_mime_type( $id ), $metadata, $sizes );
+	}
+
+	/**
+	 * Gives these files to another entry.
+	 *
+	 * @param int $id The entry.
+	 */
+	public function assign_to( int $id ): void {
+		update_post_meta( $id, '_wp_attached_file', wp_slash( $this->path ) );
+		wp_update_attachment_metadata( $id, $this->metadata );
+		delete_post_meta( $id, '_wp_attachment_backup_sizes' );
+		wp_update_post(
+			array(
+				'ID'             => $id,
+				'post_mime_type' => $this->mime_type,
+			)
+		);
+	}
+
+	/**
+	 * New path for each old one. A size that is missing becomes the main file.
+	 *
+	 * @param self $new Files that come instead.
+	 * @return array<string, string>
+	 */
+	public function map_to( self $new ): array {
+		$paths = array( $this->path => $new->path );
+		foreach ( $this->sizes as $name => $path ) {
+			$paths[ $path ] = $new->sizes[ $name ] ?? $new->path;
+		}
+		unset( $paths[''] );
+		return $paths;
+	}
+}

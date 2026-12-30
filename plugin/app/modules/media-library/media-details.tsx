@@ -1,7 +1,7 @@
 /**
  * One file: words, credit, licence, focal point and where it is used.
  */
-import { Form, Question } from '@pressylo/app';
+import { Form, type MediaType, Question, UploadButton } from '@pressylo/app';
 import {
 	formatDate,
 	formatNumber,
@@ -13,6 +13,7 @@ import {
 	Dialog,
 	Facts,
 	getButtonClasses,
+	showError,
 	showMessage,
 } from '@pressylo/ui';
 import { Link } from '@tanstack/react-router';
@@ -25,6 +26,7 @@ import {
 	getLicences,
 	getMediaUses,
 	type MediaFile,
+	replaceMedia,
 	updateMedia,
 } from './media-actions';
 
@@ -155,6 +157,14 @@ export function MediaDetails( {
 	const [ focal, setFocal ] = useState( [ file.focal_x, file.focal_y ] );
 	const [ x = 50, y = 50 ] = focal;
 	const remove = useChange( deleteMedia, { onFinished: onClose } );
+	const replace = useChange( replaceMedia, {
+		onFinished: () => {
+			showMessage(
+				__( 'All articles show the new file soon.', 'pressylo' )
+			);
+			onClose();
+		},
+	} );
 	const isPicture = file.media_type === 'image' && file.width > 0;
 	if ( step === 'crop' ) {
 		return <CropDialog file={ file } onClose={ onClose } />;
@@ -315,6 +325,20 @@ export function MediaDetails( {
 					<Download size={ 16 } aria-hidden />
 					{ __( 'Download', 'pressylo' ) }
 				</a>
+				<UploadButton
+					type={ file.media_type as MediaType }
+					label={ __( 'Replace the file', 'pressylo' ) }
+					onUploaded={ ( [ added ] ) =>
+						added &&
+						replace.mutate(
+							{
+								attachment_id: file.id,
+								replacement_id: added.id,
+							},
+							{ onError: showError }
+						)
+					}
+				/>
 				<Button
 					kind="danger"
 					icon={ Trash2 }

@@ -95,6 +95,39 @@ final class MediaLibraryTest extends IntegrationTestCase {
 		self::assertSame( 'invalid_input', $error->error_code );
 	}
 
+	public function test_a_new_file_appears_in_all_articles(): void {
+		$old       = self::create_picture( 'Boats' );
+		$new       = self::create_picture( 'Boats, brighter' );
+		$old_url   = (string) wp_get_attachment_url( $old );
+		$old_path  = (string) get_attached_file( $old );
+		$new_url   = (string) wp_get_attachment_url( $new );
+		$article   = $this->run_action( 'articles.create_article', array( 'headline' => 'Boats' ) );
+		$reference = array(
+			'article_id' => $article['id'],
+			'version'    => $article['version'],
+		);
+		$this->run_action( 'articles.update_article', $reference + array( 'content' => "<!-- wp:image {\"id\":{$old}} -->\n<figure class=\"wp-block-image\"><img src=\"{$old_url}\" alt=\"\" class=\"wp-image-{$old}\"/></figure>\n<!-- /wp:image -->" ) );
+		$file = $this->run_action(
+			'media_library.replace_media',
+			array(
+				'attachment_id'  => $old,
+				'replacement_id' => $new,
+			)
+		);
+		self::assertSame( array( $old, 'Boats', $new_url ), array( $file['id'], $file['title'], $file['url'] ) );
+		self::assertNull( get_post( $new ) );
+		$this->run_jobs();
+		$content = get_post( $article['id'] )->post_content ?? '';
+		self::assertStringContainsString( $new_url, $content );
+		self::assertStringNotContainsString( $old_url, $content );
+		self::assertFileExists( $old_path );
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET run_after = %s', $wpdb->prefix . 'pressylo_background_jobs', '2020-01-01 00:00:00' ) );
+		$this->run_jobs();
+		self::assertFileDoesNotExist( $old_path );
+		self::assertFileExists( (string) get_attached_file( $old ) );
+	}
+
 	public function test_a_file_in_an_article_stays(): void {
 		$id = self::create_picture( 'Boats' );
 		self::get( MediaUseRepository::class )->save( 77, array( $id ) );

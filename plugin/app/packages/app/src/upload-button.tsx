@@ -18,11 +18,13 @@ export function UploadButton( {
 	type,
 	isMultiple = false,
 	kind = 'normal',
+	label = __( 'Upload', 'pressylo' ),
 	onUploaded,
 }: {
 	type?: MediaType | undefined;
 	isMultiple?: boolean;
 	kind?: 'main' | 'normal';
+	label?: string;
 	/** Called when all are there. */
 	onUploaded: ( files: UploadedFile[] ) => void;
 } ) {
@@ -52,7 +54,7 @@ export function UploadButton( {
 			isPending={ isPending }
 			onChoose={ ( _, files ) => void upload( files ) }
 		>
-			{ __( 'Upload', 'pressylo' ) }
+			{ label }
 		</FileButton>
 	);
 }

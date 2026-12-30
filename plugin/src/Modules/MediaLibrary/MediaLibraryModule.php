@@ -108,7 +108,7 @@ final class MediaLibraryModule extends Module {
 			new Permission( 'manage_media', __( "Change everybody's media", 'pressylo' ), 'media_library', true ),
 		);
 		$registries->record_types->add( new RecordType( 'attachment', __( 'Media', 'pressylo' ), 'media_library', 'access_newsroom', static fn( int $id ): ?array => 'attachment' === get_post_type( $id ) ? array() : null ) );
-		$registries->background_jobs->add( $container->get( AddMediaDetailsJob::class ) );
+		$registries->background_jobs->add( $container->get( AddMediaDetailsJob::class ), $container->get( ReplaceMediaJob::class ) );
 		$registries->notification_types->add( $container->get( LicenceEndsSoon::class ) );
 		$registries->recurring_tasks->add(
 			new RecurringTask( 'media_library.find_old_files', __( 'Prepare older files', 'pressylo' ), 'media_library', 'day', static fn() => self::find_old_files( $container ) ),
@@ -121,6 +121,7 @@ final class MediaLibraryModule extends Module {
 			GetMediaUses::class,
 			UpdateMedia::class,
 			CropMedia::class,
+			ReplaceMedia::class,
 			DeleteMedia::class
 		);
 	}

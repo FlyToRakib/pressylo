@@ -2118,6 +2118,40 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'media_library.replace_media': {
+		method: 'POST';
+		input: {
+			attachment_id: number;
+			replacement_id: number;
+		};
+		output: {
+			id: number;
+			media_type: string;
+			mime_type: string;
+			file_name: string;
+			byte_size: number;
+			width: number;
+			height: number;
+			url: string;
+			preview_url: string;
+			title: string;
+			alt_text: string;
+			caption: string;
+			credit: string;
+			source_name: string;
+			licence: string;
+			licence_ends_on: string | null;
+			focal_x: number;
+			focal_y: number;
+			collections: Array< {
+				id: number;
+				name: string;
+			} >;
+			uploaded_by: number;
+			uploaded_by_name: string;
+			uploaded_at: string;
+		};
+	};
 	'media_library.update_media': {
 		method: 'POST';
 		input: {

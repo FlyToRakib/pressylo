@@ -12,6 +12,10 @@ export const getMediaUses = defineAction(
 );
 export const updateMedia = defineAction( 'media_library.update_media', 'POST' );
 export const cropMedia = defineAction( 'media_library.crop_media', 'POST' );
+export const replaceMedia = defineAction(
+	'media_library.replace_media',
+	'POST'
+);
 export const deleteMedia = defineAction( 'media_library.delete_media', 'POST' );
 
 export type MediaFile = ListItem< 'media_library.list_media' >;
