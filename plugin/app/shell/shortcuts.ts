@@ -7,10 +7,11 @@ import { useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import type { Layer } from './frame';
 
+// The text of an article is in a frame. The block editor passes its keys on.
 const isTyping = ( target: EventTarget | null ) =>
 	target instanceof HTMLElement &&
 	( target.isContentEditable ||
-		/^(INPUT|TEXTAREA|SELECT)$/.test( target.tagName ) );
+		/^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test( target.tagName ) );
 
 const WAIT = 1500;
 
