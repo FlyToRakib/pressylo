@@ -70,10 +70,11 @@ test( 'an owner signs in and protects the account', async ( {
 	expect( problems ).toEqual( [] );
 
 	// Another device is asked for the second step.
-	const other = await browser.newPage( {
+	const context = await browser.newContext( {
 		baseURL: 'http://127.0.0.1:8080',
 		storageState: NOBODY,
 	} );
+	const other = await context.newPage();
 	await other.goto( `${ NEWSROOM }/people` );
 	await other.getByLabel( 'Email or username' ).fill( 'anna' );
 	await other.getByLabel( 'Password', { exact: true } ).fill( PASSWORD );
