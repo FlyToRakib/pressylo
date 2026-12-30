@@ -89,6 +89,30 @@ final class AccountMailer {
 	}
 
 	/**
+	 * Sends the link with which a reader confirms the address.
+	 *
+	 * @param WP_User $user Who.
+	 * @return bool Whether the email has left.
+	 */
+	public function send_registration( WP_User $user ): bool {
+		$url = $this->create_password_link( $user );
+		return '' !== $url && $this->send(
+			$user,
+			'reader_registration',
+			fn(): array => array(
+				/* translators: %s: name of the publication. */
+				'subject'      => sprintf( __( 'Your account at %s', 'pressylo' ), $this->brand->get_name() ),
+				'lines'        => array(
+					__( 'One step is missing: please choose a password. This also confirms your email address. Afterwards, sign in with your email address.', 'pressylo' ),
+					__( 'The link works for one day. If you did not ask for an account, do nothing. It is deleted after seven days.', 'pressylo' ),
+				),
+				'button_label' => __( 'Choose a password', 'pressylo' ),
+				'button_url'   => $url,
+			)
+		);
+	}
+
+	/**
 	 * Sends the link for a new password.
 	 *
 	 * @param WP_User $user Who.

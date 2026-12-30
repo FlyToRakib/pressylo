@@ -27,7 +27,7 @@ says() {
 	curl -s -o /dev/null -D - "http://127.0.0.1:8080$1" | grep -i '^cache-control' | tail -n 1
 }
 says / | grep -q 's-maxage=60'
-for private in '/newsroom/login' '/?s=ferry'; do
+for private in '/newsroom/login' '/?s=ferry' '/account/'; do
 	says "$private" | grep -q 'no-store'
 done
 echo 'OK caches keep only public pages'

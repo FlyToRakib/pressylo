@@ -1,0 +1,154 @@
+/*
+ * Forms and the page of a reader in any theme. A theme only sets
+ * --pressylo-form-button, --pressylo-form-button-text, --pressylo-form-line,
+ * --pressylo-form-error and --pressylo-block-line.
+ */
+.pressylo-form {
+	display: grid;
+	gap: 1.1em;
+	max-width: 28em;
+}
+
+.pressylo-form :where(p) {
+	margin: 0;
+}
+
+.pressylo-form-field {
+	display: grid;
+	gap: 0.4em;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.pressylo-form-field > :is(label, legend) {
+	padding: 0;
+	font-weight: 600;
+}
+
+.pressylo-form-field > legend {
+	margin-block-end: 0.4em;
+}
+
+.pressylo-form-field :is(input:not([type="checkbox"], [type="radio"]), textarea) {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 48px;
+	padding: 0.6em 0.8em;
+	border: 1px solid var(--pressylo-form-line, color-mix(in srgb, currentcolor 55%, transparent));
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+
+	/* Phones zoom in when the letters of a field are smaller. */
+	font: inherit;
+	font-size: max(16px, 1em);
+}
+
+.pressylo-form-field [aria-invalid] {
+	border-color: var(--pressylo-form-error, currentcolor);
+	border-width: 2px;
+}
+
+.pressylo-form-choice {
+	display: flex;
+	gap: 0.7em;
+	align-items: center;
+	min-height: 44px;
+}
+
+.pressylo-form-choice input {
+	flex: none;
+	width: 1.25em;
+	height: 1.25em;
+	margin: 0;
+	accent-color: var(--pressylo-form-button, auto);
+}
+
+.pressylo-form-hint {
+	opacity: 0.8;
+	font-size: 0.875em;
+	font-weight: 400;
+}
+
+.pressylo-form-error {
+	color: var(--pressylo-form-error, inherit);
+	font-size: 0.875em;
+	font-weight: 600;
+}
+
+.pressylo-form-message {
+	font-weight: 600;
+}
+
+.pressylo-form-message:empty {
+	display: none;
+}
+
+/* Only programs fill this in. */
+.pressylo-form-extra {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+:is(.pressylo-form [type="submit"], .pressylo-panel-button) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	justify-self: start;
+	min-height: 48px;
+	padding: 0 1.4em;
+	border: 0;
+	border-radius: 8px;
+	background: var(--pressylo-form-button, CanvasText);
+	color: var(--pressylo-form-button-text, Canvas);
+	font: inherit;
+	font-weight: 650;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.pressylo-form [aria-disabled="true"] {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+.pressylo-form.is-done > :not(.pressylo-form-message) {
+	display: none;
+}
+
+.pressylo-panel {
+	display: grid;
+	gap: 2.5em;
+}
+
+.pressylo-panel details > :not(summary) {
+	margin-block-start: 1em;
+}
+
+.pressylo-panel summary {
+	display: list-item;
+	min-height: 44px;
+	align-content: center;
+	cursor: pointer;
+}
+
+.pressylo-panel-list {
+	max-width: 40em;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pressylo-panel-list li {
+	display: flex;
+	gap: 1em;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 56px;
+	border-block-end: 1px solid var(--pressylo-block-line, color-mix(in srgb, currentcolor 20%, transparent));
+}

@@ -181,7 +181,8 @@ final class AnalyticsTest extends NewsroomTestCase {
 
 	public function test_search_words_are_shown_when_several_people_used_them(): void {
 		$this->open_session( $this->editor );
-		$word = 'flood ' . bin2hex( random_bytes( 3 ) );
+		// Long numbers would be hidden.
+		$word = 'flood ' . strtr( bin2hex( random_bytes( 3 ) ), '0123456789', 'ghijklmnop' );
 		foreach ( array( 'anna', 'ben', 'cara' ) as $person ) {
 			$this->visit( 0, array( 'term' => strtoupper( $word ) ), $person );
 		}

@@ -768,7 +768,7 @@ test( 'a page is written and enters a menu', async ( { page } ) => {
 test( 'work is done by itself', async ( { page } ) => {
 	const problems = watchProblems( page );
 	await page.goto( `${ NEWSROOM }/automations` );
-	await page.getByRole( 'link', { name: /Use it: Tell colleagues/ } ).click();
+	await page.getByRole( 'link', { name: /Use it.*Tell colleagues/ } ).click();
 	await page.getByLabel( 'Name', { exact: false } ).first().fill( 'Tell me' );
 	await page.getByRole( 'searchbox', { name: 'Who' } ).fill( 'admin' );
 	await page

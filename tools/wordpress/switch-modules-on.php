@@ -17,3 +17,6 @@ foreach ( $pressylo_modules->get_all() as $pressylo_key => $pressylo_module ) {
 	}
 }
 Plugin::get_container()->get( DatabaseUpdater::class )->update( true );
+
+// Readers can make an account.
+update_option( 'users_can_register', '1' );

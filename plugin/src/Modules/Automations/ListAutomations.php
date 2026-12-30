@@ -18,6 +18,7 @@ use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Data\ListQuery;
 use Pressylo\Platform\Events\Events;
+use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -154,18 +155,11 @@ final class ListAutomations extends Action {
 		}
 		$ids = array_values( array_unique( array_filter( $ids ) ) );
 		return $ids ? array_map(
-			static fn( object $user ): array => array(
-				'id'   => (int) $user->ID,
-				'name' => (string) $user->display_name,
+			static fn( WP_User $user ): array => array(
+				'id'   => $user->ID,
+				'name' => $user->display_name,
 			),
-			array_values(
-				get_users(
-					array(
-						'include' => $ids,
-						'fields'  => array( 'ID', 'display_name' ),
-					)
-				)
-			)
+			array_values( get_users( array( 'include' => $ids ) ) )
 		) : array();
 	}
 }

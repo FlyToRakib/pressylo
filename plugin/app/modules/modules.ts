@@ -20,6 +20,7 @@ import { registerMyAccount } from './my-account/register';
 import { registerNotifications } from './notifications/register';
 import { registerPeople } from './people/register';
 import { registerPhotocards } from './photocards/register';
+import { registerReaders } from './readers/register';
 import { registerSeo } from './seo/register';
 import { registerSettings } from './settings/register';
 import { registerSocialPublishing } from './social-publishing/register';
@@ -40,6 +41,7 @@ export function registerModules() {
 	registerAuthors();
 	registerPeople();
 	registerAccess();
+	registerReaders();
 	registerPhotocards();
 	registerSocialPublishing();
 	registerAutomations();

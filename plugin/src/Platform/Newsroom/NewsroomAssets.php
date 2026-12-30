@@ -48,7 +48,7 @@ final class NewsroomAssets {
 	/**
 	 * Makes the files of a page ready.
 	 *
-	 * @param string       $name        "app" or "sign-in".
+	 * @param string       $name        "app", "sign-in" or "reader-security".
 	 * @param string       $script_key  Allows these scripts to run.
 	 * @param string       $css         More rules, e.g. the colors of the publication.
 	 * @param list<string> $first_files Files of WordPress that come before.
@@ -60,7 +60,7 @@ final class NewsroomAssets {
 		 * The app's files are ready. An add-on adds its own scripts here, with
 		 * "pressylo-app" as what they need.
 		 *
-		 * @param string $bundle "pressylo-app" or "pressylo-sign-in".
+		 * @param string $bundle "pressylo-app", "pressylo-sign-in" or "pressylo-reader-security".
 		 */
 		do_action( 'pressylo_newsroom_assets', $bundle );
 		$added         = wp_scripts()->registered[ $bundle ]->extra['pressylo_add_ons'] ?? array();
@@ -115,7 +115,7 @@ final class NewsroomAssets {
 	/**
 	 * Registers a bundle.
 	 *
-	 * @param string $name "app" or "sign-in".
+	 * @param string $name "app", "sign-in" or "reader-security".
 	 */
 	private function register( string $name ): void {
 		$directory = dirname( PRESSYLO_FILE ) . '/build';

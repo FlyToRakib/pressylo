@@ -123,6 +123,16 @@ final class Policy {
 	}
 
 	/**
+	 * Whether an account may come in, of the staff or of a reader. A suspended
+	 * one and one without a role of ours may not.
+	 *
+	 * @param WP_User $user A user.
+	 */
+	public function may_enter( WP_User $user ): bool {
+		return self::is_administrator( $user ) || array() !== $this->get_current_roles( $user );
+	}
+
+	/**
 	 * Whether WordPress gives a user every right. Asks the roles and not
 	 * user_can(), because our own filter waits for this answer.
 	 *

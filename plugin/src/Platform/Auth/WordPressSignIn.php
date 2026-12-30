@@ -255,7 +255,7 @@ final class WordPressSignIn {
 	}
 
 	/**
-	 * Refuses a weak new password of somebody from the Newsroom.
+	 * Refuses a weak new password of the staff and of readers.
 	 *
 	 * @param WP_Error $errors Where problems are reported.
 	 * @param mixed    $user   The person. While a profile is saved, only its new values.
@@ -263,7 +263,7 @@ final class WordPressSignIn {
 	private function check_password( WP_Error $errors, mixed $user ): void {
 		$account  = is_object( $user ) && isset( $user->ID ) ? get_userdata( (int) $user->ID ) : false;
 		$password = ! $user instanceof WP_User && is_object( $user ) ? ( $user->user_pass ?? '' ) : ( isset( $_POST['pass1'] ) ? wp_unslash( $_POST['pass1'] ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- WordPress has checked the link. A password must not be changed.
-		if ( ! $account || ! is_string( $password ) || '' === $password || ! $this->policy->is_staff( $account ) ) {
+		if ( ! $account || ! is_string( $password ) || '' === $password || ! $this->policy->may_enter( $account ) ) {
 			return;
 		}
 		$problem = $this->rules->find_problem( $password, $account );

@@ -48,7 +48,7 @@ final class SignInRoutes {
 	 *
 	 * @param SignIn           $sign_in   Lets people in.
 	 * @param PasskeyChallenge $passkeys  Passkeys.
-	 * @param Policy           $policy    Who belongs to the Newsroom.
+	 * @param Policy           $policy    Who may come in.
 	 * @param JobRunner        $jobs      Sends links for new passwords.
 	 * @param NewPassword      $password  Saves a new password.
 	 * @param RateLimiter      $limiter   Stops floods.
@@ -208,7 +208,7 @@ final class SignInRoutes {
 			SendAccountEmailJob::KEY,
 			array(
 				'kind'    => SendAccountEmailJob::PASSWORD_RESET,
-				'user_id' => $user && $this->policy->is_staff( $user ) ? $user->ID : 0,
+				'user_id' => $user && $this->policy->may_enter( $user ) ? $user->ID : 0,
 			),
 			0,
 			JobRunner::PRIORITY_URGENT

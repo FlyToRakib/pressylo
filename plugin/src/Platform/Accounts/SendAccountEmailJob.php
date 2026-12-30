@@ -27,6 +27,7 @@ final class SendAccountEmailJob extends BackgroundJob {
 
 	public const INVITATION     = 'invitation';
 	public const PASSWORD_RESET = 'password_reset';
+	public const REGISTRATION   = 'registration';
 
 	/**
 	 * What is needed.
@@ -60,7 +61,11 @@ final class SendAccountEmailJob extends BackgroundJob {
 	public function run( array $arguments, JobProgress $progress ): void {
 		$user = get_userdata( (int) $arguments['user_id'] );
 		if ( $user && AccountStatus::Active === AccountStatus::get( $user->ID ) ) {
-			$is_sent = self::INVITATION === $arguments['kind'] ? $this->mailer->send_invitation( $user ) : $this->mailer->send_password_reset( $user );
+			$is_sent = match ( $arguments['kind'] ) {
+				self::INVITATION   => $this->mailer->send_invitation( $user ),
+				self::REGISTRATION => $this->mailer->send_registration( $user ),
+				default            => $this->mailer->send_password_reset( $user ),
+			};
 			if ( ! $is_sent ) {
 				throw new RuntimeException( 'The email about an account was not sent.' );
 			}

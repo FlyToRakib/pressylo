@@ -46,6 +46,10 @@ export const readToken = () =>
 export function openNewsroom() {
 	const { return_path: path, newsroom_url: url } = start;
 	const { hash } = window.location;
+	if ( start.return_url ) {
+		window.location.assign( start.return_url );
+		return;
+	}
 	window.location.assign(
 		start.has_nice_addresses && path
 			? `${ url }/${ path }${ hash }`

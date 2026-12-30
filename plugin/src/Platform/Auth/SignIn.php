@@ -82,7 +82,7 @@ final class SignIn {
 			wp_hash_password( $password );
 		}
 		$result = $this->ask_wordpress( static fn(): WP_User|WP_Error => wp_authenticate( $user ? $user->user_login : $identifier, $password ) );
-		if ( ! $user || ! $result instanceof WP_User || $result->ID !== $user->ID || ! $this->may_enter( $user ) ) {
+		if ( ! $user || ! $result instanceof WP_User || $result->ID !== $user->ID || ! $this->policy->may_enter( $user ) ) {
 			throw self::create_refusal();
 		}
 		$this->limiter->forget( "user:{$user->ID}", RateLimiter::get_connection( $visitor->address ) );
@@ -190,15 +190,15 @@ final class SignIn {
 	}
 
 	/**
-	 * Counts a try outside of the Newsroom. Only accounts of the Newsroom are
-	 * counted: others are the work of WordPress and its security plugins.
+	 * Counts a try outside of the Newsroom. Only accounts with a role of ours
+	 * are counted: others are the work of WordPress and its security plugins.
 	 *
 	 * @param string $username What was typed.
 	 * @param bool   $is_right Whether the password was right.
 	 */
 	private function is_try_allowed( string $username, bool $is_right ): bool {
 		$user = self::find_user( $username );
-		if ( ! $user || ! $this->policy->is_staff( $user ) ) {
+		if ( ! $user || ! $this->policy->may_enter( $user ) ) {
 			return true;
 		}
 		$visitor = Actor::for_visitor();
@@ -252,7 +252,7 @@ final class SignIn {
 	private function start_session( WP_User $user, bool $is_remembered, bool $has_second_step ): array {
 		// Other plugins may refuse here, too. The password was checked before.
 		$result = $has_second_step ? $this->ask_wordpress( static fn(): mixed => apply_filters( 'authenticate', $user, $user->user_login, '' ) ) : $user; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A filter of WordPress.
-		if ( ! $result instanceof WP_User || $result->ID !== $user->ID || ! $this->may_enter( $user ) ) {
+		if ( ! $result instanceof WP_User || $result->ID !== $user->ID || ! $this->policy->may_enter( $user ) ) {
 			throw self::create_refusal();
 		}
 		$this->sessions->start( $user, $is_remembered, $has_second_step );
@@ -273,16 +273,6 @@ final class SignIn {
 		} finally {
 			$this->is_running = false;
 		}
-	}
-
-	/**
-	 * Whether an account may come in. A suspended account and one without a
-	 * role hear the same as with a wrong password.
-	 *
-	 * @param WP_User $user Who.
-	 */
-	private function may_enter( WP_User $user ): bool {
-		return Policy::is_administrator( $user ) || array() !== $this->policy->get_current_roles( $user );
 	}
 
 	/**

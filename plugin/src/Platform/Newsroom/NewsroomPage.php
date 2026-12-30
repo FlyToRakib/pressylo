@@ -28,6 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class NewsroomPage {
 
 	private const SIGN_IN_PATH = 'login';
+	private const SECURITY_PATH = 'login/security';
 
 	/**
 	 * Secret of this one page. Only scripts that carry it are allowed to run.
@@ -77,11 +78,20 @@ final class NewsroomPage {
 		}
 		$is_sign_in = 1 === preg_match( '~^login(/|$)~', $request['path'] );
 		$is_active  = is_user_logged_in();
+		$is_own     = self::SECURITY_PATH === $request['path'];
 		if ( $is_active && ! $this->sessions->check_idle_time() ) {
 			$this->redirect( self::SIGN_IN_PATH . '/session-expired', $request['path'] );
 		}
 		if ( ! $is_sign_in && ! $is_active ) {
 			$this->redirect( self::SIGN_IN_PATH, $request['path'] );
+		}
+		if ( $is_own && ! $is_active ) {
+			wp_safe_redirect( add_query_arg( 'return_to', rawurlencode( $this->address->get_url( self::SECURITY_PATH ) ), $this->address->get_url( self::SIGN_IN_PATH ) ), 302, 'Pressylo' );
+			exit;
+		}
+		if ( self::SIGN_IN_PATH === $request['path'] && $is_active && '' !== self::read_return_url() ) {
+			wp_safe_redirect( self::read_return_url(), 302, 'Pressylo' );
+			exit;
 		}
 		if ( self::SIGN_IN_PATH === $request['path'] && $is_active ) {
 			$this->redirect( $this->read_return_path() );
@@ -93,7 +103,7 @@ final class NewsroomPage {
 		$this->script_key = wp_generate_password( 32, false );
 		$article          = $is_sign_in ? null : $this->editor->find_post( $request['path'] );
 		$this->send_headers( null !== $article );
-		$this->render( $is_sign_in, $request['path'], $article );
+		$this->render( $is_own ? 'reader-security' : ( $is_sign_in ? 'sign-in' : 'app' ), $request['path'], $article );
 		exit;
 	}
 
@@ -116,9 +126,22 @@ final class NewsroomPage {
 	}
 
 	/**
-	 * Tells a reader that the Newsroom is for the staff.
+	 * Tells a reader that the Newsroom is for the staff, or leads to the page for
+	 * readers.
 	 */
 	private function refuse(): never {
+		/**
+		 * Where readers belong.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param string $url An address of this website, or empty.
+		 */
+		$home = apply_filters( 'pressylo_reader_home', '' );
+		if ( is_string( $home ) && '' !== $home ) {
+			wp_safe_redirect( $home, 302, 'Pressylo' );
+			exit;
+		}
 		wp_die(
 			esc_html__( 'The Newsroom is only for people who work for this newspaper. If you do, ask an administrator to give you a role.', 'pressylo' ),
 			esc_html( $this->brand->get_name() ),
@@ -137,6 +160,15 @@ final class NewsroomPage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only an address inside the Newsroom.
 		$path = isset( $_GET['return'] ) && is_string( $_GET['return'] ) ? sanitize_text_field( wp_unslash( $_GET['return'] ) ) : '';
 		return 1 === preg_match( '~^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$~D', $path ) && ! str_starts_with( $path, self::SIGN_IN_PATH ) ? $path : '';
+	}
+
+	/**
+	 * Page of the website to open after signing in, or empty.
+	 */
+	private static function read_return_url(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only an address, which is checked.
+		$url = isset( $_GET['return_to'] ) && is_string( $_GET['return_to'] ) ? esc_url_raw( wp_unslash( $_GET['return_to'] ) ) : '';
+		return wp_validate_redirect( $url, '' );
 	}
 
 	/**
@@ -213,21 +245,22 @@ final class NewsroomPage {
 	/**
 	 * Prints the page.
 	 *
-	 * @param bool         $is_sign_in Whether it is one of the pages before signing in.
-	 * @param string       $path       The page.
-	 * @param WP_Post|null $article    The article that is written there.
+	 * @param string       $bundle  Which program runs: "app", "sign-in" or "reader-security".
+	 * @param string       $path    The page.
+	 * @param WP_Post|null $article The article that is written there.
 	 */
-	private function render( bool $is_sign_in, string $path, ?WP_Post $article ): void {
-		$color = $this->brand->get_accent_color();
-		$dark  = $this->brand->read()['accent_color_dark'];
-		$css   = Brand::STANDARD_COLOR === $color && '' === $dark ? '' : AccentPalette::write_css( $color, $dark );
-		$this->assets->prepare( $is_sign_in ? 'sign-in' : 'app', $this->script_key, $css, $article ? BlockEditor::FILES : array() );
-		$page = array(
+	private function render( string $bundle, string $path, ?WP_Post $article ): void {
+		$is_sign_in = 'sign-in' === $bundle;
+		$color      = $this->brand->get_accent_color();
+		$dark       = $this->brand->read()['accent_color_dark'];
+		$css        = Brand::STANDARD_COLOR === $color && '' === $dark ? '' : AccentPalette::write_css( $color, $dark );
+		$this->assets->prepare( $bundle, $this->script_key, $css, $article ? BlockEditor::FILES : array() );
+		$page       = array(
 			'name'         => $this->brand->get_name(),
 			'color_mode'   => $is_sign_in ? 'system' : UserPreferences::get( get_current_user_id() )['color_mode'],
 			'manifest_url' => NewsroomAddress::has_nice_addresses() ? $this->address->get_url( NewsroomFiles::MANIFEST ) : '',
 			'icon_url'     => $this->files->find_icon( 192 ),
-			'start'        => $is_sign_in ? $this->start->describe_sign_in( $this->read_return_path() ) : $this->start->describe_app() + array(
+			'start'        => $is_sign_in ? $this->start->describe_sign_in( $this->read_return_path(), self::read_return_url() ) : $this->start->describe_app() + array(
 				'page_path' => $path,
 				'editor'    => $article ? $this->editor->get_settings( $article ) : null,
 			),

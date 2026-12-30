@@ -1,6 +1,7 @@
 /**
- * Builds the Newsroom: "app" for everybody who is signed in, and "sign-in" for
- * the small pages before that. React and the translation library come from
+ * Builds the Newsroom: "app" for everybody who is signed in, "sign-in" for the
+ * small pages before that, and "reader-security", where readers look after their
+ * password and passkeys. React and the translation library come from
  * WordPress. Screens are separate files that load when they are opened.
  */
 const path = require( 'path' );
@@ -29,6 +30,7 @@ module.exports = {
 	entry: {
 		app: path.join( APP, 'shell/start.tsx' ),
 		'sign-in': path.join( APP, 'sign-in/start.tsx' ),
+		'reader-security': path.join( APP, 'reader-security/start.tsx' ),
 		blocks: path.join( APP, 'blocks/start.tsx' ),
 	},
 	resolve: {

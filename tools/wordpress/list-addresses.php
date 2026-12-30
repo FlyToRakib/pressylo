@@ -51,6 +51,7 @@ $pages  = array(
 	'coverage'    => function_exists( 'pressylo_get_coverage' ) ? pressylo_get_coverage()[0]['url'] ?? '' : '',
 	'coverages'   => function_exists( 'pressylo_get_page_url' ) ? pressylo_get_page_url( 'coverage' ) : '',
 	'corrections' => function_exists( 'pressylo_get_page_url' ) ? pressylo_get_page_url( 'corrections' ) : '',
+	'account'     => function_exists( 'pressylo_get_page_url' ) ? pressylo_get_page_url( 'account' ) : '',
 );
 // Only some of them, e.g. "front,section".
 $wanted = getenv( 'PRESSYLO_PAGES' );

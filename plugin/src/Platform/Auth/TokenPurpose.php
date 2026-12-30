@@ -21,6 +21,7 @@ enum TokenPurpose: string {
 	case EmailCode        = 'email_code';
 	case SecondStep       = 'second_step';
 	case PasskeyChallenge = 'passkey_challenge';
+	case EmailChange      = 'email_change';
 
 	/**
 	 * How long it works.
@@ -31,6 +32,7 @@ enum TokenPurpose: string {
 		return match ( $this ) {
 			self::EmailCode, self::SecondStep => 10 * MINUTE_IN_SECONDS,
 			self::PasskeyChallenge            => 5 * MINUTE_IN_SECONDS,
+			self::EmailChange                 => DAY_IN_SECONDS,
 		};
 	}
 }

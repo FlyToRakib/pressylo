@@ -7345,6 +7345,65 @@ export interface ActionTypes {
 			set_secrets: Array< string >;
 		};
 	};
+	'readers.delete_reader': {
+		method: 'POST';
+		input: {
+			user_id: number;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'readers.get_reader_numbers': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			active: number;
+			new_in_30_days: number;
+			is_registration_open: boolean;
+			account_url: string;
+			settings_url: string;
+		};
+	};
+	'readers.list_readers': {
+		method: 'GET';
+		input: {
+			filter?: {
+				search?: string;
+				status?: 'active' | 'unconfirmed' | 'suspended';
+			};
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				name: string;
+				email: string;
+				status: string;
+				created_at: string;
+				last_visit_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'readers.reactivate_reader': {
+		method: 'POST';
+		input: {
+			user_id: number;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
+	'readers.suspend_reader': {
+		method: 'POST';
+		input: {
+			user_id: number;
+		};
+		output: {
+			is_done: boolean;
+		};
+	};
 	'seo.check_article_seo': {
 		method: 'GET';
 		input: {

@@ -63,11 +63,13 @@ final class NewsroomStart {
 	 * For the pages before signing in. Everybody on the internet can read this.
 	 *
 	 * @param string $return_path Page to open afterwards.
+	 * @param string $return_url  The same, for a page of the website.
 	 * @return array<string, mixed>
 	 */
-	public function describe_sign_in( string $return_path ): array {
+	public function describe_sign_in( string $return_path, string $return_url ): array {
 		return $this->describe_place() + array(
 			'return_path'     => $return_path,
+			'return_url'      => $return_url,
 			'password_length' => $this->security->get_password_length(),
 			'website_url'     => home_url( '/' ),
 		);

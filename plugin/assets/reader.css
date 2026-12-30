@@ -1,0 +1,46 @@
+/*
+ * "Save", "Follow" and the link to the account, in any theme.
+ */
+.pressylo-mark {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 14px;
+	border: 1px solid var(--pressylo-form-line, color-mix(in srgb, currentcolor 55%, transparent));
+	border-radius: 8px;
+	color: inherit;
+	font-size: 0.875rem;
+	font-weight: 650;
+	text-decoration: none;
+	box-sizing: border-box;
+}
+
+.pressylo-mark:hover {
+	background: var(--pressylo-block-surface, color-mix(in srgb, currentcolor 8%, transparent));
+}
+
+.pressylo-mark[aria-pressed="true"] {
+	border-color: var(--pressylo-block-accent, currentcolor);
+	color: var(--pressylo-block-accent, inherit);
+}
+
+.pressylo-reader-menu {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 44px;
+	min-height: 44px;
+	border-radius: 8px;
+	color: inherit;
+}
+
+.pressylo-reader-menu:hover {
+	background: var(--pressylo-block-surface, color-mix(in srgb, currentcolor 8%, transparent));
+}
+
+@media print {
+
+	:is(.pressylo-mark, .pressylo-reader-menu) {
+		display: none;
+	}
+}

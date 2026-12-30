@@ -122,6 +122,30 @@ final class ReaderListRepository {
 	}
 
 	/**
+	 * Newest articles of several sections, topics and authors together. The
+	 * newest of each are read with an index, so a hundred of them stay fast.
+	 *
+	 * @param list<int> $term_ids    Sections and topics.
+	 * @param list<int> $profile_ids Profiles of authors.
+	 * @param int       $limit       Most articles.
+	 * @param int       $offset      How many are left out.
+	 * @return list<int>
+	 */
+	public function find_followed( array $term_ids, array $profile_ids, int $limit, int $offset = 0 ): array {
+		$parts  = array();
+		$values = array();
+		foreach ( $term_ids as $term_id ) {
+			$parts[] = '( SELECT article_id, published_at FROM %i WHERE term_id = %d ORDER BY published_at DESC, article_id DESC LIMIT %d )';
+			array_push( $values, $this->database->get_table( 'article_terms' ), $term_id, $limit + $offset );
+		}
+		foreach ( $profile_ids as $profile_id ) {
+			$parts[] = '( SELECT DISTINCT s.article_id, s.published_at FROM %i b JOIN %i s ON s.article_id = b.article_id WHERE b.author_profile_id = %d ORDER BY s.published_at DESC, s.article_id DESC LIMIT %d )';
+			array_push( $values, $this->database->get_table( 'article_bylines' ), $this->database->get_table( 'article_search' ), $profile_id, $limit + $offset );
+		}
+		return $parts ? $this->select( implode( ' UNION ', $parts ) . ' ORDER BY published_at DESC, article_id DESC LIMIT %d OFFSET %d', array( ...$values, $limit, $offset ) ) : array();
+	}
+
+	/**
 	 * How many articles an author has.
 	 *
 	 * @param int $profile_id Profile of the author.

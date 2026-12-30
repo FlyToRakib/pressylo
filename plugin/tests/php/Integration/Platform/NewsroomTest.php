@@ -64,7 +64,7 @@ final class NewsroomTest extends IntegrationTestCase {
 		$start = self::get( NewsroomStart::class )->describe_app();
 		self::assertSame( get_current_user_id(), $start['account']['id'] );
 		self::assertContains( 'email', array_column( $start['settings_sections'], 'key' ) );
-		$sign_in = self::get( NewsroomStart::class )->describe_sign_in( '' );
+		$sign_in = self::get( NewsroomStart::class )->describe_sign_in( '', '' );
 		foreach ( array( 'account', 'modules', 'settings_sections', 'request_key' ) as $name ) {
 			self::assertArrayNotHasKey( $name, $sign_in );
 		}

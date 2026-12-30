@@ -227,3 +227,21 @@ test.describe( 'without scripts', () => {
 		).toBeVisible();
 	} );
 } );
+
+test( 'a reader makes an account', async ( { page } ) => {
+	test.skip( STATE !== 'both' );
+	await page.goto( PAGES.account );
+	await page
+		.getByLabel( 'Name', { exact: false } )
+		.first()
+		.fill( 'Nila Roy' );
+	await page
+		.getByLabel( 'Email address' )
+		.fill( `reader-${ Date.now() }@example.com` );
+	// People need longer than a program.
+	await page.waitForTimeout( 2500 );
+	await page.getByRole( 'button', { name: 'Make an account' } ).click();
+	await expect(
+		page.getByText( 'Please look into your email' )
+	).toBeVisible();
+} );

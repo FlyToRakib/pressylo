@@ -28,6 +28,8 @@ export interface Place {
 export interface SignInStart extends Place {
 	/** Page that opens afterwards, or empty. */
 	return_path: string;
+	/** The same, for a page of the website. */
+	return_url: string;
 	password_length: number;
 	website_url: string;
 }
