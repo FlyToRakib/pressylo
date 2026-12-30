@@ -11,4 +11,4 @@ use Pressylo\Modules\Analytics\VisitProcessor;
 Plugin::get_container()->get( VisitProcessor::class )->run();
 global $wpdb;
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- A single look, only in this proof.
-echo wp_json_encode( $wpdb->get_row( $wpdb->prepare( 'SELECT SUM(loaded_count) AS loaded, SUM(viewable_count) AS viewable, SUM(click_count) AS clicks FROM %i', $wpdb->prefix . 'pressylo_ad_stats_daily' ) ) );
+echo wp_json_encode( $wpdb->get_row( $wpdb->prepare( 'SELECT SUM(loaded_count) AS loaded, SUM(viewable_count) AS viewable, SUM(click_count) AS clicks FROM %i', $wpdb->prefix . 'pressylo_ad_daily_stats' ) ) );
