@@ -54,7 +54,16 @@ async function open( size, address = '/editor-proof-sign-in' ) {
 	await canvas
 		.locator( '.block-editor-block-list__layout' )
 		.first()
-		.waitFor( { timeout: 30000 } );
+		.waitFor( { timeout: 30000 } )
+		.catch( async ( error ) => {
+			problems.forEach( ( line ) => console.log( line ) );
+			console.log(
+				page.url(),
+				page.frames().map( ( frame ) => frame.url() )
+			);
+			await page.screenshot( { path: `pictures/${ name }-stopped.png` } );
+			throw error;
+		} );
 	return { page, canvas, problems, context, getBytes: () => bytes };
 }
 

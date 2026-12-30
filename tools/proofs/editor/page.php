@@ -40,9 +40,14 @@ add_action(
 
 		$nonce = base64_encode( random_bytes( 18 ) );
 		$style = isset( $_GET['strict'] ) ? "'self' 'nonce-$nonce'" : "'self' 'unsafe-inline'";
+		// Two fixed lines that WordPress itself writes into the frame of the editor.
+		$known = '';
+		foreach ( array( 'window.frameElement._load()', 'document.currentScript.parentElement.remove()' ) as $line ) {
+			$known .= " 'sha256-" . base64_encode( hash( 'sha256', $line, true ) ) . "'";
+		}
 		status_header( 200 );
 		header( 'Content-Type: text/html; charset=utf-8' );
-		header( "Content-Security-Policy: default-src 'none'; script-src 'self' 'nonce-$nonce'; style-src $style; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" );
+		header( "Content-Security-Policy: default-src 'none'; script-src 'self' 'nonce-$nonce'$known; style-src $style; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" );
 		header( 'X-Content-Type-Options: nosniff' );
 		foreach ( array( 'wp_script_attributes', 'wp_inline_script_attributes' ) as $filter ) {
 			add_filter(
@@ -54,6 +59,7 @@ add_action(
 			);
 		}
 
+		remove_action( 'wp_print_styles', 'print_emoji_styles' );
 		$settings = get_block_editor_settings( array(), new WP_Block_Editor_Context( array( 'post' => $post ) ) );
 		foreach ( array( 'wp-block-library', 'wp-format-library', 'wp-media-utils', 'wp-api-fetch', 'wp-components', 'wp-compose', 'wp-keyboard-shortcuts', 'wp-block-editor' ) as $handle ) {
 			wp_enqueue_script( $handle );
@@ -89,6 +95,7 @@ add_action(
 <body>
 <div id="app"></div>
 		<?php
+		wp_script_modules()->print_import_map();
 		wp_print_scripts();
 		?>
 </body>
