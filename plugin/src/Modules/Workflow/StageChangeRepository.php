@@ -58,6 +58,21 @@ final class StageChangeRepository extends Repository {
 	}
 
 	/**
+	 * Why some articles were moved for the last time.
+	 *
+	 * @param list<int> $article_ids Articles.
+	 * @return array<int, string> Reason by article.
+	 */
+	public function get_reasons( array $article_ids ): array {
+		if ( ! $article_ids ) {
+			return array();
+		}
+		$table = $this->get_full_table_name();
+		$rows  = $this->database->select_rows( 'SELECT article_id, reason FROM %i WHERE id IN ( SELECT MAX( id ) FROM %i WHERE article_id IN (' . Database::list_placeholders( count( $article_ids ) ) . ') GROUP BY article_id )', array( $table, $table, ...$article_ids ) );
+		return array_column( array_map( $this->convert_row( ... ), $rows ), 'reason', 'article_id' );
+	}
+
+	/**
 	 * When each article came to the stage where it is now.
 	 *
 	 * @param list<int> $article_ids Articles.

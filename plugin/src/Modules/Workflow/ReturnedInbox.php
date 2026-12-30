@@ -37,6 +37,16 @@ final class ReturnedInbox extends ArticleInboxSource {
 	}
 
 	/**
+	 * What is missing, in the words of the colleague.
+	 *
+	 * @param list<array<string, mixed>> $rows Rows of articles.
+	 * @return array<int, string> By article.
+	 */
+	protected function get_notes( array $rows ): array {
+		return array_filter( $this->changes->get_reasons( array_column( $rows, 'id' ) ) ) + parent::get_notes( $rows );
+	}
+
+	/**
 	 * Which articles wait.
 	 *
 	 * @param Actor $actor Who is asking.
