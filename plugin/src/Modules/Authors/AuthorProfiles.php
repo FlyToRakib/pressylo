@@ -268,9 +268,9 @@ final class AuthorProfiles {
 	 * @throws ActionException When the typed one is taken.
 	 */
 	private function read_slug( string $wanted, string $name, int $profile_id, bool $is_chosen ): string {
-		$base = mb_substr( urldecode( sanitize_title( '' === $wanted ? $name : $wanted ) ), 0, 140 );
-		$base = '' === $base ? 'author' : $base;
-		$slug = $base;
+		$base   = mb_substr( urldecode( sanitize_title( '' === $wanted ? $name : $wanted ) ), 0, 140 );
+		$base   = '' === $base ? 'author' : $base;
+		$slug   = $base;
 		$number = 1;
 		while ( $this->profiles->has_slug( $slug, $profile_id ) ) {
 			if ( $is_chosen && '' !== $wanted ) {

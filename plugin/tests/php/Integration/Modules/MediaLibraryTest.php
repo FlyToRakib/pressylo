@@ -1,0 +1,120 @@
+<?php
+/**
+ * Tests of the media library.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Tests\Integration\Modules;
+
+use Pressylo\Modules\MediaLibrary\MediaUseRepository;
+use Pressylo\Tests\Integration\IntegrationTestCase;
+
+/**
+ * The archive is for everybody, changes are only for those who may.
+ */
+final class MediaLibraryTest extends IntegrationTestCase {
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->sign_in();
+	}
+
+	private static function create_picture( string $title ): int {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		$path  = wp_tempnam( 'river.png' );
+		$image = imagecreatetruecolor( 60, 40 );
+		self::assertNotFalse( $image );
+		imagepng( $image, $path );
+		$id = media_handle_sideload(
+			array(
+				'name'     => 'river.png',
+				'tmp_name' => $path,
+			),
+			0,
+			$title
+		);
+		self::assertIsInt( $id );
+		return $id;
+	}
+
+	private function list_ids( array $filter ): array {
+		return array_column( $this->run_action( 'media_library.list_media', array( 'filter' => $filter ) )['items'], 'id' );
+	}
+
+	public function test_a_picture_is_found_by_its_credit(): void {
+		$first  = self::create_picture( 'Boats' );
+		$second = self::create_picture( 'Bridge' );
+		$name   = 'Agency' . bin2hex( random_bytes( 4 ) );
+		$items  = $this->run_action(
+			'media_library.update_media',
+			array(
+				'attachment_ids'  => array( $first ),
+				'credit'          => $name,
+				'alt_text'        => 'Two boats on a river',
+				'licence'         => 'agency',
+				'licence_ends_on' => '2030-01-31',
+				'collections'     => array( 'Floods & rivers' ),
+			)
+		)['items'];
+		self::assertSame( array( $name, 'Two boats on a river', '2030-01-31', 60 ), array( $items[0]['credit'], $items[0]['alt_text'], $items[0]['licence_ends_on'], $items[0]['width'] ) );
+		self::assertSame( array( $first ), $this->list_ids( array( 'search' => substr( $name, 0, 10 ) ) ) );
+		self::assertSame( array( $second ), $this->list_ids( array( 'has_credit' => false ) ) );
+		$collection = array_column( $this->run_action( 'media_library.list_media_collections' )['items'], 'id', 'name' )['Floods & rivers'];
+		self::assertSame( array( $first ), $this->list_ids( array( 'collection_id' => $collection ) ) );
+	}
+
+	public function test_a_part_becomes_a_new_picture(): void {
+		$id   = self::create_picture( 'Boats' );
+		$part = $this->run_action(
+			'media_library.crop_media',
+			array(
+				'attachment_id' => $id,
+				'x'             => 10,
+				'y'             => 5,
+				'width'         => 30,
+				'height'        => 20,
+			)
+		);
+		self::assertSame( array( 30, 20, 'Boats' ), array( $part['width'], $part['height'], $part['title'] ) );
+		self::assertNotSame( $id, $part['id'] );
+		$error = $this->run_refused(
+			'media_library.crop_media',
+			array(
+				'attachment_id' => $id,
+				'x'             => 50,
+				'y'             => 5,
+				'width'         => 30,
+				'height'        => 20,
+			)
+		);
+		self::assertSame( 'invalid_input', $error->error_code );
+	}
+
+	public function test_a_file_in_an_article_stays(): void {
+		$id = self::create_picture( 'Boats' );
+		self::get( MediaUseRepository::class )->save( 77, array( $id ) );
+		self::assertSame( 'media_in_use', $this->run_refused( 'media_library.delete_media', array( 'attachment_ids' => array( $id ) ) )->error_code );
+		self::get( MediaUseRepository::class )->save( 77, array() );
+		self::assertSame( 1, $this->run_action( 'media_library.delete_media', array( 'attachment_ids' => array( $id ) ) )['deleted_count'] );
+		self::assertNull( get_post( $id ) );
+		self::assertSame( array(), self::read_rows( 'media_details' ) );
+	}
+
+	public function test_a_reporter_changes_only_own_files(): void {
+		$other = self::create_picture( 'Boats' );
+		$this->open_session( $this->create_person( 'reporter' ) );
+		$own = self::create_picture( 'Bridge' );
+		self::assertSame( array( $own, $other ), $this->list_ids( array() ) );
+		$change = static fn( int $id ): array => array(
+			'attachment_ids' => array( $id ),
+			'credit'         => 'Mira Sen',
+		);
+		self::assertSame( 'Mira Sen', $this->run_action( 'media_library.update_media', $change( $own ) )['items'][0]['credit'] );
+		self::assertSame( 'not_found', $this->run_refused( 'media_library.update_media', $change( $other ) )->error_code );
+	}
+}

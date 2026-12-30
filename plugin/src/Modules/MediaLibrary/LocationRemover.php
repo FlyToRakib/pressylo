@@ -33,7 +33,7 @@ final class LocationRemover {
 	/**
 	 * The part of a video that describes it is never larger.
 	 */
-	private const MOST_BYTES = 128 * MB_IN_BYTES;
+	private const MOST_BYTES = 134217728;
 
 	/**
 	 * Cleans a file.

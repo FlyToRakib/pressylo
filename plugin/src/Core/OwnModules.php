@@ -11,6 +11,7 @@ namespace Pressylo\Core;
 
 use Pressylo\Extension\ModuleRegistry;
 use Pressylo\Modules\Authors\AuthorsModule;
+use Pressylo\Modules\MediaLibrary\MediaLibraryModule;
 use Pressylo\Modules\Taxonomy\TaxonomyModule;
 use Pressylo\Platform\AccountsModule;
 use Pressylo\Platform\MailModule;
@@ -40,5 +41,6 @@ final class OwnModules {
 		$modules->add( new NotificationsModule() );
 		$modules->add( new TaxonomyModule() );
 		$modules->add( new AuthorsModule() );
+		$modules->add( new MediaLibraryModule() );
 	}
 }

@@ -93,7 +93,7 @@ final class ArticleBylineRepository extends Repository {
 		if ( ! $profile_ids ) {
 			return array();
 		}
-		$rows = $this->database->select_rows( 'SELECT author_profile_id, COUNT(DISTINCT article_id) AS number FROM %i WHERE author_profile_id IN (' . Database::list_placeholders( count( $profile_ids ) ) . ') GROUP BY author_profile_id', array( $this->get_full_table_name(), ...$profile_ids ) );
+		$rows   = $this->database->select_rows( 'SELECT author_profile_id, COUNT(DISTINCT article_id) AS number FROM %i WHERE author_profile_id IN (' . Database::list_placeholders( count( $profile_ids ) ) . ') GROUP BY author_profile_id', array( $this->get_full_table_name(), ...$profile_ids ) );
 		$counts = array();
 		foreach ( $rows as $row ) {
 			$counts[ (int) $row['author_profile_id'] ] = (int) $row['number'];

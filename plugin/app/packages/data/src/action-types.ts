@@ -445,6 +445,163 @@ export interface ActionTypes {
 			created_at: string;
 		};
 	};
+	'authors.create_author_profile': {
+		method: 'POST';
+		input: {
+			display_name: string;
+			slug?: string;
+			job_title?: string;
+			biography?: string;
+			expertise?: string;
+			photo_id?: number;
+			links?: {
+				website?: string;
+				facebook?: string;
+				x?: string;
+				instagram?: string;
+				linkedin?: string;
+				youtube?: string;
+				threads?: string;
+				mastodon?: string;
+				bluesky?: string;
+				email?: string;
+			};
+			is_public?: boolean;
+			user_id?: number;
+		};
+		output: {
+			id: number;
+			user_id: number;
+			display_name: string;
+			slug: string;
+			job_title: string;
+			biography: string;
+			expertise: string;
+			photo_id: number;
+			photo_url: string;
+			links: Record< string, string >;
+			is_public: boolean;
+			article_count: number;
+			version: number;
+		};
+	};
+	'authors.get_author_profile': {
+		method: 'GET';
+		input: {
+			author_profile_id: number;
+		};
+		output: {
+			id: number;
+			user_id: number;
+			display_name: string;
+			slug: string;
+			job_title: string;
+			biography: string;
+			expertise: string;
+			photo_id: number;
+			photo_url: string;
+			links: Record< string, string >;
+			is_public: boolean;
+			article_count: number;
+			version: number;
+		};
+	};
+	'authors.list_author_profiles': {
+		method: 'GET';
+		input: {
+			filter?: {
+				search?: string;
+				ids?: Array< number >;
+				user_id?: number;
+				is_public?: boolean;
+			};
+			sort?: 'name' | '-id';
+			limit?: number;
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				user_id: number;
+				display_name: string;
+				slug: string;
+				job_title: string;
+				biography: string;
+				expertise: string;
+				photo_id: number;
+				photo_url: string;
+				links: Record< string, string >;
+				is_public: boolean;
+				article_count: number;
+				version: number;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'authors.merge_author_profiles': {
+		method: 'POST';
+		input: {
+			author_profile_ids: Array< number >;
+			replacement_id: number;
+		};
+		output: {
+			id: number;
+			user_id: number;
+			display_name: string;
+			slug: string;
+			job_title: string;
+			biography: string;
+			expertise: string;
+			photo_id: number;
+			photo_url: string;
+			links: Record< string, string >;
+			is_public: boolean;
+			article_count: number;
+			version: number;
+		};
+	};
+	'authors.update_author_profile': {
+		method: 'POST';
+		input: {
+			author_profile_id: number;
+			version: number;
+			display_name?: string;
+			slug?: string;
+			job_title?: string;
+			biography?: string;
+			expertise?: string;
+			photo_id?: number;
+			links?: {
+				website?: string;
+				facebook?: string;
+				x?: string;
+				instagram?: string;
+				linkedin?: string;
+				youtube?: string;
+				threads?: string;
+				mastodon?: string;
+				bluesky?: string;
+				email?: string;
+			};
+			is_public?: boolean;
+			user_id?: number;
+		};
+		output: {
+			id: number;
+			user_id: number;
+			display_name: string;
+			slug: string;
+			job_title: string;
+			biography: string;
+			expertise: string;
+			photo_id: number;
+			photo_url: string;
+			links: Record< string, string >;
+			is_public: boolean;
+			article_count: number;
+			version: number;
+		};
+	};
 	'platform.add_staff_device': {
 		method: 'POST';
 		input: {
@@ -1068,6 +1225,225 @@ export interface ActionTypes {
 		output: {
 			values: Record< string, unknown >;
 			set_secrets: Array< string >;
+		};
+	};
+	'taxonomy.create_desk': {
+		method: 'POST';
+		input: {
+			name: string;
+			lead_user_id?: number;
+			section_ids?: Array< number >;
+			member_ids?: Array< number >;
+		};
+		output: {
+			id: number;
+			name: string;
+			lead_user_id: number;
+			section_ids: Array< number >;
+			members: Array< {
+				id: number;
+				name: string;
+			} >;
+			version: number;
+		};
+	};
+	'taxonomy.create_section': {
+		method: 'POST';
+		input: {
+			name: string;
+			slug?: string;
+			description?: string;
+			parent_id?: number;
+		};
+		output: {
+			id: number;
+			name: string;
+			slug: string;
+			description: string;
+			parent_id: number;
+			article_count: number;
+			url: string;
+			is_default: boolean;
+			is_being_removed: boolean;
+		};
+	};
+	'taxonomy.create_topic': {
+		method: 'POST';
+		input: {
+			name: string;
+			slug?: string;
+			description?: string;
+		};
+		output: {
+			id: number;
+			name: string;
+			slug: string;
+			description: string;
+			parent_id: number;
+			article_count: number;
+			url: string;
+			is_default: boolean;
+			is_being_removed: boolean;
+		};
+	};
+	'taxonomy.delete_desk': {
+		method: 'POST';
+		input: {
+			desk_id: number;
+		};
+		output: {
+			is_deleted: boolean;
+		};
+	};
+	'taxonomy.delete_section': {
+		method: 'POST';
+		input: {
+			section_id: number;
+			replacement_id: number;
+		};
+		output: {
+			is_started: boolean;
+		};
+	};
+	'taxonomy.delete_topic': {
+		method: 'POST';
+		input: {
+			topic_id: number;
+		};
+		output: {
+			is_started: boolean;
+		};
+	};
+	'taxonomy.list_desks': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			items: Array< {
+				id: number;
+				name: string;
+				lead_user_id: number;
+				section_ids: Array< number >;
+				members: Array< {
+					id: number;
+					name: string;
+				} >;
+				version: number;
+			} >;
+		};
+	};
+	'taxonomy.list_sections': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			items: Array< {
+				id: number;
+				name: string;
+				slug: string;
+				description: string;
+				parent_id: number;
+				article_count: number;
+				url: string;
+				is_default: boolean;
+				is_being_removed: boolean;
+			} >;
+		};
+	};
+	'taxonomy.list_topics': {
+		method: 'GET';
+		input: {
+			filter?: {
+				search?: string;
+				ids?: Array< number >;
+			};
+			sort?: 'name' | '-article_count';
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				name: string;
+				slug: string;
+				description: string;
+				parent_id: number;
+				article_count: number;
+				url: string;
+				is_default: boolean;
+				is_being_removed: boolean;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'taxonomy.merge_topics': {
+		method: 'POST';
+		input: {
+			topic_ids: Array< number >;
+			replacement_id: number;
+		};
+		output: {
+			is_started: boolean;
+		};
+	};
+	'taxonomy.update_desk': {
+		method: 'POST';
+		input: {
+			desk_id: number;
+			version: number;
+			name: string;
+			lead_user_id?: number;
+			section_ids?: Array< number >;
+			member_ids?: Array< number >;
+		};
+		output: {
+			id: number;
+			name: string;
+			lead_user_id: number;
+			section_ids: Array< number >;
+			members: Array< {
+				id: number;
+				name: string;
+			} >;
+			version: number;
+		};
+	};
+	'taxonomy.update_section': {
+		method: 'POST';
+		input: {
+			section_id: number;
+			name?: string;
+			slug?: string;
+			description?: string;
+			parent_id?: number;
+		};
+		output: {
+			id: number;
+			name: string;
+			slug: string;
+			description: string;
+			parent_id: number;
+			article_count: number;
+			url: string;
+			is_default: boolean;
+			is_being_removed: boolean;
+		};
+	};
+	'taxonomy.update_topic': {
+		method: 'POST';
+		input: {
+			topic_id: number;
+			name?: string;
+			slug?: string;
+			description?: string;
+		};
+		output: {
+			id: number;
+			name: string;
+			slug: string;
+			description: string;
+			parent_id: number;
+			article_count: number;
+			url: string;
+			is_default: boolean;
+			is_being_removed: boolean;
 		};
 	};
 }
