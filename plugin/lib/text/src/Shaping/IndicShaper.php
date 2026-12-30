@@ -562,6 +562,12 @@ final class IndicShaper extends Shaper {
 					break;
 				}
 			}
+			if ( 0 === $target ) {
+				// The base went into a group with the letters before it: that group is the base.
+				for ( $i = 1; $i < $count && $part[ $i ]->position < self::POS_BASE_C; $i++ ) {
+					$target = $i;
+				}
+			}
 			if ( $target > 0 ) {
 				array_splice( $part, 0, 1 );
 				array_splice( $part, $target, 0, array( $reph ) );

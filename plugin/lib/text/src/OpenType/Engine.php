@@ -410,11 +410,12 @@ final class Engine {
 		$glyphs = $r->u16s( $seq + 2, min( $r->u16( $seq ), 64 ) );
 		$new    = array();
 		foreach ( $glyphs as $n => $id ) {
-			$copy            = clone $glyph;
-			$copy->id        = $id;
-			$copy->component = count( $glyphs ) > 1 ? $n + 1 : $glyph->component;
+			$copy     = clone $glyph;
+			$copy->id = $id;
 			if ( count( $glyphs ) > 1 ) {
 				$copy->multiplied = true;
+				// Parts of a ligature stay parts of it.
+				$copy->component = $glyph->ligature ? $glyph->component : $n + 1;
 			}
 			$new[] = $copy;
 		}
@@ -1080,7 +1081,7 @@ final class Engine {
 		if ( $b < 0 ) {
 			return false;
 		}
-		$base  = $this->buffer[ $b ]->id;
+		$base = $this->buffer[ $b ]->id;
 		if ( ! isset( $bases[ $base ] ) ) {
 			return false;
 		}

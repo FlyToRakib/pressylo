@@ -71,7 +71,7 @@ final class Fitter {
 			$row      = max( $row, $line->height );
 			$baseline = max( $baseline, $line->baseline );
 		}
-		$shift    = 'center' === $align ? ( $width - $high ) / 2 : 0.0;
+		$shift = 'center' === $align ? ( $width - $high ) / 2 : 0.0;
 		foreach ( $lines as $line ) {
 			$line->height   = $row;
 			$line->baseline = $baseline;
