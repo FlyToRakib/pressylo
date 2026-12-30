@@ -106,14 +106,14 @@ final class Anthropic extends AiProvider {
 	 * @return array{url: string, headers: array<string, string>, body: array<string, mixed>}
 	 */
 	protected function prepare( AiRequest $request, string $model, array $keys ): array {
-		$messages = array_map(
+		$messages   = array_map(
 			static fn( array $turn ): array => array(
 				'role'    => $turn['role'],
 				'content' => $turn['text'],
 			),
 			$request->turns
 		);
-		$content  = array_map(
+		$content    = array_map(
 			static fn( array $file ): array => array(
 				'type'   => 'image',
 				'source' => array(

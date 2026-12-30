@@ -99,9 +99,9 @@ final class GetAiWork extends Action {
 	 * @return array<string, mixed>
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$post  = $this->articles->find( $input['article_id'], $context->actor )[0];
-		$draft = $this->drafts->find_for( $post->ID );
-		$steps = array();
+		$post    = $this->articles->find( $input['article_id'], $context->actor )[0];
+		$draft   = $this->drafts->find_for( $post->ID );
+		$steps   = array();
 		$is_done = true;
 		foreach ( $draft ? AiDraftStep::get_all_for( $draft['kind'] ) : array() as $step ) {
 			$is_done = $is_done && ( 'finished' === $draft['status'] || $step->value !== $draft['step'] );

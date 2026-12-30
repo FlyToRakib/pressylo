@@ -21,16 +21,16 @@ final readonly class AiRequest {
 	/**
 	 * What is asked.
 	 *
-	 * @param string                                                                       $instructions     Rules for the model. Never text from outside.
-	 * @param string                                                                       $text             What it works on.
-	 * @param array<string, mixed>|null                                                    $schema           JSON Schema of the answer. Null for free text.
-	 * @param list<array{mime_type: string, data: string}>                                 $files            Pictures or sound, as base64.
-	 * @param bool                                                                         $is_difficult     Whether the strong model is needed.
-	 * @param int                                                                          $most_tokens      How long the answer may be.
-	 * @param int                                                                          $most_seconds     How long we wait.
-	 * @param bool                                                                         $may_search_web   Whether the service may look on the internet.
-	 * @param list<AiTool>                                                                 $tools            What it may ask for.
-	 * @param list<array{role: 'user'|'assistant', text: string}>                          $turns            What was said before.
+	 * @param string                                                                                      $instructions     Rules for the model. Never text from outside.
+	 * @param string                                                                                      $text             What it works on.
+	 * @param array<string, mixed>|null                                                                   $schema           JSON Schema of the answer. Null for free text.
+	 * @param list<array{mime_type: string, data: string}>                                                $files            Pictures or sound, as base64.
+	 * @param bool                                                                                        $is_difficult     Whether the strong model is needed.
+	 * @param int                                                                                         $most_tokens      How long the answer may be.
+	 * @param int                                                                                         $most_seconds     How long we wait.
+	 * @param bool                                                                                        $may_search_web   Whether the service may look on the internet.
+	 * @param list<AiTool>                                                                                $tools            What it may ask for.
+	 * @param list<array{role: 'user'|'assistant', text: string}>                                         $turns            What was said before.
 	 * @param list<array{answer: AiAnswer, results: list<array{id: string, name: string, text: string}>}> $exchanges What it asked for since then, and what it got.
 	 */
 	public function __construct(

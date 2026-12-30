@@ -91,12 +91,12 @@ final class GetAiUsage extends Action {
 	 * @return array<string, mixed>
 	 */
 	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- It is the same for everybody.
-		$day    = (string) ( $input['month'] ?? '' );
-		$first  = new DateTimeImmutable( '' === $day ? (string) wp_date( 'Y-m-d' ) : $day );
-		$from   = $first->format( 'Y-m-01' );
-		$until  = $first->format( 'Y-m-t' );
-		$tasks  = $this->sum( 'feature', $from, $until, static fn( string $name ): string => AiTask::tryFrom( $name )?->get_label() ?? $name );
-		$people = $this->sum( 'user_id', $from, $until, static fn( string $name ): string => get_userdata( (int) $name )->display_name ?? ( '0' === $name ? 'Pressylo' : __( 'Deleted person', 'pressylo' ) ) );
+		$day                     = (string) ( $input['month'] ?? '' );
+		$first                   = new DateTimeImmutable( '' === $day ? (string) wp_date( 'Y-m-d' ) : $day );
+		$from                    = $first->format( 'Y-m-01' );
+		$until                   = $first->format( 'Y-m-t' );
+		$tasks                   = $this->sum( 'feature', $from, $until, static fn( string $name ): string => AiTask::tryFrom( $name )?->get_label() ?? $name );
+		$people                  = $this->sum( 'user_id', $from, $until, static fn( string $name ): string => get_userdata( (int) $name )->display_name ?? ( '0' === $name ? 'Pressylo' : __( 'Deleted person', 'pressylo' ) ) );
 		list( $provider, $keys ) = $this->account->get() ?? array( null, array() );
 		return array(
 			'month'             => substr( $from, 0, 7 ),

@@ -175,7 +175,9 @@ final class AiCalls {
 	 */
 	private function check( array $data, array $schema ): ?array {
 		try {
-			return $this->validator->validate( $data, AiProvider::simplify_schema( $schema ) );
+			$schema = AiProvider::simplify_schema( $schema );
+			// Some services add fields that nobody has asked for.
+			return $this->validator->validate( array_intersect_key( $data, $schema['properties'] ), $schema );
 		} catch ( ActionException ) {
 			return null;
 		}

@@ -25,15 +25,15 @@ final readonly class AiAnswer {
 	/**
 	 * The answer.
 	 *
-	 * @param string                                                          $model         The model that answered.
-	 * @param string                                                          $text          Its words.
-	 * @param int                                                             $input_tokens  Size of the question.
-	 * @param int                                                             $output_tokens Size of the answer.
-	 * @param string                                                          $problem       One of the constants, or empty.
-	 * @param array<string, mixed>|null                                       $data          The answer in the form that was asked for.
+	 * @param string                                                             $model         The model that answered.
+	 * @param string                                                             $text          Its words.
+	 * @param int                                                                $input_tokens  Size of the question.
+	 * @param int                                                                $output_tokens Size of the answer.
+	 * @param string                                                             $problem       One of the constants, or empty.
+	 * @param array<string, mixed>|null                                          $data          The answer in the form that was asked for.
 	 * @param list<array{id: string, name: string, input: array<string, mixed>}> $calls      What it wants to have done.
-	 * @param array<int|string, mixed>                                        $raw           As it came, to show it to the same service again.
-	 * @param int                                                             $search_count  How often it has searched the internet.
+	 * @param array<int|string, mixed>                                           $raw           As it came, to show it to the same service again.
+	 * @param int                                                                $search_count  How often it has searched the internet.
 	 */
 	public function __construct(
 		public string $model,

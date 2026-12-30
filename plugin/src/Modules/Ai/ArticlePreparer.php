@@ -62,10 +62,10 @@ final class ArticlePreparer {
 	 * @return list<string> Names of SuggestionWriter::get_fields().
 	 */
 	public static function find_empty( WP_Post $post, array $row, bool $has_words = true ): array {
-		$values   = SuggestionWriter::read_values( $post, $row );
-		$is_open  = in_array( $post->post_status, ArticleAccess::PUBLIC_STATES, true );
-		$is_long  = $row['word_count'] >= self::LONG_TEXT;
-		$wanted   = array(
+		$values  = SuggestionWriter::read_values( $post, $row );
+		$is_open = in_array( $post->post_status, ArticleAccess::PUBLIC_STATES, true );
+		$is_long = $row['word_count'] >= self::LONG_TEXT;
+		$wanted  = array(
 			// The address and the section of something public stay as they are.
 			'main_section_id'    => ! $is_open && in_array( $values['main_section_id'], array( 0, (int) get_option( 'default_category' ) ), true ),
 			'slug'               => ! $is_open && '' === $values['slug'],
@@ -124,8 +124,8 @@ final class ArticlePreparer {
 		);
 		$lists   = array_filter(
 			array(
-				'Sections (number: name)' => $sections,
-				'Topics (number: name)'   => $topics,
+				'Sections (number: name)'          => $sections,
+				'Topics (number: name)'            => $topics,
 				'Older stories (number: headline)' => $stories,
 			)
 		);

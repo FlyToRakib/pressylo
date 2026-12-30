@@ -101,7 +101,7 @@ final class ChangeWaits extends NotificationType {
 	 */
 	public function get_placeholders(): array {
 		return array(
-			'app' => __( 'Name of the app', 'pressylo' ),
+			'app'    => __( 'Name of the app', 'pressylo' ),
 			'change' => __( 'What it wants to do', 'pressylo' ),
 		);
 	}

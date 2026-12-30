@@ -101,7 +101,7 @@ final class WriteArticle extends Action {
 		);
 		foreach ( $wish['sources'] as $number => $url ) {
 			if ( ! wp_http_validate_url( $url ) ) {
-				throw ActionException::invalid_input( array( "sources.{$number}" => esc_html__( 'This is no address of a page.', 'pressylo' ) ) );
+				throw ActionException::invalid_input( array( "sources.{$number}" => esc_html__( 'This is no address of a page.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Only the number of a line.
 			}
 		}
 		$wish['is_web_search_allowed'] = $wish['is_web_search_allowed'] && $this->settings->read( 'searches_web' );

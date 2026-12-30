@@ -2329,6 +2329,712 @@ export interface ActionTypes {
 			weight: number;
 		};
 	};
+	'ai.accept_suggestions': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+			task: 'preparation' | 'seo_repair';
+			values: {
+				main_section_id?: number;
+				topic_ids?: Array< number >;
+				slug?: string;
+				search_title?: string;
+				search_description?: string;
+				front_headline?: string;
+				social_headline?: string;
+				push_text?: string;
+				ad_mode?: 'own_only';
+				photo_descriptions?: Array< {
+					attachment_id: number;
+					text: string;
+				} >;
+				key_points?: Array< string >;
+				links?: Array< {
+					article_id: number;
+					words: string;
+				} >;
+			};
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			related: Array< {
+				id: number;
+				headline: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			retracted_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			sponsor_id: number;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			push_text: string;
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'ai.ask_assistant': {
+		method: 'POST';
+		input: {
+			question: string;
+			turns?: Array< {
+				role: 'user' | 'assistant';
+				text: string;
+			} >;
+		};
+		output: {
+			text: string;
+			changes: Array< {
+				id: number;
+				origin: string;
+				origin_name: string;
+				action: string;
+				label: string;
+				is_serious: boolean;
+				preview: Array< {
+					name: string;
+					value: string;
+				} >;
+				reason: string;
+				status:
+					| 'waiting'
+					| 'working'
+					| 'done'
+					| 'failed'
+					| 'rejected'
+					| 'expired';
+				result: string;
+				created_at: string;
+				expires_at: string;
+			} >;
+		};
+	};
+	'ai.check_claims': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			claims: Array< {
+				text: string;
+				reason: string;
+			} >;
+		};
+	};
+	'ai.check_comments': {
+		method: 'POST';
+		input: {
+			comment_ids: Array< number >;
+		};
+		output: {
+			comments: Array< {
+				comment_id: number;
+				advice: 'publish' | 'look' | 'refuse';
+				reason: string;
+			} >;
+		};
+	};
+	'ai.confirm_ai_claim': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			number: number;
+		};
+		output: {
+			open_count: number;
+		};
+	};
+	'ai.confirm_change_request': {
+		method: 'POST';
+		input: {
+			change_id: number;
+		};
+		output: {
+			id: number;
+			origin: string;
+			origin_name: string;
+			action: string;
+			label: string;
+			is_serious: boolean;
+			preview: Array< {
+				name: string;
+				value: string;
+			} >;
+			reason: string;
+			status:
+				| 'waiting'
+				| 'working'
+				| 'done'
+				| 'failed'
+				| 'rejected'
+				| 'expired';
+			result: string;
+			created_at: string;
+			expires_at: string;
+		};
+	};
+	'ai.connect_ai_provider': {
+		method: 'POST';
+		input: {
+			provider: string;
+			keys: Array< {
+				name: string;
+				value?: string;
+			} >;
+		};
+		output: {
+			is_connected: boolean;
+		};
+	};
+	'ai.continue_ai_draft': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			status: string;
+		};
+	};
+	'ai.describe_image': {
+		method: 'POST';
+		input: {
+			attachment_id: number;
+		};
+		output: {
+			alt_text: string;
+		};
+	};
+	'ai.disconnect_ai_provider': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			is_connected: boolean;
+		};
+	};
+	'ai.get_ai_state': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			is_connected: boolean;
+			tasks: Array< string >;
+			can_search_web: boolean;
+			can_transcribe: boolean;
+			can_use_tools: boolean;
+		};
+	};
+	'ai.get_ai_usage': {
+		method: 'GET';
+		input: {
+			month?: string;
+		};
+		output: {
+			month: string;
+			spent: number;
+			limit: number;
+			has_unknown_price: boolean;
+			tasks: Array< {
+				name: string;
+				request_count: number;
+				cost: number;
+			} >;
+			people: Array< {
+				name: string;
+				request_count: number;
+				cost: number;
+			} >;
+			models: Array< {
+				name: string;
+				request_count: number;
+				cost: number;
+			} >;
+		};
+	};
+	'ai.get_ai_work': {
+		method: 'GET';
+		input: {
+			article_id: number;
+		};
+		output: {
+			kind: string;
+			status: 'none' | 'working' | 'failed' | 'finished';
+			problem: string;
+			steps: Array< {
+				label: string;
+				is_done: boolean;
+			} >;
+			sources: Array< {
+				title: string;
+				url: string;
+				is_readable: boolean;
+			} >;
+			claims: Array< {
+				number: number;
+				text: string;
+				reason: string;
+				is_confirmed: boolean;
+			} >;
+			changes: Array< {
+				id: number;
+				label: string;
+				fields: Array< string >;
+				is_automatic: boolean;
+				created_at: string;
+			} >;
+		};
+	};
+	'ai.get_archive_repair': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			article_count: number;
+			cost: number | null;
+			is_running: boolean;
+			left_count: number;
+		};
+	};
+	'ai.improve_text': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			text: string;
+			change:
+				| 'correct'
+				| 'shorter'
+				| 'longer'
+				| 'simpler'
+				| 'house_style'
+				| 'own';
+			instruction?: string;
+		};
+		output: {
+			text: string;
+		};
+	};
+	'ai.list_ai_providers': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			providers: Array< {
+				key: string;
+				label: string;
+				fields: Array< {
+					name: string;
+					label: string;
+					help: string;
+					is_secret: boolean;
+					is_required: boolean;
+					value: string;
+				} >;
+				quick_model: string;
+				strong_model: string;
+				can_search_web: boolean;
+				can_transcribe: boolean;
+				can_use_tools: boolean;
+				has_known_price: boolean;
+				is_connected: boolean;
+				is_working: boolean;
+			} >;
+			tasks: Array< {
+				key: string;
+				label: string;
+				automatic_text: string;
+				level: string;
+				is_strong: boolean;
+			} >;
+		};
+	};
+	'ai.list_change_requests': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			items: Array< {
+				id: number;
+				origin: string;
+				origin_name: string;
+				action: string;
+				label: string;
+				is_serious: boolean;
+				preview: Array< {
+					name: string;
+					value: string;
+				} >;
+				reason: string;
+				status:
+					| 'waiting'
+					| 'working'
+					| 'done'
+					| 'failed'
+					| 'rejected'
+					| 'expired';
+				result: string;
+				created_at: string;
+				expires_at: string;
+			} >;
+		};
+	};
+	'ai.prepare_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			task?: 'preparation' | 'seo_repair';
+		};
+		output: {
+			values: {
+				main_section_id?: number;
+				topic_ids?: Array< number >;
+				slug?: string;
+				search_title?: string;
+				search_description?: string;
+				front_headline?: string;
+				social_headline?: string;
+				push_text?: string;
+				ad_mode?: 'own_only';
+				photo_descriptions?: Array< {
+					attachment_id: number;
+					text: string;
+				} >;
+				key_points?: Array< string >;
+				links?: Array< {
+					article_id: number;
+					words: string;
+				} >;
+			};
+			new_topics: Array< string >;
+			photo_words: string;
+			sensitive_reason: string;
+			section_name: string;
+			topic_names: Array< string >;
+			link_titles: Array< string >;
+		};
+	};
+	'ai.reject_change_request': {
+		method: 'POST';
+		input: {
+			change_id: number;
+		};
+		output: {
+			id: number;
+			origin: string;
+			origin_name: string;
+			action: string;
+			label: string;
+			is_serious: boolean;
+			preview: Array< {
+				name: string;
+				value: string;
+			} >;
+			reason: string;
+			status:
+				| 'waiting'
+				| 'working'
+				| 'done'
+				| 'failed'
+				| 'rejected'
+				| 'expired';
+			result: string;
+			created_at: string;
+			expires_at: string;
+		};
+	};
+	'ai.start_archive_repair': {
+		method: 'POST';
+		input: {
+			most_articles: number;
+		};
+		output: {
+			article_count: number;
+			cost: number | null;
+			is_running: boolean;
+			left_count: number;
+		};
+	};
+	'ai.stop_archive_repair': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			article_count: number;
+			cost: number | null;
+			is_running: boolean;
+			left_count: number;
+		};
+	};
+	'ai.suggest_headlines': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			headlines: Array< string >;
+		};
+	};
+	'ai.summarize_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			summary: string;
+			key_points: Array< string >;
+		};
+	};
+	'ai.test_ai_provider': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			is_working: boolean;
+		};
+	};
+	'ai.transcribe_media': {
+		method: 'POST';
+		input: {
+			attachment_id: number;
+		};
+		output: {
+			text: string;
+		};
+	};
+	'ai.translate_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			language: string;
+		};
+		output: {
+			article_id: number;
+		};
+	};
+	'ai.undo_ai_change': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+			change_id: number;
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			related: Array< {
+				id: number;
+				headline: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			retracted_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			sponsor_id: number;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			push_text: string;
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'ai.write_article': {
+		method: 'POST';
+		input: {
+			topic: string;
+			instruction?: string;
+			material?: string;
+			sources?: Array< string >;
+			section_id?: number;
+			story_format?:
+				| 'standard'
+				| 'breaking'
+				| 'live_blog'
+				| 'video'
+				| 'audio'
+				| 'gallery'
+				| 'opinion'
+				| 'editorial'
+				| 'analysis'
+				| 'interview'
+				| 'review'
+				| 'explainer'
+				| 'fact_check'
+				| 'press_release'
+				| 'sponsored';
+			length?: number;
+			language?: string;
+			is_web_search_allowed?: boolean;
+		};
+		output: {
+			article_id: number;
+		};
+	};
+	'ai.write_social_texts': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			social_headline: string;
+			facebook: string;
+			x: string;
+			push_text: string;
+			newsletter: string;
+		};
+	};
+	'ai.write_standfirst': {
+		method: 'POST';
+		input: {
+			article_id: number;
+		};
+		output: {
+			standfirst: string;
+		};
+	};
 	'analytics.get_article_report': {
 		method: 'GET';
 		input: {
@@ -6840,6 +7546,50 @@ export interface ActionTypes {
 			is_pinned: boolean;
 			published_at: string;
 			updated_at: string;
+		};
+	};
+	'mcp.allow_app': {
+		method: 'POST';
+		input: {
+			request_id: string;
+			may_save_drafts?: boolean;
+			may_publish?: boolean;
+		};
+		output: { return_url: string };
+	};
+	'mcp.end_mcp_connection': {
+		method: 'POST';
+		input: { connection_id: number };
+		output: { is_ended: boolean };
+	};
+	'mcp.get_app_request': {
+		method: 'GET';
+		input: { request_id: string };
+		output: {
+			name: string;
+			host: string;
+			return_host: string;
+			is_known_website: boolean;
+			can_allow_publishing: boolean;
+			refuse_url: string;
+		};
+	};
+	'mcp.list_mcp_connections': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			connections: {
+				id: number;
+				name: string;
+				host: string;
+				may_save_drafts: boolean;
+				may_publish: boolean;
+				created_at: string;
+				last_used_at: string;
+				expires_at: string;
+			}[];
+			address: string;
+			can_connect: boolean;
 		};
 	};
 	'media_library.crop_media': {

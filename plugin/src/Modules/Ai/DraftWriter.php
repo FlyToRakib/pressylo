@@ -400,6 +400,7 @@ final class DraftWriter {
 	 *
 	 * @param array<string, mixed> $draft The draft.
 	 * @param Actor                $actor The person.
+	 * @throws ActionException When the service cannot answer.
 	 */
 	private function prepare( array $draft, Actor $actor ): void {
 		if ( ! $this->calls->is_on( AiTask::Preparation ) ) {

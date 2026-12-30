@@ -239,7 +239,7 @@ final class AiTest extends NewsroomTestCase {
 		self::assertStringContainsString( 'Write numbers up to twelve as words.', $text );
 		self::assertStringContainsString( 'climate crisis', $text );
 		self::assertSame( $article['headline'], $this->read( $article['id'] )['headline'] );
-		self::assertSame( $article['lock_version'], $this->read( $article['id'] )['lock_version'] );
+		self::assertSame( $article['version'], $this->read( $article['id'] )['version'] );
 
 		$usage = $this->run_action( 'ai.get_ai_usage' );
 		self::assertGreaterThan( 0, $usage['spent'] );
@@ -277,7 +277,7 @@ final class AiTest extends NewsroomTestCase {
 	public function test_suggestions_are_real_and_can_be_undone(): void {
 		$this->connect();
 		$old     = $this->publish( array( 'headline' => 'Bridge closes for repairs' ) );
-		$topic   = self::factory()->tag->create( array( 'name' => 'Traffic' ) );
+		$topic   = (int) wp_insert_term( 'Traffic ' . bin2hex( random_bytes( 3 ) ), 'post_tag' )['term_id'];
 		$article = $this->write_text(
 			array(
 				'main_section_id' => $this->section_id,
@@ -326,7 +326,7 @@ final class AiTest extends NewsroomTestCase {
 			'ai.accept_suggestions',
 			array(
 				'article_id' => $article['id'],
-				'version'    => $article['lock_version'],
+				'version'    => $article['version'],
 				'task'       => 'preparation',
 				'values'     => $found['values'],
 			)
@@ -439,7 +439,12 @@ final class AiTest extends NewsroomTestCase {
 
 	public function test_a_stopped_draft_goes_on_where_it_was(): void {
 		$this->connect();
-		$this->expect( array( 'facts' => array(), 'found_sources' => array() ) );
+		$this->expect(
+			array(
+				'facts'         => array(),
+				'found_sources' => array(),
+			)
+		);
 		$this->answers[] = array(
 			'code' => 400,
 			'body' => array( 'error' => array( 'message' => 'Something is wrong.' ) ),
@@ -481,7 +486,18 @@ final class AiTest extends NewsroomTestCase {
 		$this->connect();
 		$source = $this->write_text( array( 'standfirst' => 'Cars can cross the river again.' ) );
 		$texts  = array( 'Le pont rouvre', 'Les voitures passent de nouveau.', '<p>Premier paragraphe.</p>', '<p>Second paragraphe.</p>' );
-		$this->expect( array( 'texts' => array_map( static fn( int $number, string $text ): array => compact( 'number', 'text' ), array_keys( $texts ), $texts ) ) );
+		$this->expect(
+			array(
+				'texts' => array_map(
+					static fn( int $number, string $text ): array => array(
+						'number' => $number,
+						'text'   => $text,
+					),
+					array_keys( $texts ),
+					$texts
+				),
+			)
+		);
 		$id = $this->run_action(
 			'ai.translate_article',
 			array(
@@ -556,7 +572,7 @@ final class AiTest extends NewsroomTestCase {
 					'input'  => (string) wp_json_encode(
 						array(
 							'article_id' => $article['id'],
-							'version'    => $article['lock_version'],
+							'version'    => $article['version'],
 							'headline'   => 'The bridge is back',
 						)
 					),
@@ -602,6 +618,7 @@ final class AiTest extends NewsroomTestCase {
 				'found_at'   => gmdate( 'Y-m-d H:i:s' ),
 			)
 		);
+		$this->open_session( $this->create_person( 'owner' ), true );
 		$plan = $this->run_action( 'ai.get_archive_repair' );
 		self::assertGreaterThanOrEqual( 1, $plan['article_count'] );
 		self::assertGreaterThan( 0, $plan['cost'] );

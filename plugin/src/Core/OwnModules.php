@@ -23,6 +23,7 @@ use Pressylo\Modules\ContentImport\ContentImportModule;
 use Pressylo\Modules\Coverage\CoverageModule;
 use Pressylo\Modules\FrontPage\FrontPageModule;
 use Pressylo\Modules\LiveBlogs\LiveBlogsModule;
+use Pressylo\Modules\Mcp\McpModule;
 use Pressylo\Modules\MediaLibrary\MediaLibraryModule;
 use Pressylo\Modules\Newsletters\NewslettersModule;
 use Pressylo\Modules\NewsTips\NewsTipsModule;
@@ -86,5 +87,6 @@ final class OwnModules {
 		$modules->add( new ApiModule() );
 		$modules->add( new ContentImportModule() );
 		$modules->add( new AiModule() );
+		$modules->add( new McpModule() );
 	}
 }

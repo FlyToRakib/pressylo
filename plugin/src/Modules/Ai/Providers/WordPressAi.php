@@ -27,7 +27,7 @@ final class WordPressAi extends AiProvider {
 	 * Unique name.
 	 */
 	public function get_key(): string {
-		return 'wordpress';
+		return 'wordpress'; // phpcs:ignore WordPress.WP.CapitalPDangit.MisspelledInText -- A name in code.
 	}
 
 	/**

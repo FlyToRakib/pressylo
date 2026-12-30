@@ -112,14 +112,14 @@ final class Google extends AiProvider {
 	 * @return array{url: string, headers: array<string, string>, body: array<string, mixed>}
 	 */
 	protected function prepare( AiRequest $request, string $model, array $keys ): array {
-		$contents = array_map(
+		$contents   = array_map(
 			static fn( array $turn ): array => array(
 				'role'  => 'user' === $turn['role'] ? 'user' : 'model',
 				'parts' => array( array( 'text' => $turn['text'] ) ),
 			),
 			$request->turns
 		);
-		$parts    = array_map(
+		$parts      = array_map(
 			static fn( array $file ): array => array(
 				'inlineData' => array(
 					'mimeType' => $file['mime_type'],

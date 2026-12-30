@@ -17,6 +17,8 @@
 	"autoload-dev": {
 		"psr-4": {
 			"Pressylo\\": "plugin/src/",
+			"Pressylo\\Library\\Mcp\\": "plugin/lib/mcp/adapter/",
+			"Pressylo\\Library\\McpSchema\\": "plugin/lib/mcp/schema/",
 			"Pressylo\\Text\\": "plugin/lib/text/src/",
 			"Pressylo\\Tests\\": "plugin/tests/php/"
 		}

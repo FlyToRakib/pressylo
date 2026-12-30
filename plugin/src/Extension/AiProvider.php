@@ -205,8 +205,8 @@ abstract class AiProvider implements Registrable {
 	 * Writes down what is said in a file.
 	 *
 	 * @param array{name: string, mime_type: string, data: string, seconds: int} $file The file. "data" as it is.
-	 * @param string                                                            $model Name of the strong model.
-	 * @param array<string, string>                                             $keys  By name of the field.
+	 * @param string                                                             $model Name of the strong model.
+	 * @param array<string, string>                                              $keys  By name of the field.
 	 * @throws AiFailure When it cannot.
 	 */
 	public function transcribe( array $file, string $model, array $keys ): AiAnswer { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- For the services that can.
@@ -239,7 +239,9 @@ abstract class AiProvider implements Registrable {
 		$code  = $answer['status'];
 		/* translators: 1: name of a service, 2: its words or a number. */
 		$text = sprintf( __( '%1$s says: %2$s', 'pressylo' ), $this->get_label(), '' === $words ? (string) $code : $words );
-		throw new AiFailure( esc_html( $text ), in_array( $code, array( 408, 409, 429 ), true ) || $code >= 500, in_array( $code, array( 401, 403 ), true ) );
+		$is_busy      = in_array( $code, array( 408, 409, 429 ), true ) || $code >= 500;
+		$is_key_wrong = in_array( $code, array( 401, 403 ), true );
+		throw new AiFailure( esc_html( $text ), $is_busy, $is_key_wrong ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Two yes or no.
 	}
 
 	/**

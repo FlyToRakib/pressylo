@@ -183,3 +183,38 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 **Tests:** 219 tests inside a real WordPress, 307 small tests, 233 tests of Newsroom pages, 19 pieces of work and 280 tests of the website, all green.
 
 **Later:** numbers of newsletters, push messages and social posts in Phase 10. Repair with AI and for the whole archive in Phase 12.
+
+## Phase 10: Audience
+
+**Built:** automations with a history of each run, photocards in ten designs with correct Bangla letters, social networks (Facebook, X, Telegram, LinkedIn), reader accounts with saved articles and followed topics, comments, newsletters with confirmation by email, eight email services with a log, push messages for readers, confidential news tips, polls and a contact form.
+
+| Kind | Names |
+|---|---|
+| **Screens** | `/automations`, `/automations/runs`, `/social`, `/reader-accounts`, `/comments`, `/newsletters`, `/newsletters/issues/{id}`, `/subscribers`, `/push`, `/tips`, `/polls`, `/settings/photocards`, `/settings/social`, `/settings/readers`, `/settings/comments`, `/settings/push`, `/settings/email`, `/settings/email-log` |
+| **Actions** | `automations.*` (7), `social_publishing.*` (10), `readers.*` (18), `comments.*` (9), `newsletters.*` (21), `web_push.*` (5), `news_tips.*` (7), `polls.*` (7), `platform.connect_email_provider` and 8 more for email. All names stand on the screen "What programs can do" |
+| **Tables** | `automations`, `automation_runs`, `social_posts`, `readers`, `saved_articles`, `reader_follows`, `newsletters`, `newsletter_issues`, `subscribers`, `polls`, `news_tips`, `push_messages`, `push_subscriptions`, `push_subscription_topics` |
+| **Permissions** | `manage_automations`, `create_photocards`, `manage_photocard_templates`, `publish_social`, `manage_readers`, `moderate_comments`, `manage_newsletters`, `send_newsletters`, `view_subscribers`, `manage_push`, `view_news_tips`, `manage_polls` |
+| **Events** | `reader_registered`, `news_tip_received` |
+| **Filters** | `pressylo_social_card`, `pressylo_newsletter_ad`, `pressylo_push_services`, `pressylo_prints_web_app_manifest`, `pressylo_reader_home` |
+| **Hooks** | `pressylo_register_social_networks`, `pressylo_register_email_providers`, `pressylo_account_panel`, `pressylo_newsletter_panel`, `pressylo_reader_messages_panel`, `pressylo_push_button`, `pressylo_tips_panel` |
+
+**Tests:** together with Phase 11.
+
+**Later:** real accounts of social networks, email services and phones (open points 15 to 17 and 21).
+
+## Phase 11: API, webhooks and import
+
+**Built:** keys for programs with chosen rights, sections, addresses and an end, a list of everything programs can do, signed webhooks with repeats and a log, webhooks as a step of an automation, and the import of articles from apps, feeds, outside APIs and tables. Imported articles are drafts. A source can be allowed to publish by itself, after seven checks.
+
+| Kind | Names |
+|---|---|
+| **Screens** | `/api`, `/api/documentation`, `/api/webhooks/{id}`, `/imports`, `/imports/{id}`, `/imports/items` |
+| **Actions, API** | `api.list_api_keys`, `create_api_key`, `revoke_api_key`, `list_api_actions`, `list_webhooks`, `create_webhook`, `update_webhook`, `renew_webhook_secret`, `delete_webhook`, `test_webhook`, `list_webhook_deliveries`, `resend_webhook_delivery` |
+| **Actions, import** | `content_import.list_import_sources`, `create_import_source`, `update_import_source`, `run_import_source`, `trust_import_source`, `stop_automatic_publishing`, `delete_import_source`, `submit_item`, `get_submitted_item`, `list_imported_items`, `accept_imported_item`, `skip_imported_item` |
+| **Tables** | `api_keys`, `webhooks`, `webhook_deliveries`, `import_sources`, `imported_items` |
+| **Permissions** | `manage_api`, `manage_imports`, `trust_import_sources`, `submit_items` |
+| **Filters** | `pressylo_ai_text_problem`, `pressylo_sensitive_words` |
+
+**Tests of Phases 10 and 11:** 304 tests inside a real WordPress, 308 small tests, 353 tests of Newsroom pages, 20 pieces of work and 332 tests of the website, all green.
+
+**Later:** apps with a message of their own form (open point 24), lists of sensitive words (open point 25).

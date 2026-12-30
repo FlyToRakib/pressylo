@@ -1,0 +1,62 @@
+<?php
+
+/**
+ * This file is generated. Do not edit it directly.
+ */
+
+declare(strict_types=1);
+
+namespace Pressylo\Library\McpSchema\Record;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+final class SetLevelRequest extends \Pressylo\Library\McpSchema\Record implements \Pressylo\Library\McpSchema\Contract\ClientRequest
+{
+    public const DEFINITION = 'SetLevelRequest';
+
+    /**
+     * @return float|int|string
+     */
+    public function getId()
+    {
+        /** @var float|int|string $value */
+        $value = $this->declaredValue('id');
+
+        return $value;
+    }
+
+    /**
+     * @return '2.0'
+     */
+    public function getJsonrpc(): string
+    {
+        /** @var '2.0' $value */
+        $value = $this->declaredValue('jsonrpc');
+
+        return $value;
+    }
+
+    /**
+     * @return 'logging/setLevel'
+     */
+    public function getMethod(): string
+    {
+        /** @var 'logging/setLevel' $value */
+        $value = $this->declaredValue('method');
+
+        return $value;
+    }
+
+    /**
+     * @return \Pressylo\Library\McpSchema\Record\SetLevelRequestParams
+     */
+    public function getParams(): \Pressylo\Library\McpSchema\Record\SetLevelRequestParams
+    {
+        /** @var \Pressylo\Library\McpSchema\Record\SetLevelRequestParams $value */
+        $value = $this->declaredValue('params');
+
+        return $value;
+    }
+}

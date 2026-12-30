@@ -87,5 +87,4 @@ final class PrepareArticleJob extends BackgroundJob {
 		}
 		$progress->finish();
 	}
-
 }

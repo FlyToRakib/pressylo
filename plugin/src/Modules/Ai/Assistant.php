@@ -44,9 +44,9 @@ final class Assistant {
 	/**
 	 * Answers.
 	 *
-	 * @param string                                             $question What the person asks.
+	 * @param string                                              $question What the person asks.
 	 * @param list<array{role: 'user'|'assistant', text: string}> $turns    What was said before.
-	 * @param int                                                $user_id  The person.
+	 * @param int                                                 $user_id  The person.
 	 * @return array{text: string, change_ids: list<int>}
 	 * @throws ActionException When it is not possible.
 	 */

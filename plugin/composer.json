@@ -10,6 +10,8 @@
 	"autoload": {
 		"psr-4": {
 			"Pressylo\\": "src/",
+			"Pressylo\\Library\\Mcp\\": "lib/mcp/adapter/",
+			"Pressylo\\Library\\McpSchema\\": "lib/mcp/schema/",
 			"Pressylo\\Text\\": "lib/text/src/"
 		}
 	},
