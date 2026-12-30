@@ -35,16 +35,16 @@ final class TaxonomyTest extends IntegrationTestCase {
 		return $id;
 	}
 
-	private static function name(): string {
+	private static function create_name(): string {
 		return 'Name ' . bin2hex( random_bytes( 4 ) );
 	}
 
 	public function test_a_section_has_a_place_in_the_tree(): void {
-		$parent = $this->run_action( 'taxonomy.create_section', array( 'name' => self::name() . ' & more' ) );
+		$parent = $this->run_action( 'taxonomy.create_section', array( 'name' => self::create_name() . ' & more' ) );
 		$child  = $this->run_action(
 			'taxonomy.create_section',
 			array(
-				'name'      => self::name(),
+				'name'      => self::create_name(),
 				'parent_id' => $parent['id'],
 			)
 		);
@@ -63,8 +63,8 @@ final class TaxonomyTest extends IntegrationTestCase {
 	}
 
 	public function test_articles_of_a_deleted_section_move(): void {
-		$old      = $this->run_action( 'taxonomy.create_section', array( 'name' => self::name() ) )['id'];
-		$new      = $this->run_action( 'taxonomy.create_section', array( 'name' => self::name() ) )['id'];
+		$old      = $this->run_action( 'taxonomy.create_section', array( 'name' => self::create_name() ) )['id'];
+		$new      = $this->run_action( 'taxonomy.create_section', array( 'name' => self::create_name() ) )['id'];
 		$articles = array( self::create_article( $old ), self::create_article( $old ) );
 		$this->run_action(
 			'taxonomy.delete_section',
@@ -83,7 +83,7 @@ final class TaxonomyTest extends IntegrationTestCase {
 	}
 
 	public function test_the_default_section_stays(): void {
-		$other = $this->run_action( 'taxonomy.create_section', array( 'name' => self::name() ) )['id'];
+		$other = $this->run_action( 'taxonomy.create_section', array( 'name' => self::create_name() ) )['id'];
 		$error = $this->run_refused(
 			'taxonomy.delete_section',
 			array(
@@ -95,7 +95,7 @@ final class TaxonomyTest extends IntegrationTestCase {
 	}
 
 	public function test_topics_are_found_and_merged(): void {
-		$name    = self::name();
+		$name    = self::create_name();
 		$first   = $this->run_action( 'taxonomy.create_topic', array( 'name' => "$name one" ) )['id'];
 		$second  = $this->run_action( 'taxonomy.create_topic', array( 'name' => "$name two" ) )['id'];
 		$section = (int) get_option( 'default_category' );
@@ -120,7 +120,7 @@ final class TaxonomyTest extends IntegrationTestCase {
 
 	public function test_a_desk_has_people_and_sections(): void {
 		$lead    = get_current_user_id();
-		$section = $this->run_action( 'taxonomy.create_section', array( 'name' => self::name() ) )['id'];
+		$section = $this->run_action( 'taxonomy.create_section', array( 'name' => self::create_name() ) )['id'];
 		$desk    = $this->run_action(
 			'taxonomy.create_desk',
 			array(
@@ -147,7 +147,7 @@ final class TaxonomyTest extends IntegrationTestCase {
 
 	public function test_a_reporter_makes_topics_but_no_sections(): void {
 		$this->open_session( $this->create_person( 'reporter' ) );
-		self::assertGreaterThan( 0, $this->run_action( 'taxonomy.create_topic', array( 'name' => self::name() ) )['id'] );
-		self::assertSame( 'permission_denied', $this->run_refused( 'taxonomy.create_section', array( 'name' => self::name() ) )->error_code );
+		self::assertGreaterThan( 0, $this->run_action( 'taxonomy.create_topic', array( 'name' => self::create_name() ) )['id'] );
+		self::assertSame( 'permission_denied', $this->run_refused( 'taxonomy.create_section', array( 'name' => self::create_name() ) )->error_code );
 	}
 }

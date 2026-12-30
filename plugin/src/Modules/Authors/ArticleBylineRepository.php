@@ -51,7 +51,7 @@ final class ArticleBylineRepository extends Repository {
 	/**
 	 * Replaces the bylines of an article.
 	 *
-	 * @param int                                                         $article_id The article.
+	 * @param int                                                      $article_id The article.
 	 * @param list<array{author_profile_id: int, credit_role: string}> $bylines    In their order. Empty when the article is deleted.
 	 */
 	public function save( int $article_id, array $bylines ): void {
@@ -94,7 +94,11 @@ final class ArticleBylineRepository extends Repository {
 			return array();
 		}
 		$rows = $this->database->select_rows( 'SELECT author_profile_id, COUNT(DISTINCT article_id) AS number FROM %i WHERE author_profile_id IN (' . Database::list_placeholders( count( $profile_ids ) ) . ') GROUP BY author_profile_id', array( $this->get_full_table_name(), ...$profile_ids ) );
-		return array_map( intval( ... ), array_column( $rows, 'number', 'author_profile_id' ) );
+		$counts = array();
+		foreach ( $rows as $row ) {
+			$counts[ (int) $row['author_profile_id'] ] = (int) $row['number'];
+		}
+		return $counts;
 	}
 
 	/**

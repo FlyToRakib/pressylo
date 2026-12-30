@@ -271,10 +271,12 @@ final class AuthorProfiles {
 		$base = mb_substr( urldecode( sanitize_title( '' === $wanted ? $name : $wanted ) ), 0, 140 );
 		$base = '' === $base ? 'author' : $base;
 		$slug = $base;
-		for ( $number = 2; $this->profiles->has_slug( $slug, $profile_id ); $number++ ) {
+		$number = 1;
+		while ( $this->profiles->has_slug( $slug, $profile_id ) ) {
 			if ( $is_chosen && '' !== $wanted ) {
 				throw ActionException::invalid_input( array( 'slug' => esc_html__( 'Another author has this address.', 'pressylo' ) ) );
 			}
+			++$number;
 			$slug = "{$base}-{$number}";
 		}
 		return $slug;

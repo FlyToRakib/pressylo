@@ -132,7 +132,7 @@ final class Terms {
 	 * Makes or changes a section or topic.
 	 *
 	 * @param string               $taxonomy Terms::SECTION or Terms::TOPIC.
-	 * @param array<string, mixed> $input    Fields that were sent.
+	 * @param array<string, mixed> $input    Fields that were sent. A new one needs "name".
 	 * @param WP_Term|null         $before   Null for a new one.
 	 * @return array{0: WP_Term, 1: RecordChange}
 	 * @throws ActionException When WordPress refuses it.
@@ -155,10 +155,10 @@ final class Terms {
 		if ( ! empty( $fields['parent'] ) ) {
 			self::check_parent( $taxonomy, $fields['parent'], $before );
 		}
-		$result = $before ? wp_update_term( $before->term_id, $taxonomy, $fields ) : wp_insert_term( $fields['name'], $taxonomy, $fields );
+		$result = $before ? wp_update_term( $before->term_id, $taxonomy, $fields ) : wp_insert_term( $fields['name'] ?? '', $taxonomy, $fields );
 		if ( is_wp_error( $result ) ) {
-			$field = 'duplicate_term_slug' === $result->get_error_code() ? 'slug' : 'name';
-			throw ActionException::invalid_input( array( $field => esc_html( wp_strip_all_tags( $result->get_error_message() ) ) ) );
+			$message = esc_html( wp_strip_all_tags( $result->get_error_message() ) );
+			throw ActionException::invalid_input( 'duplicate_term_slug' === $result->get_error_code() ? array( 'slug' => $message ) : array( 'name' => $message ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped above.
 		}
 		$term = self::find( $taxonomy, (int) $result['term_id'] );
 		return array( $term, RecordChange::create( $taxonomy, $term->term_id, self::get_name( $term ), $before ? self::describe_for_log( $before ) : array(), self::describe_for_log( $term ) ) );

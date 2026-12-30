@@ -15,6 +15,7 @@ use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Jobs\BackgroundJob;
 use Pressylo\Platform\Jobs\JobProgress;
 use RuntimeException;
+use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -61,7 +62,7 @@ final class RemoveTermJob extends BackgroundJob {
 	public function run( array $arguments, JobProgress $progress ): void {
 		$taxonomy = (string) $arguments['taxonomy'];
 		$term     = get_term( (int) $arguments['term_id'], $taxonomy );
-		if ( ! $term instanceof \WP_Term ) {
+		if ( ! $term instanceof WP_Term ) {
 			$progress->finish();
 			return;
 		}
@@ -72,8 +73,8 @@ final class RemoveTermJob extends BackgroundJob {
 				$article_ids = $this->find_articles( $term->term_taxonomy_id );
 				if ( ! $article_ids ) {
 					$progress->save_portion(
-						function () use ( $term, $taxonomy ): array {
-							$this->delete( $term, $taxonomy );
+						function () use ( $term ): array {
+							$this->delete( $term );
 							return array( array(), 0 );
 						}
 					);
@@ -109,7 +110,7 @@ final class RemoveTermJob extends BackgroundJob {
 	 * @param array<string, mixed> $arguments What the job is about.
 	 */
 	public function give_up( array $arguments ): void {
-		delete_term_meta( (int) $arguments['term_id'], Terms::MOVES_TO );
+		delete_term_meta( max( 1, (int) $arguments['term_id'] ), Terms::MOVES_TO );
 	}
 
 	/**
@@ -157,12 +158,11 @@ final class RemoveTermJob extends BackgroundJob {
 	/**
 	 * Deletes the empty term. Those below it move up.
 	 *
-	 * @param \WP_Term $term     It.
-	 * @param string   $taxonomy Kind.
+	 * @param WP_Term $term It.
 	 * @throws RuntimeException When WordPress refuses it.
 	 */
-	private function delete( \WP_Term $term, string $taxonomy ): void {
-		if ( true !== wp_delete_term( $term->term_id, $taxonomy ) ) {
+	private function delete( WP_Term $term ): void {
+		if ( true !== wp_delete_term( $term->term_id, Terms::SECTION === $term->taxonomy ? Terms::SECTION : Terms::TOPIC ) ) {
 			throw new RuntimeException( esc_html( "Term {$term->term_id} was not deleted." ) );
 		}
 	}

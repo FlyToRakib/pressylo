@@ -9,8 +9,6 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\MediaLibrary;
 
-
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }

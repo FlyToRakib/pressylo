@@ -9,8 +9,6 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Authors;
 
-
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
