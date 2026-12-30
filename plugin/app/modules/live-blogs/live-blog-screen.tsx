@@ -250,7 +250,11 @@ export default function LiveBlogScreen() {
 	);
 	const publish = useChange( publishUpdate, {
 		onFinished: () =>
-			showMessage( __( 'Readers have the new entry.', 'pressylo' ) ),
+			showMessage(
+				blog.data?.is_public
+					? __( 'Readers have the new entry.', 'pressylo' )
+					: __( 'The entry is saved.', 'pressylo' )
+			),
 	} );
 	return (
 		<Loaded questions={ [ blog ] }>

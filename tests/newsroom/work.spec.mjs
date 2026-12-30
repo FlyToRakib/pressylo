@@ -505,11 +505,16 @@ async function publishArticle( page, headline, format = 'standard' ) {
 					},
 					body: JSON.stringify( input ),
 				} );
-				return answer.json();
+				const result = await answer.json();
+				if ( ! answer.ok ) {
+					throw new Error( JSON.stringify( result ) );
+				}
+				return result;
 			};
 			const { id, version } = await run( '/articles/create-article', {
 				headline: words,
 				story_format: kind,
+				content: `<!-- wp:paragraph --><p>${ words }.</p><!-- /wp:paragraph -->`,
 			} );
 			await run( '/articles/publish-article', {
 				article_id: id,
@@ -582,7 +587,7 @@ test( 'readers get a new entry of a live blog', async ( { page } ) => {
 	).toBeVisible();
 	await takePicture( page, 'work-live-blog' );
 	await page.goto( `/?p=${ id }` );
-	await expect( page.getByText( 'The first votes' ) ).toBeVisible();
+	await expect( page.getByText( 'The first votes' ).first() ).toBeVisible();
 	expect( problems ).toEqual( [] );
 } );
 

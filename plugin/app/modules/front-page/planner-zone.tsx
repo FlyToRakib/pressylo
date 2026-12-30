@@ -358,7 +358,9 @@ export function PlannerZone( {
 			{ zone.is_hideable && (
 				<Button
 					kind="quiet"
-					className="mt-1"
+					className={
+						zone.takes_articles && ! isFull ? 'mt-1' : '-ms-3 mt-1'
+					}
 					isDisabled={ isPending }
 					onPress={ () =>
 						onChange( { ...zone, is_hidden: ! zone.is_hidden } )

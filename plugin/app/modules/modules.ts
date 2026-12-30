@@ -17,6 +17,7 @@ import { registerMyAccount } from './my-account/register';
 import { registerNotifications } from './notifications/register';
 import { registerPeople } from './people/register';
 import { registerSettings } from './settings/register';
+import { registerSpeed } from './speed/register';
 import { registerTaxonomy } from './taxonomy/register';
 import { registerWorkflow } from './workflow/register';
 
@@ -36,6 +37,7 @@ export function registerModules() {
 	registerAuditLog();
 	registerSettings();
 	registerFrontPage();
+	registerSpeed();
 	registerHealth();
 	registerMyAccount();
 	registerHelp();

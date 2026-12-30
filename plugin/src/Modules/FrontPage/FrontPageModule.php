@@ -95,6 +95,7 @@ final class FrontPageModule extends Module {
 		Appearance::register( $container );
 		FrontPage::register( $container );
 		SampleNewspaper::register();
+		PageChanges::register( $container );
 		foreach ( array( 'article_published', 'article_updated', 'article_unpublished', 'article_retracted', 'section_updated', 'section_deleted', 'topic_updated', 'topic_deleted' ) as $event ) {
 			add_action( "pressylo_{$event}", static fn() => $container->get( PreparedLists::class )->mark_as_old() );
 		}

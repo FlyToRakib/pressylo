@@ -34,7 +34,7 @@ export function MomentField( {
 	return (
 		<div role="group" aria-label={ label } className="grid gap-1.5">
 			<div className="flex flex-wrap items-start gap-3">
-				<div className="flex-1 basis-44">
+				<div className="max-w-60 flex-1 basis-44">
 					<DateField
 						label={ label }
 						error={ error }
@@ -48,7 +48,7 @@ export function MomentField( {
 						type="time"
 						value={ time }
 						onChange={ ( newTime ) => change( day, newTime ) }
-						className="w-28"
+						className="w-36"
 					/>
 				) }
 			</div>

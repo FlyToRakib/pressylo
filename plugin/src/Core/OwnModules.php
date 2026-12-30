@@ -23,6 +23,7 @@ use Pressylo\Platform\AccountsModule;
 use Pressylo\Platform\MailModule;
 use Pressylo\Platform\NewsroomModule;
 use Pressylo\Platform\NotificationsModule;
+use Pressylo\Platform\PageCacheModule;
 use Pressylo\Platform\PlatformModule;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,6 +46,7 @@ final class OwnModules {
 		$modules->add( new NewsroomModule() );
 		$modules->add( new MailModule() );
 		$modules->add( new NotificationsModule() );
+		$modules->add( new PageCacheModule() );
 		$modules->add( new TaxonomyModule() );
 		$modules->add( new AuthorsModule() );
 		$modules->add( new MediaLibraryModule() );

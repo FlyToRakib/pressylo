@@ -104,7 +104,13 @@ final class ReplaceMedia extends Action {
 			$context->actor->user_id
 		);
 		$context->record_change( RecordChange::create( 'attachment', $id, get_the_title( $id ), array( 'file_name' => wp_basename( $old->path ) ), array( 'file_name' => wp_basename( $new->path ) ) ) );
-		$context->raise_event( 'media_updated', array( 'attachment_ids' => array( $id ) ) );
+		$context->raise_event(
+			'media_updated',
+			array(
+				'attachment_ids' => array( $id ),
+				'is_replaced'    => true,
+			)
+		);
 		return $this->items->describe_all( array_values( $this->items->find( array( $id ), $scope ) ) )[0];
 	}
 }

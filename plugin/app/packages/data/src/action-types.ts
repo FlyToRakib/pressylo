@@ -3816,11 +3816,83 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'platform.clear_site_cache': {
+		method: 'POST';
+		input: {
+			url?: string;
+		};
+		output: {
+			plugins: Array< {
+				key: string;
+				label: string;
+				problem: string;
+			} >;
+			networks: Array< {
+				key: string;
+				label: string;
+			} >;
+			cloudflare: {
+				domain: string;
+				key_end: string;
+				has_rules: boolean;
+			} | null;
+			is_behind_cloudflare: boolean;
+			is_litespeed_server: boolean;
+			rules: Array< {
+				description: string;
+				expression: string;
+			} >;
+			problems: Array< string >;
+			cleared: Array< {
+				cleared_at: string;
+				page_count: number;
+				address: string;
+				is_all: boolean;
+				network: '' | 'waiting' | 'done' | 'failed';
+			} >;
+		};
+	};
 	'platform.confirm_site_address': {
 		method: 'POST';
 		input: Record< string, never >;
 		output: {
 			status: string;
+		};
+	};
+	'platform.connect_cdn': {
+		method: 'POST';
+		input: {
+			api_token: string;
+		};
+		output: {
+			plugins: Array< {
+				key: string;
+				label: string;
+				problem: string;
+			} >;
+			networks: Array< {
+				key: string;
+				label: string;
+			} >;
+			cloudflare: {
+				domain: string;
+				key_end: string;
+				has_rules: boolean;
+			} | null;
+			is_behind_cloudflare: boolean;
+			is_litespeed_server: boolean;
+			rules: Array< {
+				description: string;
+				expression: string;
+			} >;
+			problems: Array< string >;
+			cleared: Array< {
+				cleared_at: string;
+				page_count: number;
+				address: string;
+				is_all: boolean;
+				network: '' | 'waiting' | 'done' | 'failed';
+			} >;
 		};
 	};
 	'platform.delete_saved_view': {
@@ -3830,6 +3902,40 @@ export interface ActionTypes {
 		};
 		output: {
 			id: number;
+		};
+	};
+	'platform.disconnect_cdn': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			plugins: Array< {
+				key: string;
+				label: string;
+				problem: string;
+			} >;
+			networks: Array< {
+				key: string;
+				label: string;
+			} >;
+			cloudflare: {
+				domain: string;
+				key_end: string;
+				has_rules: boolean;
+			} | null;
+			is_behind_cloudflare: boolean;
+			is_litespeed_server: boolean;
+			rules: Array< {
+				description: string;
+				expression: string;
+			} >;
+			problems: Array< string >;
+			cleared: Array< {
+				cleared_at: string;
+				page_count: number;
+				address: string;
+				is_all: boolean;
+				network: '' | 'waiting' | 'done' | 'failed';
+			} >;
 		};
 	};
 	'platform.get_brand': {
@@ -3888,6 +3994,40 @@ export interface ActionTypes {
 					'accent-subtle': string;
 				};
 			};
+		};
+	};
+	'platform.get_cache_status': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			plugins: Array< {
+				key: string;
+				label: string;
+				problem: string;
+			} >;
+			networks: Array< {
+				key: string;
+				label: string;
+			} >;
+			cloudflare: {
+				domain: string;
+				key_end: string;
+				has_rules: boolean;
+			} | null;
+			is_behind_cloudflare: boolean;
+			is_litespeed_server: boolean;
+			rules: Array< {
+				description: string;
+				expression: string;
+			} >;
+			problems: Array< string >;
+			cleared: Array< {
+				cleared_at: string;
+				page_count: number;
+				address: string;
+				is_all: boolean;
+				network: '' | 'waiting' | 'done' | 'failed';
+			} >;
 		};
 	};
 	'platform.get_data_retention': {
@@ -4237,6 +4377,16 @@ export interface ActionTypes {
 		output: {
 			module: string;
 			is_enabled: boolean;
+		};
+	};
+	'platform.test_site_cache': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			network: 'kept' | 'not_kept' | 'none';
+			server: 'kept' | 'not_kept';
+			is_newsroom_private: boolean;
+			milliseconds: number;
 		};
 	};
 	'platform.update_brand': {

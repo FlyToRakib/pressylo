@@ -67,6 +67,8 @@ final class NewsroomPage {
 	 */
 	public function answer( array $request ): never {
 		self::forbid_caching();
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- An action of LiteSpeed Cache. It must not change our page, whose rules allow only our own scripts.
+		do_action( 'litespeed_disable_all', 'pressylo: newsroom' );
 		if ( $request['base'] !== $this->address->get_base() ) {
 			$this->redirect( $request['path'] );
 		}

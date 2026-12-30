@@ -24,6 +24,7 @@ const SCREENS = [
 	'pages?new=1',
 	'pages/2',
 	'menus',
+	'speed',
 	'live-blogs',
 	'coverage',
 	'coverage?new=1',

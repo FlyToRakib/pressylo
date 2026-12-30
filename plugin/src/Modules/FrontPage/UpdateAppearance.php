@@ -78,6 +78,7 @@ final class UpdateAppearance extends Action {
 		$change = RecordChange::create( 'appearance', 0, __( 'Appearance', 'pressylo' ), $before, $this->appearance->get_values() );
 		if ( $change->changes ) {
 			$context->record_change( $change );
+			$context->raise_event( 'appearance_updated', array() );
 		}
 		return GetAppearance::describe( $this->appearance );
 	}

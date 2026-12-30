@@ -22,6 +22,16 @@ look() {
 	(cd .. && PRESSYLO_STATE="$1" npx playwright test --config tests/website/playwright.config.mjs --output="test-results/$1-traces") || result=$?
 }
 
+# Caches may keep public pages for a minute, and never a private one.
+says() {
+	curl -s -o /dev/null -D - "http://127.0.0.1:8080$1" | grep -i '^cache-control' | tail -n 1
+}
+says / | grep -q 's-maxage=60'
+for private in '/newsroom/login' '/?s=ferry'; do
+	says "$private" | grep -q 'no-store'
+done
+echo 'OK caches keep only public pages'
+
 # An address with a wrong section or wrong words leads to the right one.
 article="$(wp eval 'echo get_permalink( get_posts( "numberposts=1&orderby=ID&order=ASC&category_name=national" )[0] );')"
 number="$(echo "$article" | sed 's#.*/\([0-9][0-9]*\)/.*#\1#')"
