@@ -35,6 +35,16 @@ final class CorrectionRepository extends Repository {
 	}
 
 	/**
+	 * All corrections of an article, newest first.
+	 *
+	 * @param int $article_id The article.
+	 * @return list<array<string, mixed>>
+	 */
+	public function find_for_article( int $article_id ): array {
+		return array_map( $this->convert_row( ... ), $this->database->select_rows( 'SELECT * FROM %i WHERE article_id = %d ORDER BY published_at DESC, id DESC LIMIT 20', array( $this->get_full_table_name(), $article_id ) ) );
+	}
+
+	/**
 	 * An article was deleted.
 	 *
 	 * @param int $article_id The article.

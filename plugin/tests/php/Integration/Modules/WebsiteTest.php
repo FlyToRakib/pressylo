@@ -1,0 +1,148 @@
+<?php
+/**
+ * Tests of what themes get from the plugin.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Tests\Integration\Modules;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use Pressylo\Modules\Articles\AddressStyle;
+use Pressylo\Modules\Articles\AddressWords;
+use Pressylo\Modules\Articles\ArticleDisplay;
+use Pressylo\Modules\Articles\SiteAddresses;
+use Pressylo\Modules\FrontPage\SampleNewspaper;
+
+/**
+ * Lists, addresses, look and sample newspaper.
+ */
+final class WebsiteTest extends NewsroomTestCase {
+
+	/**
+	 * Filters before the test. Addresses add some.
+	 *
+	 * @var array<string, \WP_Hook>
+	 */
+	private array $filters;
+
+	private string $pattern;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->filters = array_map( static fn( \WP_Hook $hook ): \WP_Hook => clone $hook, $GLOBALS['wp_filter'] );
+		$this->pattern = (string) get_option( 'permalink_structure' );
+	}
+
+	protected function tearDown(): void {
+		$GLOBALS['wp_filter'] = $this->filters;
+		$GLOBALS['wp_rewrite']->set_permalink_structure( $this->pattern );
+		$GLOBALS['wp_rewrite']->set_tag_base( '' );
+		remove_theme_mods();
+		parent::tearDown();
+	}
+
+	private function publish( array $input = array() ): int {
+		$this->open_session( $this->editor );
+		$id = $this->write( $input )['id'];
+		$this->act( 'articles.publish_article', $id );
+		return $id;
+	}
+
+	/**
+	 * Headlines and the words in their address.
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	public static function headlines(): array {
+		return array(
+			'small words go'    => array( 'The bridge to the island is open', 'bridge-island-open' ),
+			'too few words'     => array( 'On the road', 'on-the-road' ),
+			'accents'           => array( 'Café Zürich reopens today', 'cafe-zurich-reopens-today' ),
+			'at most six words' => array( 'One two three four five six seven eight', 'one-two-three-four-five-six' ),
+			'Bangla'            => array( 'গোপালগঞ্জ মসজিদে মাইকিং', 'gopalgonj-mosjide-maiking' ),
+			'only signs'        => array( '…!?', '' ),
+		);
+	}
+
+	#[DataProvider( 'headlines' )]
+	public function test_chooses_words_for_the_address( string $headline, string $expected ): void {
+		self::assertSame( $expected, AddressWords::create( $headline ) );
+	}
+
+	public function test_an_address_has_section_number_and_words(): void {
+		$addresses = self::get( SiteAddresses::class );
+		$addresses->change_style( AddressStyle::SectionNumberWords );
+		$addresses->register();
+		$section = get_term( $this->section_id, 'category' );
+		self::assertInstanceOf( \WP_Term::class, $section );
+		$id = $this->publish();
+
+		self::assertSame( home_url( "/{$section->slug}/{$id}/new-bridge-opens/" ), get_permalink( $id ) );
+		self::assertSame( home_url( "/{$section->slug}/" ), get_category_link( $section ) );
+		self::assertSame( home_url( "/{$section->slug}/{$id}/new-bridge-opens/" ), pressylo_get_article( $id )['url'] );
+	}
+
+	public function test_readers_get_only_what_is_public(): void {
+		$id = $this->publish();
+		self::assertSame( array( $id ), pressylo_get_latest_articles() );
+		self::assertSame( array( $id ), pressylo_get_latest_articles( array( 'section_id' => $this->section_id ) ) );
+		self::assertSame( 'New bridge opens', pressylo_get_article( $id )['headline'] );
+		self::assertSame( array( $id ), pressylo_get_front_page()['zones']['lead_story']['articles'] ?? array() );
+		self::assertNotSame( array(), pressylo_get_byline( $id ) );
+
+		$this->act( 'articles.unpublish_article', $id );
+		self::assertSame( array(), pressylo_get_latest_articles() );
+		self::assertSame( array(), pressylo_get_article( $id ) );
+		self::assertArrayNotHasKey( 'lead_story', pressylo_get_front_page()['zones'] );
+	}
+
+	public function test_no_article_stands_twice_on_the_front_page(): void {
+		for ( $number = 1; $number <= 12; $number++ ) {
+			$this->publish( array( 'headline' => "Story {$number}" ) );
+		}
+		$ids = array_merge( ...array_values( array_column( pressylo_get_front_page()['zones'], 'articles' ) ) );
+		self::assertCount( 12, $ids );
+		self::assertSame( $ids, array_values( array_unique( $ids ) ) );
+	}
+
+	public function test_headings_get_a_place_to_jump_to(): void {
+		$html = ArticleDisplay::add_heading_ids( '<h2>The way</h2><p>Text</p><h2>The way</h2><h2 id="own">Own</h2>' );
+		self::assertSame( 3, preg_match_all( '/<h2[^>]* id="([^"]+)"/', $html, $found ) );
+		self::assertCount( 3, array_unique( $found[1] ) );
+		self::assertContains( 'own', $found[1] );
+	}
+
+	public function test_the_look_is_checked_and_saved(): void {
+		$this->sign_in();
+		self::assertSame( '#b80000', strtolower( pressylo_get_brand()['accent_color'] ) );
+		$saved = $this->run_action( 'front_page.update_appearance', array( 'values' => array( 'accent_color' => '#0b4f9e' ) ) );
+		self::assertSame( '#0b4f9e', $saved['values']['accent_color'] );
+		self::assertSame( '#0b4f9e', pressylo_get_brand()['accent_color'] );
+		self::assertSame( 'invalid_input', $this->run_refused( 'front_page.update_appearance', array( 'values' => array( 'accent_color' => '#ffff00' ) ) )->error_code );
+		self::assertSame( 'invalid_input', $this->run_refused( 'front_page.update_appearance', array( 'values' => array( 'masthead_style' => 'upside_down' ) ) )->error_code );
+	}
+
+	public function test_the_sample_newspaper_comes_and_goes(): void {
+		$own    = $this->publish();
+		$sample = self::get( SampleNewspaper::class );
+		$total  = $sample->count_articles();
+		for ( $number = 0; $number < $total; $number++ ) {
+			$sample->add_article( $number );
+		}
+		$sample->add_article( 0 );
+		self::assertSame( $total + 1, (int) wp_count_posts()->publish );
+		$zones = pressylo_get_front_page()['zones'];
+		foreach ( array( 'lead_story', 'top_stories', 'latest', 'live_now', 'section_row_1', 'video', 'opinion', 'in_depth' ) as $zone ) {
+			self::assertNotSame( array(), $zones[ $zone ]['articles'] ?? array(), $zone );
+		}
+		$rounds = 0;
+		while ( $sample->remove( 50 ) > 0 && $rounds < 20 ) {
+			++$rounds;
+		}
+		self::assertSame( array( $own ), array_map( intval( ... ), get_posts( array( 'fields' => 'ids' ) ) ) );
+		self::assertSame( array(), get_posts( 'post_type=attachment&fields=ids' ) );
+	}
+}

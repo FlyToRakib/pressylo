@@ -9,4 +9,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require get_template_directory() . '/inc/setup.php';
+foreach ( array( 'setup', 'support', 'assets', 'fallback', 'contract', 'template-tags', 'appearance', 'menus', 'plugin-notice' ) as $pressylo_daily_part ) {
+	require get_template_directory() . "/inc/{$pressylo_daily_part}.php";
+}

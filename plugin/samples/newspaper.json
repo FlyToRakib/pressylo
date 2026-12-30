@@ -1,0 +1,1243 @@
+{
+	"notice": {
+		"en": "This is an invented article of the sample newspaper.",
+		"bn": "এটি নমুনা পত্রিকার একটি বানানো প্রতিবেদন।"
+	},
+	"sections": {
+		"national": {
+			"en": "National",
+			"bn": "জাতীয়"
+		},
+		"national/politics": {
+			"en": "Politics",
+			"bn": "রাজনীতি"
+		},
+		"national/law": {
+			"en": "Law",
+			"bn": "আইন"
+		},
+		"national/districts": {
+			"en": "Districts",
+			"bn": "জেলা"
+		},
+		"world": {
+			"en": "World",
+			"bn": "বিশ্ব"
+		},
+		"world/asia": {
+			"en": "Asia",
+			"bn": "এশিয়া"
+		},
+		"world/europe": {
+			"en": "Europe",
+			"bn": "ইউরোপ"
+		},
+		"world/climate": {
+			"en": "Climate",
+			"bn": "জলবায়ু"
+		},
+		"business": {
+			"en": "Business",
+			"bn": "বাণিজ্য"
+		},
+		"business/economy": {
+			"en": "Economy",
+			"bn": "অর্থনীতি"
+		},
+		"business/market-prices": {
+			"en": "Market prices",
+			"bn": "বাজারদর"
+		},
+		"business/jobs": {
+			"en": "Jobs",
+			"bn": "চাকরি"
+		},
+		"sports": {
+			"en": "Sports",
+			"bn": "খেলা"
+		},
+		"sports/cricket": {
+			"en": "Cricket",
+			"bn": "ক্রিকেট"
+		},
+		"sports/football": {
+			"en": "Football",
+			"bn": "ফুটবল"
+		},
+		"sports/results": {
+			"en": "Results",
+			"bn": "ফলাফল"
+		},
+		"life": {
+			"en": "Life",
+			"bn": "জীবনযাপন"
+		},
+		"life/health": {
+			"en": "Health",
+			"bn": "স্বাস্থ্য"
+		},
+		"life/food": {
+			"en": "Food",
+			"bn": "খাবার"
+		},
+		"life/travel": {
+			"en": "Travel",
+			"bn": "ভ্রমণ"
+		},
+		"culture": {
+			"en": "Culture",
+			"bn": "সংস্কৃতি"
+		},
+		"culture/film": {
+			"en": "Film",
+			"bn": "চলচ্চিত্র"
+		},
+		"culture/music": {
+			"en": "Music",
+			"bn": "সংগীত"
+		},
+		"culture/books": {
+			"en": "Books",
+			"bn": "বই"
+		},
+		"science": {
+			"en": "Science",
+			"bn": "বিজ্ঞান"
+		},
+		"science/technology": {
+			"en": "Technology",
+			"bn": "প্রযুক্তি"
+		},
+		"science/space": {
+			"en": "Space",
+			"bn": "মহাকাশ"
+		},
+		"science/environment": {
+			"en": "Environment",
+			"bn": "পরিবেশ"
+		},
+		"opinion": {
+			"en": "Opinion",
+			"bn": "মতামত"
+		},
+		"opinion/editorial": {
+			"en": "Editorial",
+			"bn": "সম্পাদকীয়"
+		},
+		"opinion/columns": {
+			"en": "Columns",
+			"bn": "কলাম"
+		},
+		"opinion/letters": {
+			"en": "Letters",
+			"bn": "চিঠিপত্র"
+		}
+	},
+	"topics": {
+		"bridge": {
+			"en": "Bridges",
+			"bn": "সেতু"
+		},
+		"budget": {
+			"en": "Budget",
+			"bn": "বাজেট"
+		},
+		"weather": {
+			"en": "Weather",
+			"bn": "আবহাওয়া"
+		},
+		"prices": {
+			"en": "Prices",
+			"bn": "দাম"
+		},
+		"school": {
+			"en": "School",
+			"bn": "স্কুল"
+		},
+		"trains": {
+			"en": "Trains",
+			"bn": "ট্রেন"
+		},
+		"river": {
+			"en": "Rivers",
+			"bn": "নদী"
+		},
+		"health": {
+			"en": "Health",
+			"bn": "স্বাস্থ্য"
+		},
+		"harvest": {
+			"en": "Harvest",
+			"bn": "ফসল"
+		},
+		"city": {
+			"en": "City life",
+			"bn": "নগরজীবন"
+		},
+		"championship": {
+			"en": "Championship",
+			"bn": "চ্যাম্পিয়নশিপ"
+		},
+		"stage": {
+			"en": "Stage",
+			"bn": "মঞ্চ"
+		},
+		"sea": {
+			"en": "The sea",
+			"bn": "সমুদ্র"
+		},
+		"satellite": {
+			"en": "Satellites",
+			"bn": "স্যাটেলাইট"
+		}
+	},
+	"pictures": {
+		"river": {
+			"en": "A ferryman in his boat on a wide river",
+			"bn": "চওড়া নদীতে নৌকায় এক মাঝি"
+		},
+		"cricket": {
+			"en": "A cricket player in a full stadium",
+			"bn": "দর্শকভরা মাঠে একজন ক্রিকেটার"
+		},
+		"market": {
+			"en": "Two people at the stalls of a market",
+			"bn": "বাজারের দোকানের সামনে দুজন মানুষ"
+		},
+		"parliament": {
+			"en": "A large building with columns and a flag",
+			"bn": "পতাকা ওড়ানো থামওয়ালা একটি বড় ভবন"
+		},
+		"rain": {
+			"en": "A person with a red umbrella in the rain",
+			"bn": "বৃষ্টিতে লাল ছাতা মাথায় একজন"
+		},
+		"farm": {
+			"en": "A farmer in a ripe field",
+			"bn": "পাকা ফসলের মাঠে একজন কৃষক"
+		},
+		"economy": {
+			"en": "A chart that rises",
+			"bn": "ঊর্ধ্বমুখী একটি চার্ট"
+		},
+		"school": {
+			"en": "Children in their classroom",
+			"bn": "শ্রেণিকক্ষে শিশুরা"
+		},
+		"hospital": {
+			"en": "A doctor beside a patient",
+			"bn": "রোগীর পাশে একজন চিকিৎসক"
+		},
+		"train": {
+			"en": "A green train",
+			"bn": "সবুজ রঙের একটি ট্রেন"
+		},
+		"sea": {
+			"en": "A sailing boat at sunset",
+			"bn": "সূর্যাস্তে পালতোলা নৌকা"
+		},
+		"stage": {
+			"en": "Three musicians on a stage",
+			"bn": "মঞ্চে তিনজন শিল্পী"
+		},
+		"science": {
+			"en": "A rocket before a large planet",
+			"bn": "বড় গ্রহের সামনে একটি রকেট"
+		},
+		"city": {
+			"en": "Houses of a city in the evening",
+			"bn": "সন্ধ্যার শহরের বাড়িঘর"
+		}
+	},
+	"authors": [
+		{
+			"slug": "nadia-karim",
+			"name": {
+				"en": "Nadia Karim",
+				"bn": "নাদিয়া করিম"
+			},
+			"job_title": {
+				"en": "Reporter for the districts",
+				"bn": "জেলা প্রতিনিধি"
+			},
+			"biography": {
+				"en": "An invented person of the sample newspaper.",
+				"bn": "নমুনা পত্রিকার একজন কাল্পনিক লেখক।"
+			}
+		},
+		{
+			"slug": "tomas-berg",
+			"name": {
+				"en": "Tomas Berg",
+				"bn": "টমাস বার্গ"
+			},
+			"job_title": {
+				"en": "Correspondent",
+				"bn": "প্রতিবেদক"
+			},
+			"biography": {
+				"en": "An invented person of the sample newspaper.",
+				"bn": "নমুনা পত্রিকার একজন কাল্পনিক লেখক।"
+			}
+		},
+		{
+			"slug": "rafi-hasan",
+			"name": {
+				"en": "Rafi Hasan",
+				"bn": "রাফি হাসান"
+			},
+			"job_title": {
+				"en": "Sports and science reporter",
+				"bn": "খেলা ও বিজ্ঞান প্রতিবেদক"
+			},
+			"biography": {
+				"en": "An invented person of the sample newspaper.",
+				"bn": "নমুনা পত্রিকার একজন কাল্পনিক লেখক।"
+			}
+		},
+		{
+			"slug": "mira-sen",
+			"name": {
+				"en": "Mira Sen",
+				"bn": "মীরা সেন"
+			},
+			"job_title": {
+				"en": "Business editor",
+				"bn": "বাণিজ্য সম্পাদক"
+			},
+			"biography": {
+				"en": "An invented person of the sample newspaper.",
+				"bn": "নমুনা পত্রিকার একজন কাল্পনিক লেখক।"
+			}
+		}
+	],
+	"texts": {
+		"bridge": {
+			"en": [
+				[
+					"p",
+					"When the first bus rolled over the new bridge on Tuesday morning, nobody on the bank said a word. Then the school bell rang, and two hundred children began to run."
+				],
+				[
+					"p",
+					"For thirty years the river had decided when the villages could work, learn or see a doctor. In the rainy season the ferry stopped for weeks. The bridge is 412 metres long and stands two metres above the highest water ever measured here."
+				],
+				[
+					"h2",
+					"A road that does not end at the water"
+				],
+				[
+					"p",
+					"Farmers feel the change first. A trip to the wholesale market took three hours by boat and cart. It now takes twenty minutes, and vegetables arrive fresh enough to earn a better price."
+				],
+				[
+					"quote",
+					"My mother never saw the other side in the month of July. My daughter goes there every day.",
+					"A ferryman who now drives a school bus"
+				],
+				[
+					"p",
+					"The ferrymen feared for their living. The district council offered them work before the first pillar was built: as bus drivers, bridge guards and guides for visitors. Of thirty-one ferrymen, twenty-eight accepted."
+				],
+				[
+					"h2",
+					"What it cost, and who paid"
+				],
+				[
+					"p",
+					"The bridge was finished four months late and nine percent above the first plan, mainly because the river bed was softer than expected. The state paid most of it. The villages gave the land for the road."
+				],
+				[
+					"p",
+					"Engineers will measure the pillars every month for two years. The results will be public, the council says."
+				],
+				[
+					"h2",
+					"What comes next"
+				],
+				[
+					"p",
+					"A clinic on the eastern bank is planned for next year. Until then an ambulance waits there at night, for the first time in the history of the villages."
+				]
+			],
+			"bn": [
+				[
+					"p",
+					"মঙ্গলবার সকালে প্রথম বাসটি যখন নতুন সেতুতে উঠল, পাড়ের কেউ একটি কথাও বলেনি। তারপর বাজল স্কুলের ঘণ্টা, আর ছুটতে শুরু করল দুই শ শিশু।"
+				],
+				[
+					"p",
+					"ত্রিশ বছর ধরে নদীই ঠিক করে দিয়েছে, গ্রামের মানুষ কবে কাজে যাবে, কবে পড়বে, কবে চিকিৎসক দেখাবে। বর্ষায় সপ্তাহের পর সপ্তাহ খেয়া বন্ধ থাকত। ৪১২ মিটার লম্বা সেতুটি এখানকার সর্বোচ্চ পানির চেয়েও দুই মিটার উঁচু।"
+				],
+				[
+					"h2",
+					"যে পথ আর পানিতে থামে না"
+				],
+				[
+					"p",
+					"বদলটা প্রথমে টের পাচ্ছেন কৃষকেরা। নৌকা আর ভ্যানে পাইকারি বাজারে যেতে লাগত তিন ঘণ্টা। এখন লাগে বিশ মিনিট, টাটকা সবজির দামও মেলে ভালো।"
+				],
+				[
+					"quote",
+					"আষাঢ় মাসে আমার মা কোনো দিন ওপার দেখেননি। আমার মেয়ে এখন রোজ যায়।",
+					"একজন খেয়ামাঝি, এখন স্কুলবাসের চালক"
+				],
+				[
+					"p",
+					"মাঝিদের ভয় ছিল জীবিকা নিয়ে। প্রথম খুঁটি বসার আগেই জেলা পরিষদ তাঁদের কাজের প্রস্তাব দেয়: বাসচালক, সেতুর প্রহরী, দর্শনার্থীদের পথপ্রদর্শক। একত্রিশ জনের মধ্যে রাজি হন আটাশ জন।"
+				],
+				[
+					"h2",
+					"খরচ কত, দিল কে"
+				],
+				[
+					"p",
+					"সেতুর কাজ শেষ হয়েছে চার মাস দেরিতে, খরচ বেড়েছে নয় শতাংশ। মূল কারণ, নদীর তলদেশ ধারণার চেয়ে নরম ছিল। বেশির ভাগ টাকা দিয়েছে সরকার, রাস্তার জমি দিয়েছেন গ্রামবাসী।"
+				],
+				[
+					"p",
+					"দুই বছর ধরে প্রতি মাসে খুঁটিগুলো মাপবেন প্রকৌশলীরা। পরিষদ বলছে, ফলাফল সবাই দেখতে পাবেন।"
+				],
+				[
+					"h2",
+					"এরপর কী"
+				],
+				[
+					"p",
+					"আগামী বছর পূর্ব পাড়ে একটি ক্লিনিক হওয়ার কথা। তার আগপর্যন্ত রাতে সেখানে একটি অ্যাম্বুলেন্স থাকছে, গ্রামগুলোর ইতিহাসে এই প্রথম।"
+				]
+			]
+		},
+		"common": {
+			"en": [
+				[
+					"p",
+					"This text shows how an article looks on your website. The first paragraph says the most important thing: what happened, where, and why it matters."
+				],
+				[
+					"p",
+					"Short paragraphs are easy to read on a phone. Each one has one thought. Names, numbers and dates stand early, so nobody has to look for them."
+				],
+				[
+					"h2",
+					"Headings help to find something"
+				],
+				[
+					"p",
+					"Many readers look over a text before they read it. A heading every few paragraphs tells them what comes next. Longer articles get a list of these headings by themselves."
+				],
+				[
+					"quote",
+					"A good sentence needs nothing but its own words.",
+					"From the house rules of a newspaper"
+				],
+				[
+					"p",
+					"Pictures have a description for people who cannot see them, and the name of the person who took them. Both are asked for before something is published."
+				],
+				[
+					"h2",
+					"What stands below"
+				],
+				[
+					"p",
+					"Below each article are its topics, the people who wrote it and more about the same. All of this comes from what was entered in the Newsroom."
+				]
+			],
+			"bn": [
+				[
+					"p",
+					"আপনার ওয়েবসাইটে একটি প্রতিবেদন কেমন দেখাবে, এই লেখাটি তারই নমুনা। প্রথম অনুচ্ছেদেই থাকে সবচেয়ে দরকারি কথা: কী ঘটেছে, কোথায়, আর কেন তা জরুরি।"
+				],
+				[
+					"p",
+					"ছোট অনুচ্ছেদ ফোনে পড়তে সুবিধা। একটি অনুচ্ছেদে একটিই কথা। নাম, সংখ্যা আর তারিখ থাকে শুরুর দিকে, যাতে কাউকে খুঁজতে না হয়।"
+				],
+				[
+					"h2",
+					"শিরোনাম খুঁজে পেতে সাহায্য করে"
+				],
+				[
+					"p",
+					"অনেক পাঠক পড়ার আগে লেখাটিতে চোখ বুলিয়ে নেন। কয়েক অনুচ্ছেদ পরপর একটি উপশিরোনাম জানিয়ে দেয়, এরপর কী আছে। লম্বা লেখায় এগুলোর তালিকা নিজে থেকেই তৈরি হয়।"
+				],
+				[
+					"quote",
+					"ভালো বাক্যের নিজের শব্দ ছাড়া আর কিছু লাগে না।",
+					"একটি পত্রিকার লেখার নিয়ম থেকে"
+				],
+				[
+					"p",
+					"যাঁরা ছবি দেখতে পান না, তাঁদের জন্য ছবির বর্ণনা থাকে। থাকে আলোকচিত্রীর নামও। প্রকাশের আগে দুটিই চাওয়া হয়।"
+				],
+				[
+					"h2",
+					"নিচে কী থাকে"
+				],
+				[
+					"p",
+					"প্রতিটি প্রতিবেদনের নিচে থাকে বিষয়, লেখকের নাম আর একই বিষয়ের আরও লেখা। সবই আসে নিউজরুমে যা লেখা হয়েছে, তা থেকে।"
+				]
+			]
+		}
+	},
+	"articles": [
+		{
+			"headline": {
+				"en": "River villages get their first all-weather bridge after thirty years of waiting",
+				"bn": "ত্রিশ বছরের অপেক্ষার পর নদীপারের গ্রামে প্রথম স্থায়ী সেতু"
+			},
+			"intro": {
+				"en": "Children no longer miss school in the rainy season, and farmers reach the market in twenty minutes instead of three hours.",
+				"bn": "বর্ষায় আর স্কুল বাদ যাবে না শিশুদের, তিন ঘণ্টার বদলে কৃষকেরা বাজারে পৌঁছাবেন বিশ মিনিটে।"
+			},
+			"section": "national/districts",
+			"picture": "river",
+			"format": "standard",
+			"minutes": 12,
+			"author": 0,
+			"topics": [
+				"river",
+				"bridge"
+			],
+			"text_key": "bridge",
+			"priority": 5
+		},
+		{
+			"headline": {
+				"en": "Parliament opens budget debate with focus on schools and clinics",
+				"bn": "স্কুল ও ক্লিনিকে জোর দিয়ে সংসদে বাজেট আলোচনা শুরু"
+			},
+			"intro": {
+				"en": "Members have ten days to discuss the plan before the final vote.",
+				"bn": "চূড়ান্ত ভোটের আগে আলোচনার জন্য দশ দিন সময় পাচ্ছেন সদস্যরা।"
+			},
+			"section": "national/politics",
+			"picture": "parliament",
+			"format": "standard",
+			"minutes": 26,
+			"author": 1,
+			"topics": [
+				"budget"
+			],
+			"priority": 3
+		},
+		{
+			"headline": {
+				"en": "Heavy rain: trains delayed, schools in four districts closed",
+				"bn": "ভারী বৃষ্টি: ট্রেন চলছে দেরিতে, চার জেলায় স্কুল বন্ধ"
+			},
+			"intro": {
+				"en": "Follow the situation in all districts here.",
+				"bn": "সব জেলার পরিস্থিতি জানুন এখানে।"
+			},
+			"section": "national",
+			"picture": "rain",
+			"format": "live_blog",
+			"minutes": 4,
+			"author": 2,
+			"topics": [
+				"weather"
+			]
+		},
+		{
+			"headline": {
+				"en": "Vegetable prices fall for the third week as new harvest arrives",
+				"bn": "নতুন ফসল আসায় তৃতীয় সপ্তাহের মতো কমল সবজির দাম"
+			},
+			"intro": {
+				"en": "Traders expect stable prices until the end of the month.",
+				"bn": "মাসের শেষ পর্যন্ত দাম স্থির থাকবে বলে আশা ব্যবসায়ীদের।"
+			},
+			"section": "business/market-prices",
+			"picture": "market",
+			"format": "standard",
+			"minutes": 41,
+			"author": 3,
+			"topics": [
+				"prices",
+				"harvest"
+			]
+		},
+		{
+			"headline": {
+				"en": "Late wickets turn the match: home side wins by eleven runs",
+				"bn": "শেষ দিকের উইকেটে ঘুরল ম্যাচ, স্বাগতিকদের ১১ রানের জয়"
+			},
+			"intro": {
+				"en": "A calm last over decided a match that seemed lost at tea.",
+				"bn": "হারতে বসা ম্যাচের ভাগ্য গড়ে দিল শান্ত মাথার শেষ ওভার।"
+			},
+			"section": "sports/cricket",
+			"picture": "cricket",
+			"format": "standard",
+			"minutes": 55,
+			"author": 0,
+			"topics": [
+				"championship"
+			]
+		},
+		{
+			"headline": {
+				"en": "Coastal nations agree on shared early warning for storms",
+				"bn": "ঝড়ের যৌথ আগাম সতর্কতায় একমত উপকূলীয় দেশগুলো"
+			},
+			"intro": {
+				"en": "The new system should give fishermen six hours more time.",
+				"bn": "নতুন ব্যবস্থায় জেলেরা ছয় ঘণ্টা বেশি সময় পাবেন।"
+			},
+			"section": "world",
+			"picture": "sea",
+			"format": "standard",
+			"minutes": 68,
+			"author": 1,
+			"topics": [
+				"sea"
+			]
+		},
+		{
+			"headline": {
+				"en": "Students build a small satellite that measures river levels",
+				"bn": "নদীর পানি মাপার খুদে উপগ্রহ বানালেন শিক্ষার্থীরা"
+			},
+			"intro": {
+				"en": "It weighs less than two kilograms and starts next spring.",
+				"bn": "ওজন দুই কেজির কম, উৎক্ষেপণ আগামী বসন্তে।"
+			},
+			"section": "science/space",
+			"picture": "science",
+			"format": "standard",
+			"minutes": 90,
+			"author": 2,
+			"topics": [
+				"satellite"
+			]
+		},
+		{
+			"headline": {
+				"en": "New morning train cuts the trip to the capital by an hour",
+				"bn": "নতুন সকালের ট্রেনে রাজধানীর পথ কমল এক ঘণ্টা"
+			},
+			"intro": {
+				"en": "Tickets for the first week were sold out within a day.",
+				"bn": "প্রথম সপ্তাহের টিকিট এক দিনেই শেষ।"
+			},
+			"section": "national",
+			"picture": "train",
+			"format": "standard",
+			"minutes": 118,
+			"author": 3,
+			"topics": [
+				"trains"
+			]
+		},
+		{
+			"headline": {
+				"en": "Why the city is planting trees on its roofs",
+				"bn": "শহর কেন ছাদে গাছ লাগাচ্ছে"
+			},
+			"intro": {
+				"en": "Three years of measurements show how much cooler the streets have become.",
+				"bn": "তিন বছরের পরিমাপ বলছে, রাস্তাগুলো কতটা শীতল হয়েছে।"
+			},
+			"section": "national",
+			"picture": "city",
+			"format": "analysis",
+			"minutes": 150,
+			"author": 0,
+			"topics": [
+				"city"
+			]
+		},
+		{
+			"headline": {
+				"en": "Free school lunch reaches another two hundred villages",
+				"bn": "আরও দুই শ গ্রামে পৌঁছাল বিনা মূল্যের স্কুলের খাবার"
+			},
+			"intro": {
+				"en": "Teachers report that more children come every day.",
+				"bn": "শিক্ষকেরা বলছেন, প্রতিদিন উপস্থিতি বাড়ছে।"
+			},
+			"section": "national",
+			"picture": "school",
+			"format": "standard",
+			"minutes": 175,
+			"author": 1,
+			"topics": [
+				"school"
+			]
+		},
+		{
+			"headline": {
+				"en": "Exports grow for the fourth month in a row",
+				"bn": "টানা চতুর্থ মাসে বাড়ল রপ্তানি"
+			},
+			"intro": {
+				"en": "Small textile workshops gained the most.",
+				"bn": "সবচেয়ে এগিয়ে ছোট পোশাক কারখানাগুলো।"
+			},
+			"section": "business/economy",
+			"picture": "economy",
+			"format": "standard",
+			"minutes": 190,
+			"author": 2,
+			"topics": [
+				"prices"
+			]
+		},
+		{
+			"headline": {
+				"en": "Farmers sell directly to shops through a village app",
+				"bn": "গ্রামের অ্যাপে সরাসরি দোকানে ফসল বেচছেন কৃষকেরা"
+			},
+			"intro": {
+				"en": "Middlemen are gone, and both sides earn more.",
+				"bn": "মধ্যস্বত্বভোগী নেই, লাভ দুই পক্ষেরই।"
+			},
+			"section": "business",
+			"picture": "farm",
+			"format": "standard",
+			"minutes": 230,
+			"author": 3,
+			"topics": [
+				"harvest"
+			]
+		},
+		{
+			"headline": {
+				"en": "Five questions about the new savings account for families",
+				"bn": "পরিবারের নতুন সঞ্চয় হিসাব নিয়ে পাঁচ প্রশ্ন"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "business",
+			"picture": "city",
+			"format": "explainer",
+			"minutes": 260,
+			"author": 0,
+			"topics": [
+				"city"
+			]
+		},
+		{
+			"headline": {
+				"en": "Container station opens to take trucks off the highway",
+				"bn": "মহাসড়কে ট্রাক কমাতে চালু হলো কনটেইনার স্টেশন"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "business",
+			"picture": "train",
+			"format": "standard",
+			"minutes": 300,
+			"author": 1,
+			"topics": [
+				"trains"
+			]
+		},
+		{
+			"headline": {
+				"en": "Watch: the catch everybody is talking about",
+				"bn": "ভিডিও: যে ক্যাচ নিয়ে সবার মুখে কথা"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "sports/cricket",
+			"picture": "cricket",
+			"format": "video",
+			"minutes": 85,
+			"author": 2,
+			"topics": [
+				"championship"
+			]
+		},
+		{
+			"headline": {
+				"en": "Ten thousand runners expected at the winter marathon",
+				"bn": "শীতের ম্যারাথনে দৌড়াবেন দশ হাজার মানুষ"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "sports",
+			"picture": "city",
+			"format": "standard",
+			"minutes": 210,
+			"author": 3,
+			"topics": [
+				"city"
+			]
+		},
+		{
+			"headline": {
+				"en": "“I trained on the school roof”: a young chess champion speaks",
+				"bn": "‘স্কুলের ছাদে অনুশীলন করতাম’: কিশোর দাবা চ্যাম্পিয়ন"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "sports",
+			"picture": "school",
+			"format": "interview",
+			"minutes": 320,
+			"author": 0,
+			"topics": [
+				"school"
+			]
+		},
+		{
+			"headline": {
+				"en": "Boat race returns to the old harbour",
+				"bn": "পুরোনো ঘাটে ফিরল নৌকাবাইচ"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "sports",
+			"picture": "river",
+			"format": "standard",
+			"minutes": 350,
+			"author": 1,
+			"topics": [
+				"river",
+				"bridge"
+			]
+		},
+		{
+			"headline": {
+				"en": "Mayors of forty cities promise cleaner air by 2035",
+				"bn": "২০৩৫ সালের মধ্যে নির্মল বাতাসের অঙ্গীকার চল্লিশ মেয়রের"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "world",
+			"picture": "city",
+			"format": "standard",
+			"minutes": 130,
+			"author": 2,
+			"topics": [
+				"city"
+			]
+		},
+		{
+			"headline": {
+				"en": "A dry summer changes what Europe grows",
+				"bn": "শুষ্ক গ্রীষ্মে বদলে যাচ্ছে ইউরোপের ফসল"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "world",
+			"picture": "farm",
+			"format": "standard",
+			"minutes": 245,
+			"author": 3,
+			"topics": [
+				"harvest"
+			]
+		},
+		{
+			"headline": {
+				"en": "Night trains are back, and full",
+				"bn": "ফিরেছে রাতের ট্রেন, আসনও ভরা"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "world",
+			"picture": "train",
+			"format": "standard",
+			"minutes": 290,
+			"author": 0,
+			"topics": [
+				"trains"
+			]
+		},
+		{
+			"headline": {
+				"en": "Winter soup in thirty minutes, with what is in season",
+				"bn": "মৌসুমি সবজিতে ত্রিশ মিনিটে শীতের স্যুপ"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "life/food",
+			"picture": "market",
+			"format": "standard",
+			"minutes": 160,
+			"author": 1,
+			"topics": [
+				"prices",
+				"harvest"
+			]
+		},
+		{
+			"headline": {
+				"en": "When a cough needs a doctor, and when it does not",
+				"bn": "কাশি হলে কখন চিকিৎসকের কাছে যাবেন, কখন নয়"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "life/health",
+			"picture": "hospital",
+			"format": "explainer",
+			"minutes": 205,
+			"author": 2,
+			"topics": [
+				"health"
+			]
+		},
+		{
+			"headline": {
+				"en": "Three quiet beaches for a long weekend",
+				"bn": "লম্বা ছুটির জন্য তিনটি নিরিবিলি সৈকত"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "life/travel",
+			"picture": "sea",
+			"format": "standard",
+			"minutes": 400,
+			"author": 3,
+			"topics": [
+				"sea"
+			]
+		},
+		{
+			"headline": {
+				"en": "In pictures: a day with the ferrymen",
+				"bn": "ছবিতে: খেয়ামাঝিদের একটি দিন"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "life",
+			"picture": "river",
+			"format": "gallery",
+			"minutes": 420,
+			"author": 0,
+			"topics": [
+				"river",
+				"bridge"
+			],
+			"gallery": [
+				"river",
+				"sea",
+				"city",
+				"rain"
+			]
+		},
+		{
+			"headline": {
+				"en": "Village theatre fills the national stage for a week",
+				"bn": "সপ্তাহজুড়ে জাতীয় মঞ্চে গ্রামের নাটক"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "culture",
+			"picture": "stage",
+			"format": "standard",
+			"minutes": 140,
+			"author": 1,
+			"topics": [
+				"stage"
+			]
+		},
+		{
+			"headline": {
+				"en": "Folk songs meet electronic music: a studio visit",
+				"bn": "লোকগান আর ইলেকট্রনিক সুর: স্টুডিওতে একদিন"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "culture",
+			"picture": "stage",
+			"format": "video",
+			"minutes": 280,
+			"author": 2,
+			"topics": [
+				"stage"
+			]
+		},
+		{
+			"headline": {
+				"en": "A first novel that listens more than it tells",
+				"bn": "যে প্রথম উপন্যাস বলে কম, শোনে বেশি"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "culture/books",
+			"picture": "school",
+			"format": "review",
+			"minutes": 380,
+			"author": 3,
+			"topics": [
+				"school"
+			],
+			"fields": {
+				"en": {
+					"rating": 4,
+					"reviewed_item": "The Quiet Field"
+				},
+				"bn": {
+					"rating": 4,
+					"reviewed_item": "নীরব মাঠ"
+				}
+			}
+		},
+		{
+			"headline": {
+				"en": "Old cinema reopens with two hundred red seats",
+				"bn": "দুই শ লাল আসন নিয়ে আবার খুলল পুরোনো সিনেমা হল"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "culture",
+			"picture": "city",
+			"format": "standard",
+			"minutes": 440,
+			"author": 0,
+			"topics": [
+				"city"
+			]
+		},
+		{
+			"headline": {
+				"en": "A simple blood test finds kidney problems years earlier",
+				"bn": "সহজ রক্ত পরীক্ষায় কিডনির সমস্যা ধরা পড়বে বহু আগে"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "science",
+			"picture": "hospital",
+			"format": "standard",
+			"minutes": 220,
+			"author": 1,
+			"topics": [
+				"health"
+			]
+		},
+		{
+			"headline": {
+				"en": "Dolphins return to a cleaned part of the river",
+				"bn": "পরিষ্কার হওয়া নদীতে ফিরল ডলফিন"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "science/environment",
+			"picture": "river",
+			"format": "standard",
+			"minutes": 310,
+			"author": 2,
+			"topics": [
+				"river",
+				"bridge"
+			]
+		},
+		{
+			"headline": {
+				"en": "How a seed bank keeps four thousand kinds of rice",
+				"bn": "চার হাজার জাতের ধান যেভাবে রাখে বীজ ব্যাংক"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "science",
+			"picture": "farm",
+			"format": "video",
+			"minutes": 360,
+			"author": 3,
+			"topics": [
+				"harvest"
+			]
+		},
+		{
+			"headline": {
+				"en": "A city is judged by its benches",
+				"bn": "বেঞ্চ দেখেই শহর চেনা যায়"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "opinion",
+			"picture": "city",
+			"format": "opinion",
+			"minutes": 100,
+			"author": 0,
+			"topics": [
+				"city"
+			]
+		},
+		{
+			"headline": {
+				"en": "Give teachers time, not another form",
+				"bn": "শিক্ষকদের সময় দিন, নতুন ফরম নয়"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "opinion",
+			"picture": "school",
+			"format": "opinion",
+			"minutes": 185,
+			"author": 1,
+			"topics": [
+				"school"
+			]
+		},
+		{
+			"headline": {
+				"en": "Cheap food has a price we do not see",
+				"bn": "সস্তা খাবারের যে দাম আমরা দেখি না"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "opinion",
+			"picture": "market",
+			"format": "opinion",
+			"minutes": 270,
+			"author": 2,
+			"topics": [
+				"prices",
+				"harvest"
+			]
+		},
+		{
+			"headline": {
+				"en": "Editorial: a budget must be easy to read",
+				"bn": "সম্পাদকীয়: বাজেট হতে হবে সহজবোধ্য"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "opinion/editorial",
+			"picture": "parliament",
+			"format": "editorial",
+			"minutes": 330,
+			"author": 3,
+			"topics": [
+				"budget"
+			]
+		},
+		{
+			"headline": {
+				"en": "Night clinic opens for people who work all day",
+				"bn": "সারা দিন কাজ করা মানুষের জন্য রাতের ক্লিনিক"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "national",
+			"picture": "hospital",
+			"format": "standard",
+			"minutes": 370,
+			"author": 0,
+			"topics": [
+				"health"
+			]
+		},
+		{
+			"headline": {
+				"en": "Fact check: no, the old coins are still valid",
+				"bn": "তথ্য যাচাই: না, পুরোনো মুদ্রা এখনো চলে"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "national",
+			"picture": "market",
+			"format": "fact_check",
+			"minutes": 390,
+			"author": 1,
+			"topics": [
+				"prices",
+				"harvest"
+			],
+			"fields": {
+				"en": {
+					"claim": "The old coins are no longer valid.",
+					"verdict": "false"
+				},
+				"bn": {
+					"claim": "পুরোনো মুদ্রা আর চলে না।",
+					"verdict": "false"
+				}
+			}
+		},
+		{
+			"headline": {
+				"en": "Lighthouse keepers hand over after forty years",
+				"bn": "চল্লিশ বছর পর দায়িত্ব ছাড়লেন বাতিঘরের রক্ষকেরা"
+			},
+			"intro": {
+				"en": "",
+				"bn": ""
+			},
+			"section": "national",
+			"picture": "sea",
+			"format": "standard",
+			"minutes": 450,
+			"author": 2,
+			"topics": [
+				"sea"
+			]
+		},
+		{
+			"headline": {
+				"en": "The village that decided to grow old together",
+				"bn": "যে গ্রাম একসঙ্গে বুড়ো হওয়ার সিদ্ধান্ত নিল"
+			},
+			"intro": {
+				"en": "For two years our reporters followed forty families who share one kitchen, one field and one promise.",
+				"bn": "এক রান্নাঘর, এক মাঠ আর এক প্রতিশ্রুতি নিয়ে বাঁচা চল্লিশ পরিবারের সঙ্গে দুই বছর কাটিয়েছেন আমাদের প্রতিবেদকেরা।"
+			},
+			"section": "national",
+			"picture": "farm",
+			"format": "analysis",
+			"minutes": 480,
+			"author": 3,
+			"topics": [
+				"harvest"
+			]
+		}
+	]
+}

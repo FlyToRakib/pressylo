@@ -1,8 +1,9 @@
 <?php
 /**
- * Shows any page until Phase 6 adds the real templates.
+ * Shows what no other file shows.
  *
  * @package Pressylo_Daily
+ * @version 0.1.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -10,19 +11,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 get_header();
-
-while ( have_posts() ) {
-	the_post();
-	?>
-	<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
-		<h2><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
-		<?php
-		the_content();
-		wp_link_pages();
-		?>
-	</article>
-	<?php
-}
-
-the_posts_pagination();
+get_template_part( 'template-parts/site/page-head', null, array( 'title' => esc_html( pressylo_daily_get_publication()['name'] ) ) );
+get_template_part( 'template-parts/site/list', null, array( 'has_section' => true ) );
 get_footer();

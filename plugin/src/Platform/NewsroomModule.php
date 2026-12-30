@@ -15,11 +15,13 @@ use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Platform\Admin\AdminMenu;
 use Pressylo\Platform\Brand\Brand;
 use Pressylo\Platform\Brand\GetBrand;
+use Pressylo\Platform\Brand\Publication;
 use Pressylo\Platform\Brand\UpdateBrand;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Newsroom\ConfirmSiteAddress;
 use Pressylo\Platform\Newsroom\DeleteSavedView;
 use Pressylo\Platform\Newsroom\GetUpdates;
+use Pressylo\Platform\Newsroom\ListWebsitePages;
 use Pressylo\Platform\Newsroom\ListSavedViews;
 use Pressylo\Platform\Newsroom\NewsroomAddress;
 use Pressylo\Platform\Newsroom\NewsroomPage;
@@ -96,9 +98,11 @@ final class NewsroomModule extends Module {
 	 * @param Container           $container  Services.
 	 */
 	public function register( ExtensionRegistries $registries, Container $container ): void {
+		$registries->settings_sections->add( Publication::get_settings_section() );
 		$registries->actions->add_classes(
 			$container,
 			GetUpdates::class,
+			ListWebsitePages::class,
 			UpdateOwnPreferences::class,
 			SearchRecords::class,
 			ListSavedViews::class,

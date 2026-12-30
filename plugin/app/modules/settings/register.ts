@@ -6,7 +6,9 @@ import {
 import { __ } from '@wordpress/i18n';
 import {
 	Bell,
+	Building2,
 	DatabaseZap,
+	Link2,
 	Mail,
 	MailCheck,
 	MessageSquareText,
@@ -58,6 +60,35 @@ export function registerSettings() {
 			),
 			load: () =>
 				import( /* webpackChunkName: "brand" */ './brand-page' ),
+		},
+		{
+			key: 'publication',
+			label: __( 'Imprint and profiles', 'pressylo' ),
+			group: 'publication',
+			icon: Building2,
+			order: 30,
+			permission: PERMISSION,
+			keywords: __(
+				'publisher editor address contact facebook calendar date pages',
+				'pressylo'
+			),
+			load: () =>
+				import(
+					/* webpackChunkName: "publication" */ './publication-page'
+				),
+		},
+		{
+			key: 'addresses',
+			label: __( 'Addresses', 'pressylo' ),
+			group: 'content',
+			icon: Link2,
+			order: 10,
+			permission: PERMISSION,
+			keywords: __( 'permalink url link slug', 'pressylo' ),
+			load: () =>
+				import(
+					/* webpackChunkName: "publication" */ './addresses-page'
+				),
 		},
 		{
 			key: 'email',

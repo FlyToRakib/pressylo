@@ -302,6 +302,7 @@ final class ArticleDetailsRepository extends Repository {
 				PRIMARY KEY  (id),
 				KEY stage_due (stage,due_at),
 				KEY status_published (post_status,published_at),
+				KEY format_published (story_format,post_status,published_at),
 				KEY section_published (main_section_id,post_status,published_at),
 				KEY author_updated (author_id,updated_at),
 				KEY desk_updated (desk_id,updated_at),

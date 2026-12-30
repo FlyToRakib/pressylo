@@ -1,0 +1,33 @@
+/* The editor of WordPress shows a text as readers see it. */
+body {
+	background: var(--pressylo-daily-page);
+	color: var(--pressylo-daily-text);
+	font: 400 1.25rem/var(--pressylo-daily-text-height) var(--pressylo-daily-body-font);
+}
+
+:is(h1, h2, h3, h4) {
+	font-family: var(--pressylo-daily-headline-font);
+	font-weight: 700;
+	line-height: var(--pressylo-daily-headline-height);
+}
+
+a {
+	color: inherit;
+	text-decoration-color: var(--pressylo-daily-accent-text);
+}
+
+:is(blockquote, .wp-block-pullquote) {
+	margin-inline: 0;
+	padding: 0;
+	padding-inline-start: 22px;
+	border: 0;
+	border-inline-start: 4px solid var(--pressylo-daily-accent-text);
+	font: 500 1.35em/1.4 var(--pressylo-daily-headline-font);
+	text-align: start;
+}
+
+figcaption {
+	color: var(--pressylo-daily-muted);
+	font-size: 0.875rem;
+	text-align: start;
+}

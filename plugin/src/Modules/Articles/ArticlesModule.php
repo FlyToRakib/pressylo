@@ -78,6 +78,10 @@ final class ArticlesModule extends Module {
 	public function start( Container $container ): void {
 		PublicationGuard::register( $container );
 		PreviewPage::register( $container );
+		ReaderLists::register( $container );
+		ArticleDisplay::register( $container );
+		$container->get( SiteAddresses::class )->register();
+		add_action( 'admin_init', static fn() => $container->get( SiteAddresses::class )->choose_for_new_site() );
 		add_filter( 'the_content', static fn( mixed $content ): string => $container->get( Corrections::class )->replace_retracted( (string) $content ), 100 );
 		// A draft may lose its last word, and an empty one can be thrown away.
 		add_filter( 'wp_insert_post_empty_content', static fn( bool $is_empty, array $post ): bool => $is_empty && ( empty( $post['ID'] ) || 'post' !== ( $post['post_type'] ?? '' ) ), 10, 2 );
@@ -182,7 +186,9 @@ final class ArticlesModule extends Module {
 			RevokePreviewLink::class,
 			TrashArticle::class,
 			RestoreArticle::class,
-			DeleteArticle::class
+			DeleteArticle::class,
+			GetAddressSettings::class,
+			UpdateAddressSettings::class
 		);
 	}
 

@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Articles;
 
 use Pressylo\Modules\Authors\ArticleBylineRepository;
+use Pressylo\Modules\Authors\AuthorProfiles;
+use Pressylo\Modules\Authors\CreditRole;
 use Pressylo\Modules\MediaLibrary\MediaUseRepository;
 use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Access\AccessScope;
@@ -39,6 +41,7 @@ final class ArticleSync {
 	 * @param ArticleSearchRepository  $search     Words for the search.
 	 * @param ArticleBylineRepository  $bylines    Names of authors.
 	 * @param MediaUseRepository       $media_uses Which article shows which file.
+	 * @param AuthorProfiles           $authors    Profiles of accounts.
 	 * @param ActionRunner             $runner     Tells whether the Newsroom does it.
 	 * @param Database                 $database   Events wait until everything is saved.
 	 */
@@ -49,6 +52,7 @@ final class ArticleSync {
 		private readonly ArticleSearchRepository $search,
 		private readonly ArticleBylineRepository $bylines,
 		private readonly MediaUseRepository $media_uses,
+		private readonly AuthorProfiles $authors,
 		private readonly ActionRunner $runner,
 		private readonly Database $database,
 	) {
@@ -147,6 +151,7 @@ final class ArticleSync {
 		} else {
 			$created = '0000-00-00 00:00:00' === $post->post_date_gmt ? gmdate( 'Y-m-d H:i:s' ) : $post->post_date_gmt;
 			$this->details->insert( array( 'id' => $post->ID ) + $copies + ArticleRecords::get_start_values() + array( 'created_at' => $created ) );
+			$this->add_first_byline( $post );
 		}
 		$this->records->forget( $post->ID );
 		$row          = $copies + ( $row ?? ArticleRecords::get_start_values() );
@@ -155,6 +160,27 @@ final class ArticleSync {
 		$this->terms->save( $post->ID, $published_at, $is_listed ? self::find_terms( $post->ID ) : array() );
 		$this->search->save( $post->ID, $published_at, $is_listed ? $this->collect_words( $post ) : '' );
 		$this->media_uses->save( $post->ID, self::find_files( $post, $row ) );
+	}
+
+	/**
+	 * An article from before Pressylo, or from another app, has the name of its
+	 * account.
+	 *
+	 * @param WP_Post $post The post.
+	 */
+	private function add_first_byline( WP_Post $post ): void {
+		$profile_id = $this->bylines->get_for( array( $post->ID ) ) ? 0 : $this->authors->get_id_for_user( (int) $post->post_author );
+		if ( $profile_id ) {
+			$this->bylines->save(
+				$post->ID,
+				array(
+					array(
+						'author_profile_id' => $profile_id,
+						'credit_role'       => CreditRole::Reporter->value,
+					),
+				)
+			);
+		}
 	}
 
 	/**

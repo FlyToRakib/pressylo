@@ -1,0 +1,352 @@
+<?php
+/**
+ * Lists of articles for readers.
+ *
+ * @package Pressylo
+ */
+
+declare( strict_types=1 );
+
+namespace Pressylo\Modules\Articles;
+
+use DateTimeImmutable;
+use Pressylo\Core\Container;
+use Pressylo\Modules\Authors\PublicAuthors;
+use Pressylo\Modules\Taxonomy\Terms;
+use Pressylo\Platform\Cache\ObjectCache;
+use Pressylo\Platform\Cache\PreparedLists;
+use WP_Post;
+use WP_Term;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Answers the questions of themes, and the archives and search of WordPress.
+ * WordPress's own queries would need seconds with a million articles.
+ */
+final class ReaderLists {
+
+	/**
+	 * How long numbers of articles and results of a search are remembered.
+	 */
+	private const SECONDS = 5 * MINUTE_IN_SECONDS;
+
+	/**
+	 * Formats of opinion pages.
+	 */
+	public const OPINION = array( 'opinion', 'editorial' );
+
+	/**
+	 * How far back a search can be limited, in days.
+	 */
+	public const PERIODS = array(
+		'day'   => 1,
+		'week'  => 7,
+		'month' => 31,
+		'year'  => 366,
+	);
+
+	/**
+	 * Parameter of the search with one of the periods.
+	 */
+	public const PERIOD_PARAMETER = 'within';
+
+	/**
+	 * The author whose page is shown.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private ?array $author = null;
+
+	/**
+	 * What is needed.
+	 *
+	 * @param ReaderListRepository $lists    The queries.
+	 * @param PublicArticles       $articles Checks and loads articles.
+	 * @param PublicAuthors        $authors  Profiles.
+	 * @param PreparedLists        $prepared Lists that are made before somebody asks.
+	 * @param ObjectCache          $cache    Numbers of articles.
+	 */
+	public function __construct(
+		private readonly ReaderListRepository $lists,
+		private readonly PublicArticles $articles,
+		private readonly PublicAuthors $authors,
+		private readonly PreparedLists $prepared,
+		private readonly ObjectCache $cache,
+	) {
+	}
+
+	/**
+	 * Connects it with WordPress.
+	 *
+	 * @param Container $container Services.
+	 */
+	public static function register( Container $container ): void {
+		add_filter( 'query_vars', static fn( array $names ): array => array( ...$names, self::PERIOD_PARAMETER ) );
+		add_filter( 'posts_pre_query', static fn( mixed $posts, WP_Query $query ): mixed => null === $posts && self::is_reader_list( $query ) ? $container->get( self::class )->answer( $query ) : $posts, 10, 2 );
+		add_filter(
+			'the_posts',
+			static function ( mixed $posts, WP_Query $query ) use ( $container ): mixed {
+				if ( is_array( $posts ) && $query->is_main_query() && ! is_admin() ) {
+					$container->get( PublicArticles::class )->prime( array_values( array_map( intval( ... ), array_column( array_filter( $posts, static fn( mixed $post ): bool => $post instanceof WP_Post && 'post' === $post->post_type ), 'ID' ) ) ) );
+				}
+				return $posts;
+			},
+			10,
+			2
+		);
+		add_filter( 'pre_handle_404', static fn( mixed $is_handled ): bool => true === $is_handled || ( is_author() && null !== $container->get( self::class )->get_author() ) );
+		add_filter( 'wp_get_attachment_image_attributes', static fn( array $attributes, WP_Post $picture ): array => $container->get( PublicArticles::class )->add_focal_point( $attributes, $picture ), 10, 2 );
+		add_filter( 'author_link', static fn( string $url, mixed $user_id ): string => $container->get( PublicAuthors::class )->replace_url( $url, (int) $user_id ), 10, 2 );
+		add_filter(
+			'document_title_parts',
+			static function ( array $parts ) use ( $container ): array {
+				$author = is_author() ? $container->get( self::class )->get_author() : null;
+				return $author ? array( 'title' => $author['name'] ) + $parts : $parts;
+			}
+		);
+	}
+
+	/**
+	 * Newest articles, from a prepared list.
+	 *
+	 * @param int    $limit  Most articles.
+	 * @param string $format "video", "audio", "gallery", "opinion" and so on. Empty for all.
+	 * @return list<int>
+	 */
+	public function get_latest( int $limit, string $format = '' ): array {
+		$limit = min( 50, max( 1, $limit ) );
+		$ids   = $this->prepared->get(
+			"latest:{$format}",
+			MINUTE_IN_SECONDS,
+			// Some more, because one may be taken away before the list is made again.
+			fn(): array => '' === $format ? $this->lists->find_newest( 60 ) : $this->lists->find_by_format( self::get_formats( $format ), 60 )
+		);
+		return $this->articles->keep_listed( array_values( array_map( intval( ... ), array_slice( $ids, 0, $limit + 10 ) ) ), $limit );
+	}
+
+	/**
+	 * One page of the newest articles.
+	 *
+	 * @param string $format Format, or empty for all.
+	 * @param int    $size   Articles on a page.
+	 * @param int    $page   Number of the page.
+	 * @return array{ids: list<int>, count: int}
+	 */
+	public function get_latest_page( string $format, int $size, int $page ): array {
+		$offset = ( $page - 1 ) * $size;
+		return '' === $format ? array(
+			'ids'   => $this->lists->find_newest( $size, $offset ),
+			'count' => $this->count( 'all', fn(): int => $this->lists->count_all() ),
+		) : array(
+			'ids'   => $this->lists->find_by_format( self::get_formats( $format ), $size, $offset ),
+			'count' => $this->count( "format:{$format}", fn(): int => $this->lists->count_by_format( self::get_formats( $format ) ) ),
+		);
+	}
+
+	/**
+	 * Newest articles of a section or topic.
+	 *
+	 * @param int $term_id Section or topic.
+	 * @param int $limit   Most articles.
+	 * @return list<int>
+	 */
+	public function get_in_term( int $term_id, int $limit ): array {
+		return $this->articles->keep_listed( $this->lists->find_in_term( $term_id, $limit + 5 ), $limit );
+	}
+
+	/**
+	 * Articles that belong to another one: chosen ones, then the same topics,
+	 * then the same section.
+	 *
+	 * @param WP_Post   $post   The article.
+	 * @param list<int> $chosen By hand.
+	 * @param int       $main_section_id Its main section.
+	 * @param int       $limit  Most articles.
+	 * @return list<int>
+	 */
+	public function get_related( WP_Post $post, array $chosen, int $main_section_id, int $limit ): array {
+		$ids    = $chosen;
+		$topics = get_the_terms( $post, Terms::TOPIC );
+		foreach ( is_array( $topics ) ? array_slice( $topics, 0, 3 ) : array() as $topic ) {
+			$ids = array( ...$ids, ...$this->lists->find_in_term( $topic->term_id, $limit + 1 ) );
+		}
+		if ( $main_section_id && count( array_unique( $ids ) ) <= $limit ) {
+			$ids = array( ...$ids, ...$this->lists->find_in_term( $main_section_id, $limit + 5 ) );
+		}
+		$ids = array_values( array_diff( array_unique( $ids ), array( $post->ID ) ) );
+		return $this->articles->keep_listed( array_slice( $ids, 0, $limit * 2 ), $limit );
+	}
+
+	/**
+	 * Topics with the most new articles of two days.
+	 *
+	 * @param int $limit Most topics.
+	 * @return list<array{label: string, url: string}>
+	 */
+	public function get_trending_topics( int $limit ): array {
+		$ids    = $this->prepared->get( 'trending_topics', 10 * MINUTE_IN_SECONDS, fn(): array => array_keys( $this->lists->find_busy_topics( gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ), 10 ) ) );
+		$topics = array();
+		_prime_term_caches( array_values( array_map( intval( ... ), $ids ) ), false );
+		foreach ( array_slice( $ids, 0, $limit ) as $id ) {
+			$topic = get_term( (int) $id, Terms::TOPIC );
+			$url   = $topic instanceof WP_Term ? get_term_link( $topic ) : '';
+			if ( $topic instanceof WP_Term && is_string( $url ) ) {
+				$topics[] = array(
+					'label' => Terms::get_name( $topic ),
+					'url'   => $url,
+				);
+			}
+		}
+		return $topics;
+	}
+
+	/**
+	 * The author of this page. Null on other pages.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function get_author(): ?array {
+		return $this->author;
+	}
+
+	/**
+	 * Whether WordPress asks for a list of articles for a page or feed.
+	 *
+	 * @param WP_Query $query A query.
+	 */
+	private static function is_reader_list( WP_Query $query ): bool {
+		if ( ! $query->is_main_query() || is_admin() || $query->is_singular() || $query->is_404() || $query->is_preview() || $query->is_robots() || $query->is_favicon() || $query->is_comment_feed() ) {
+			return false;
+		}
+		$type = $query->get( 'post_type' );
+		if ( ! in_array( $type, array( '', 'post', array( 'post' ) ), true ) && ! ( 'any' === $type && $query->is_search() ) ) {
+			return false;
+		}
+		return ( $query->is_home() && ! $query->is_posts_page && 'page' !== get_option( 'show_on_front' ) ) || $query->is_posts_page || $query->is_category() || $query->is_tag() || $query->is_author() || $query->is_date() || $query->is_search();
+	}
+
+	/**
+	 * Finds the articles for WordPress.
+	 *
+	 * @param WP_Query $query What is wanted.
+	 * @return list<int>|list<WP_Post>|null Null when WordPress must find them itself.
+	 */
+	private function answer( WP_Query $query ): ?array {
+		$size   = max( 1, (int) $query->get( 'posts_per_page' ) );
+		$page   = max( 1, (int) $query->get( 'paged' ) );
+		$offset = ( $page - 1 ) * $size;
+		$term   = $query->is_category() || $query->is_tag() ? $query->get_queried_object() : null;
+		list( $from, $until ) = $query->is_date() ? self::read_period( $query ) : array( '', '' );
+		if ( $query->is_search() ) {
+			$found         = $this->search( $query, $term instanceof WP_Term && $query->is_category() ? $term->term_id : 0 );
+			list( $ids, $count ) = array( array_slice( $found, $offset, $size ), count( $found ) );
+		} elseif ( $query->is_author() ) {
+			$this->author = $this->find_author( $query );
+			if ( ! $this->author ) {
+				$query->set_404();
+				status_header( 404 );
+				nocache_headers();
+				return array();
+			}
+			$id    = $this->author['id'];
+			$ids   = $this->lists->find_by_author( $id, $size, $offset );
+			$count = $this->count( "author:{$id}", fn(): int => $this->lists->count_by_author( $id ) );
+		} elseif ( $query->is_date() ) {
+			if ( '' === $from ) {
+				return null;
+			}
+			$ids   = $this->lists->find_newest( $size, $offset, $from, $until );
+			$count = $this->count( "date:{$from}:{$until}", fn(): int => $this->lists->count_all( $from, $until ) );
+		} elseif ( $term instanceof WP_Term ) {
+			$ids   = $this->lists->find_in_term( $term->term_id, $size, $offset );
+			$count = $this->count( "term:{$term->term_id}", fn(): int => $this->lists->count_in_term( $term->term_id ) );
+		} elseif ( $query->is_category() || $query->is_tag() ) {
+			return null;
+		} else {
+			list( 'ids' => $ids, 'count' => $count ) = $this->get_latest_page( '', $size, $page );
+		}
+		$query->found_posts   = $count;
+		$query->max_num_pages = (int) ceil( $count / $size );
+		$ids                  = $this->articles->keep_listed( $ids );
+		return 'ids' === $query->get( 'fields' ) ? $ids : array_values( array_filter( array_map( get_post( ... ), $ids ), static fn( mixed $post ): bool => $post instanceof WP_Post ) );
+	}
+
+	/**
+	 * Finds articles by words.
+	 *
+	 * @param WP_Query $query      The search.
+	 * @param int      $section_id Only in this section. 0 for all.
+	 * @return list<int>
+	 */
+	private function search( WP_Query $query, int $section_id ): array {
+		$text  = mb_strtolower( mb_substr( (string) $query->get( 's' ), 0, 100 ) );
+		$words = array_values( array_filter( (array) preg_split( '/[^\p{L}\p{M}\p{N}]+/u', $text ) ) );
+		$words = array_slice( array_map( strval( ... ), $words ), 0, 8 );
+		if ( ! $words ) {
+			return array();
+		}
+		$period = $query->get( self::PERIOD_PARAMETER );
+		$days   = is_string( $period ) ? self::PERIODS[ $period ] ?? 0 : 0;
+		// Whole hours, so the answer can be remembered.
+		$from = $days ? gmdate( 'Y-m-d H:00:00', time() - $days * DAY_IN_SECONDS ) : '';
+		$long = array_values( array_filter( $words, static fn( string $word ): bool => mb_strlen( $word ) > 2 ) );
+		$key  = md5( implode( ' ', $words ) . "|{$section_id}|{$from}" );
+		return $this->cache->get_or_load( 'reader_search', $key, fn(): array => $long ? $this->lists->search( $long, $section_id, $from ) : $this->lists->search_in_newest( $words, $section_id, $from ), self::SECONDS );
+	}
+
+	/**
+	 * The author that the address names.
+	 *
+	 * @param WP_Query $query The query.
+	 * @return array<string, mixed>|null
+	 */
+	private function find_author( WP_Query $query ): ?array {
+		$slug = (string) $query->get( 'author_name' );
+		if ( '' === $slug ) {
+			$user = get_userdata( (int) $query->get( 'author' ) );
+			$slug = $user ? $user->user_nicename : '';
+		}
+		return '' === $slug ? null : $this->authors->find_by_slug( $slug );
+	}
+
+	/**
+	 * First moment of a day, month or year and of the next one, in UTC.
+	 *
+	 * @param WP_Query $query The query.
+	 * @return array{string, string} Empty when it asks for something else, such as an hour.
+	 */
+	private static function read_period( WP_Query $query ): array {
+		$year  = (int) $query->get( 'year' );
+		$month = (int) $query->get( 'monthnum' );
+		$day   = (int) $query->get( 'day' );
+		if ( $query->get( 'm' ) || $query->get( 'w' ) || '' !== (string) $query->get( 'hour' ) || ! $year || ! checkdate( $month ? $month : 1, $day ? $day : 1, $year ) ) {
+			return array( '', '' );
+		}
+		$first = ( new DateTimeImmutable( 'now', wp_timezone() ) )->setDate( $year, $month ? $month : 1, $day ? $day : 1 )->setTime( 0, 0 );
+		$next  = $first->modify( $day ? '+1 day' : ( $month ? '+1 month' : '+1 year' ) );
+		return array( gmdate( 'Y-m-d H:i:s', $first->getTimestamp() ), gmdate( 'Y-m-d H:i:s', $next->getTimestamp() ) );
+	}
+
+	/**
+	 * A number that may be some minutes old.
+	 *
+	 * @param string          $key  What is counted.
+	 * @param callable(): int $count Counts it.
+	 */
+	private function count( string $key, callable $count ): int {
+		return $this->cache->get_or_load( 'reader_counts', $key, $count, self::SECONDS );
+	}
+
+	/**
+	 * Formats that readers see as one.
+	 *
+	 * @param string $format A format.
+	 * @return list<string>
+	 */
+	private static function get_formats( string $format ): array {
+		return 'opinion' === $format ? self::OPINION : array( $format );
+	}
+}

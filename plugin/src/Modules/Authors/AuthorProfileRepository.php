@@ -61,6 +61,17 @@ final class AuthorProfileRepository extends Repository {
 	}
 
 	/**
+	 * The profile with a certain address.
+	 *
+	 * @param string $slug Last part of the address.
+	 * @return array<string, mixed>|null
+	 */
+	public function find_by_slug( string $slug ): ?array {
+		$row = $this->database->select_row( 'SELECT * FROM %i WHERE slug = %s', array( $this->get_full_table_name(), $slug ) );
+		return $row ? $this->convert_row( $row ) : null;
+	}
+
+	/**
 	 * Name of the table.
 	 */
 	protected function get_table_name(): string {

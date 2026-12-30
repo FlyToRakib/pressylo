@@ -1,0 +1,64 @@
+/*
+ * Colors, fonts and measures. The only place with color values.
+ * "--pressylo-daily-accent" and "--pressylo-daily-accent-dark" come from the settings.
+ * Each color has a light and a dark value; the browser takes the one that fits to "color-scheme".
+ */
+:root {
+	color-scheme: light dark;
+
+	--pressylo-daily-accent: #b80000;
+	--pressylo-daily-accent-dark: #ff8a80;
+	--pressylo-daily-accent-hover: color-mix(in srgb, var(--pressylo-daily-accent) 80%, #000);
+	--pressylo-daily-accent-text: light-dark(var(--pressylo-daily-accent), var(--pressylo-daily-accent-dark));
+	--pressylo-daily-accent-soft: color-mix(in srgb, var(--pressylo-daily-accent-text) light-dark(6%, 16%), var(--pressylo-daily-page));
+	--pressylo-daily-on-accent: #fff;
+	--pressylo-daily-page: light-dark(#fff, #15171c);
+	--pressylo-daily-surface: light-dark(#f7f8fa, #1e2128);
+	--pressylo-daily-text: light-dark(#0f172a, #f1f5f9);
+	--pressylo-daily-muted: light-dark(#475569, #a9b4c4);
+	--pressylo-daily-line: light-dark(#e2e8f0, #343a46);
+	--pressylo-daily-control: light-dark(#7c8798, #7d8899);
+	--pressylo-daily-badge: #0f172a;
+	--pressylo-daily-light-area: #fff;
+	--pressylo-daily-note: light-dark(#fef5e4, #33270f);
+	--pressylo-daily-note-line: light-dark(#92400e, #fcd34d);
+	--pressylo-daily-shade: linear-gradient(transparent 15%, rgb(8 11 18 / 88%) 78%);
+	--pressylo-daily-headline-font: var(--wp--preset--font-family--serif);
+	--pressylo-daily-body-font: var(--wp--preset--font-family--sans);
+	--pressylo-daily-interface-font: var(--wp--preset--font-family--sans);
+	--pressylo-daily-headline-height: 1.2;
+	--pressylo-daily-headline-spacing: -0.015em;
+	--pressylo-daily-text-height: 1.65;
+}
+
+:root[data-color-mode="light"] {
+	color-scheme: light;
+}
+
+:root[data-color-mode="dark"] {
+	color-scheme: dark;
+}
+
+/* Signs above and below the letters need more room, and joined letters no other distance. */
+:root:is(:lang(bn), :lang(ar), :lang(fa), :lang(ur), :lang(hi)) {
+	--pressylo-daily-headline-height: 1.4;
+	--pressylo-daily-headline-spacing: 0;
+	--pressylo-daily-text-height: 1.85;
+}
+
+/* Colors that authors choose in the editor follow the mode too. */
+html:root {
+	--wp--preset--color--accent: var(--pressylo-daily-accent-text);
+	--wp--preset--color--background: var(--pressylo-daily-page);
+	--wp--preset--color--surface: var(--pressylo-daily-surface);
+	--wp--preset--color--text: var(--pressylo-daily-text);
+	--wp--preset--color--muted: var(--pressylo-daily-muted);
+	--wp--preset--color--line: var(--pressylo-daily-line);
+}
+
+@media print {
+
+	:root:root {
+		color-scheme: light;
+	}
+}

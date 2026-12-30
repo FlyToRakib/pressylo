@@ -6,6 +6,7 @@ import { registerArticles } from './articles/register';
 import { registerAssignments } from './assignments/register';
 import { registerAuditLog } from './audit-log/register';
 import { registerAuthors } from './authors/register';
+import { registerFrontPage } from './front-page/register';
 import { registerHealth } from './health/register';
 import { registerHelp } from './help/register';
 import { registerHome } from './home/register';
@@ -30,6 +31,7 @@ export function registerModules() {
 	registerAccess();
 	registerAuditLog();
 	registerSettings();
+	registerFrontPage();
 	registerHealth();
 	registerMyAccount();
 	registerHelp();

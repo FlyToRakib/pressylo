@@ -1,0 +1,122 @@
+/**
+ * Every kind of page: it opens without an error, has one main heading, a
+ * machine finds nothing that keeps people out, and nothing is cut off.
+ */
+import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { checkAccess, takePicture, watchProblems } from '../newsroom/tools.mjs';
+
+const STATE = process.env.PRESSYLO_STATE;
+const PAGES = JSON.parse(
+	readFileSync( new URL( '../../test-addresses.json', import.meta.url ) )
+);
+const isOurTheme = STATE !== 'plugin';
+
+/**
+ * Pictures below load when they come near. A picture of the whole page needs
+ * all of them.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ */
+const loadAll = async ( page ) => {
+	await page.addStyleTag( {
+		content: '* { content-visibility: visible !important; }',
+	} );
+	await page.evaluate( async () => {
+		for ( const image of document.images ) {
+			image.loading = 'eager';
+		}
+		await Promise.all(
+			[ ...document.images ].map( ( image ) =>
+				image.decode().catch( () => {} )
+			)
+		);
+		await document.fonts.ready;
+	} );
+};
+
+for ( const [ name, address ] of Object.entries( PAGES ) ) {
+	test( `page ${ name }`, async ( { page }, { project } ) => {
+		const problems = watchProblems( page );
+		await page.goto( address );
+		await loadAll( page );
+		await takePicture( page, `${ STATE }-${ project.name }-${ name }` );
+		if ( isOurTheme ) {
+			await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
+			await checkAccess( page );
+			expect(
+				await page
+					.locator( 'img' )
+					.evaluateAll( ( images ) =>
+						images
+							.filter( ( image ) => ! image.naturalWidth )
+							.map( ( image ) => image.src )
+					)
+			).toEqual( [] );
+		}
+		expect(
+			problems.filter(
+				( problem ) =>
+					name !== 'missing' || ! problem.startsWith( '404' )
+			)
+		).toEqual( [] );
+	} );
+}
+
+test.describe( 'tools of the page', () => {
+	test.skip( ! isOurTheme );
+
+	test( 'large menu and search', async ( { page }, { project } ) => {
+		await page.goto( '/' );
+		await page.getByRole( 'button', { name: 'All sections' } ).click();
+		const menu = page.getByRole( 'dialog' );
+		await expect( menu ).toBeVisible();
+		await takePicture( page, `${ STATE }-${ project.name }-menu` );
+		await checkAccess( page );
+		await page.keyboard.press( 'Escape' );
+		await expect( menu ).toBeHidden();
+		await page.getByRole( 'link', { name: 'Search' } ).first().click();
+		await menu.getByRole( 'searchbox' ).fill( 'a' );
+		await page.keyboard.press( 'Enter' );
+		await expect( page.locator( 'h1' ) ).toContainText( 'Search' );
+	} );
+
+	test( 'light or dark is remembered', async ( { page } ) => {
+		const root = page.locator( 'html' );
+		await page.goto( '/' );
+		await page.getByRole( 'button', { name: 'Light or dark' } ).click();
+		const chosen = await root.getAttribute( 'data-color-mode' );
+		await page.reload();
+		await expect( root ).toHaveAttribute( 'data-color-mode', chosen );
+	} );
+
+	test( 'older articles come below', async ( { page } ) => {
+		await page.goto( '/?s=a' );
+		const cards = page.locator( '[data-list] article' );
+		const before = await cards.count();
+		await page.getByRole( 'button', { name: 'Load more' } ).click();
+		await expect.poll( () => cards.count() ).toBeGreaterThan( before );
+		await expect( page ).toHaveURL( /page\/2|paged=2/ );
+	} );
+} );
+
+test.describe( 'without scripts', () => {
+	test.skip( ! isOurTheme );
+	test.use( { javaScriptEnabled: false } );
+
+	test( 'reading, menu, search and next page', async ( { page } ) => {
+		await page.goto( '/' );
+		await page.getByRole( 'link', { name: 'All sections' } ).click();
+		await expect( page ).toHaveURL( /#all-sections$/ );
+		await page.getByRole( 'link', { name: 'Search' } ).first().click();
+		await page.getByRole( 'main' ).getByRole( 'searchbox' ).fill( 'a' );
+		await page
+			.getByRole( 'main' )
+			.getByRole( 'button', { name: 'Search' } )
+			.click();
+		await page.getByRole( 'link', { name: 'Older' } ).click();
+		await expect(
+			page.locator( '[data-list] article' ).first()
+		).toBeVisible();
+	} );
+} );

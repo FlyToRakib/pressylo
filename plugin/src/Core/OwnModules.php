@@ -13,6 +13,7 @@ use Pressylo\Extension\ModuleRegistry;
 use Pressylo\Modules\Articles\ArticlesModule;
 use Pressylo\Modules\Assignments\AssignmentsModule;
 use Pressylo\Modules\Authors\AuthorsModule;
+use Pressylo\Modules\FrontPage\FrontPageModule;
 use Pressylo\Modules\MediaLibrary\MediaLibraryModule;
 use Pressylo\Modules\Taxonomy\TaxonomyModule;
 use Pressylo\Modules\Workflow\WorkflowModule;
@@ -48,5 +49,6 @@ final class OwnModules {
 		$modules->add( new ArticlesModule() );
 		$modules->add( new WorkflowModule() );
 		$modules->add( new AssignmentsModule() );
+		$modules->add( new FrontPageModule() );
 	}
 }

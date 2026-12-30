@@ -11,6 +11,7 @@ namespace Pressylo\Core;
 
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Platform\Data\Migration;
+use Pressylo\Theme\PublicPage;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -74,6 +75,15 @@ abstract class Module {
 	 * @return Migration[]
 	 */
 	public function get_migrations(): array {
+		return array();
+	}
+
+	/**
+	 * Its own pages for readers, e.g. "/latest/". Only names, so asking costs nothing.
+	 *
+	 * @return list<class-string<PublicPage>>
+	 */
+	public function get_public_pages(): array {
 		return array();
 	}
 
