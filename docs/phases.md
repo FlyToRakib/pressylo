@@ -140,3 +140,22 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | **Hooks and filters** | `pressylo_purge_urls`, `pressylo_register_page_cache_providers`, `pressylo_register_cdn_providers`, `pressylo_article_addresses`, `pressylo_page_zones`, `pressylo_article_series`, `pressylo_running_live_blogs` |
 
 **A rule that came out of the tests:** an action that changes a record never fills missing fields with something empty (`InputFields::make_optional()`). What is not sent stays as it is.
+
+## Phase 8: Advertising
+
+**Built, Newsroom:** advertisers, orders, campaigns with goals and targets, ads with approval, places, free places by day, invoices with payments and credit notes, reports with CSV, ad networks with `ads.txt`, and rules. A sponsored article names its sponsor.
+
+**Built, website:** 14 places in the theme, own places by block, ads chosen in the browser so that pages stay in the cache, ads between paragraphs, sponsor line, and Google AdSense and Ad Manager through a public registry. Own counting without cookies, switched off until the owner agrees.
+
+| Kind | Names |
+|---|---|
+| **Screens** | `/ads`, `/ads/campaigns`, `/ads/campaigns/{id}`, `/ads/creatives`, `/ads/orders`, `/ads/orders/{id}`, `/ads/invoices`, `/ads/invoices/{id}`, `/ads/advertisers`, `/ads/availability`, `/ads/reports`, `/ads/slots`, `/ads/networks`, `/ads/rules`, `/settings/counting` |
+| **Actions, sales** | `advertising.list_advertisers`, `create_advertiser`, `update_advertiser`, `list_sponsors`, `list_ad_orders`, `get_ad_order`, `create_ad_order`, `update_ad_order`, `cancel_ad_order`, `list_invoices`, `get_invoice`, `issue_invoice`, `send_invoice`, `cancel_invoice`, `credit_invoice`, `record_ad_payment` |
+| **Actions, delivery** | `advertising.list_campaigns`, `get_campaign`, `create_campaign`, `update_campaign`, `start_campaign`, `pause_campaign`, `end_campaign`, `list_creatives`, `submit_creative`, `update_creative`, `approve_creative`, `reject_creative`, `list_ad_slots`, `create_ad_slot`, `update_ad_slot`, `get_ad_availability` |
+| **Actions, networks and reports** | `advertising.get_ad_networks`, `update_ad_network`, `update_ads_txt`, `get_ad_report`, `get_ad_income` |
+| **Tables** | `advertisers`, `ad_orders`, `ad_order_lines`, `ad_campaigns`, `ad_creatives`, `ad_slots`, `ad_campaign_slots`, `ad_daily_stats`, `ad_invoices`, `ad_payments`, `metric_events` |
+| **Permissions** | `view_own_campaigns`, `manage_own_orders`, `manage_campaigns`, `approve_creatives`, `manage_ad_slots`, `manage_ad_networks`, `manage_advertisers`, `manage_ad_money`, `view_ad_reports` |
+| **Block** | `pressylo/ad-slot` |
+| **Hooks** | `pressylo_ad_slot`, `pressylo_register_ad_networks`, `pressylo_visits_counted` |
+
+**Later:** classifieds in Phase 13, the place in the newsletter in Phase 10.

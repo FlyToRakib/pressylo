@@ -14,3 +14,6 @@ Decisions and gaps for the owner. Work goes on without them. Each point says wha
 | 8 | 3 | **Bangla words of the Newsroom:** WordPress.org gets translations from volunteers. We bring our own Bangla translation once, when all words are final | Bangla dates, numbers and letters work already. Our own words appear in English |
 | 9 | 5 | **Photo review** as an own stage: the plan names it, but no role has a permission for it. Credit and description of the picture are on the checklist | No own stage |
 | 10 | 5 | **"Approve" on a push message:** a tap opens the article, where the button is. Approving on the locked screen would work without a sign-in check | It opens the article |
+| 11 | 8 | **Google ads and WordPress.org:** before the plugin is sent in, ask plugins@wordpress.org whether Google's ad script is allowed. If not, Google becomes a small extra plugin | It is built in and off |
+| 12 | 8 | **Advertisers** do not sign in. The seller uploads their pictures. The plan names no portal for them | As planned |
+| 13 | 8 | **Consent for ads** outside of Bangladesh: Europe, the UK and Switzerland need a consent plugin that Google has certified. Which one do we recommend? | Our scripts wait for every plugin that uses the WP Consent API |

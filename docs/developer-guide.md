@@ -262,7 +262,21 @@ add_theme_support(
 	array(
 		'api'                => 1,
 		'front_page_layouts' => array( /* as in section 5 */ ),
-		'ad_slots'           => array( /* plugin-architecture.md, Section 22.3 */ ),
+		'ad_slots'           => array(
+			'front_1' => array(
+				'label'   => __( 'Front page, place 1', 'my-newspaper' ),
+				'sizes'   => array(
+					'phone'   => array( '300x250' ),
+					'tablet'  => array( '728x90' ),
+					'desktop' => array( '970x250', '728x90' ),
+				),
+				'largest' => array(
+					'phone'   => '336x480',
+					'tablet'  => '728x250',
+					'desktop' => '1280x360',
+				),
+			),
+		),
 	)
 );
 ```
@@ -283,6 +297,8 @@ Functions belong in a small own plugin, not in a theme. Otherwise they are gone 
 | React when something happens | Hooks `pressylo_{event}`, for example `pressylo_article_published`. List: [plugin-architecture.md](plugin-architecture.md), Section 23.2 |
 | Another step for automations | Filter `pressylo_automation_steps` |
 | Another email provider | Filter `pressylo_email_providers` |
+| Another ad network | `pressylo_register_ad_networks`: [plugin-architecture.md](plugin-architecture.md), Section 14.4 |
+| Use the counted visits | `pressylo_visits_counted` |
 | Connect another program | REST API and webhooks, Section 19 there |
 | Connect an AI app | MCP, Section 20 there |
 

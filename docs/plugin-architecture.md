@@ -449,15 +449,15 @@ The order of the checks is fixed:
 
 | Table | Main columns | Keys |
 |---|---|---|
-| `advertisers` | `name`, `category`, `contact_name`, `email`, `phone`, `address`, `tax_number`, `sales_user_id`, `portal_user_id`, `status` | (`sales_user_id`, `status`) · `portal_user_id` |
-| `ad_orders` | `order_number`, `advertiser_id`, `sales_user_id`, `status`, `starts_on`, `ends_on`, `currency`, `net_amount`, `discount_amount`, `tax_amount`, `total_amount` | U `order_number` · (`advertiser_id`, `status`) |
-| `ad_order_lines` | `order_id`, `position`, `line_type` (campaign, sponsored_article, photocard_sponsor, classified, other), `reference_id`, `description`, `quantity`, `price_model`, `unit_amount`, `discount_amount`, `total_amount` | (`order_id`, `position`) · (`line_type`, `reference_id`) |
-| `ad_campaigns` | `order_id` and `advertiser_id` (NULL for networks and house ads), `name`, `status`, `priority_tier`, `price_model`, `unit_amount`, `starts_at`, `ends_at`, `impression_goal`, `click_goal`, `budget_amount`, `daily_limit`, `pacing`, `weight`, `frequency_cap`, `targeting`, `competitor_category`, `delivered_impressions`, `delivered_clicks` | (`status`, `starts_at`, `ends_at`) · `order_id` |
-| `ad_creatives` | `campaign_id`, `creative_type`, `size`, `image_id`, `phone_image_id`, `headline`, `body`, `target_url`, `alt_text`, `paid_by`, `network_key`, `network_unit`, `weight`, `review_status` | (`campaign_id`, `review_status`) |
-| `ad_slots` | `slot_key`, `name`, `origin` (theme, plugin, own), `sizes` for phone, tablet and desktop, `is_active`, `fallback`, `is_lazy`, `is_exclusive`, `rate_amount`, `rate_model` | U `slot_key` |
-| `ad_campaign_slots` | `campaign_id`, `slot_id`, `is_reserved` | U (`campaign_id`, `slot_id`) · `slot_id` |
-| `ad_daily_stats` | `stat_on`, `campaign_id`, `creative_id`, `slot_id`, `device`, `loaded_count`, `viewable_count`, `click_count` | Primary (`campaign_id`, `stat_on`, `creative_id`, `slot_id`, `device`) · (`stat_on`, `slot_id`) |
-| `ad_invoices` | `invoice_number`, `order_id`, `advertiser_id`, `lines`, amounts, `issued_on`, `due_on`, `status`, `credits_invoice_id` | U `invoice_number` · (`status`, `due_on`) |
+| `advertisers` | `name`, `category`, `contact_name`, `email`, `phone`, `address`, `tax_number`, `sales_user_id`, `is_active`, `gets_report` | (`sales_user_id`, `is_active`) · `is_active` · `name` |
+| `ad_orders` | `order_number`, `advertiser_id`, `sales_user_id`, `status`, `starts_on`, `ends_on`, `currency`, `net_amount`, `discount_amount`, `tax_rate`, `tax_amount`, `total_amount`, `note` | `order_number` · (`advertiser_id`, `status`) · (`sales_user_id`, `status`) · `status` |
+| `ad_order_lines` | `order_id`, `position`, `line_type` (campaign, sponsored_article, photocard_sponsor, classified, other), `label`, `campaign_id`, `price_model`, `quantity`, `unit_amount`, `amount` | (`order_id`, `position`) · `campaign_id` |
+| `ad_campaigns` | `name`, `advertiser_id` and `order_id` (0 for networks and house ads), `sales_user_id`, `status`, `priority_tier`, `price_model`, `unit_amount`, `starts_at`, `ends_at`, `impression_goal`, `click_goal`, `budget_amount`, `daily_limit`, `is_even`, `weight`, `present_weight`, `frequency_cap`, `targeting`, `delivered_impressions`, `delivered_clicks`, `stopped_at`, `stop_reason` | (`status`, `starts_at`) · (`advertiser_id`, `status`) · `order_id` · (`sales_user_id`, `status`) · `stopped_at` · `name` |
+| `ad_creatives` | `campaign_id`, `advertiser_id`, `sales_user_id`, `creative_type`, `size`, `media_id`, `phone_size`, `phone_media_id`, `headline`, `body`, `target_url`, `alt_text`, `paid_by`, `network_key`, `network_unit`, `weight`, `review_status`, `review_note`, `link_problem` | (`campaign_id`, `review_status`) · `review_status` · `advertiser_id` · `sales_user_id` · `media_id` · `phone_media_id` |
+| `ad_slots` | `slot_key`, `name`, `is_own`, `sizes` for phone, tablet and desktop, `is_active`, `is_exclusive`, `rate_amount`, `rate_model`. Only own places and changed ones have a row. All others come from the theme | U `slot_key` |
+| `ad_campaign_slots` | `campaign_id`, `slot_key` | Primary (`campaign_id`, `slot_key`) · `slot_key` |
+| `ad_daily_stats` | `campaign_id`, `stat_on`, `creative_id`, `slot_key`, `device`, `loaded_count`, `viewable_count`, `click_count` | Primary (`campaign_id`, `stat_on`, `creative_id`, `slot_key`, `device`) · (`stat_on`, `slot_key`) |
+| `ad_invoices` | `sequence`, `invoice_number`, `order_id`, `advertiser_id`, `sales_user_id`, `credits_invoice_id`, `status`, `parties` and `invoice_lines` (copies), amounts, `tax_name`, `tax_rate`, `paid_amount`, `credited_amount`, `issued_on`, `due_on`, `sent_at`, `note` | U `sequence` · `invoice_number` · `order_id` · (`advertiser_id`, `status`) · (`sales_user_id`, `status`) · (`status`, `due_on`) · `issued_on` |
 | `ad_payments` | `invoice_id`, `paid_on`, `amount`, `method`, `reference` | `invoice_id` |
 | `classifieds` | `category`, `title`, `body`, `contact`, `price_text`, `status`, `starts_on`, `ends_on` | (`status`, `category`, `ends_on`) |
 
@@ -550,7 +550,7 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | **FrontPage** | R `get_front_page`, `list_front_page_versions`, `get_breaking_bar`, `list_pages`, `get_page`, `list_menus` · W `save_front_page_draft`, `discard_front_page_draft`, `update_menu`, `create_page`, `update_page` · C `publish_front_page`, `restore_front_page_version`, `update_breaking_bar`, `publish_page` · D `trash_page` · I `update_appearance` |
 | **LiveBlogs** | R `list_live_updates` · C `publish_live_update` · W `start_live_blog`, `update_live_update`, `pin_live_update`, `end_live_blog` · D `remove_live_update` |
 | **Coverage, EPaper, Polls** | `list_`, `create_`, `update_`, `publish_` and `archive_` for `coverage_package`, `epaper_edition`, `poll` · P `vote_in_poll` |
-| **Advertising** | R `list_advertisers`, `list_ad_orders`, `get_ad_order`, `list_campaigns`, `list_creatives`, `list_ad_slots`, `list_invoices`, `get_campaign_report`, `get_slot_availability`, `get_ad_income_report` · W `create_advertiser`, `update_advertiser`, `create_ad_order`, `update_ad_order`, `create_campaign`, `update_campaign`, `submit_creative`, `update_creative`, `reject_creative` · C `approve_creative`, `start_campaign`, `pause_campaign`, `end_campaign`, `cancel_ad_order`, `issue_invoice`, `send_invoice`, `record_ad_payment` · I `cancel_invoice`, `credit_invoice`, `create_ad_slot`, `update_ad_slot`, `update_ad_network`, `update_ads_txt` |
+| **Advertising** | R `list_advertisers`, `list_ad_orders`, `get_ad_order`, `list_campaigns`, `list_creatives`, `list_ad_slots`, `list_invoices`, `get_campaign`, `get_invoice`, `list_sponsors`, `get_ad_networks`, `get_ad_report`, `get_ad_availability`, `get_ad_income` · W `create_advertiser`, `update_advertiser`, `create_ad_order`, `update_ad_order`, `create_campaign`, `update_campaign`, `submit_creative`, `update_creative`, `reject_creative` · C `approve_creative`, `start_campaign`, `pause_campaign`, `end_campaign`, `cancel_ad_order`, `issue_invoice`, `send_invoice`, `record_ad_payment` · I `cancel_invoice`, `credit_invoice`, `create_ad_slot`, `update_ad_slot`, `update_ad_network`, `update_ads_txt` |
 | **Classifieds** | R `list_classifieds` · W `create_classified`, `update_classified`, `approve_classified`, `end_classified` · P `submit_classified` |
 | **Readers** | R `list_readers`, `get_own_reader_account`, `list_saved_articles`, `list_followed_articles`, `list_reader_notifications` · W `save_article`, `unsave_article`, `follow_item`, `unfollow_item`, `update_own_reader_account` · I `suspend_reader`, `delete_reader`, `delete_own_reader_account` · P `register_reader` |
 | **Comments** | R `list_comments` · W `approve_comment`, `reply_to_comment`, `edit_comment`, `mark_comment_as_spam`, `highlight_comment` · D `trash_comment` |
@@ -605,7 +605,7 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | `/sections`, `/topics`, `/authors`, `/media` | List, record | Their permission |
 | `/e-paper`, `/polls` | List, record | Module on |
 | `/readers`, `/comments`, `/newsletters`, `/subscribers`, `/push`, `/photocards`, `/social`, `/tips` | List, record | Their permission |
-| `/ads`, `/ads/orders`, `/ads/campaigns`, `/ads/creatives`, `/ads/slots`, `/ads/advertisers`, `/ads/invoices`, `/ads/availability`, `/ads/reports` | Dashboard, lists, calendar | Advertising permissions |
+| `/ads`, `/ads/orders`, `/ads/campaigns`, `/ads/creatives`, `/ads/slots`, `/ads/advertisers`, `/ads/invoices`, `/ads/availability`, `/ads/reports`, `/ads/networks`, `/ads/rules` | Dashboard, lists, calendar | Advertising permissions |
 | `/classifieds` | List | `manage_classifieds` |
 | `/photocards/{id}`, `/photocards/templates` | Editor with live picture | Photocard permissions |
 | `/search-health` | Dashboard | `edit_seo` |
@@ -769,12 +769,11 @@ One public registry, `AdNetwork`, with `do_action( 'pressylo_register_ad_network
 | Part of the definition | Meaning |
 |---|---|
 | `key`, `label` | Name |
-| `account_fields` | Numbers with their exact format. Never code |
-| `script_address` | The one official script |
-| `sizes`, `slots` | What the network allows. AdSense leaves out `phone_sticky`, `sponsor_line` and `newsletter_inline` |
-| `ads_txt_lines` | Added to `ads.txt` by itself |
+| `account_pattern`, `unit_pattern` | The two numbers with their exact format. Never code |
+| `forbidden_slots` | AdSense and Ad Manager leave out `phone_sticky`, `sponsor_line` and `newsletter_inline` |
+| `ads_txt_line` | Added to `ads.txt` by itself |
 | `consent_purpose` | For the consent plugin |
-| `print_unit` | Prints one unit from checked numbers |
+| `connector_url` | Small script of the plugin that brings the network. It adds `window.pressyloAdNetworks[ key ]`, gets checked numbers, loads the one official script and prints one unit |
 
 A further network is a small plugin of its own. Campaigns, slots, limits, `ads.txt`, consent and fallback then work without a change in Pressylo.
 
@@ -1288,7 +1287,7 @@ Version 1. Constant `PRESSYLO_THEME_API`. Changes only add. Something removed ke
 | `api` | `1` |
 | `front_page_layouts` | Key → label, small picture, zones (`key`, `label`, `min`, `max`, `count`, `fill_modes`, `looks`, `look`, `is_movable`, `is_hideable`) |
 | `section_layouts` | The same |
-| `ad_slots` | Key → label, first sizes and largest width and height for phone, tablet and desktop |
+| `ad_slots` | Key → `label`, `sizes` (lists like `300x250` for `phone`, `tablet`, `desktop`; an empty list means no ad on this device), `largest` (one size for each device), `is_active` |
 | `article_formats` | Formats with their own layout |
 | `appearance_fields` | Key → `label`, `help`, `kind` (`choice`, `color`, `switch`), `choices`, `default`, `sets` (a choice that fills other fields). The Newsroom shows them in "Appearance" and saves them as theme settings, checked by the theme's own rules |
 
