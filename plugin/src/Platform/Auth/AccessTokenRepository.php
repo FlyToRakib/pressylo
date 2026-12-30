@@ -118,6 +118,8 @@ final class AccessTokenRepository {
 	 */
 	public function delete_old(): void {
 		$this->database->execute( 'DELETE FROM %i WHERE expires_at < %s', array( $this->get_table(), gmdate( 'Y-m-d H:i:s', time() - self::KEPT_SECONDS ) ) );
+		// Anybody can ask for these without signing in.
+		$this->database->execute( 'DELETE FROM %i WHERE purpose = %s AND expires_at < %s', array( $this->get_table(), TokenPurpose::PasskeyChallenge->value, gmdate( 'Y-m-d H:i:s' ) ) );
 	}
 
 	/**

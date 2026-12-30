@@ -122,7 +122,7 @@ final class HttpClient {
 		$options    = array(
 			'timeout'          => (float) $most_seconds,
 			'useragent'        => 'Pressylo/' . PRESSYLO_VERSION,
-			'verify'           => ABSPATH . 'wp-includes/certificates/ca-bundle.crt',
+			'verify'           => ABSPATH . WPINC . '/certificates/ca-bundle.crt',
 			'follow_redirects' => false,
 			'max_bytes'        => self::MOST_BYTES,
 		);
@@ -263,7 +263,8 @@ final class HttpClient {
 	 */
 	private function get_checked_host( string $url ): string {
 		$parts = wp_parse_url( $url );
-		$host  = strtolower( rtrim( (string) ( $parts['host'] ?? '' ), '.' ) );
+		$host  = strtolower( (string) ( $parts['host'] ?? '' ) );
+		// A dot at the end is refused, too: cURL would not find the held address for it.
 		if ( ! is_array( $parts ) || 'https' !== strtolower( $parts['scheme'] ?? '' ) || 443 !== ( $parts['port'] ?? 443 ) || isset( $parts['user'] ) || 1 !== preg_match( '/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/D', $host ) ) {
 			throw new OutsideRequestException( esc_html__( 'Only addresses that begin with https:// and have a name are allowed.', 'pressylo' ) );
 		}

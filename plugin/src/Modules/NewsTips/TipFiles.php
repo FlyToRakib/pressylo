@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\NewsTips;
 
+use finfo;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Crypto\Encryptor;
 
@@ -26,6 +27,25 @@ final class TipFiles {
 	public const MOST_BYTES = 8 * MB_IN_BYTES;
 	public const ENDINGS    = array( 'jpg', 'jpeg', 'png', 'webp', 'heic', 'pdf', 'txt', 'docx', 'xlsx', 'mp3', 'm4a', 'mp4' );
 
+	/**
+	 * What must be inside, by ending. Sound and video have too many kinds to
+	 * know them all.
+	 */
+	private const CONTENTS = array(
+		'jpg'  => '~^image/jpeg$~',
+		'jpeg' => '~^image/jpeg$~',
+		'png'  => '~^image/png$~',
+		'webp' => '~^image/webp$~',
+		'heic' => '~^(image/hei[cf]|application/octet-stream)~',
+		'pdf'  => '~^application/pdf$~',
+		'txt'  => '~^(text/plain|application/(json|csv|octet-stream))~',
+		'docx' => '~^application/(zip|octet-stream|vnd\.openxmlformats)~',
+		'xlsx' => '~^application/(zip|octet-stream|vnd\.openxmlformats)~',
+		'mp3'  => '~^(audio/|application/octet-stream)~',
+		'm4a'  => '~^(audio/|video/|application/octet-stream)~',
+		'mp4'  => '~^(audio/|video/|application/octet-stream)~',
+	);
+
 	private const FOLDER  = 'pressylo/private';
 	private const PURPOSE = 'news_tip_file';
 
@@ -35,6 +55,14 @@ final class TipFiles {
 	 * @param Encryptor $encryptor Protects them.
 	 */
 	public function __construct( private readonly Encryptor $encryptor ) {
+	}
+
+	/**
+	 * How much all files of a tip may have, on this server. They grow by a third on their way.
+	 */
+	public static function get_most_bytes(): int {
+		$server = wp_convert_hr_to_bytes( (string) ini_get( 'post_max_size' ) );
+		return $server > 0 ? min( self::MOST_BYTES, (int) ( $server * 0.7 ) ) : self::MOST_BYTES;
 	}
 
 	/**
@@ -50,7 +78,7 @@ final class TipFiles {
 		foreach ( $files as $file ) {
 			$name  = sanitize_file_name( $file['name'] );
 			$bytes = base64_decode( $file['content'], true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- A file inside of JSON.
-			if ( false === $bytes || '' === $bytes || ! in_array( strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ), self::ENDINGS, true ) ) {
+			if ( false === $bytes || '' === $bytes || ! in_array( strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ), self::ENDINGS, true ) || ! self::is_what_it_says( $name, $bytes ) ) {
 				throw ActionException::invalid_input( array( 'files' => esc_html__( 'Please send only pictures, PDF, text, Word, Excel, sound or video.', 'pressylo' ) ) );
 			}
 			$size   += strlen( $bytes );
@@ -63,6 +91,20 @@ final class TipFiles {
 			throw ActionException::invalid_input( array( 'files' => esc_html__( 'The files are too large. Together they may have 8 MB.', 'pressylo' ) ) );
 		}
 		return $found;
+	}
+
+	/**
+	 * Whether the content fits the ending.
+	 *
+	 * @param string $name  Name of the file.
+	 * @param string $bytes Its content.
+	 */
+	private static function is_what_it_says( string $name, string $bytes ): bool {
+		if ( ! class_exists( finfo::class ) ) {
+			return true;
+		}
+		$type = (string) ( new finfo( FILEINFO_MIME_TYPE ) )->buffer( $bytes );
+		return 1 === preg_match( self::CONTENTS[ strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ) ], $type );
 	}
 
 	/**

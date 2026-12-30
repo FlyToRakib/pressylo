@@ -149,6 +149,24 @@ final class AnalyticsTest extends NewsroomTestCase {
 		self::assertSame( array( 3, 1800 ), array( $total['views'], $total['average_seconds'] ) );
 	}
 
+	public function test_a_flood_from_one_connection_is_not_kept(): void {
+		$receiver = self::get( VisitReceiver::class );
+		$click    = array(
+			'ads' => array(
+				array(
+					'id'     => 1,
+					'slot'   => 'section_top',
+					'device' => 'phone',
+					'what'   => 'click',
+				),
+			),
+		);
+		for ( $number = 0; $number < 30; $number++ ) {
+			$receiver->keep( '203.0.113.7', "Browser {$number}", $click );
+		}
+		self::assertCount( 20, self::read_rows( 'metric_events' ) );
+	}
+
 	public function test_only_a_part_is_counted_on_busy_websites(): void {
 		self::get( SettingsRepository::class )->update( 'analytics', array( 'counts_every' => 10 ) );
 		$id = $this->publish( array( 'headline' => 'Busy' ) );

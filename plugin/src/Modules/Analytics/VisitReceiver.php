@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Analytics;
 
+use Pressylo\Platform\Access\VisitorAddress;
+use Pressylo\Platform\Limits\RateLimiter;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -26,7 +29,13 @@ final class VisitReceiver {
 	 * A page that stays open longer is not read any more.
 	 */
 	private const MOST_SECONDS = 1800;
-	private const DEVICES      = array( 'phone', 'tablet', 'desktop' );
+	/**
+	 * Many phones share one address of their network, so these are high.
+	 */
+	private const MOST_FROM_A_CONNECTION        = 600;
+	private const MOST_CLICKS_FROM_A_CONNECTION = 20;
+
+	private const DEVICES = array( 'phone', 'tablet', 'desktop' );
 
 	/**
 	 * Programs that look at pages. They mostly do not run scripts anyway.
@@ -36,9 +45,13 @@ final class VisitReceiver {
 	/**
 	 * What is needed.
 	 *
-	 * @param MetricEventRepository $events Keeps messages for a minute.
+	 * @param MetricEventRepository $events  Keeps messages for a minute.
+	 * @param RateLimiter           $limiter Stops floods.
 	 */
-	public function __construct( private readonly MetricEventRepository $events ) {
+	public function __construct(
+		private readonly MetricEventRepository $events,
+		private readonly RateLimiter $limiter,
+	) {
 	}
 
 	/**
@@ -56,16 +69,34 @@ final class VisitReceiver {
 	public function answer(): never {
 		$text    = (string) file_get_contents( 'php://input', false, null, 0, self::MOST_BYTES + 1 );
 		$browser = isset( $_SERVER['HTTP_USER_AGENT'] ) && is_string( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
-		$address = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$address = VisitorAddress::read();
 		$message = strlen( $text ) > self::MOST_BYTES ? null : self::read( json_decode( $text, true, 5 ) );
 		$is_ours = ! preg_grep( '/^wordpress_logged_in_/', array_map( strval( ... ), array_keys( $_COOKIE ) ) );
 		if ( $message && $is_ours && '' !== $browser && 1 !== preg_match( self::ROBOTS, $browser ) ) {
-			$this->events->add( VisitCounting::mark_visitor( $address, $browser ), $message );
+			$this->keep( $address, $browser, $message );
 		}
 		// Always the same answer, so nobody learns what was counted.
 		status_header( 204 );
 		header( 'Cache-Control: no-store' );
 		exit;
+	}
+
+	/**
+	 * Keeps a message, unless one connection sends more than its people can read.
+	 *
+	 * @param string                                                                                                    $address Internet address.
+	 * @param string                                                                                                    $browser Name of the browser.
+	 * @param array{ads: list<array{id: int, slot: string, device: string, what: string}>, view?: array<string, mixed>} $message From read().
+	 */
+	public function keep( string $address, string $browser, array $message ): void {
+		$connection = RateLimiter::get_connection( $address );
+		if ( $this->limiter->count( "visits:{$connection}", self::MOST_FROM_A_CONNECTION, MINUTE_IN_SECONDS ) > 0 ) {
+			return;
+		}
+		$message['ads'] = array_values( array_filter( $message['ads'], fn( array $ad ): bool => 'click' !== $ad['what'] || 0 === $this->limiter->count( "ad_clicks:{$connection}:{$ad['id']}", self::MOST_CLICKS_FROM_A_CONNECTION, DAY_IN_SECONDS ) ) );
+		if ( $message['ads'] || isset( $message['view'] ) ) {
+			$this->events->add( VisitCounting::mark_visitor( $address, $browser ), $message );
+		}
 	}
 
 	/**

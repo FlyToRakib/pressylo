@@ -29,8 +29,6 @@ final class ActionRoutes {
 
 	public const REST_NAMESPACE = 'pressylo/v1';
 
-	private const MOST_BODY_LENGTH = MB_IN_BYTES;
-
 	/**
 	 * Names of actions whose routes WordPress knows.
 	 *
@@ -148,7 +146,7 @@ final class ActionRoutes {
 	private function answer( Action $action, WP_REST_Request $request ): WP_REST_Response {
 		$idempotency_key = (string) $request->get_header( 'idempotency_key' );
 		try {
-			if ( strlen( (string) $request->get_body() ) > self::MOST_BODY_LENGTH || strlen( $idempotency_key ) > 100 ) {
+			if ( strlen( (string) $request->get_body() ) > $action->get_definition()->most_bytes || strlen( $idempotency_key ) > 100 ) {
 				throw new ActionException( 'too_large', esc_html__( 'This is too much data for one request.', 'pressylo' ), 413 );
 			}
 			$response = new WP_REST_Response( $this->runner->run( $action->get_key(), self::read_input( $request ), $this->caller->get(), $idempotency_key ) );

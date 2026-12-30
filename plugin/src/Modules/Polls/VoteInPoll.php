@@ -17,6 +17,7 @@ use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Audit\AuditGroup;
+use Pressylo\Platform\Limits\RateLimiter;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,14 +29,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class VoteInPoll extends Action {
 
 	/**
+	 * Votes in one poll and day. Many phones share one address of their network.
+	 */
+	private const MOST_FROM_A_CONNECTION = 50;
+
+	/**
 	 * What is needed.
 	 *
-	 * @param PollRepository $table All polls.
-	 * @param Polls          $polls Their rules.
+	 * @param PollRepository $table   All polls.
+	 * @param Polls          $polls   Their rules.
+	 * @param RateLimiter    $limiter Stops one person from voting all day.
 	 */
 	public function __construct(
 		private readonly PollRepository $table,
 		private readonly Polls $polls,
+		private readonly RateLimiter $limiter,
 	) {
 	}
 
@@ -84,6 +92,10 @@ final class VoteInPoll extends Action {
 		}
 		if ( ! in_array( $input['option_id'], array_column( $poll['options'], 'id' ), true ) ) {
 			throw ActionException::not_found();
+		}
+		$wait_seconds = $this->limiter->count( "poll:{$poll['id']}:" . RateLimiter::get_connection( $context->actor->address ), self::MOST_FROM_A_CONNECTION, DAY_IN_SECONDS );
+		if ( $wait_seconds > 0 ) {
+			throw ActionException::too_many_requests( (int) $wait_seconds );
 		}
 		$browser = isset( $_SERVER['HTTP_USER_AGENT'] ) && is_string( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : ''; // phpcs:ignore WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___SERVER__HTTP_USER_AGENT__ -- Never cached.
 		$this->table->vote( $poll['id'], $input['option_id'], VisitCounting::mark_visitor( $context->actor->address, $browser ) );

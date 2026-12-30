@@ -32,12 +32,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class SignIn {
 
+	private const LOCKED = 'account_locked';
+
 	/**
 	 * Whether this class asks WordPress now. Then the second step follows later.
 	 *
 	 * @var bool
 	 */
 	private bool $is_running = false;
+
+	/**
+	 * Who has given a right application password in this request.
+	 *
+	 * @var int
+	 */
+	private int $program_user_id = 0;
 
 	/**
 	 * What is needed.
@@ -74,18 +83,23 @@ final class SignIn {
 	 * @throws ActionException When it is refused.
 	 */
 	public function with_password( string $identifier, #[\SensitiveParameter] string $password, bool $is_remembered, Actor $visitor ): array {
-		$user         = self::find_user( $identifier );
-		$wait_seconds = $this->count_try( $user, $identifier, $visitor );
-		self::refuse_when_locked( $wait_seconds );
-		if ( ! $user ) {
+		$user    = self::find_user( $identifier );
+		$refusal = $this->count_try( $user, $identifier, $visitor );
+		if ( $refusal && self::LOCKED === $refusal->error_code ) {
+			throw $refusal;
+		}
+		if ( ! $user || $refusal ) {
 			// As much work as with a real account. Otherwise the time tells who has one.
 			wp_hash_password( $password );
+		}
+		if ( $refusal ) {
+			throw $refusal;
 		}
 		$result = $this->ask_wordpress( static fn(): WP_User|WP_Error => wp_authenticate( $user ? $user->user_login : $identifier, $password ) );
 		if ( ! $user || ! $result instanceof WP_User || $result->ID !== $user->ID || ! $this->policy->may_enter( $user ) ) {
 			throw self::create_refusal();
 		}
-		$this->limiter->forget( "user:{$user->ID}", RateLimiter::get_connection( $visitor->address ) );
+		$this->limiter->forget( "user:{$user->ID}", RateLimiter::get_connection( $visitor->address ), strtolower( $identifier ) );
 		$methods = $this->second_step->get_methods( $user );
 		if ( $methods ) {
 			return array(
@@ -164,6 +178,16 @@ final class SignIn {
 	}
 
 	/**
+	 * Remembers whose application password was right. One request can hold
+	 * several sign-ins, so this counts for nobody else.
+	 *
+	 * @param int $user_id WordPress user.
+	 */
+	public function remember_program( int $user_id ): void {
+		$this->program_user_id = $user_id;
+	}
+
+	/**
 	 * Watches wp-login.php and XML-RPC: whoever has a second step cannot go
 	 * around it, a suspended account stays outside, and guessing is limited as
 	 * in the Newsroom. A right password that comes too late gets the same
@@ -173,11 +197,12 @@ final class SignIn {
 	 * @param string                $username What was typed. Empty when only the cookie is checked.
 	 */
 	public function check_wordpress_sign_in( WP_User|WP_Error|null $user, string $username ): WP_User|WP_Error|null {
-		if ( $this->is_running || did_action( 'application_password_did_authenticate' ) ) {
+		if ( $this->is_running || ( $user instanceof WP_User && $user->ID === $this->program_user_id ) ) {
 			return $user;
 		}
-		if ( '' !== $username && ! $this->is_try_allowed( $username, $user instanceof WP_User ) ) {
-			return new WP_Error( 'pressylo_account_locked', __( 'There were too many attempts. Please wait before you try again.', 'pressylo' ) );
+		$refusal = '' === $username ? null : $this->count_wordpress_try( $username, $user instanceof WP_User );
+		if ( $refusal ) {
+			return self::LOCKED === $refusal->error_code ? new WP_Error( 'pressylo_account_locked', $refusal->getMessage() ) : new WP_Error( 'incorrect_password', __( 'The name or the password is not right.', 'pressylo' ) );
 		}
 		if ( ! $user instanceof WP_User ) {
 			return $user;
@@ -195,32 +220,19 @@ final class SignIn {
 	 *
 	 * @param string $username What was typed.
 	 * @param bool   $is_right Whether the password was right.
+	 * @return ActionException|null The refusal, when there were too many.
 	 */
-	private function is_try_allowed( string $username, bool $is_right ): bool {
+	private function count_wordpress_try( string $username, bool $is_right ): ?ActionException {
 		$user = self::find_user( $username );
 		if ( ! $user || ! $this->policy->may_enter( $user ) ) {
-			return true;
+			return null;
 		}
 		$visitor = Actor::for_visitor();
-		if ( $this->count_try( $user, $username, $visitor ) > 0 ) {
-			return false;
+		$refusal = $this->count_try( $user, $username, $visitor );
+		if ( ! $refusal && $is_right ) {
+			$this->limiter->forget( "user:{$user->ID}", RateLimiter::get_connection( $visitor->address ), strtolower( $username ) );
 		}
-		if ( $is_right ) {
-			$this->limiter->forget( "user:{$user->ID}", RateLimiter::get_connection( $visitor->address ) );
-		}
-		return true;
-	}
-
-	/**
-	 * Says how long somebody has to wait.
-	 *
-	 * @param int $wait_seconds From count_try().
-	 * @throws ActionException When it is more than nothing.
-	 */
-	private static function refuse_when_locked( int $wait_seconds ): void {
-		if ( $wait_seconds > 0 ) {
-			throw new ActionException( 'account_locked', esc_html__( 'There were too many attempts. Please wait before you try again.', 'pressylo' ), 429, array( 'retry_after' => (int) $wait_seconds ) );
-		}
+		return $refusal;
 	}
 
 	/**
@@ -229,15 +241,21 @@ final class SignIn {
 	 * @param WP_User|null $user       Whose account, when there is one.
 	 * @param string       $identifier What was typed.
 	 * @param Actor        $visitor    Address of the visitor.
-	 * @return int Seconds to wait, 0 when it is allowed.
+	 * @return ActionException|null The refusal, when there were too many. It speaks of a lock only when the same words were typed too often.
 	 */
-	private function count_try( ?WP_User $user, string $identifier, Actor $visitor ): int {
-		$wait_seconds = $this->limiter->count( $user ? "user:{$user->ID}" : 'name:' . strtolower( $identifier ), RateLimiter::get_connection( $visitor->address ) );
+	private function count_try( ?WP_User $user, string $identifier, Actor $visitor ): ?ActionException {
+		$connection   = RateLimiter::get_connection( $visitor->address );
+		$typed        = strtolower( $identifier );
+		$typed_wait   = $this->limiter->count_typed( $typed, $connection );
+		$wait_seconds = max( $typed_wait, $this->limiter->count( $user ? "user:{$user->ID}" : "name:{$typed}", $connection ) );
 		if ( $wait_seconds > 0 && $user && $this->limiter->is_first_lock( $user->ID ) ) {
 			$this->database->run_transaction( fn() => $this->audit_log->add_entries( $visitor, AuditGroup::Security, 'wordpress.lock_account', array( RecordChange::viewed( 'user', $user->ID, $user->display_name ) ) ) ); // phpcs:ignore WordPress.WP.CapitalPDangit.MisspelledInText -- Name of an action.
 			Events::send( 'account_locked', array( 'user_id' => $user->ID ), $visitor );
 		}
-		return $wait_seconds;
+		if ( $typed_wait > 0 ) {
+			return new ActionException( self::LOCKED, __( 'There were too many attempts. Please wait before you try again.', 'pressylo' ), 429, array( 'retry_after' => $typed_wait ) );
+		}
+		return $wait_seconds > 0 ? self::create_refusal() : null;
 	}
 
 	/**

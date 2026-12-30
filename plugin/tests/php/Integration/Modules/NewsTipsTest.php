@@ -94,6 +94,36 @@ final class NewsTipsTest extends NewsroomTestCase {
 		self::assertCount( 0, self::read_rows( 'news_tips' ) );
 	}
 
+	public function test_a_file_must_be_what_its_name_says(): void {
+		$this->sign_in();
+		list( $status ) = $this->submit(
+			array(
+				'files' => array(
+					array(
+						'name'    => 'photo.jpg',
+						'content' => base64_encode( '<html><script>alert(1)</script></html>' ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- A file inside of JSON.
+					),
+				),
+			)
+		);
+		self::assertSame( 400, $status );
+	}
+
+	public function test_a_large_photo_can_be_sent(): void {
+		$this->sign_in();
+		list( $status ) = $this->submit(
+			array(
+				'files' => array(
+					array(
+						'name'    => 'photo.jpg',
+						'content' => base64_encode( "\xFF\xD8\xFF\xE0\x00\x10JFIF\x00" . random_bytes( 2 * MB_IN_BYTES ) ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- A file inside of JSON.
+					),
+				),
+			)
+		);
+		self::assertSame( 200, $status );
+	}
+
 	public function test_only_few_people_see_tips(): void {
 		$this->sign_in();
 		$this->submit();

@@ -64,6 +64,23 @@ final class SignInLimiter {
 	}
 
 	/**
+	 * Counts what was typed. Only this decides what a stranger is told: a name
+	 * and an email address that are locked together would show that they belong
+	 * to one account.
+	 *
+	 * @param string $typed      What was typed.
+	 * @param string $ip_address Address of the visitor.
+	 * @return int Seconds to wait, 0 when it is allowed.
+	 */
+	public function count_typed( string $typed, string $ip_address ): int {
+		$wait_seconds = 0;
+		foreach ( self::LIMITS_FROM_ONE_ADDRESS as $seconds => $limit ) {
+			$wait_seconds = max( $wait_seconds, $this->limiter->count( "sign_in_typed:{$typed}:{$ip_address}", $limit, $seconds ) );
+		}
+		return $wait_seconds;
+	}
+
+	/**
 	 * Whether the owner of the account should hear about it: once in an hour.
 	 *
 	 * @param int $user_id WordPress user.
@@ -77,12 +94,14 @@ final class SignInLimiter {
 	 *
 	 * @param string $account    As above.
 	 * @param string $ip_address Address of the visitor.
+	 * @param string $typed      What was typed.
 	 */
-	public function forget( string $account, string $ip_address ): void {
+	public function forget( string $account, string $ip_address, string $typed = '' ): void {
 		$this->limiter->take_back( "sign_in_address:{$ip_address}", self::SECONDS_OF_AN_ADDRESS );
 		$this->limiter->take_back( "sign_in:{$account}", HOUR_IN_SECONDS );
 		foreach ( array_keys( self::LIMITS_FROM_ONE_ADDRESS ) as $seconds ) {
 			$this->limiter->reset( "sign_in:{$account}:{$ip_address}", $seconds );
+			$this->limiter->reset( "sign_in_typed:{$typed}:{$ip_address}", $seconds );
 		}
 	}
 }

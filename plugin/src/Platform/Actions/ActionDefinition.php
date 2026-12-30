@@ -42,6 +42,8 @@ final readonly class ActionDefinition {
 	 * @param int                  $calls_per_minute     Limit for one person or address. 0 for none.
 	 * @param bool                 $saves_itself         Runs outside of a transaction, because it waits for another server or runs another action.
 	 * @param bool                 $works_without_second_step Also for somebody who still has to set up the second step.
+	 * @param int                  $most_bytes           Size of a request.
+	 * @param bool                 $is_for_colleagues    Not for guests such as advertisers.
 	 * @throws LogicException When a change would not be written into the audit log.
 	 */
 	public function __construct(
@@ -62,6 +64,8 @@ final readonly class ActionDefinition {
 		public int $calls_per_minute = 0,
 		public bool $saves_itself = false,
 		public bool $works_without_second_step = false,
+		public int $most_bytes = MB_IN_BYTES,
+		public bool $is_for_colleagues = false,
 	) {
 		if ( ActionEffect::Read !== $effect && $is_audited && ! $audit_group ) {
 			throw new LogicException( esc_html( "{$name} changes data and needs a group in the audit log." ) );

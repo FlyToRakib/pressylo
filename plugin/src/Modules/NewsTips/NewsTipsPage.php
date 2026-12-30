@@ -98,8 +98,12 @@ final class NewsTipsPage implements PublicPage {
 				'files'   => array(
 					'label'   => __( 'Pictures or documents', 'pressylo' ),
 					'kind'    => 'files',
-					'help'    => __( 'At most three files, together 8 MB. A picture can hold hidden details, such as the place where it was taken.', 'pressylo' ),
-					'most'    => TipFiles::MOST_BYTES,
+					'help'    => sprintf(
+						/* translators: %s: a size, e.g. "8 MB". */
+						__( 'At most three files, together %s. A picture can hold hidden details, such as the place where it was taken.', 'pressylo' ),
+						(string) size_format( TipFiles::get_most_bytes() )
+					),
+					'most'    => TipFiles::get_most_bytes(),
 					'endings' => TipFiles::ENDINGS,
 				),
 				'contact' => array(

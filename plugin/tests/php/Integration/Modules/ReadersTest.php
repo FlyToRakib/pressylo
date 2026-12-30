@@ -158,6 +158,22 @@ final class ReadersTest extends NewsroomTestCase {
 		self::assertSame( 'link_expired', $this->run_refused( 'readers.confirm_email', array( 'token' => $found[1] ?? '' ) )->error_code );
 	}
 
+	public function test_a_new_password_ends_the_link_for_another_address(): void {
+		$reader = $this->create_reader();
+		$this->run_action(
+			'readers.change_own_email',
+			array(
+				'email'    => $this->create_address(),
+				'password' => self::PASSWORD,
+			)
+		);
+		$this->run_jobs();
+		self::assertSame( 1, preg_match( '~#token=([A-Za-z0-9_-]+)~', $this->emails[0]['message'], $found ) );
+		reset_password( $reader, 'another-long-password-7' );
+		$this->sign_out();
+		self::assertSame( 'link_expired', $this->run_refused( 'readers.confirm_email', array( 'token' => $found[1] ?? '' ) )->error_code );
+	}
+
 	public function test_who_leaves_leaves_nothing_personal(): void {
 		$article = $this->publish();
 		$reader  = $this->create_reader();

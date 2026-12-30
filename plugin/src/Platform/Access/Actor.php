@@ -66,7 +66,7 @@ final readonly class Actor {
 			Surface::Newsroom === $surface && ! $has_cookie ? Surface::Api : $surface,
 			is_interactive: Surface::Newsroom === $surface && $has_cookie && $user->ID > 0,
 			has_recent_step_up: $session && $session->is_recently_confirmed(),
-			address: self::read_address(),
+			address: VisitorAddress::read(),
 			has_second_step: $session && $session->has_second_step,
 		);
 	}
@@ -75,7 +75,7 @@ final readonly class Actor {
 	 * Somebody who has not signed in yet.
 	 */
 	public static function for_visitor(): self {
-		return new self( 0, '', Surface::Newsroom, address: self::read_address() );
+		return new self( 0, '', Surface::Newsroom, address: VisitorAddress::read() );
 	}
 
 	/**
@@ -95,7 +95,7 @@ final readonly class Actor {
 	 */
 	public static function for_user( int $user_id, Surface $surface, int $surface_id = 0, bool $is_present = false ): self {
 		$user = get_userdata( $user_id );
-		return new self( $user ? $user_id : 0, $user ? self::get_user_name( $user ) : '', $surface, $surface_id, address: $is_present ? self::read_address() : '' );
+		return new self( $user ? $user_id : 0, $user ? self::get_user_name( $user ) : '', $surface, $surface_id, address: $is_present ? VisitorAddress::read() : '' );
 	}
 
 	/**
@@ -108,7 +108,7 @@ final readonly class Actor {
 	 */
 	public static function for_program( int $user_id, Surface $surface, int $surface_id, ActorLimits $limits ): self {
 		$user = get_userdata( $user_id );
-		return new self( $user ? $user_id : 0, $user ? self::get_user_name( $user ) : '', $surface, $surface_id, address: self::read_address(), limits: $limits );
+		return new self( $user ? $user_id : 0, $user ? self::get_user_name( $user ) : '', $surface, $surface_id, address: VisitorAddress::read(), limits: $limits );
 	}
 
 	/**
@@ -118,14 +118,5 @@ final readonly class Actor {
 	 */
 	private static function get_user_name( WP_User $user ): string {
 		return mb_substr( (string) $user->display_name, 0, 190 );
-	}
-
-	/**
-	 * The address of the connection. Headers such as X-Forwarded-For can be
-	 * invented by anyone.
-	 */
-	private static function read_address(): string {
-		$address = isset( $_SERVER['REMOTE_ADDR'] ) ? filter_var( sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ), FILTER_VALIDATE_IP ) : false;
-		return is_string( $address ) ? $address : '';
 	}
 }

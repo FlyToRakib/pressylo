@@ -39,7 +39,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class SignInRoutes {
 
 	private const MOST_BODY_LENGTH      = 100 * KB_IN_BYTES;
-	private const CHALLENGES_PER_MINUTE = 300;
+	private const CHALLENGES_PER_MINUTE = 60;
 	private const RESETS_PER_ADDRESS    = 20;
 	private const RESETS_PER_NAME       = 3;
 
@@ -202,8 +202,12 @@ final class SignInRoutes {
 	 */
 	private function request_password( string $identifier, Actor $visitor ): array {
 		$this->count( 'password_reset:' . RateLimiter::get_connection( $visitor->address ), self::RESETS_PER_ADDRESS, HOUR_IN_SECONDS );
+		$this->count( 'password_reset:' . strtolower( $identifier ), self::RESETS_PER_NAME, HOUR_IN_SECONDS );
 		$user = SignIn::find_user( $identifier );
-		$this->count( 'password_reset:' . ( $user ? $user->ID : strtolower( $identifier ) ), self::RESETS_PER_NAME, HOUR_IN_SECONDS );
+		if ( $user && $this->limiter->count( "password_reset_user:{$user->ID}", self::RESETS_PER_NAME, HOUR_IN_SECONDS ) > 0 ) {
+			// Asked with the name and with the email address. The answer does not tell that both belong together.
+			$user = null;
+		}
 		$this->jobs->add(
 			SendAccountEmailJob::KEY,
 			array(

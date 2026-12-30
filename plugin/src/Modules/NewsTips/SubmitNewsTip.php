@@ -74,7 +74,8 @@ final class SubmitNewsTip extends Action {
 			AuditGroup::Editorial,
 			is_audited: false,
 			is_public: true,
-			calls_per_minute: 10
+			calls_per_minute: 10,
+			most_bytes: 12 * MB_IN_BYTES
 		);
 	}
 

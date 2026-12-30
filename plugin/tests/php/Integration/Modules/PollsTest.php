@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace Pressylo\Tests\Integration\Modules;
 
 use Pressylo\Modules\Polls\Polls;
+use Pressylo\Platform\Access\VisitorAddress;
+use Pressylo\Platform\Limits\RateLimiter;
 
 /**
  * One vote for each visitor, and honest numbers.
@@ -70,6 +72,16 @@ final class PollsTest extends NewsroomTestCase {
 		self::assertSame( 200, $status );
 		self::assertSame( 3, $result['vote_count'] );
 		self::assertSame( array( 67, 33 ), array_column( $result['options'], 'percent' ) );
+	}
+
+	public function test_one_connection_cannot_vote_all_day(): void {
+		$this->sign_in();
+		$poll = $this->create();
+		for ( $number = 1; $number <= 50; $number++ ) {
+			self::get( RateLimiter::class )->count( "poll:{$poll['id']}:" . RateLimiter::get_connection( VisitorAddress::read() ), 50, DAY_IN_SECONDS );
+		}
+		list( $status ) = $this->vote( $poll, 0, 'One more' );
+		self::assertSame( 429, $status );
 	}
 
 	public function test_nobody_changes_the_question_after_a_vote(): void {

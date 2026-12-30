@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Readers;
 
+use Pressylo\Platform\Accounts\AccountStatus;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -73,7 +74,7 @@ final class ConfirmReaderEmail extends Action {
 		$found = $this->tokens->take( TokenPurpose::EmailChange, $input['token'] );
 		$user  = $found ? get_userdata( $found['subject_id'] ) : false;
 		$email = (string) ( $found['details']['email'] ?? '' );
-		if ( ! $user || '' === $email || email_exists( $email ) ) {
+		if ( ! $user || '' === $email || AccountStatus::Suspended === AccountStatus::get( $user->ID ) || email_exists( $email ) ) {
 			throw new ActionException( 'link_expired', esc_html__( 'This link does not work any more. Please ask for a new one.', 'pressylo' ), 410 );
 		}
 		$this->database->after_rollback( static fn() => clean_user_cache( $user->ID ) );

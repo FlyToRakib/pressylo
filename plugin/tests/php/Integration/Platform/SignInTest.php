@@ -12,7 +12,9 @@ namespace Pressylo\Tests\Integration\Platform;
 use Pressylo\Platform\Access\RoleAssignment;
 use Pressylo\Platform\Access\RoleAssignmentRepository;
 use Pressylo\Platform\Access\ScopeType;
+use Pressylo\Platform\Access\VisitorAddress;
 use Pressylo\Platform\Accounts\AccountStatus;
+use Pressylo\Platform\Auth\SignIn;
 use Pressylo\Platform\Auth\SignInLimiter;
 use Pressylo\Platform\Auth\TimeBasedCode;
 use Pressylo\Platform\Auth\UserSession;
@@ -145,6 +147,52 @@ final class SignInTest extends IntegrationTestCase {
 			$this->try_password( 'nobody_has_this_name', 'wrong' );
 		}
 		self::assertSame( 429, $this->try_password( 'nobody_has_this_name', 'wrong' )[0] );
+	}
+
+	public function test_a_lock_does_not_tell_which_name_and_address_belong_together(): void {
+		for ( $try = 1; $try <= 6; $try++ ) {
+			$this->try_password( $this->user->user_login, 'wrong' );
+		}
+		self::assertSame( 429, $this->try_password( $this->user->user_login, 'wrong' )[0] );
+		// Locked as well, but it sounds like a wrong password.
+		self::assertSame( 401, $this->try_password( $this->user->user_email )[0] );
+	}
+
+	/**
+	 * XML-RPC can ask for several people in one request.
+	 */
+	public function test_an_application_password_opens_the_door_for_nobody_else(): void {
+		$other = $this->create_person( 'reporter' );
+		do_action( 'application_password_did_authenticate', $other, array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- An action of WordPress.
+		$sign_in = self::get( SignIn::class );
+		self::assertSame( $other, $sign_in->check_wordpress_sign_in( $other, $other->user_login ) );
+		AccountStatus::Suspended->save( $this->user->ID );
+		self::assertInstanceOf( WP_Error::class, $sign_in->check_wordpress_sign_in( $this->user, $this->user->user_login ) );
+		AccountStatus::Active->save( $this->user->ID );
+		for ( $try = 1; $try <= 6; $try++ ) {
+			$answer = wp_authenticate( $this->user->user_login, 'wrong' );
+		}
+		self::assertSame( 'pressylo_account_locked', $answer->get_error_code() );
+		$sign_in->remember_program( 0 );
+	}
+
+	public function test_only_cloudflare_may_name_the_visitor(): void {
+		$old                              = $_SERVER['REMOTE_ADDR'] ?? null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Put back as it was.
+		$_SERVER['HTTP_CF_CONNECTING_IP'] = '192.0.2.55';
+		foreach (
+			array(
+				'203.0.113.7'  => '203.0.113.7',
+				'172.70.1.2'   => '192.0.2.55',
+				'172.80.1.2'   => '172.80.1.2',
+				'2606:4700::1' => '192.0.2.55',
+				'2606:4800::1' => '2606:4800::1',
+			) as $connection => $expected
+		) {
+			$_SERVER['REMOTE_ADDR'] = $connection;
+			self::assertSame( $expected, VisitorAddress::read() );
+		}
+		unset( $_SERVER['HTTP_CF_CONNECTING_IP'] );
+		$_SERVER['REMOTE_ADDR'] = $old;
 	}
 
 	public function test_another_address_is_not_locked_out(): void {

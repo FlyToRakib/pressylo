@@ -61,6 +61,7 @@ final class DataRetentionTest extends IntegrationTestCase {
 
 	public function test_data_is_deleted_with_the_plugin_only_after_typing_the_name(): void {
 		$this->open_session( $this->create_person( 'owner' ), true );
+		$this->change_session( array( 'confirmed_at' => 0 ) );
 		self::assertFalse( $this->run_action( 'platform.get_data_retention' )['is_data_deleted'] );
 		$input = array( 'is_data_deleted' => true );
 		self::assertSame( 'step_up_required', $this->run_refused( 'platform.set_uninstall_choice', $input )->error_code );
