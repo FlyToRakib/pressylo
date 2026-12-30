@@ -59,7 +59,7 @@ final class Redirects {
 	 */
 	public static function register( Container $container ): void {
 		// After the articles and sections, which find their own way at 10.
-		add_action( 'template_redirect', static fn() => is_404() ? $container->get( self::class )->answer() : null, 20 );
+		add_action( 'template_redirect', static fn() => $container->get( self::class )->answer(), 20 );
 		foreach ( array( 'article_published', 'article_unpublished' ) as $event ) {
 			add_action(
 				"pressylo_{$event}",
@@ -77,6 +77,9 @@ final class Redirects {
 	 * Leads the reader on, or remembers the address.
 	 */
 	private function answer(): void {
+		if ( ! is_404() ) {
+			return;
+		}
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Only compared.
 		$url    = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		$path   = self::read_path( $url );

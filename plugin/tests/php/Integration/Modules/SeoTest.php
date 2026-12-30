@@ -254,6 +254,8 @@ final class SeoTest extends NewsroomTestCase {
 	}
 
 	public function test_a_removed_article_is_gone_until_it_comes_back(): void {
+		$pattern = (string) get_option( 'permalink_structure' );
+		$GLOBALS['wp_rewrite']->set_permalink_structure( '/%category%/%post_id%/' );
 		$id   = $this->publish(
 			array(
 				'headline' => 'Gone',
@@ -265,6 +267,7 @@ final class SeoTest extends NewsroomTestCase {
 		self::assertSame( 410, self::get( RedirectRepository::class )->find_by_path( $path )['status_code'] );
 		$this->act( 'articles.publish_article', $id );
 		self::assertNull( self::get( RedirectRepository::class )->find_by_path( $path ) );
+		$GLOBALS['wp_rewrite']->set_permalink_structure( $pattern );
 	}
 
 	public function test_missing_addresses_are_counted(): void {
@@ -335,6 +338,7 @@ final class SeoTest extends NewsroomTestCase {
 		};
 		add_filter( 'pre_http_request', $answer, 10, 3 );
 		self::get( IndexNow::class )->send();
+		remove_filter( 'pre_http_request', $answer );
 		self::assertSame( array( get_permalink( $id ) ), $sent[0][1]['urlList'] );
 		self::assertSame( array(), $waiting() );
 		// A changed comma is no news.

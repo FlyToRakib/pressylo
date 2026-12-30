@@ -107,12 +107,22 @@ final class RedirectRepository extends Repository {
 	}
 
 	/**
-	 * Columns for the search.
+	 * Search in both addresses.
 	 *
-	 * @return array<string, list<string>>
+	 * @param string       $filter     Name of the filter.
+	 * @param mixed        $wanted     What is wanted.
+	 * @param list<string> $conditions Conditions so far.
+	 * @param list<mixed>  $values     Values so far.
 	 */
-	protected function get_text_filters(): array {
-		return array( 'search' => array( 'path', 'target' ) );
+	protected function add_special_filter( string $filter, mixed $wanted, array &$conditions, array &$values ): bool {
+		global $wpdb;
+		if ( 'search' !== $filter ) {
+			return false;
+		}
+		$text         = '%' . $wpdb->esc_like( trim( (string) $wanted ) ) . '%';
+		$conditions[] = '( path LIKE %s OR target LIKE %s )';
+		array_push( $values, $text, $text );
+		return true;
 	}
 
 	/**

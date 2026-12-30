@@ -58,6 +58,15 @@ final class PartnerFeedRepository extends Repository {
 	}
 
 	/**
+	 * The address of this partner stops working.
+	 *
+	 * @param int $id The partner.
+	 */
+	public function forget( int $id ): void {
+		$this->database->execute( 'DELETE FROM %i WHERE id = %d', array( $this->get_full_table_name(), $id ) );
+	}
+
+	/**
 	 * Name of the table.
 	 */
 	protected function get_table_name(): string {

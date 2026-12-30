@@ -110,7 +110,7 @@ final class LiveBlogView {
 		$changed                   = array_column( $view['updates'], 'published_at' );
 		$data['@type']             = 'LiveBlogPosting';
 		$data['coverageStartTime'] = $article['published_at'];
-		$data['dateModified']      = max( $data['dateModified'], ...$changed );
+		$data['dateModified']      = max( array( $data['dateModified'], ...$changed ) );
 		if ( LiveBlogStatus::Ended->value === $view['status'] ) {
 			$data['coverageEndTime'] = max( $changed );
 		}

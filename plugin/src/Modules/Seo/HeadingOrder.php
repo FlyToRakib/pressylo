@@ -29,6 +29,7 @@ final class HeadingOrder {
 		$changed = 0;
 		$level   = 1;
 		$blocks  = self::repair_blocks( parse_blocks( $content ), $level, $changed );
+		// @phpstan-ignore argument.type (The blocks come from parse_blocks() and keep their form.)
 		return $changed ? serialize_blocks( $blocks ) : $content;
 	}
 

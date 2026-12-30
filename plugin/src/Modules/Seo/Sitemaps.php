@@ -67,9 +67,23 @@ final class Sitemaps {
 		add_filter( 'wp_sitemaps_taxonomies_pre_max_num_pages', static fn( mixed $count, string $taxonomy ): mixed => $sitemaps()->count_term_pages( $taxonomy ) ?? $count, 10, 2 );
 		// Authors have their own pages, also those without an account.
 		add_filter( 'wp_sitemaps_add_provider', static fn( mixed $provider, string $name ): mixed => 'users' === $name ? false : $provider, 10, 2 );
-		add_action( 'init', static fn() => wp_register_sitemap_provider( 'authors', new ListSitemap( 'authors', static fn(): array => $sitemaps()->list_authors() ) ), 20 );
+		add_action(
+			'init',
+			static function () use ( $sitemaps ): void {
+				wp_register_sitemap_provider( 'authors', new ListSitemap( 'authors', static fn(): array => $sitemaps()->list_authors() ) );
+			},
+			20
+		);
 		// WordPress ends the request itself at 10.
-		add_action( 'template_redirect', static fn() => '' === (string) get_query_var( 'sitemap' ) ? null : $container->get( PageCachePolicy::class )->send(), 5 );
+		add_action(
+			'template_redirect',
+			static function () use ( $container ): void {
+				if ( '' !== (string) get_query_var( 'sitemap' ) ) {
+					$container->get( PageCachePolicy::class )->send();
+				}
+			},
+			5
+		);
 	}
 
 	/**

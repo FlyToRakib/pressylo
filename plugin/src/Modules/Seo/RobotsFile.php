@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * robots.txt is a request, not a lock. WordPress writes the file, and a real
+ * The file robots.txt is a request, not a lock. WordPress writes the file, and a real
  * file on the server wins.
  */
 final class RobotsFile {

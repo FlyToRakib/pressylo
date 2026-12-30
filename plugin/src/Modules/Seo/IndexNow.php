@@ -94,7 +94,7 @@ final class IndexNow {
 			return;
 		}
 		$page = $this->pages->describe_article( $post );
-		if ( $page->is_indexed && $page->url === ( $page->article['url'] ?? '' ) ) {
+		if ( $page->is_indexed && ( $page->article['url'] ?? '' ) === $page->url ) {
 			$this->addresses->add( $page->url );
 		}
 	}

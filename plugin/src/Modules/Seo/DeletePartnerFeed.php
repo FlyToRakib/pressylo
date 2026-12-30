@@ -63,7 +63,7 @@ final class DeletePartnerFeed extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$row = $this->feeds->find( $input['feed_id'], AccessScope::everything() ) ?? throw ActionException::not_found();
-		$this->feeds->delete_forever( $row['id'] );
+		$this->feeds->forget( $row['id'] );
 		$context->record_change( RecordChange::create( 'partner_feed', $row['id'], $row['name'], array( 'has_full_text' => $row['has_full_text'] ), array() ) );
 		return array( 'id' => $row['id'] );
 	}

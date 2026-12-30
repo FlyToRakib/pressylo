@@ -63,7 +63,7 @@ final class DeleteRedirect extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$row = $this->rows->find( $input['redirect_id'], AccessScope::everything() ) ?? throw ActionException::not_found();
-		$this->rows->delete_forever( $row['id'] );
+		$this->rows->forget( $row['path'] );
 		$context->record_change( RecordChange::create( 'redirect', $row['id'], $row['path'], array( 'target' => $row['target'] ), array() ) );
 		return array( 'id' => $row['id'] );
 	}
