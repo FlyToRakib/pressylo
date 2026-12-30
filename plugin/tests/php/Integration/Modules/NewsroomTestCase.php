@@ -17,10 +17,25 @@ use WP_User;
  */
 abstract class NewsroomTestCase extends IntegrationTestCase {
 
+	/**
+	 * Writes.
+	 *
+	 * @var WP_User
+	 */
 	protected WP_User $reporter;
 
+	/**
+	 * May do everything with articles.
+	 *
+	 * @var WP_User
+	 */
 	protected WP_User $editor;
 
+	/**
+	 * A section made for the test.
+	 *
+	 * @var int
+	 */
 	protected int $section_id;
 
 	protected function setUp(): void {

@@ -137,7 +137,7 @@ final class WorkflowTest extends NewsroomTestCase {
 				'section_ids' => array( $this->section_id ),
 			)
 		);
-		$below = (int) wp_insert_term( 'Streets', 'category', array( 'parent' => $this->section_id ) )['term_id'];
+		$below   = (int) wp_insert_term( 'Streets', 'category', array( 'parent' => $this->section_id ) )['term_id'];
 		$inside  = $this->run_action( 'workflow.get_article_progress', array( 'article_id' => $this->write( array( 'main_section_id' => $below ) )['id'] ) );
 		$outside = $this->run_action( 'workflow.get_article_progress', array( 'article_id' => $this->write( array( 'main_section_id' => (int) get_option( 'default_category' ) ) )['id'] ) );
 		self::assertSame( array( 'section_edit', 'copy_edit', 'ready' ), $inside['stages'] );

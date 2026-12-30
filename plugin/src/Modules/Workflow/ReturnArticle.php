@@ -55,10 +55,13 @@ final class ReturnArticle extends Action {
 			__( 'Sends an article back to the writer or an earlier stage, with a reason. A writer can take back an own article without one.', 'pressylo' ),
 			ActionEffect::Write,
 			'access_newsroom',
-			InputFields::describe( ArticleFields::get_reference_fields() + array(
-				'reason'   => InputFields::text( 500 ),
-				'to_stage' => array( 'default' => '' ) + InputFields::choice( array( '', ...array_column( ArticleStage::cases(), 'value' ) ) ),
-			), array( 'article_id', 'version' ) ),
+			InputFields::describe(
+				ArticleFields::get_reference_fields() + array(
+					'reason'   => InputFields::text( 500 ),
+					'to_stage' => array( 'default' => '' ) + InputFields::choice( array( '', ...array_column( ArticleStage::cases(), 'value' ) ) ),
+				),
+				array( 'article_id', 'version' )
+			),
 			ProgressDescription::get_schema(),
 			AuditGroup::Editorial
 		);

@@ -314,8 +314,8 @@ final class Assignments {
 		if ( $row['article_id'] || ! $row['assignee_id'] ) {
 			return $row['article_id'];
 		}
-		$writer = Actor::for_user( $row['assignee_id'], Surface::System );
-		$post   = $this->writer->create( $writer, $row['title'] );
+		$writer  = Actor::for_user( $row['assignee_id'], Surface::System );
+		$post    = $this->writer->create( $writer, $row['title'] );
 		$article = $this->records->get( $post );
 		$this->writer->save(
 			$post,

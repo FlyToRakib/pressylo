@@ -36,13 +36,13 @@ final class CreateEditorialComment extends Action {
 	 *
 	 * @param Articles                   $articles Finds articles.
 	 * @param EditorialCommentRepository $comments All comments.
-	 * @param EditorialComments          $list     What the app gets.
+	 * @param EditorialComments          $view     What the app gets.
 	 * @param Policy                     $policy   Who belongs to the Newsroom.
 	 */
 	public function __construct(
 		private readonly Articles $articles,
 		private readonly EditorialCommentRepository $comments,
-		private readonly EditorialComments $list,
+		private readonly EditorialComments $view,
 		private readonly Policy $policy,
 	) {
 	}
@@ -117,6 +117,6 @@ final class CreateEditorialComment extends Action {
 				'mentioned_user_ids' => $mentioned,
 			)
 		);
-		return $this->list->list( $article_id );
+		return $this->view->list( $article_id );
 	}
 }

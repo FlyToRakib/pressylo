@@ -108,8 +108,8 @@ final class AssignmentsTest extends NewsroomTestCase {
 		$later   = gmdate( 'c', time() + 2 * DAY_IN_SECONDS );
 		$planned = $this->write()['id'];
 		$this->act( 'articles.schedule_article', $planned, array( 'publish_at' => $soon ) );
-		$due  = $this->write( array( 'due_at' => $soon ) )['id'];
-		$work = $this->run_action(
+		$due   = $this->write( array( 'due_at' => $soon ) )['id'];
+		$work  = $this->run_action(
 			'assignments.create_assignment',
 			array(
 				'title'       => 'Council meeting',
@@ -117,7 +117,7 @@ final class AssignmentsTest extends NewsroomTestCase {
 				'due_at'      => $soon,
 			)
 		)['id'];
-		$span = array(
+		$span  = array(
 			'from'  => gmdate( 'c' ),
 			'until' => gmdate( 'c', time() + 7 * DAY_IN_SECONDS ),
 		);

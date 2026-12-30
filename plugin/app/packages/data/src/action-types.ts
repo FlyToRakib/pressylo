@@ -270,6 +270,18 @@ export interface ActionTypes {
 			created_at: string;
 		};
 	};
+	'accounts.list_colleagues': {
+		method: 'GET';
+		input: {
+			search?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				name: string;
+			} >;
+		};
+	};
 	'accounts.list_own_sessions': {
 		method: 'GET';
 		input: Record< string, never >;
@@ -683,6 +695,7 @@ export interface ActionTypes {
 			needs_review: boolean;
 			due_at: string | null;
 			published_at: string | null;
+			retracted_at: string | null;
 			updated_at: string;
 			embargo_until: string | null;
 			expires_at: string | null;
@@ -798,6 +811,7 @@ export interface ActionTypes {
 			needs_review: boolean;
 			due_at: string | null;
 			published_at: string | null;
+			retracted_at: string | null;
 			updated_at: string;
 			embargo_until: string | null;
 			expires_at: string | null;
@@ -893,6 +907,7 @@ export interface ActionTypes {
 			needs_review: boolean;
 			due_at: string | null;
 			published_at: string | null;
+			retracted_at: string | null;
 			updated_at: string;
 			embargo_until: string | null;
 			expires_at: string | null;
@@ -1008,7 +1023,35 @@ export interface ActionTypes {
 				needs_review: boolean;
 				due_at: string | null;
 				published_at: string | null;
+				retracted_at: string | null;
 				updated_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'articles.list_corrections': {
+		method: 'GET';
+		input: {
+			filter?: {
+				article_id?: number;
+				correction_type?:
+					'correction' | 'clarification' | 'update' | 'retraction';
+			};
+			sort?: '-published';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id?: number;
+				article_id?: number;
+				headline?: string;
+				url?: string;
+				correction_type?: string;
+				body?: string;
+				approved_by_name?: string;
+				published_at?: string;
 			} >;
 			next_cursor: string | null;
 		};
@@ -1102,6 +1145,7 @@ export interface ActionTypes {
 			needs_review: boolean;
 			due_at: string | null;
 			published_at: string | null;
+			retracted_at: string | null;
 			updated_at: string;
 			embargo_until: string | null;
 			expires_at: string | null;
@@ -1198,6 +1242,7 @@ export interface ActionTypes {
 			needs_review: boolean;
 			due_at: string | null;
 			published_at: string | null;
+			retracted_at: string | null;
 			updated_at: string;
 			embargo_until: string | null;
 			expires_at: string | null;
@@ -1243,6 +1288,24 @@ export interface ActionTypes {
 			label: string;
 			push_mode: 'auto' | 'off';
 			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'articles.publish_correction': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			correction_type: 'correction' | 'clarification' | 'update';
+			body: string;
+		};
+		output: {
+			id: number;
+			article_id: number;
+			headline: string;
+			url: string;
+			correction_type: string;
+			body: string;
+			approved_by_name: string;
+			published_at: string;
 		};
 	};
 	'articles.release_article_lock': {
@@ -1303,6 +1366,7 @@ export interface ActionTypes {
 			needs_review: boolean;
 			due_at: string | null;
 			published_at: string | null;
+			retracted_at: string | null;
 			updated_at: string;
 			embargo_until: string | null;
 			expires_at: string | null;
@@ -1400,6 +1464,105 @@ export interface ActionTypes {
 			needs_review: boolean;
 			due_at: string | null;
 			published_at: string | null;
+			retracted_at: string | null;
+			updated_at: string;
+			embargo_until: string | null;
+			expires_at: string | null;
+			expiry_action: 'unlist' | 'unpublish';
+			is_exclusive: boolean;
+			is_sponsored: boolean;
+			ad_mode: 'all' | 'own_only' | 'none';
+			has_paid_links: boolean;
+			lead_media: {
+				kind?: 'video' | 'audio' | 'gallery';
+				url?: string;
+				attachment_id?: number;
+				attachment_ids?: Array< number >;
+			};
+			format_fields: {
+				rating?: number;
+				reviewed_item?: string;
+				claim?: string;
+				claimed_by?: string;
+				verdict?:
+					| 'true'
+					| 'mostly_true'
+					| 'half_true'
+					| 'mostly_false'
+					| 'false'
+					| 'unproven';
+				person_name?: string;
+				person_role?: string;
+			};
+			search_settings: {
+				title?: string;
+				description?: string;
+				is_hidden?: boolean;
+				original_url?: string;
+			};
+			related_ids: Array< number >;
+			place_name: string;
+			kicker: string;
+			dateline: string;
+			source_name: string;
+			front_headline: string;
+			social_headline: string;
+			label: string;
+			push_mode: 'auto' | 'off';
+			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'articles.retract_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+			body: string;
+		};
+		output: {
+			content: string;
+			standfirst: string;
+			slug: string;
+			main_image_id: number;
+			section_ids: Array< number >;
+			topics: Array< {
+				id: number;
+				name: string;
+			} >;
+			bylines: Array< {
+				author_profile_id: number;
+				display_name: string;
+				credit_role: string;
+			} >;
+			related: Array< {
+				id: number;
+				headline: string;
+			} >;
+			has_comments: boolean;
+			preview_url: string;
+			created_at: string;
+			autosave_id: number;
+			allowed_actions: Array< string >;
+			id: number;
+			version: number;
+			headline: string;
+			status: string;
+			stage: string;
+			story_format: string;
+			main_section_id: number;
+			section_name: string;
+			desk_id: number;
+			author_id: number;
+			author_names: Array< string >;
+			image_url: string;
+			url: string;
+			priority: number;
+			word_count: number;
+			is_breaking: boolean;
+			needs_review: boolean;
+			due_at: string | null;
+			published_at: string | null;
+			retracted_at: string | null;
 			updated_at: string;
 			embargo_until: string | null;
 			expires_at: string | null;
@@ -1507,6 +1670,7 @@ export interface ActionTypes {
 			needs_review: boolean;
 			due_at: string | null;
 			published_at: string | null;
+			retracted_at: string | null;
 			updated_at: string;
 			embargo_until: string | null;
 			expires_at: string | null;
@@ -1614,6 +1778,7 @@ export interface ActionTypes {
 			needs_review: boolean;
 			due_at: string | null;
 			published_at: string | null;
+			retracted_at: string | null;
 			updated_at: string;
 			embargo_until: string | null;
 			expires_at: string | null;
@@ -1789,6 +1954,7 @@ export interface ActionTypes {
 			needs_review: boolean;
 			due_at: string | null;
 			published_at: string | null;
+			retracted_at: string | null;
 			updated_at: string;
 			embargo_until: string | null;
 			expires_at: string | null;
@@ -1834,6 +2000,435 @@ export interface ActionTypes {
 			label: string;
 			push_mode: 'auto' | 'off';
 			ai_use: 'none' | 'assisted' | 'written';
+		};
+	};
+	'assignments.accept_assignment': {
+		method: 'POST';
+		input: {
+			assignment_id: number;
+			version: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			brief: string;
+			section_id: number;
+			section_name: string;
+			desk_id: number;
+			assignee_id: number;
+			assignee_name: string;
+			photographer_id: number;
+			photographer_name: string;
+			article_id: number;
+			status: string;
+			due_at: string | null;
+			length_words: number;
+			place_name: string;
+			attachments: Array< {
+				id: number;
+				title: string;
+				url: string;
+			} >;
+			decision_reason: string;
+			created_by_name: string;
+			created_at: string;
+			allowed_actions: Array< string >;
+		};
+	};
+	'assignments.accept_pitch': {
+		method: 'POST';
+		input: {
+			assignment_id: number;
+			version: number;
+			title?: string;
+			brief?: string;
+			section_id?: number;
+			desk_id?: number;
+			assignee_id?: number;
+			photographer_id?: number;
+			due_at?: string | null;
+			length_words?: number;
+			place_name?: string;
+			attachment_ids?: Array< number >;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			brief: string;
+			section_id: number;
+			section_name: string;
+			desk_id: number;
+			assignee_id: number;
+			assignee_name: string;
+			photographer_id: number;
+			photographer_name: string;
+			article_id: number;
+			status: string;
+			due_at: string | null;
+			length_words: number;
+			place_name: string;
+			attachments: Array< {
+				id: number;
+				title: string;
+				url: string;
+			} >;
+			decision_reason: string;
+			created_by_name: string;
+			created_at: string;
+			allowed_actions: Array< string >;
+		};
+	};
+	'assignments.cancel_assignment': {
+		method: 'POST';
+		input: {
+			assignment_id: number;
+			version: number;
+			reason: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			brief: string;
+			section_id: number;
+			section_name: string;
+			desk_id: number;
+			assignee_id: number;
+			assignee_name: string;
+			photographer_id: number;
+			photographer_name: string;
+			article_id: number;
+			status: string;
+			due_at: string | null;
+			length_words: number;
+			place_name: string;
+			attachments: Array< {
+				id: number;
+				title: string;
+				url: string;
+			} >;
+			decision_reason: string;
+			created_by_name: string;
+			created_at: string;
+			allowed_actions: Array< string >;
+		};
+	};
+	'assignments.complete_assignment': {
+		method: 'POST';
+		input: {
+			assignment_id: number;
+			version: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			brief: string;
+			section_id: number;
+			section_name: string;
+			desk_id: number;
+			assignee_id: number;
+			assignee_name: string;
+			photographer_id: number;
+			photographer_name: string;
+			article_id: number;
+			status: string;
+			due_at: string | null;
+			length_words: number;
+			place_name: string;
+			attachments: Array< {
+				id: number;
+				title: string;
+				url: string;
+			} >;
+			decision_reason: string;
+			created_by_name: string;
+			created_at: string;
+			allowed_actions: Array< string >;
+		};
+	};
+	'assignments.create_assignment': {
+		method: 'POST';
+		input: {
+			title: string;
+			brief?: string;
+			section_id?: number;
+			desk_id?: number;
+			assignee_id?: number;
+			photographer_id?: number;
+			due_at?: string | null;
+			length_words?: number;
+			place_name?: string;
+			attachment_ids?: Array< number >;
+			article_id?: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			brief: string;
+			section_id: number;
+			section_name: string;
+			desk_id: number;
+			assignee_id: number;
+			assignee_name: string;
+			photographer_id: number;
+			photographer_name: string;
+			article_id: number;
+			status: string;
+			due_at: string | null;
+			length_words: number;
+			place_name: string;
+			attachments: Array< {
+				id: number;
+				title: string;
+				url: string;
+			} >;
+			decision_reason: string;
+			created_by_name: string;
+			created_at: string;
+			allowed_actions: Array< string >;
+		};
+	};
+	'assignments.decline_assignment': {
+		method: 'POST';
+		input: {
+			assignment_id: number;
+			version: number;
+			reason: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			brief: string;
+			section_id: number;
+			section_name: string;
+			desk_id: number;
+			assignee_id: number;
+			assignee_name: string;
+			photographer_id: number;
+			photographer_name: string;
+			article_id: number;
+			status: string;
+			due_at: string | null;
+			length_words: number;
+			place_name: string;
+			attachments: Array< {
+				id: number;
+				title: string;
+				url: string;
+			} >;
+			decision_reason: string;
+			created_by_name: string;
+			created_at: string;
+			allowed_actions: Array< string >;
+		};
+	};
+	'assignments.decline_pitch': {
+		method: 'POST';
+		input: {
+			assignment_id: number;
+			version: number;
+			reason: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			brief: string;
+			section_id: number;
+			section_name: string;
+			desk_id: number;
+			assignee_id: number;
+			assignee_name: string;
+			photographer_id: number;
+			photographer_name: string;
+			article_id: number;
+			status: string;
+			due_at: string | null;
+			length_words: number;
+			place_name: string;
+			attachments: Array< {
+				id: number;
+				title: string;
+				url: string;
+			} >;
+			decision_reason: string;
+			created_by_name: string;
+			created_at: string;
+			allowed_actions: Array< string >;
+		};
+	};
+	'assignments.get_calendar': {
+		method: 'GET';
+		input: {
+			from: string;
+			until: string;
+			section_id?: number;
+			desk_id?: number;
+		};
+		output: {
+			items: Array< {
+				kind: string;
+				record_id: number;
+				version: number;
+				title: string;
+				moment: string;
+				state: string;
+				section_name: string;
+				person_name: string;
+				path: string;
+				may_move: boolean;
+			} >;
+			is_full: boolean;
+		};
+	};
+	'assignments.list_assignments': {
+		method: 'GET';
+		input: {
+			filter?: {
+				kind?: 'pitch' | 'assignment';
+				state?: 'open' | 'closed';
+				section_id?: number;
+				desk_id?: number;
+				assignee_id?: number;
+				article_id?: number;
+				is_own?: boolean;
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id?: number;
+				version?: number;
+				title?: string;
+				brief?: string;
+				section_id?: number;
+				section_name?: string;
+				desk_id?: number;
+				assignee_id?: number;
+				assignee_name?: string;
+				photographer_id?: number;
+				photographer_name?: string;
+				article_id?: number;
+				status?: string;
+				due_at?: string | null;
+				length_words?: number;
+				place_name?: string;
+				attachments?: Array< {
+					id: number;
+					title: string;
+					url: string;
+				} >;
+				decision_reason?: string;
+				created_by_name?: string;
+				created_at?: string;
+				allowed_actions?: Array< string >;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'assignments.move_calendar_item': {
+		method: 'POST';
+		input: {
+			kind: 'publication' | 'deadline' | 'assignment';
+			record_id: number;
+			version: number;
+			moment: string;
+		};
+		output: {
+			record_id: number;
+			version: number;
+			moment: string;
+		};
+	};
+	'assignments.submit_pitch': {
+		method: 'POST';
+		input: {
+			title: string;
+			brief?: string;
+			section_id?: number;
+			due_at?: string | null;
+			length_words?: number;
+			place_name?: string;
+			attachment_ids?: Array< number >;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			brief: string;
+			section_id: number;
+			section_name: string;
+			desk_id: number;
+			assignee_id: number;
+			assignee_name: string;
+			photographer_id: number;
+			photographer_name: string;
+			article_id: number;
+			status: string;
+			due_at: string | null;
+			length_words: number;
+			place_name: string;
+			attachments: Array< {
+				id: number;
+				title: string;
+				url: string;
+			} >;
+			decision_reason: string;
+			created_by_name: string;
+			created_at: string;
+			allowed_actions: Array< string >;
+		};
+	};
+	'assignments.update_assignment': {
+		method: 'POST';
+		input: {
+			assignment_id: number;
+			version: number;
+			title?: string;
+			brief?: string;
+			section_id?: number;
+			desk_id?: number;
+			assignee_id?: number;
+			photographer_id?: number;
+			due_at?: string | null;
+			length_words?: number;
+			place_name?: string;
+			attachment_ids?: Array< number >;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			brief: string;
+			section_id: number;
+			section_name: string;
+			desk_id: number;
+			assignee_id: number;
+			assignee_name: string;
+			photographer_id: number;
+			photographer_name: string;
+			article_id: number;
+			status: string;
+			due_at: string | null;
+			length_words: number;
+			place_name: string;
+			attachments: Array< {
+				id: number;
+				title: string;
+				url: string;
+			} >;
+			decision_reason: string;
+			created_by_name: string;
+			created_at: string;
+			allowed_actions: Array< string >;
 		};
 	};
 	'authors.create_author_profile': {
@@ -3046,6 +3641,594 @@ export interface ActionTypes {
 			url: string;
 			is_default: boolean;
 			is_being_removed: boolean;
+		};
+	};
+	'workflow.approve_pending_edit': {
+		method: 'POST';
+		input: {
+			pending_edit_id: number;
+			version: number;
+			article_version: number;
+			is_public_update?: boolean;
+		};
+		output: {
+			id: number;
+			version: number;
+			article_id: number;
+			article_version: number;
+			status: string;
+			note: string;
+			submitted_by_name: string;
+			created_at: string;
+			current: {
+				headline: string;
+				standfirst: string;
+				content: string;
+			};
+			suggested: {
+				headline: string;
+				standfirst: string;
+				content: string;
+			};
+			is_outdated: boolean;
+			may_decide: boolean;
+			may_withdraw: boolean;
+		};
+	};
+	'workflow.check_checklist_item': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			item_key: string;
+			is_checked: boolean;
+		};
+		output: {
+			article_id: number;
+			version: number;
+			stage: string;
+			stages: Array< string >;
+			next_stage: string;
+			may_send: boolean;
+			send_problems: Array< string >;
+			publish_problems: Array< string >;
+			return_stages: Array< string >;
+			may_spike: boolean;
+			checklist: Array< {
+				key: string;
+				label: string;
+				stage: string;
+				is_required: boolean;
+				is_automatic: boolean;
+				is_done: boolean;
+				checked_by_name: string;
+			} >;
+			changes: Array< {
+				id: number;
+				from_stage: string;
+				to_stage: string;
+				user_name: string;
+				reason: string;
+				created_at: string;
+			} >;
+			pending_edits: Array< {
+				id: number;
+				submitted_by_name: string;
+				note: string;
+				created_at: string;
+				is_own: boolean;
+			} >;
+			open_comment_count: number;
+		};
+	};
+	'workflow.create_editorial_comment': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			body: string;
+			quote?: string;
+			parent_id?: number;
+			mentioned_user_ids?: Array< number >;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				parent_id: number;
+				user_id: number;
+				user_name: string;
+				quote: string;
+				body: string;
+				mentioned_names: Array< string >;
+				created_at: string;
+				is_resolved: boolean;
+				resolved_by_name: string;
+				version: number;
+			} >;
+		};
+	};
+	'workflow.get_article_progress': {
+		method: 'GET';
+		input: {
+			article_id: number;
+		};
+		output: {
+			article_id: number;
+			version: number;
+			stage: string;
+			stages: Array< string >;
+			next_stage: string;
+			may_send: boolean;
+			send_problems: Array< string >;
+			publish_problems: Array< string >;
+			return_stages: Array< string >;
+			may_spike: boolean;
+			checklist: Array< {
+				key: string;
+				label: string;
+				stage: string;
+				is_required: boolean;
+				is_automatic: boolean;
+				is_done: boolean;
+				checked_by_name: string;
+			} >;
+			changes: Array< {
+				id: number;
+				from_stage: string;
+				to_stage: string;
+				user_name: string;
+				reason: string;
+				created_at: string;
+			} >;
+			pending_edits: Array< {
+				id: number;
+				submitted_by_name: string;
+				note: string;
+				created_at: string;
+				is_own: boolean;
+			} >;
+			open_comment_count: number;
+		};
+	};
+	'workflow.get_pending_edit': {
+		method: 'GET';
+		input: {
+			pending_edit_id: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			article_id: number;
+			article_version: number;
+			status: string;
+			note: string;
+			submitted_by_name: string;
+			created_at: string;
+			current: {
+				headline: string;
+				standfirst: string;
+				content: string;
+			};
+			suggested: {
+				headline: string;
+				standfirst: string;
+				content: string;
+			};
+			is_outdated: boolean;
+			may_decide: boolean;
+			may_withdraw: boolean;
+		};
+	};
+	'workflow.get_workflow_board': {
+		method: 'GET';
+		input: {
+			section_id?: number;
+			desk_id?: number;
+			author_id?: number;
+		};
+		output: {
+			columns: Array< {
+				stage: string;
+				has_more: boolean;
+				items: Array< {
+					id: number;
+					version: number;
+					headline: string;
+					status: string;
+					stage: string;
+					story_format: string;
+					main_section_id: number;
+					section_name: string;
+					desk_id: number;
+					author_id: number;
+					author_names: Array< string >;
+					image_url: string;
+					url: string;
+					priority: number;
+					word_count: number;
+					is_breaking: boolean;
+					needs_review: boolean;
+					due_at: string | null;
+					published_at: string | null;
+					retracted_at: string | null;
+					updated_at: string;
+					waits_since: string;
+					next_stage: string;
+					may_send: boolean;
+					return_stages: Array< string >;
+					may_spike: boolean;
+				} >;
+			} >;
+		};
+	};
+	'workflow.list_editorial_comments': {
+		method: 'GET';
+		input: {
+			article_id: number;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				parent_id: number;
+				user_id: number;
+				user_name: string;
+				quote: string;
+				body: string;
+				mentioned_names: Array< string >;
+				created_at: string;
+				is_resolved: boolean;
+				resolved_by_name: string;
+				version: number;
+			} >;
+		};
+	};
+	'workflow.list_inbox_items': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			groups: Array< {
+				key: string;
+				label: string;
+				count: number;
+				items: Array< {
+					record_id: number;
+					title: string;
+					path: string;
+					waits_since: string;
+					version: number;
+					note: string;
+					person_name: string;
+					due_at: string;
+					stage: string;
+				} >;
+			} >;
+		};
+	};
+	'workflow.list_workflows': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			workflows: Array< {
+				key: string;
+				label: string;
+				is_start: boolean;
+				section_ids: Array< number >;
+				stages: Array< {
+					key:
+						| 'section_edit'
+						| 'copy_edit'
+						| 'fact_check'
+						| 'legal_review'
+						| 'ready';
+					checklist: Array< {
+						key: string;
+						label: string;
+						is_required: boolean;
+					} >;
+					time_limit_hours: number;
+					needs_other_person: boolean;
+				} >;
+			} >;
+			rules: Array< {
+				key: string;
+				label: string;
+				is_automatic: boolean;
+			} >;
+		};
+	};
+	'workflow.reject_pending_edit': {
+		method: 'POST';
+		input: {
+			pending_edit_id: number;
+			version: number;
+			reason?: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			article_id: number;
+			article_version: number;
+			status: string;
+			note: string;
+			submitted_by_name: string;
+			created_at: string;
+			current: {
+				headline: string;
+				standfirst: string;
+				content: string;
+			};
+			suggested: {
+				headline: string;
+				standfirst: string;
+				content: string;
+			};
+			is_outdated: boolean;
+			may_decide: boolean;
+			may_withdraw: boolean;
+		};
+	};
+	'workflow.resolve_editorial_comment': {
+		method: 'POST';
+		input: {
+			comment_id: number;
+			version: number;
+			is_resolved: boolean;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				parent_id: number;
+				user_id: number;
+				user_name: string;
+				quote: string;
+				body: string;
+				mentioned_names: Array< string >;
+				created_at: string;
+				is_resolved: boolean;
+				resolved_by_name: string;
+				version: number;
+			} >;
+		};
+	};
+	'workflow.return_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+			reason?: string;
+			to_stage?:
+				| ''
+				| 'writing'
+				| 'returned'
+				| 'section_edit'
+				| 'copy_edit'
+				| 'fact_check'
+				| 'legal_review'
+				| 'ready'
+				| 'scheduled'
+				| 'published'
+				| 'spiked';
+		};
+		output: {
+			article_id: number;
+			version: number;
+			stage: string;
+			stages: Array< string >;
+			next_stage: string;
+			may_send: boolean;
+			send_problems: Array< string >;
+			publish_problems: Array< string >;
+			return_stages: Array< string >;
+			may_spike: boolean;
+			checklist: Array< {
+				key: string;
+				label: string;
+				stage: string;
+				is_required: boolean;
+				is_automatic: boolean;
+				is_done: boolean;
+				checked_by_name: string;
+			} >;
+			changes: Array< {
+				id: number;
+				from_stage: string;
+				to_stage: string;
+				user_name: string;
+				reason: string;
+				created_at: string;
+			} >;
+			pending_edits: Array< {
+				id: number;
+				submitted_by_name: string;
+				note: string;
+				created_at: string;
+				is_own: boolean;
+			} >;
+			open_comment_count: number;
+		};
+	};
+	'workflow.send_to_stage': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+			to_stage?:
+				| ''
+				| 'writing'
+				| 'returned'
+				| 'section_edit'
+				| 'copy_edit'
+				| 'fact_check'
+				| 'legal_review'
+				| 'ready'
+				| 'scheduled'
+				| 'published'
+				| 'spiked';
+		};
+		output: {
+			article_id: number;
+			version: number;
+			stage: string;
+			stages: Array< string >;
+			next_stage: string;
+			may_send: boolean;
+			send_problems: Array< string >;
+			publish_problems: Array< string >;
+			return_stages: Array< string >;
+			may_spike: boolean;
+			checklist: Array< {
+				key: string;
+				label: string;
+				stage: string;
+				is_required: boolean;
+				is_automatic: boolean;
+				is_done: boolean;
+				checked_by_name: string;
+			} >;
+			changes: Array< {
+				id: number;
+				from_stage: string;
+				to_stage: string;
+				user_name: string;
+				reason: string;
+				created_at: string;
+			} >;
+			pending_edits: Array< {
+				id: number;
+				submitted_by_name: string;
+				note: string;
+				created_at: string;
+				is_own: boolean;
+			} >;
+			open_comment_count: number;
+		};
+	};
+	'workflow.spike_article': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+			reason: string;
+		};
+		output: {
+			article_id: number;
+			version: number;
+			stage: string;
+			stages: Array< string >;
+			next_stage: string;
+			may_send: boolean;
+			send_problems: Array< string >;
+			publish_problems: Array< string >;
+			return_stages: Array< string >;
+			may_spike: boolean;
+			checklist: Array< {
+				key: string;
+				label: string;
+				stage: string;
+				is_required: boolean;
+				is_automatic: boolean;
+				is_done: boolean;
+				checked_by_name: string;
+			} >;
+			changes: Array< {
+				id: number;
+				from_stage: string;
+				to_stage: string;
+				user_name: string;
+				reason: string;
+				created_at: string;
+			} >;
+			pending_edits: Array< {
+				id: number;
+				submitted_by_name: string;
+				note: string;
+				created_at: string;
+				is_own: boolean;
+			} >;
+			open_comment_count: number;
+		};
+	};
+	'workflow.submit_pending_edit': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+			note?: string;
+			headline?: string;
+			content?: string;
+			standfirst?: string;
+		};
+		output: {
+			id: number;
+			version: number;
+			article_id: number;
+			article_version: number;
+			status: string;
+			note: string;
+			submitted_by_name: string;
+			created_at: string;
+			current: {
+				headline: string;
+				standfirst: string;
+				content: string;
+			};
+			suggested: {
+				headline: string;
+				standfirst: string;
+				content: string;
+			};
+			is_outdated: boolean;
+			may_decide: boolean;
+			may_withdraw: boolean;
+		};
+	};
+	'workflow.update_workflow': {
+		method: 'POST';
+		input: {
+			workflow: 'free' | 'simple' | 'standard' | 'strict';
+			stages?: Array< {
+				key:
+					| 'section_edit'
+					| 'copy_edit'
+					| 'fact_check'
+					| 'legal_review'
+					| 'ready';
+				checklist: Array< {
+					key: string;
+					label?: string;
+					is_required: boolean;
+				} >;
+				time_limit_hours: number;
+				needs_other_person: boolean;
+			} >;
+			section_ids?: Array< number >;
+			is_start?: boolean;
+		};
+		output: {
+			workflows: Array< {
+				key: string;
+				label: string;
+				is_start: boolean;
+				section_ids: Array< number >;
+				stages: Array< {
+					key:
+						| 'section_edit'
+						| 'copy_edit'
+						| 'fact_check'
+						| 'legal_review'
+						| 'ready';
+					checklist: Array< {
+						key: string;
+						label: string;
+						is_required: boolean;
+					} >;
+					time_limit_hours: number;
+					needs_other_person: boolean;
+				} >;
+			} >;
+			rules: Array< {
+				key: string;
+				label: string;
+				is_automatic: boolean;
+			} >;
 		};
 	};
 }

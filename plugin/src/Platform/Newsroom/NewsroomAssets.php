@@ -89,6 +89,8 @@ final class NewsroomAssets {
 	public function print_scripts(): void {
 		if ( in_array( 'wp-block-library', $this->bundles, true ) ) {
 			// Some blocks load a part of themselves when they are used.
+			// WordPress looks for these parts only among scripts that are queued.
+			wp_scripts()->enqueue( $this->bundles );
 			wp_script_modules()->print_import_map();
 		}
 		$locale = determine_locale();

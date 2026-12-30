@@ -48,8 +48,8 @@ final class ApprovalInbox extends ArticleInboxSource {
 			$scope = $this->policy->get_scope( $actor, WorkflowStage::get_permission_for( $stage ) );
 			$key   = (string) wp_json_encode( array( $scope->is_everything, $scope->get_ids( 'own' ), $scope->get_ids( 'section' ), $scope->get_ids( 'desk' ) ) );
 
-			$groups[ $key ]              ??= array( $scope, array( 'not_author_id' => $actor->user_id ) );
-			$groups[ $key ][1]['stage'][]  = $stage->value;
+			$groups[ $key ]             ??= array( $scope, array( 'not_author_id' => $actor->user_id ) );
+			$groups[ $key ][1]['stage'][] = $stage->value;
 		}
 		$ready = array( $this->policy->get_scope( $actor, 'publish_articles' ), array( 'stage' => ArticleStage::Ready->value ) );
 		return array( ...array_values( $groups ), $ready );

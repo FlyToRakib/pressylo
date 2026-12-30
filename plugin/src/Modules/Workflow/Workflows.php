@@ -68,7 +68,7 @@ final class Workflows {
 			static fn( array $stage ): WorkflowStage => new WorkflowStage( ArticleStage::from( $stage['key'] ), $stage['checklist'], $stage['time_limit_hours'], $stage['needs_other_person'] ),
 			$this->settings->get( WorkflowSettings::SECTION )[ $key ]
 		);
-		return new Workflow( $key, $stages );
+		return new Workflow( $key, array_values( $stages ) );
 	}
 
 	/**

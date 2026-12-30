@@ -35,12 +35,12 @@ final class UpdateWorkflow extends Action {
 	 *
 	 * @param Workflows          $workflows All workflows.
 	 * @param SettingsRepository $settings  All settings.
-	 * @param WorkflowList       $list      What the app gets.
+	 * @param WorkflowList       $view      What the app gets.
 	 */
 	public function __construct(
 		private readonly Workflows $workflows,
 		private readonly SettingsRepository $settings,
-		private readonly WorkflowList $list,
+		private readonly WorkflowList $view,
 	) {
 	}
 
@@ -95,7 +95,7 @@ final class UpdateWorkflow extends Action {
 			$before['section_ids'] = $this->workflows->get_section_choices()[ $key ];
 			$after['section_ids']  = array_values( array_unique( $input['section_ids'] ) );
 			foreach ( array_diff( $before['section_ids'], $after['section_ids'] ) as $id ) {
-				delete_term_meta( $id, Workflows::CHOICE );
+				delete_term_meta( max( 1, $id ), Workflows::CHOICE );
 			}
 			foreach ( array_diff( $after['section_ids'], $before['section_ids'] ) as $id ) {
 				if ( ! term_exists( $id, Terms::SECTION ) ) {
@@ -105,6 +105,6 @@ final class UpdateWorkflow extends Action {
 			}
 		}
 		$context->record_change( RecordChange::create( 'settings', 0, $this->workflows->find( $key )->get_label(), $before, $after ) );
-		return $this->list->describe();
+		return $this->view->describe();
 	}
 }

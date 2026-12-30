@@ -33,12 +33,12 @@ final class ResolveEditorialComment extends Action {
 	 *
 	 * @param Articles                   $articles Finds articles.
 	 * @param EditorialCommentRepository $comments All comments.
-	 * @param EditorialComments          $list     What the app gets.
+	 * @param EditorialComments          $view     What the app gets.
 	 */
 	public function __construct(
 		private readonly Articles $articles,
 		private readonly EditorialCommentRepository $comments,
-		private readonly EditorialComments $list,
+		private readonly EditorialComments $view,
 	) {
 	}
 
@@ -84,6 +84,6 @@ final class ResolveEditorialComment extends Action {
 			'resolved_by' => $input['is_resolved'] ? $context->actor->user_id : 0,
 		);
 		$this->comments->update( $comment['id'], $changes, $input['version'] );
-		return $this->list->list( $comment['article_id'] );
+		return $this->view->list( $comment['article_id'] );
 	}
 }

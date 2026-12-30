@@ -109,11 +109,11 @@ final class ProgressDescription {
 	 * @return array<string, mixed>
 	 */
 	public function describe( int $id, Actor $actor ): array {
-		$row                       = $this->articles->find( $id, $actor )[1];
+		$row                      = $this->articles->find( $id, $actor )[1];
 		list( $workflow, $items ) = $this->progress->describe( $row );
-		$next                      = $this->progress->find_next( $row );
-		$changes                   = $this->changes->get_for( $id, 20 );
-		$edits                     = $this->edits->get_waiting_for( $id );
+		$next                     = $this->progress->find_next( $row );
+		$changes                  = $this->changes->get_for( $id, 20 );
+		$edits                    = $this->edits->get_waiting_for( $id );
 		cache_users( array_values( array_unique( array_filter( array( ...array_column( $changes, 'user_id' ), ...array_column( $edits, 'created_by' ), ...array_column( $items, 'checked_by' ) ) ) ) ) );
 		return array(
 			'article_id'         => $id,

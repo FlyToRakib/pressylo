@@ -25,11 +25,15 @@ final class ChecklistRepository extends Repository {
 	 * What is ticked for an article.
 	 *
 	 * @param int $article_id The article.
-	 * @return array<string, int> Person by item.
+	 * @return array<array-key, int> Person by item.
 	 */
 	public function get_for( int $article_id ): array {
 		$rows = $this->database->select_rows( 'SELECT item_key, checked_by FROM %i WHERE article_id = %d', array( $this->get_full_table_name(), $article_id ) );
-		return array_map( intval( ... ), array_column( $rows, 'checked_by', 'item_key' ) );
+		$people = array();
+		foreach ( $rows as $row ) {
+			$people[ (string) $row['item_key'] ] = (int) $row['checked_by'];
+		}
+		return $people;
 	}
 
 	/**

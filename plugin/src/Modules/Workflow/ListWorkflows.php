@@ -27,9 +27,9 @@ final class ListWorkflows extends Action {
 	/**
 	 * What is needed.
 	 *
-	 * @param WorkflowList $list What the app gets.
+	 * @param WorkflowList $view What the app gets.
 	 */
-	public function __construct( private readonly WorkflowList $list ) {
+	public function __construct( private readonly WorkflowList $view ) {
 	}
 
 	/**
@@ -55,6 +55,6 @@ final class ListWorkflows extends Action {
 	 * @return array<string, mixed>
 	 */
 	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- It needs nothing.
-		return $this->list->describe();
+		return $this->view->describe();
 	}
 }

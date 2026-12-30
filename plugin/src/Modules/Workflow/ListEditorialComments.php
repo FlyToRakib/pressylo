@@ -30,11 +30,11 @@ final class ListEditorialComments extends Action {
 	 * What is needed.
 	 *
 	 * @param Articles          $articles Finds articles.
-	 * @param EditorialComments $list     What the app gets.
+	 * @param EditorialComments $view     What the app gets.
 	 */
 	public function __construct(
 		private readonly Articles $articles,
-		private readonly EditorialComments $list,
+		private readonly EditorialComments $view,
 	) {
 	}
 
@@ -63,6 +63,6 @@ final class ListEditorialComments extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$this->articles->find( $input['article_id'], $context->actor );
-		return $this->list->list( $input['article_id'] );
+		return $this->view->list( $input['article_id'] );
 	}
 }
