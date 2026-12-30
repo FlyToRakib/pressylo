@@ -21,6 +21,7 @@
 	<!-- Written exception (plan, Section 25.4): PSR-4 file names. -->
 	<rule ref="WordPress.Files.FileName">
 		<exclude-pattern>*/plugin/src/*</exclude-pattern>
+		<exclude-pattern>*/plugin/lib/*</exclude-pattern>
 		<exclude-pattern>*/plugin/tests/*</exclude-pattern>
 	</rule>
 

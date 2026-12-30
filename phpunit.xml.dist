@@ -16,6 +16,7 @@
 	<source>
 		<include>
 			<directory>plugin/src</directory>
+			<directory>plugin/lib/text/src</directory>
 		</include>
 	</source>
 </phpunit>

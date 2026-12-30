@@ -17,6 +17,7 @@
 	"autoload-dev": {
 		"psr-4": {
 			"Pressylo\\": "plugin/src/",
+			"Pressylo\\Text\\": "plugin/lib/text/src/",
 			"Pressylo\\Tests\\": "plugin/tests/php/"
 		}
 	},

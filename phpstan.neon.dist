@@ -9,5 +9,6 @@ parameters:
 	paths:
 		- plugin/pressylo.php
 		- plugin/src
+		- plugin/lib/text/src
 		- theme
 	treatPhpDocTypesAsCertain: false

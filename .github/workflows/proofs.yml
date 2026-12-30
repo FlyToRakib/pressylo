@@ -1,0 +1,54 @@
+# The difficult parts of Phase 0. Started by hand, or by a change on their branch.
+name: Proofs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase-0-tests]
+    paths: ['tools/proofs/**', 'plugin/lib/text/**', '.github/workflows/proofs.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proofs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  photocards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: gd, mbstring
+          coverage: none
+      - run: sudo apt-get update -q && sudo apt-get install -qy libharfbuzz-bin python3-pil
+      - name: Draw the cards with 128 MB
+        run: |
+          mkdir -p cards
+          for language in bn en; do
+            for template in standard breaking quote opinion number; do
+              for size in '1080 1080' '1080 1350' '1080 1920' '1200 630'; do
+                php -d memory_limit=128M -d opcache.enable_cli=0 tools/proofs/photocards/cards.php $template $size $language "cards/$template-$language-${size/ /x}.jpg"
+              done
+            done
+          done | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compare the letters with HarfBuzz
+        run: |
+          mkdir -p lines
+          node tools/proofs/photocards/texts.mjs > texts.json
+          php tools/proofs/photocards/line.php texts.json lines
+          python3 tools/proofs/photocards/compare.py texts.json lines plugin/lib/text/fonts | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: photocards
+          path: |
+            cards
+            lines
+          retention-days: 14
