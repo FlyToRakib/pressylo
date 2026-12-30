@@ -140,6 +140,9 @@ final class FrontPage {
 		$this->used = array();
 		$sections   = $this->find_largest_sections();
 		$filled     = array();
+		// Zones for one kind come first. Otherwise "Latest" takes the live blog away.
+		$is_special = static fn( array $zone ): bool => 'in_depth' !== $zone['key'] && isset( self::ZONE_FORMATS[ $zone['key'] ] );
+		usort( $zones, static fn( array $one, array $two ): int => $is_special( $two ) <=> $is_special( $one ) );
 		foreach ( $zones as $zone ) {
 			$key     = (string) $zone['key'];
 			$count   = (int) ( $zone['count'] ?? $zone['max'] ?? 4 );

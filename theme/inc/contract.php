@@ -276,7 +276,8 @@ function pressylo_daily_get_sections( int $limit = 12 ): array {
 		);
 		usort( $terms, static fn( WP_Term $one, WP_Term $two ): int => $two->count <=> $one->count );
 		foreach ( $terms as $term ) {
-			if ( 0 === $term->parent ) {
+			// The section that WordPress brings along says nothing to readers.
+			if ( 0 === $term->parent && 'uncategorized' !== $term->slug ) {
 				$sections[] = $describe( $term ) + array(
 					'below' => array_map( $describe, array_slice( array_values( wp_list_filter( $terms, array( 'parent' => $term->term_id ) ) ), 0, 8 ) ),
 				);

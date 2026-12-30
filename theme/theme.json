@@ -7,27 +7,66 @@
 			"defaultGradients": false,
 			"defaultDuotone": false,
 			"palette": [
-				{ "slug": "accent", "name": "Accent", "color": "#B80000" },
+				{
+					"slug": "accent",
+					"name": "Accent",
+					"color": "#B80000"
+				},
 				{
 					"slug": "background",
 					"name": "Background",
 					"color": "#FFFFFF"
 				},
-				{ "slug": "surface", "name": "Surface", "color": "#F7F8FA" },
-				{ "slug": "text", "name": "Text", "color": "#0F172A" },
-				{ "slug": "muted", "name": "Muted text", "color": "#475569" },
-				{ "slug": "line", "name": "Line", "color": "#E2E8F0" }
+				{
+					"slug": "surface",
+					"name": "Surface",
+					"color": "#F7F8FA"
+				},
+				{
+					"slug": "text",
+					"name": "Text",
+					"color": "#0F172A"
+				},
+				{
+					"slug": "muted",
+					"name": "Muted text",
+					"color": "#475569"
+				},
+				{
+					"slug": "line",
+					"name": "Line",
+					"color": "#E2E8F0"
+				}
 			]
 		},
-		"layout": { "contentSize": "720px", "wideSize": "960px" },
+		"layout": {
+			"contentSize": "720px",
+			"wideSize": "960px"
+		},
 		"typography": {
 			"defaultFontSizes": false,
 			"fluid": false,
 			"fontSizes": [
-				{ "slug": "small", "name": "Small", "size": "0.875rem" },
-				{ "slug": "medium", "name": "Normal", "size": "1.125rem" },
-				{ "slug": "large", "name": "Large", "size": "1.5rem" },
-				{ "slug": "x-large", "name": "Very large", "size": "2.25rem" }
+				{
+					"slug": "small",
+					"name": "Small",
+					"size": "0.875rem"
+				},
+				{
+					"slug": "medium",
+					"name": "Normal",
+					"size": "1.125rem"
+				},
+				{
+					"slug": "large",
+					"name": "Large",
+					"size": "1.5rem"
+				},
+				{
+					"slug": "x-large",
+					"name": "Very large",
+					"size": "2.25rem"
+				}
 			],
 			"fontFamilies": [
 				{
@@ -47,7 +86,7 @@
 						},
 						{
 							"fontFamily": "Noto Serif Bengali",
-							"fontWeight": "100 900",
+							"fontWeight": "200 900",
 							"fontStyle": "normal",
 							"fontDisplay": "swap",
 							"unicodeRange": "U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+20B9, U+25CC, U+A8F1",
@@ -57,7 +96,7 @@
 						},
 						{
 							"fontFamily": "Noto Naskh Arabic",
-							"fontWeight": "400 700",
+							"fontWeight": "200 900",
 							"fontStyle": "normal",
 							"fontDisplay": "swap",
 							"unicodeRange": "U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC",
@@ -91,6 +130,16 @@
 							"src": [
 								"file:./assets/fonts/noto-sans-bengali-bengali-wght-normal.woff2"
 							]
+						},
+						{
+							"fontFamily": "Noto Naskh Arabic",
+							"fontWeight": "100 900",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"unicodeRange": "U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC",
+							"src": [
+								"file:./assets/fonts/noto-naskh-arabic-arabic-wght-normal.woff2"
+							]
 						}
 					]
 				}
@@ -100,12 +149,17 @@
 	"styles": {
 		"elements": {
 			"button": {
-				"border": { "radius": "8px" },
+				"border": {
+					"radius": "8px"
+				},
 				"color": {
 					"background": "var(--pressylo-daily-accent, #B80000)",
 					"text": "#FFFFFF"
 				},
-				"typography": { "fontSize": "1rem", "fontWeight": "650" }
+				"typography": {
+					"fontSize": "1rem",
+					"fontWeight": "650"
+				}
 			}
 		}
 	}

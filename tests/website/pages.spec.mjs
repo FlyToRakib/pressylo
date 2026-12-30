@@ -120,7 +120,10 @@ test.describe( 'without scripts', () => {
 		await page.getByRole( 'link', { name: 'All sections' } ).click();
 		await expect( page ).toHaveURL( /#all-sections$/ );
 		await page.getByRole( 'link', { name: 'Search' } ).first().click();
-		await page.getByRole( 'main' ).getByRole( 'searchbox' ).fill( await chooseLetter( page ) );
+		await page
+			.getByRole( 'main' )
+			.getByRole( 'searchbox' )
+			.fill( await chooseLetter( page ) );
 		await page
 			.getByRole( 'main' )
 			.getByRole( 'button', { name: 'Search' } )

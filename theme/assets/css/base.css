@@ -120,24 +120,29 @@
 		margin-inline: auto;
 	}
 
+	/* WordPress has rules of its own for figures and lists, outside of layers. */
+	figure.pressylo-daily-wide {
+		margin-inline: auto !important;
+	}
+
 	.pressylo-daily-plain-list,
 	.pressylo-daily-plain-list ul {
-		margin: 0;
-		padding: 0;
+		margin: 0 !important;
+		padding: 0 !important;
 		list-style: none;
 	}
 
 	@media (scripting: none) {
 
 		.pressylo-daily-needs-script {
-			display: none;
+			display: none !important;
 		}
 	}
 
 	@media not (scripting: none) {
 
 		.pressylo-daily-without-script {
-			display: none;
+			display: none !important;
 		}
 	}
 

@@ -11,7 +11,7 @@ import { __ } from '@wordpress/i18n';
 
 const listPages = defineAction( 'platform.list_website_pages', 'GET' );
 
-type Publication = Record< string, string > & {
+type Publication = Record< string, string | number > & {
 	hijri_shift: number;
 };
 
@@ -66,9 +66,9 @@ export default function PublicationPage() {
 												<TextField
 													key={ name }
 													label={ label }
-													value={
+													value={ String(
 														values[ name ] ?? ''
-													}
+													) }
 													error={ errors[ name ] }
 													maxLength={ most }
 													onChange={ ( text ) =>
@@ -128,7 +128,7 @@ export default function PublicationPage() {
 												onChange={ ( id ) =>
 													change( {
 														[ name ]: Number( id ),
-													} as Partial< Publication > )
+													} )
 												}
 											/>
 										) ) }
