@@ -165,7 +165,8 @@ jobs:
           name: screens
           path: |
             test-results/screens
-            test-results/traces/**/error-context.md
+            test-results/*traces/**/error-context.md
+            test-results/*traces/**/*.png
           retention-days: 7
 
   done:

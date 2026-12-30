@@ -10,8 +10,6 @@ import {
 	watchProblems,
 } from './tools.mjs';
 
-test.describe.configure( { mode: 'serial' } );
-
 /**
  * Important changes ask for the password again.
  *
