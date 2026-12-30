@@ -72,7 +72,18 @@ final class CreateRedirect extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$row = $this->redirects->save( $input['path'], $input['target'], $input['status_code'], $context->actor->user_id );
-		$context->record_change( RecordChange::create( 'redirect', $row['id'], $row['path'], array(), array( 'target' => $row['target'], 'status_code' => $row['status_code'] ) ) );
+		$context->record_change(
+			RecordChange::create(
+				'redirect',
+				$row['id'],
+				$row['path'],
+				array(),
+				array(
+					'target'      => $row['target'],
+					'status_code' => $row['status_code'],
+				)
+			)
+		);
 		return Redirects::describe( $row );
 	}
 }

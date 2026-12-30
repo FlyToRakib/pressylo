@@ -23,12 +23,12 @@ final class OtherSeoPlugins {
 	 * A constant or class that each one has.
 	 */
 	private const SIGNS = array(
-		'WPSEO_VERSION'          => 'Yoast SEO',
-		'RANK_MATH_VERSION'      => 'Rank Math',
-		'AIOSEO_VERSION'         => 'All in One SEO',
-		'SEOPRESS_VERSION'       => 'SEOPress',
+		'WPSEO_VERSION'             => 'Yoast SEO',
+		'RANK_MATH_VERSION'         => 'Rank Math',
+		'AIOSEO_VERSION'            => 'All in One SEO',
+		'SEOPRESS_VERSION'          => 'SEOPress',
 		'THE_SEO_FRAMEWORK_VERSION' => 'The SEO Framework',
-		'SLIM_SEO_VER'           => 'Slim SEO',
+		'SLIM_SEO_VER'              => 'Slim SEO',
 	);
 
 	/**

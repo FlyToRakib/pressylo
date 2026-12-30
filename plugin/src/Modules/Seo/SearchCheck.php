@@ -24,9 +24,9 @@ final readonly class SearchCheck {
 	/**
 	 * A question.
 	 *
-	 * @param string                                          $key         Unique name.
-	 * @param string                                          $label       Name that people see.
-	 * @param string                                          $repaired_by "rule", "ai" or "person".
+	 * @param string                                         $key         Unique name.
+	 * @param string                                         $label       Name that people see.
+	 * @param string                                         $repaired_by "rule", "ai" or "person".
 	 * @param Closure(WP_Post, array<string, mixed>): string $find_problem What is wrong and what to do. Empty when it is right.
 	 */
 	public function __construct(

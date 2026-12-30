@@ -43,13 +43,19 @@ final class ListPartnerFeeds extends Action {
 			ActionEffect::Read,
 			'manage_search_access',
 			InputFields::describe( array() ),
-			InputFields::describe( array( 'feeds' => InputFields::describe_list( array(
-					'id'            => array( 'type' => 'integer' ),
-					'name'          => array( 'type' => 'string' ),
-					'section_id'    => array( 'type' => 'integer' ),
-					'has_full_text' => array( 'type' => 'boolean' ),
-					'last_used_on'  => array( 'type' => array( 'string', 'null' ) ),
-				) ) ) )
+			InputFields::describe(
+				array(
+					'feeds' => InputFields::describe_list(
+						array(
+							'id'            => array( 'type' => 'integer' ),
+							'name'          => array( 'type' => 'string' ),
+							'section_id'    => array( 'type' => 'integer' ),
+							'has_full_text' => array( 'type' => 'boolean' ),
+							'last_used_on'  => array( 'type' => array( 'string', 'null' ) ),
+						)
+					),
+				)
+			)
 		);
 	}
 

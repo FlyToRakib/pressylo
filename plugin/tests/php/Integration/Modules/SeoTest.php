@@ -31,7 +31,16 @@ final class SeoTest extends NewsroomTestCase {
 
 	protected function clean(): void {
 		parent::clean();
-		self::get( SettingsRepository::class )->update( 'search', array_fill_keys( array( 'has_index_now', 'has_llms_txt' ), false ) + array( 'refused_robots' => array(), 'news_name' => '', 'hidden_section_ids' => array(), 'quiet_section_ids' => array(), 'is_sponsored_indexed' => true ) );
+		self::get( SettingsRepository::class )->update(
+			'search',
+			array_fill_keys( array( 'has_index_now', 'has_llms_txt' ), false ) + array(
+				'refused_robots'       => array(),
+				'news_name'            => '',
+				'hidden_section_ids'   => array(),
+				'quiet_section_ids'    => array(),
+				'is_sponsored_indexed' => true,
+			)
+		);
 	}
 
 	private function describe( int $id ): PageDescription {
@@ -47,7 +56,12 @@ final class SeoTest extends NewsroomTestCase {
 	}
 
 	public function test_an_article_describes_itself(): void {
-		$id   = $this->publish( array( 'headline' => 'River & flood', 'content' => self::TEXT ) );
+		$id   = $this->publish(
+			array(
+				'headline' => 'River & flood',
+				'content'  => self::TEXT,
+			)
+		);
 		$page = $this->describe( $id );
 		self::assertSame( 'River & flood', $page->title );
 		self::assertSame( 'The river rose by two metres on 29 December 2026. Three villages were cut off, and boats brought food to the families there.', $page->description );
@@ -61,15 +75,41 @@ final class SeoTest extends NewsroomTestCase {
 	}
 
 	public function test_own_words_win(): void {
-		$id   = $this->publish( array( 'headline' => 'River', 'content' => self::TEXT, 'search_settings' => array( 'title' => 'Flood in the north', 'description' => 'What we know.' ) ) );
+		$id   = $this->publish(
+			array(
+				'headline'        => 'River',
+				'content'         => self::TEXT,
+				'search_settings' => array(
+					'title'       => 'Flood in the north',
+					'description' => 'What we know.',
+				),
+			)
+		);
 		$page = $this->describe( $id );
 		self::assertSame( array( 'Flood in the north', 'What we know.' ), array( $page->title, $page->description ) );
 	}
 
 	public function test_hidden_and_copied_articles_are_not_indexed(): void {
-		$hidden = $this->publish( array( 'headline' => 'Hidden', 'content' => self::TEXT, 'search_settings' => array( 'is_hidden' => true ) ) );
-		$copied = $this->publish( array( 'headline' => 'Copied', 'content' => self::TEXT, 'search_settings' => array( 'original_url' => 'https://example.com/first' ) ) );
-		$open   = $this->publish( array( 'headline' => 'Open', 'content' => self::TEXT ) );
+		$hidden = $this->publish(
+			array(
+				'headline'        => 'Hidden',
+				'content'         => self::TEXT,
+				'search_settings' => array( 'is_hidden' => true ),
+			)
+		);
+		$copied = $this->publish(
+			array(
+				'headline'        => 'Copied',
+				'content'         => self::TEXT,
+				'search_settings' => array( 'original_url' => 'https://example.com/first' ),
+			)
+		);
+		$open   = $this->publish(
+			array(
+				'headline' => 'Open',
+				'content'  => self::TEXT,
+			)
+		);
 		self::assertFalse( $this->describe( $hidden )->is_indexed );
 		self::assertSame( 'https://example.com/first', $this->describe( $copied )->url );
 		self::assertSame( 'https://example.com/first', $this->get_data( $copied )['isBasedOn'] );
@@ -86,21 +126,70 @@ final class SeoTest extends NewsroomTestCase {
 	}
 
 	public function test_a_section_can_be_kept_out(): void {
-		$id = $this->publish( array( 'headline' => 'Test', 'content' => self::TEXT ) );
+		$id = $this->publish(
+			array(
+				'headline' => 'Test',
+				'content'  => self::TEXT,
+			)
+		);
 		self::get( SettingsRepository::class )->update( 'search', array( 'hidden_section_ids' => array( $this->section_id ) ) );
 		self::assertFalse( $this->describe( $id )->is_indexed );
-		self::get( SettingsRepository::class )->update( 'search', array( 'hidden_section_ids' => array(), 'quiet_section_ids' => array( $this->section_id ) ) );
+		self::get( SettingsRepository::class )->update(
+			'search',
+			array(
+				'hidden_section_ids' => array(),
+				'quiet_section_ids'  => array( $this->section_id ),
+			)
+		);
 		self::assertSame( 'none', $this->describe( $id )->excerpt_rule );
 	}
 
 	public function test_each_format_has_its_type(): void {
-		$review = $this->get_data( $this->publish( array( 'headline' => 'Film', 'content' => self::TEXT, 'story_format' => 'review', 'format_fields' => array( 'reviewed_item' => 'The River', 'rating' => 4 ) ) ) );
+		$review = $this->get_data(
+			$this->publish(
+				array(
+					'headline'      => 'Film',
+					'content'       => self::TEXT,
+					'story_format'  => 'review',
+					'format_fields' => array(
+						'reviewed_item' => 'The River',
+						'rating'        => 4,
+					),
+				)
+			)
+		);
 		self::assertSame( array( 'ReviewNewsArticle', 'The River', 4 ), array( $review['@type'], $review['itemReviewed']['name'], (int) $review['reviewRating']['ratingValue'] ) );
-		$check = $this->get_data( $this->publish( array( 'headline' => 'Fact', 'content' => self::TEXT, 'story_format' => 'fact_check', 'format_fields' => array( 'claim' => 'The dam broke', 'verdict' => 'false' ) ) ) );
+		$check = $this->get_data(
+			$this->publish(
+				array(
+					'headline'      => 'Fact',
+					'content'       => self::TEXT,
+					'story_format'  => 'fact_check',
+					'format_fields' => array(
+						'claim'   => 'The dam broke',
+						'verdict' => 'false',
+					),
+				)
+			)
+		);
 		self::assertSame( array( 'The dam broke', 1 ), array( $check['review']['claimReviewed'], $check['review']['reviewRating']['ratingValue'] ) );
-		$opinion = $this->get_data( $this->publish( array( 'headline' => 'Opinion', 'content' => self::TEXT, 'story_format' => 'opinion' ) ) );
+		$opinion = $this->get_data(
+			$this->publish(
+				array(
+					'headline'     => 'Opinion',
+					'content'      => self::TEXT,
+					'story_format' => 'opinion',
+				)
+			)
+		);
 		self::assertSame( 'OpinionNewsArticle', $opinion['@type'] );
-		$live = $this->publish( array( 'headline' => 'Live', 'content' => self::TEXT, 'story_format' => 'live_blog' ) );
+		$live = $this->publish(
+			array(
+				'headline'     => 'Live',
+				'content'      => self::TEXT,
+				'story_format' => 'live_blog',
+			)
+		);
 		self::assertSame( 'NewsArticle', $this->get_data( $live )['@type'] );
 	}
 
@@ -114,19 +203,63 @@ final class SeoTest extends NewsroomTestCase {
 
 	public function test_an_old_address_leads_on_in_one_step(): void {
 		$this->open_session( $this->create_person( 'owner' ) );
-		$first = $this->run_action( 'seo.create_redirect', array( 'path' => home_url( '/old/' ), 'target' => '/newer' ) );
+		$first = $this->run_action(
+			'seo.create_redirect',
+			array(
+				'path'   => home_url( '/old/' ),
+				'target' => '/newer',
+			)
+		);
 		self::assertSame( array( '/old', '/newer', 301 ), array( $first['path'], $first['target'], $first['status_code'] ) );
 		// The target moves, too. Both lead to the newest address.
-		$this->run_action( 'seo.create_redirect', array( 'path' => '/newer', 'target' => '/newest' ) );
+		$this->run_action(
+			'seo.create_redirect',
+			array(
+				'path'   => '/newer',
+				'target' => '/newest',
+			)
+		);
 		$rows = array_column( $this->run_action( 'seo.list_redirects' )['items'], 'target', 'path' );
 		self::assertSame( '/newest', $rows['/old'] );
-		self::assertSame( 'invalid_input', $this->run_refused( 'seo.create_redirect', array( 'path' => '/newest', 'target' => '/old' ) )->error_code );
-		self::assertSame( 'invalid_input', $this->run_refused( 'seo.create_redirect', array( 'path' => 'https://example.com/a', 'target' => '/b' ) )->error_code );
-		self::assertSame( 'invalid_input', $this->run_refused( 'seo.create_redirect', array( 'path' => '/c', 'target' => 'javascript:alert(1)' ) )->error_code );
+		self::assertSame(
+			'invalid_input',
+			$this->run_refused(
+				'seo.create_redirect',
+				array(
+					'path'   => '/newest',
+					'target' => '/old',
+				)
+			)->error_code
+		);
+		self::assertSame(
+			'invalid_input',
+			$this->run_refused(
+				'seo.create_redirect',
+				array(
+					'path'   => 'https://example.com/a',
+					'target' => '/b',
+				)
+			)->error_code
+		);
+		self::assertSame(
+			'invalid_input',
+			$this->run_refused(
+				'seo.create_redirect',
+				array(
+					'path'   => '/c',
+					'target' => 'javascript:alert(1)',
+				)
+			)->error_code
+		);
 	}
 
 	public function test_a_removed_article_is_gone_until_it_comes_back(): void {
-		$id   = $this->publish( array( 'headline' => 'Gone', 'content' => self::TEXT ) );
+		$id   = $this->publish(
+			array(
+				'headline' => 'Gone',
+				'content'  => self::TEXT,
+			)
+		);
 		$path = Redirects::read_path( get_permalink( $id ) );
 		$this->act( 'articles.unpublish_article', $id );
 		self::assertSame( 410, self::get( RedirectRepository::class )->find_by_path( $path )['status_code'] );
@@ -148,14 +281,25 @@ final class SeoTest extends NewsroomTestCase {
 	public function test_an_article_is_checked_and_repaired(): void {
 		$this->open_session( $this->editor );
 		$wrong = self::TEXT . '<!-- wp:heading {"level":4} --><h4 class="wp-block-heading">The dam</h4><!-- /wp:heading -->' . str_repeat( self::TEXT, 4 );
-		$id    = $this->publish( array( 'headline' => 'River', 'content' => $wrong ) );
+		$id    = $this->publish(
+			array(
+				'headline' => 'River',
+				'content'  => $wrong,
+			)
+		);
 		$view  = $this->run_action( 'seo.check_article_seo', array( 'article_id' => $id ) );
 		self::assertContains( 'headings', array_column( $view['problems'], 'key' ) );
 		self::assertContains( 'image', array_column( $view['problems'], 'key' ) );
 		self::get( ArticleChecker::class )->run();
 		self::assertGreaterThan( 0, array_column( $this->run_action( 'seo.get_search_health' )['checks'], 'article_count', 'key' )['headings'] );
 		self::assertContains( $id, array_column( $this->run_action( 'seo.list_search_problems', array( 'filter' => array( 'check' => 'headings' ) ) )['items'], 'article_id' ) );
-		$view = $this->run_action( 'seo.repair_article_seo', array( 'article_id' => $id, 'version' => $view['version'] ) );
+		$view = $this->run_action(
+			'seo.repair_article_seo',
+			array(
+				'article_id' => $id,
+				'version'    => $view['version'],
+			)
+		);
 		self::assertNotContains( 'headings', array_column( $view['problems'], 'key' ) );
 		self::assertStringContainsString( '<h2 class="wp-block-heading">The dam</h2>', get_post( $id )->post_content );
 	}
@@ -172,13 +316,22 @@ final class SeoTest extends NewsroomTestCase {
 
 	public function test_index_now_hears_only_about_news(): void {
 		self::get( SettingsRepository::class )->update( 'search', array( 'has_index_now' => true ) );
-		$id      = $this->publish( array( 'headline' => 'News', 'content' => self::TEXT ) );
+		$id      = $this->publish(
+			array(
+				'headline' => 'News',
+				'content'  => self::TEXT,
+			)
+		);
 		$waiting = static fn(): array => array_column( self::read_rows( 'index_now_addresses' ), 'url' );
 		self::assertSame( array( get_permalink( $id ) ), $waiting() );
-		$sent   = array();
-		$answer = static function ( mixed $unused, array $request, string $url ) use ( &$sent ): array {
+		$sent    = array();
+		$answer  = static function ( mixed $unused, array $request, string $url ) use ( &$sent ): array {
 			$sent[] = array( $url, json_decode( $request['body'], true ) );
-			return array( 'response' => array( 'code' => 202 ), 'headers' => array(), 'body' => '' );
+			return array(
+				'response' => array( 'code' => 202 ),
+				'headers'  => array(),
+				'body'     => '',
+			);
 		};
 		add_filter( 'pre_http_request', $answer, 10, 3 );
 		self::get( IndexNow::class )->send();

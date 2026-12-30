@@ -29,9 +29,9 @@ final class NewsSitemap {
 
 	public const FILE = 'news-sitemap.xml';
 
-	private const ADDRESS   = '~^news-sitemap(?:-([1-9]\\d?))?\\.xml$~D';
-	private const MOST      = 1000;
-	private const SECONDS   = 5 * MINUTE_IN_SECONDS;
+	private const ADDRESS    = '~^news-sitemap(?:-([1-9]\\d?))?\\.xml$~D';
+	private const MOST       = 1000;
+	private const SECONDS    = 5 * MINUTE_IN_SECONDS;
 	private const NAMESPACES = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"';
 
 	/**

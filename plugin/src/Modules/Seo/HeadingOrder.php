@@ -47,11 +47,11 @@ final class HeadingOrder {
 				$level = max( 2, min( $old, $level + 1 ) );
 				if ( $old !== $level ) {
 					++$changed;
-					$change                   = static fn( mixed $html ): mixed => is_string( $html ) ? preg_replace( '~(</?h)' . $old . '\\b~i', '${1}' . $level, $html ) : $html;
-					$block['attrs']['level']  = $level;
-					$block['innerHTML']       = $change( $block['innerHTML'] );
-					$block['innerContent']    = array_map( $change, $block['innerContent'] );
-					$blocks[ $key ]           = $block;
+					$change                  = static fn( mixed $html ): mixed => is_string( $html ) ? preg_replace( '~(</?h)' . $old . '\\b~i', '${1}' . $level, $html ) : $html;
+					$block['attrs']['level'] = $level;
+					$block['innerHTML']      = $change( $block['innerHTML'] );
+					$block['innerContent']   = array_map( $change, $block['innerContent'] );
+					$blocks[ $key ]          = $block;
 				}
 			} elseif ( $block['innerBlocks'] ) {
 				$blocks[ $key ]['innerBlocks'] = self::repair_blocks( $block['innerBlocks'], $level, $changed );

@@ -25,9 +25,9 @@ final class RobotsFile {
 	/**
 	 * What is needed.
 	 *
-	 * @param SearchSettings $settings Robots that are refused.
-	 * @param NewsroomAddress$newsroom Address of the Newsroom.
-	 * @param PublicPages $pages Address of the reader area.
+	 * @param SearchSettings  $settings Robots that are refused.
+	 * @param NewsroomAddress $newsroom Address of the Newsroom.
+	 * @param PublicPages     $pages Address of the reader area.
 	 */
 	public function __construct(
 		private readonly SearchSettings $settings,
@@ -50,9 +50,9 @@ final class RobotsFile {
 		if ( '' !== $this->pages->get_url( 'account' ) ) {
 			$closed[] = self::get_path( $this->pages->get_url( 'account' ) );
 		}
-		$rules = implode( '', array_map( static fn( string $path ): string => "Disallow: {$path}\n", $closed ) );
-		$text  = (string) preg_replace( '/^User-agent: \*\R/m', '$0' . $rules, $text, 1, $count );
-		$text  = $count ? $text : "User-agent: *\n{$rules}\n{$text}";
+		$rules  = implode( '', array_map( static fn( string $path ): string => "Disallow: {$path}\n", $closed ) );
+		$text   = (string) preg_replace( '/^User-agent: \*\R/m', '$0' . $rules, $text, 1, $count );
+		$text   = $count ? $text : "User-agent: *\n{$rules}\n{$text}";
 		$robots = $this->settings->read()['refused_robots'];
 		if ( $robots ) {
 			$text .= "\n" . implode( '', array_map( static fn( string $robot ): string => "User-agent: {$robot}\n", $robots ) ) . "Disallow: /\n";
