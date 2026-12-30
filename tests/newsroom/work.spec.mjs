@@ -655,6 +655,9 @@ test( 'a page is written and enters a menu', async ( { page } ) => {
 	await expect(
 		sheet.locator( '.wp-block-pressylo-key-points h3' )
 	).toHaveText( 'Key points' );
+	const point = sheet.locator( '.wp-block-pressylo-key-points li' ).first();
+	await point.click();
+	await hasCursor( point );
 	await page.keyboard.type( 'Every day a new newspaper' );
 	await takePicture( page, 'work-page' );
 	await page.getByRole( 'button', { name: 'Publish' } ).click();
