@@ -55,12 +55,23 @@ final class StaffAccounts {
 	 * @throws ActionException When there is none, or it has more power.
 	 */
 	public function find( int $user_id, Actor $actor ): WP_User {
+		$user = self::read( $user_id );
+		if ( ! $this->policy->can_manage_account( $actor, $user ) ) {
+			throw new ActionException( 'account_has_more_rights', esc_html__( 'This account has more rights than yours, so you cannot change it.', 'pressylo' ), 403 );
+		}
+		return $user;
+	}
+
+	/**
+	 * An account, only for reading.
+	 *
+	 * @param int $user_id WordPress user.
+	 * @throws ActionException When there is none.
+	 */
+	public static function read( int $user_id ): WP_User {
 		$user = get_userdata( $user_id );
 		if ( ! $user || ( is_multisite() && ! is_user_member_of_blog( $user_id ) ) ) {
 			throw ActionException::not_found();
-		}
-		if ( ! $this->policy->can_manage_account( $actor, $user ) ) {
-			throw new ActionException( 'account_has_more_rights', esc_html__( 'This account has more rights than yours, so you cannot change it.', 'pressylo' ), 403 );
 		}
 		return $user;
 	}

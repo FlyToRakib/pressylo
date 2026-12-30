@@ -140,7 +140,8 @@ function PersonPage( { person }: { person: Person } ) {
 				}
 				start={ <Avatar name={ person.display_name } isLarge /> }
 				actions={
-					! isOwn && (
+					! isOwn &&
+					person.can_be_changed && (
 						<Menu
 							label={ __( 'Actions', 'pressylo' ) }
 							trigger={
@@ -202,9 +203,18 @@ function PersonPage( { person }: { person: Person } ) {
 				}
 			/>
 			<div className="grid gap-4">
+				{ ! person.can_be_changed && (
+					<Notice>
+						{ __(
+							'This account has more rights than yours, so you can only look at it.',
+							'pressylo'
+						) }
+					</Notice>
+				) }
 				<Card
 					title={ __( 'Roles', 'pressylo' ) }
 					action={
+						person.can_be_changed &&
 						( ! isOwn || person.is_administrator ) && (
 							<Button onPress={ () => setStep( 'roles' ) }>
 								{ __( 'Change the roles', 'pressylo' ) }
@@ -265,41 +275,54 @@ function PersonPage( { person }: { person: Person } ) {
 									__( 'Added', 'pressylo' ),
 									formatDate( person.created_at ),
 								],
+								...( person.can_be_changed
+									? []
+									: ( [
+											[
+												__( 'Email', 'pressylo' ),
+												person.email,
+											],
+										] as [ string, string ][] ) ),
 							] }
 						/>
-						<Form
-							key={ person.id }
-							action={ updatePerson }
-							fixedInput={ input }
-							values={ {
-								display_name: person.display_name,
-								email: person.email,
-							} }
-							fields={ [
-								{
-									name: 'display_name',
-									label: __( 'Name', 'pressylo' ),
-									kind: 'text',
-									maxLength: 100,
-									isRequired: true,
-									isHalf: true,
-								},
-								{
-									name: 'email',
-									label: __( 'Email', 'pressylo' ),
-									kind: 'email',
-									maxLength: 100,
-									isRequired: true,
-									isHalf: true,
-								},
-							] }
-							submitLabel={ __( 'Save', 'pressylo' ) }
-							onFinished={ () =>
-								showMessage(
-									__( 'The account was saved.', 'pressylo' )
-								)
-							}
-						/>
+						{ person.can_be_changed && (
+							<Form
+								key={ person.id }
+								action={ updatePerson }
+								fixedInput={ input }
+								values={ {
+									display_name: person.display_name,
+									email: person.email,
+								} }
+								fields={ [
+									{
+										name: 'display_name',
+										label: __( 'Name', 'pressylo' ),
+										kind: 'text',
+										maxLength: 100,
+										isRequired: true,
+										isHalf: true,
+									},
+									{
+										name: 'email',
+										label: __( 'Email', 'pressylo' ),
+										kind: 'email',
+										maxLength: 100,
+										isRequired: true,
+										isHalf: true,
+									},
+								] }
+								submitLabel={ __( 'Save', 'pressylo' ) }
+								onFinished={ () =>
+									showMessage(
+										__(
+											'The account was saved.',
+											'pressylo'
+										)
+									)
+								}
+							/>
+						) }
 					</div>
 				</Card>
 				{ can( 'view_audit_log' ) && (

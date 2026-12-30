@@ -18,6 +18,7 @@ const screens = {
 	dependencies: [ 'sign-in' ],
 };
 
+// "work" runs alone after the pictures: it changes names and colors.
 export default defineConfig( {
 	testDir: '.',
 	outputDir: '../../test-results/traces',
@@ -42,8 +43,6 @@ export default defineConfig( {
 		{
 			name: 'work',
 			testMatch: 'work.spec.mjs',
-			// After the pictures: it changes names and colors.
-			dependencies: [ 'light', 'dark', 'phone' ],
 			use: computer,
 		},
 	],

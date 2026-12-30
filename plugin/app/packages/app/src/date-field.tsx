@@ -68,7 +68,7 @@ export default function DateField( {
 			<FieldLabel isRequired={ isRequired }>{ label }</FieldLabel>
 			<Group
 				className={ joinClasses(
-					'flex min-h-11 max-w-60 items-center rounded-md border bg-card ps-3 md:min-h-9',
+					'flex h-11 max-w-60 items-center rounded-md border bg-card ps-3 md:h-9',
 					error ? 'border-danger' : 'border-line-strong'
 				) }
 			>

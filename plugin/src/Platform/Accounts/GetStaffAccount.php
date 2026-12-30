@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Accounts;
 
+use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -28,8 +29,12 @@ final class GetStaffAccount extends Action {
 	 * What is needed.
 	 *
 	 * @param StaffAccounts $accounts All accounts.
+	 * @param Policy        $policy   Who may change whom.
 	 */
-	public function __construct( private readonly StaffAccounts $accounts ) {
+	public function __construct(
+		private readonly StaffAccounts $accounts,
+		private readonly Policy $policy,
+	) {
 	}
 
 	/**
@@ -43,7 +48,7 @@ final class GetStaffAccount extends Action {
 			ActionEffect::Read,
 			'manage_people',
 			InputFields::describe( array( 'user_id' => InputFields::id() ) ),
-			StaffAccounts::get_schema(),
+			InputFields::describe( array( 'can_be_changed' => array( 'type' => 'boolean' ) ) + StaffAccounts::get_schema()['properties'] ),
 			is_interactive_only: true
 		);
 	}
@@ -56,6 +61,7 @@ final class GetStaffAccount extends Action {
 	 * @return array<string, mixed>
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		return $this->accounts->describe( $this->accounts->find( $input['user_id'], $context->actor ) );
+		$user = StaffAccounts::read( $input['user_id'] );
+		return array( 'can_be_changed' => $this->policy->can_manage_account( $context->actor, $user ) ) + $this->accounts->describe( $user );
 	}
 }

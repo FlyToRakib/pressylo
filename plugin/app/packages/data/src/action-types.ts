@@ -233,6 +233,7 @@ export interface ActionTypes {
 			user_id: number;
 		};
 		output: {
+			can_be_changed: boolean;
 			id: number;
 			username: string;
 			display_name: string;

@@ -6,9 +6,16 @@ import {
 	queryClient,
 	useChange,
 } from '@pressylo/data';
-import { Avatar, Button, IconButton, Menu, showError } from '@pressylo/ui';
+import {
+	Avatar,
+	getInitials,
+	Button,
+	IconButton,
+	Menu,
+	showError,
+} from '@pressylo/ui';
 import { useNavigate } from '@tanstack/react-router';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	Bell,
 	CircleQuestionMark,
@@ -51,7 +58,12 @@ function ProfileMenu( { onOpen }: { onOpen: ( layer: Layer ) => void } ) {
 			label={ __( 'Your menu', 'pressylo' ) }
 			trigger={
 				<AriaButton
-					aria-label={ __( 'Your menu', 'pressylo' ) }
+					// With the letters that are seen, for control by voice.
+					aria-label={ sprintf(
+						/* translators: %s: first letters of the name. */
+						__( 'Your menu, %s', 'pressylo' ),
+						getInitials( account.display_name )
+					) }
 					className="shrink-0 rounded-full"
 				>
 					<Avatar name={ account.display_name } />

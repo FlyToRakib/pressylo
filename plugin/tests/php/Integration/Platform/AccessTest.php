@@ -93,6 +93,22 @@ final class AccessTest extends IntegrationTestCase {
 		self::assertNotSame( array(), self::get( Policy::class )->get_permissions( self::read_user( $user->ID ) ) );
 	}
 
+	public function test_an_account_with_more_rights_can_only_be_read(): void {
+		$administrator = get_users(
+			array(
+				'role'   => 'administrator',
+				'number' => 1,
+			)
+		)[0];
+		$this->open_session( $this->create_person( 'owner' ) );
+		self::assertFalse( $this->run_action( 'accounts.get_staff_account', array( 'user_id' => $administrator->ID ) )['can_be_changed'] );
+		$change = array(
+			'user_id'      => $administrator->ID,
+			'display_name' => 'Mira Sen',
+		);
+		self::assertSame( 'account_has_more_rights', $this->run_refused( 'accounts.update_staff_account', $change )->error_code );
+	}
+
 	public function test_nobody_gives_more_than_the_own_rights(): void {
 		$this->open_session( $this->create_person( 'newsroom_admin' ) );
 		$other = $this->create_person( 'reporter', '', false );
