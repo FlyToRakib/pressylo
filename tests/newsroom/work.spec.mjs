@@ -137,6 +137,10 @@ test( 'an article is written, saved by itself and published', async ( {
 	expect( await website.text() ).toContain( 'The bridge opens in April' );
 
 	await page.goto( `${ page.url() }/history` );
+	await expect(
+		page.getByText( 'The text is the same as now.' )
+	).toBeVisible();
+	await page.locator( 'main li button' ).nth( 1 ).click();
 	await expect( page.locator( 'main ins' ).first() ).toBeVisible();
 	await takePicture( page, 'work-history' );
 	expect( problems ).toEqual( [] );

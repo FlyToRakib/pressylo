@@ -83,6 +83,8 @@ function VersionView( {
 		article_id: article.id,
 		from_revision_id: revisionId,
 	} );
+	const isSame =
+		both.data && write( both.data.from ) === write( both.data.to );
 	const restore = useChange( restoreRevision, {
 		onFinished: () => {
 			showMessage( __( 'The earlier version is back.', 'pressylo' ) );
@@ -95,6 +97,7 @@ function VersionView( {
 				<Card
 					title={ formatDateTime( both.data!.from.saved_at ) }
 					action={
+						! isSame &&
 						article.allowed_actions.includes( 'edit' ) && (
 							<Button
 								icon={ Undo2 }
@@ -106,10 +109,12 @@ function VersionView( {
 					}
 				>
 					<p className="mb-3 text-muted">
-						{ __(
-							'Struck out: was there then. Underlined: came later.',
-							'pressylo'
-						) }
+						{ isSame
+							? __( 'The text is the same as now.', 'pressylo' )
+							: __(
+									'Struck out: was there then. Underlined: came later.',
+									'pressylo'
+								) }
 					</p>
 					<Difference
 						before={ write( both.data!.from ) }
