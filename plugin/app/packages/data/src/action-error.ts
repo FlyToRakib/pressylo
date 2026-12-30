@@ -4,10 +4,10 @@
 export interface ErrorAnswer {
 	code?: string;
 	message?: string;
-	data?: Record< string, unknown > & {
-		status?: number;
-		field_errors?: Record< string, string >;
-	};
+	field_errors?: Record< string, string >;
+	/** WordPress itself puts more here. */
+	data?: Record< string, unknown > | null;
+	[ detail: string ]: unknown;
 }
 
 export class ActionError extends Error {
@@ -19,10 +19,17 @@ export class ActionError extends Error {
 
 	constructor( answer: ErrorAnswer, status: number, fallback: string ) {
 		super( answer.message || fallback );
-		this.code = answer.code ?? 'unexpected_error';
+		const {
+			code,
+			message,
+			data,
+			field_errors: fields,
+			...details
+		} = answer;
+		this.code = code ?? 'unexpected_error';
 		this.status = status;
-		this.fields = answer.data?.field_errors ?? {};
-		this.details = answer.data ?? {};
+		this.fields = fields ?? {};
+		this.details = { ...data, ...details };
 	}
 
 	/** Nothing reached the server: it can be sent again later. */
