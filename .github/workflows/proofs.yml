@@ -52,10 +52,12 @@ jobs:
       - name: Compare all Bangla letter combinations with HarfBuzz
         run: |
           php tools/proofs/photocards/combinations.php words > words.txt
+          failed=0
           for weight in Regular Bold; do
             hb-shape --font-file=plugin/lib/text/fonts/NotoSansBengali-$weight.ttf --text-file=words.txt --output-format=json --no-glyph-names --no-clusters > expected.json
-            php tools/proofs/photocards/combinations.php compare words.txt expected.json $weight | tee -a "$GITHUB_STEP_SUMMARY"
+            php tools/proofs/photocards/combinations.php compare words.txt expected.json $weight | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
           done
+          exit $failed
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

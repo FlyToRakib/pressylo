@@ -168,6 +168,13 @@ final class IndicShaper extends Shaper {
 	protected function map( Face $face, array $codes, int $first, bool $rtl ): array {
 		$buffer = array();
 		foreach ( $codes as $n => $code ) {
+			// Bangla ya and its dot, typed as two characters, are one letter.
+			if ( 0x09BC === $code && 0x09AF === ( $codes[ $n - 1 ] ?? 0 ) && $face->font->has( 0x09DF ) ) {
+				continue;
+			}
+			if ( 0x09AF === $code && 0x09BC === ( $codes[ $n + 1 ] ?? 0 ) && $face->font->has( 0x09DF ) ) {
+				$code = 0x09DF;
+			}
 			$parts = self::SPLIT[ $code ] ?? array( $code );
 			foreach ( $parts as $part ) {
 				$glyph           = new Glyph( $face->font->glyph( $part ), $first + $n, $part );

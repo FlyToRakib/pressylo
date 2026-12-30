@@ -68,6 +68,13 @@ final class Glyph {
 	public int $component = 0;
 
 	/**
+	 * Whether it is one of several glyphs made from one.
+	 *
+	 * @var bool
+	 */
+	public bool $multiplied = false;
+
+	/**
 	 * Advance and offsets, in font units.
 	 *
 	 * @var int

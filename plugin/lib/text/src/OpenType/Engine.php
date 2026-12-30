@@ -413,7 +413,10 @@ final class Engine {
 			$copy            = clone $glyph;
 			$copy->id        = $id;
 			$copy->component = count( $glyphs ) > 1 ? $n + 1 : $glyph->component;
-			$new[]           = $copy;
+			if ( count( $glyphs ) > 1 ) {
+				$copy->multiplied = true;
+			}
+			$new[] = $copy;
 		}
 		array_splice( $this->buffer, $i, 1, $new );
 		$this->next = $i + count( $new );
@@ -524,12 +527,13 @@ final class Engine {
 			}
 			$this->buffer[ $p ]->cluster = $cluster;
 		}
-		$head            = $this->buffer[ $first ];
-		$head->id        = $id;
-		$head->cluster   = $cluster;
-		$head->ligature  = $lig;
-		$head->component = 0;
-		$head->mark      = $head_is_mark && $marks && $head->mark;
+		$head             = $this->buffer[ $first ];
+		$head->id         = $id;
+		$head->cluster    = $cluster;
+		$head->ligature   = $lig;
+		$head->component  = 0;
+		$head->multiplied = false;
+		$head->mark       = $head_is_mark && $marks && $head->mark;
 		foreach ( array_reverse( array_slice( $positions, 1 ) ) as $p ) {
 			array_splice( $this->buffer, $p, 1 );
 		}
@@ -1067,14 +1071,15 @@ final class Engine {
 			return false;
 		}
 		// The base is the closest earlier glyph that is not a mark.
-		$b = $i - 1;
-		while ( $b >= 0 && $this->is_mark( $this->buffer[ $b ] ) ) {
+		// Of several glyphs made from one, a later part counts only when it has an anchor.
+		$bases = $this->layout->coverage( $sub + $r->u16( $sub + 4 ) );
+		$b     = $i - 1;
+		while ( $b >= 0 && ( $this->is_mark( $this->buffer[ $b ] ) || ( ! isset( $bases[ $this->buffer[ $b ]->id ] ) && $this->is_later_part( $b ) ) ) ) {
 			--$b;
 		}
 		if ( $b < 0 ) {
 			return false;
 		}
-		$bases = $this->layout->coverage( $sub + $r->u16( $sub + 4 ) );
 		$base  = $this->buffer[ $b ]->id;
 		if ( ! isset( $bases[ $base ] ) ) {
 			return false;
@@ -1095,6 +1100,18 @@ final class Engine {
 		}
 		$this->attach( $i, $b, $anchor, $record[1] );
 		return true;
+	}
+
+	/**
+	 * Whether a glyph follows another one that was made from the same glyph.
+	 *
+	 * @param int $i Position.
+	 * @return bool
+	 */
+	private function is_later_part( int $i ): bool {
+		$glyph  = $this->buffer[ $i ];
+		$before = $this->buffer[ $i - 1 ] ?? null;
+		return $before && $glyph->multiplied && $before->multiplied && $glyph->ligature === $before->ligature && $glyph->component === $before->component + 1;
 	}
 
 	/**
