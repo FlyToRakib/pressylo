@@ -14,6 +14,7 @@ use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Cache\PreparedLists;
+use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -223,7 +224,7 @@ final class AudienceReports {
 				$id   = (int) $line['key'];
 				$name = match ( $part ) {
 					'article' => wp_specialchars_decode( (string) get_post_field( 'post_title', $id ), ENT_QUOTES ),
-					'section' => $id ? wp_specialchars_decode( (string) get_term_field( 'name', $id, Terms::SECTION, 'raw' ), ENT_QUOTES ) : '',
+					'section' => $id ? self::name_section( $id ) : '',
 					'author'  => get_userdata( $id )->display_name ?? '',
 					default   => StoryFormat::tryFrom( $line['key'] )?->get_label() ?? '',
 				};
@@ -231,5 +232,15 @@ final class AudienceReports {
 			},
 			$lines
 		);
+	}
+
+	/**
+	 * Name of a section. It may have been deleted since.
+	 *
+	 * @param int $id The section.
+	 */
+	private static function name_section( int $id ): string {
+		$section = get_term( $id, Terms::SECTION );
+		return $section instanceof WP_Term ? Terms::get_name( $section ) : '';
 	}
 }

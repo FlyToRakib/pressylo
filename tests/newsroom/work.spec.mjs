@@ -619,6 +619,34 @@ test( 'articles become a special coverage', async ( { page } ) => {
 	expect( problems ).toEqual( [] );
 } );
 
+test( 'an old address leads to a new one', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await page.goto( `${ NEWSROOM }/redirects` );
+	await page.getByRole( 'button', { name: 'New entry' } ).first().click();
+	await page.getByLabel( 'Old address' ).fill( '/former-page' );
+	await page.getByLabel( 'New address' ).fill( '/?p=1' );
+	await takePicture( page, 'work-redirect' );
+	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
+	await expect( page.getByText( '/former-page' ).first() ).toBeVisible();
+	const answer = await page.request.get( '/former-page' );
+	expect( answer.ok() ).toBe( true );
+	expect( answer.url() ).not.toContain( 'former-page' );
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'readers of the week are shown', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await page.goto( `${ NEWSROOM }/analytics` );
+	await expect(
+		page.getByText( 'Search engines', { exact: true } )
+	).toBeVisible();
+	await page.getByRole( 'link', { name: 'Hello world!' } ).click();
+	await expect( page ).toHaveURL( /analytics\/articles\/1/ );
+	await expect( page.getByText( 'Read of the text' ).first() ).toBeVisible();
+	await takePicture( page, 'work-article-report' );
+	expect( problems ).toEqual( [] );
+} );
+
 test( 'an ad is sold, billed and paid', async ( { page } ) => {
 	const problems = watchProblems( page );
 	await confirmIdentity( page );

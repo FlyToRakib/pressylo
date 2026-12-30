@@ -484,9 +484,13 @@ The order of the checks is fixed:
 | Table | Main columns | Keys |
 |---|---|---|
 | `metric_events` | `received_at`, `payload`, `visitor_day_hash` | `id` only: written fast, read in order |
-| `article_daily_stats` | `stat_on`, `article_id`, `view_count`, `visitor_count`, `read_seconds`, `scroll_sum`, `phone_count` | Primary (`stat_on`, `article_id`) · (`article_id`, `stat_on`) |
+| `article_daily_stats` | `stat_on`, `article_id`, `view_count`, `visit_count` (visits that began here), `read_seconds`, `scroll_sum`, `phone_count` | Primary (`stat_on`, `article_id`) · (`article_id`, `stat_on`) |
 | `referrer_daily_stats` | `stat_on`, `article_id`, `source`, `view_count` | Primary (`stat_on`, `article_id`, `source`) |
+| `recent_views` | `viewed_at` in steps of five minutes, `article_id`, `view_count`. Kept 25 hours | Primary (`viewed_at`, `article_id`) |
+| `search_terms` | `stat_on`, `term`, `search_count`. Shown from 3 searches on, kept 180 days | Primary (`stat_on`, `term`) |
 | `redirects` | `path_hash`, `path`, `target`, `status_code`, `hit_count`, `is_missing` | U `path_hash` |
+| `search_problems` | `article_id`, `check_key`, `found_at` | U (`article_id`, `check_key`) · (`check_key`, `article_id`) |
+| `partner_feeds` | `name`, `key_hash`, `section_id`, `has_full_text`, `last_used_on` | U `key_hash` |
 | `ai_usage` | `used_on`, `user_id`, `feature`, `provider`, `model`, input, output and request counts, `cost_micro` | U (`used_on`, `user_id`, `feature`, `model`) |
 | `api_keys` | `name`, `key_hash`, `key_hint`, `user_id`, `permissions`, `section_ids`, `allowed_addresses`, `expires_at`, `last_used_at`, `revoked_at` | U `key_hash` |
 | `webhooks` | `url`, `events`, `secret_encrypted`, `status` | – |
@@ -558,7 +562,7 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | **WebPush, SocialPublishing** | R `list_push_messages`, `list_social_posts`, `list_connected_accounts` · C `send_push_message`, `publish_social_post` · W `schedule_social_post`, `retry_social_post`, `cancel_social_post` · I `connect_account`, `disconnect_account` · P `subscribe_to_push`, `unsubscribe_from_push` |
 | **Photocards** | R `list_photocards`, `list_photocard_templates`, `preview_photocard` · W `create_photocard`, `update_photocard`, `create_top_stories_cards`, `delete_photocard` · I `create_photocard_template`, `update_photocard_template` |
 | **NewsTips** | R `list_news_tips`, `get_news_tip` · W `assign_news_tip`, `turn_tip_into_assignment` · D `delete_news_tip` · P `submit_news_tip`. **Never available to API, AI or MCP** |
-| **Seo** | R `check_article_seo`, `list_redirects`, `list_missing_addresses`, `get_search_health` · W `create_redirect`, `delete_redirect`, `repair_article_seo` · C `repair_archive_seo` · I `update_search_access` (robots, IndexNow, `llms.txt`), `update_address_settings` |
+| **Seo** | R `check_article_seo`, `list_search_problems`, `list_redirects`, `list_missing_addresses`, `get_search_health`, `list_robots`, `list_partner_feeds` · W `create_redirect`, `delete_redirect`, `repair_article_seo` · C `repair_archive_seo` · I `create_partner_feed`, `delete_partner_feed`. Robots, IndexNow and `llms.txt` are settings of the section `search` |
 | **Analytics** | R `get_newsroom_overview`, `get_article_report`, `list_most_read`, `get_production_report` · P `record_visit` |
 | **Ai** | R `get_ai_usage` · W `suggest_headlines`, `write_standfirst`, `summarize_article`, `improve_text`, `translate_article`, `check_claims`, `suggest_topics`, `describe_image`, `transcribe_media`, `write_social_texts`, `write_article`, `prepare_article`, `undo_ai_change`, `ask_assistant` · I `update_ai_provider`, `test_ai_provider`, `update_ai_limits`, `update_ai_levels` |
 | **Api, Mcp** | I `list_api_keys`, `create_api_key`, `revoke_api_key`, `list_webhooks`, `create_webhook`, `update_webhook`, `delete_webhook`, `list_webhook_deliveries`, `resend_webhook_delivery`, `test_webhook`, `list_mcp_connections`, `end_mcp_connection` · I `list_change_requests`, `confirm_change_request`, `reject_change_request` |

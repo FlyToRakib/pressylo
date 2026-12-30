@@ -90,7 +90,7 @@ final class WeeklyReport extends NotificationType {
 	 *
 	 * @param array<string, mixed> $payload "from" and "until".
 	 */
-	public function describe( array $payload ): ?NewNotification {
+	public function describe( array $payload ): NewNotification {
 		$readers = $this->reports->make_overview( $payload['from'], $payload['until'], AccessScope::everything(), false );
 		$work    = $this->production->make( $payload['from'], $payload['until'], AccessScope::everything(), false );
 		return new NewNotification(

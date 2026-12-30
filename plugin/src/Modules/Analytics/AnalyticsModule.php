@@ -92,7 +92,7 @@ final class AnalyticsModule extends Module {
 		add_action( 'wp_enqueue_scripts', static fn() => $container->get( VisitCounting::class )->enqueue(), 5 );
 		add_action( 'wp_enqueue_scripts', static fn() => $container->get( GoogleTag::class )->enqueue() );
 		add_action( 'pressylo_visits_counted', static fn( array $visits ) => $container->get( VisitCounter::class )->count( array_values( $visits ) ) );
-		add_filter( 'pressylo_most_read', static fn( array $ids, array $args ): array => $container->get( MostRead::class )->add_to_theme( $ids, $args ), 10, 2 );
+		add_filter( 'pressylo_most_read', static fn( array $ids, array $args ): array => $container->get( MostRead::class )->add_to_theme( array_values( $ids ), $args ), 10, 2 );
 		add_action(
 			'deleted_post',
 			static function ( int $id ) use ( $container ): void {

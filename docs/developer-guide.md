@@ -299,6 +299,11 @@ Functions belong in a small own plugin, not in a theme. Otherwise they are gone 
 | Another email provider | Filter `pressylo_email_providers` |
 | Another ad network | `pressylo_register_ad_networks`: [plugin-architecture.md](plugin-architecture.md), Section 14.4 |
 | Use the counted visits | `pressylo_visits_counted` |
+| Decide whether a visit may be counted, for example with an own question for consent | Filter `pressylo_may_count_visit` |
+| Another list of the most read articles | Filter `pressylo_most_read`, with `period`, `section_id` and `limit` |
+| Change the data for search engines | Filters `pressylo_page_data` for the whole page and `pressylo_article_data` for one article |
+| Another check for search engines | Filter `pressylo_search_checks`, a list of `SearchCheck` |
+| Another sitemap | Filter `pressylo_sitemaps`: name, and a function that returns the addresses |
 | Connect another program | REST API and webhooks, Section 19 there |
 | Connect an AI app | MCP, Section 20 there |
 

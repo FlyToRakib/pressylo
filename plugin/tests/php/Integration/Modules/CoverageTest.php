@@ -56,6 +56,21 @@ final class CoverageTest extends NewsroomTestCase {
 		self::assertSame( array( 'Election' ), array_column( $found['items'], 'title' ) );
 	}
 
+	public function test_search_engines_learn_only_about_full_packages(): void {
+		$this->open_session( $this->editor );
+		foreach ( array(
+			'Election'  => 3,
+			'World Cup' => 1,
+		) as $title => $count ) {
+			$ids     = array_map( fn( int $number ): int => $this->publish( array( 'headline' => "{$title} {$number}" ) ), range( 1, $count ) );
+			$package = $this->run_action( 'coverage.create_coverage_package', array( 'title' => $title ) );
+			$this->change( 'publish_coverage_package', $this->change( 'update_coverage_package', $package, array( 'article_ids' => $ids ) ) );
+		}
+		$addresses = self::get( PublicCoverage::class )->list_addresses();
+		self::assertCount( 1, $addresses );
+		self::assertStringContainsString( 'election', $addresses[0] );
+	}
+
 	public function test_a_reporter_makes_no_package(): void {
 		$this->open_session( $this->reporter );
 		self::assertSame( 'permission_denied', $this->run_refused( 'coverage.create_coverage_package', array( 'title' => 'Election' ) )->error_code );

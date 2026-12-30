@@ -95,8 +95,8 @@ final class VisitCounter {
 			$row['phone_count']      += 'phone' === $view['device'] ? $count : 0;
 			unset( $row );
 			if ( $count ) {
-				$step = gmdate( 'Y-m-d H:i:s', intdiv( (int) strtotime( "{$visit['received_at']} UTC" ), self::STEP ) * self::STEP );
-				$recent[ "{$step}:{$id}" ] ??= array(
+				$step                                     = gmdate( 'Y-m-d H:i:s', intdiv( (int) strtotime( "{$visit['received_at']} UTC" ), self::STEP ) * self::STEP );
+				$recent[ "{$step}:{$id}" ]              ??= array(
 					'viewed_at'  => $step,
 					'article_id' => $id,
 					'view_count' => 0,
@@ -104,7 +104,7 @@ final class VisitCounter {
 				$recent[ "{$step}:{$id}" ]['view_count'] += $count;
 			}
 			if ( '' !== $source ) {
-				$from[ "{$day}:{$id}:{$source}" ] ??= array(
+				$from[ "{$day}:{$id}:{$source}" ]              ??= array(
 					'stat_on'    => $day,
 					'article_id' => $id,
 					'source'     => $source,
@@ -113,7 +113,7 @@ final class VisitCounter {
 				$from[ "{$day}:{$id}:{$source}" ]['view_count'] += $times;
 			}
 			if ( '' !== $view['term'] && $view['first'] ) {
-				$terms[ "{$day}:{$view['term']}" ] ??= array(
+				$terms[ "{$day}:{$view['term']}" ]                ??= array(
 					'stat_on'      => $day,
 					'term'         => $view['term'],
 					'search_count' => 0,

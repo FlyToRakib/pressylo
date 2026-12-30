@@ -57,19 +57,19 @@ final class ProductionReports {
 			)
 		);
 		return array(
-			'articles'          => array( 'type' => 'integer' ),
-			'words'             => array( 'type' => 'integer' ),
-			'corrections'       => array( 'type' => 'integer' ),
-			'retractions'       => array( 'type' => 'integer' ),
-			'has_assignments'   => array( 'type' => 'boolean' ),
-			'assigned'          => array( 'type' => 'integer' ),
-			'average_minutes'   => array( 'type' => 'integer' ),
-			'with_deadline'     => array( 'type' => 'integer' ),
-			'late'              => array( 'type' => 'integer' ),
-			'days'              => $lines,
-			'sections'          => $lines,
-			'desks'             => $lines,
-			'people'            => $lines,
+			'articles'        => array( 'type' => 'integer' ),
+			'words'           => array( 'type' => 'integer' ),
+			'corrections'     => array( 'type' => 'integer' ),
+			'retractions'     => array( 'type' => 'integer' ),
+			'has_assignments' => array( 'type' => 'boolean' ),
+			'assigned'        => array( 'type' => 'integer' ),
+			'average_minutes' => array( 'type' => 'integer' ),
+			'with_deadline'   => array( 'type' => 'integer' ),
+			'late'            => array( 'type' => 'integer' ),
+			'days'            => $lines,
+			'sections'        => $lines,
+			'desks'           => $lines,
+			'people'          => $lines,
 		);
 	}
 

@@ -107,12 +107,15 @@ final class LiveBlogView {
 		if ( ! $view || ! $view['updates'] ) {
 			return $data;
 		}
-		$changed                   = array_column( $view['updates'], 'published_at' );
+		$newest = (string) $view['updates'][0]['published_at'];
+		foreach ( $view['updates'] as $update ) {
+			$newest = max( $newest, (string) $update['published_at'] );
+		}
 		$data['@type']             = 'LiveBlogPosting';
 		$data['coverageStartTime'] = $article['published_at'];
-		$data['dateModified']      = max( array( $data['dateModified'], ...$changed ) );
+		$data['dateModified']      = max( (string) $data['dateModified'], $newest );
 		if ( LiveBlogStatus::Ended->value === $view['status'] ) {
-			$data['coverageEndTime'] = max( $changed );
+			$data['coverageEndTime'] = $newest;
 		}
 		$data['liveBlogUpdate'] = array_map(
 			static fn( array $update ): array => array_filter(

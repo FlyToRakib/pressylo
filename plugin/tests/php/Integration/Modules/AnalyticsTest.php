@@ -28,7 +28,14 @@ final class AnalyticsTest extends NewsroomTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		self::get( SettingsRepository::class )->update( 'analytics', array( 'is_counting' => true, 'counts_every' => 1, 'hides_people' => true ) );
+		self::get( SettingsRepository::class )->update(
+			'analytics',
+			array(
+				'is_counting'  => true,
+				'counts_every' => 1,
+				'hides_people' => true,
+			)
+		);
 		self::get( PreparedLists::class )->mark_as_old();
 	}
 
@@ -36,7 +43,21 @@ final class AnalyticsTest extends NewsroomTestCase {
 	 * Sends what a browser sends, and adds it up.
 	 */
 	private function visit( int $article_id, array $more = array(), string $person = 'anna' ): void {
-		$message = VisitReceiver::read( array( 'ads' => array(), 'view' => $more + array( 'article' => $article_id, 'first' => true, 'seconds' => 40, 'depth' => 80, 'device' => 'phone', 'host' => 'www.google.co.uk', 'medium' => '', 'term' => '' ) ) );
+		$message = VisitReceiver::read(
+			array(
+				'ads'  => array(),
+				'view' => $more + array(
+					'article' => $article_id,
+					'first'   => true,
+					'seconds' => 40,
+					'depth'   => 80,
+					'device'  => 'phone',
+					'host'    => 'www.google.co.uk',
+					'medium'  => '',
+					'term'    => '',
+				),
+			)
+		);
 		self::assertNotNull( $message );
 		self::get( MetricEventRepository::class )->add( VisitCounting::mark_visitor( $person, 'Browser' ), $message );
 	}
@@ -45,15 +66,38 @@ final class AnalyticsTest extends NewsroomTestCase {
 		self::get( VisitProcessor::class )->run();
 		self::get( PreparedLists::class )->mark_as_old();
 		$today = (string) wp_date( 'Y-m-d' );
-		return $this->run_action( "analytics.{$name}", $more + array( 'from' => $today, 'until' => $today ) );
+		return $this->run_action(
+			"analytics.{$name}",
+			$more + array(
+				'from'  => $today,
+				'until' => $today,
+			)
+		);
 	}
 
 	public function test_visits_become_numbers(): void {
 		$id = $this->publish( array( 'headline' => 'River' ) );
 		$this->visit( $id );
-		$this->visit( $id, array( 'device' => 'desktop', 'host' => 'chatgpt.com', 'seconds' => 20, 'depth' => 40 ), 'ben' );
+		$this->visit(
+			$id,
+			array(
+				'device'  => 'desktop',
+				'host'    => 'chatgpt.com',
+				'seconds' => 20,
+				'depth'   => 40,
+			),
+			'ben'
+		);
 		// The same page again, some minutes later: more time, but no new view.
-		$this->visit( $id, array( 'first' => false, 'seconds' => 30, 'depth' => 0 ), 'ben' );
+		$this->visit(
+			$id,
+			array(
+				'first'   => false,
+				'seconds' => 30,
+				'depth'   => 0,
+			),
+			'ben'
+		);
 		$report = $this->report( 'get_article_report', array( 'article_id' => $id ) );
 		self::assertSame( array( 2, 2, 45, 60, 50 ), array_values( array_intersect_key( $report['total'], array_flip( array( 'views', 'visits', 'average_seconds', 'average_depth', 'phone_percent' ) ) ) ) );
 		self::assertEqualsCanonicalizing( array( 'search', 'ai' ), array_column( $report['sources'], 'key' ) );
@@ -63,14 +107,39 @@ final class AnalyticsTest extends NewsroomTestCase {
 
 	public function test_a_visit_goes_on_inside_the_website(): void {
 		$id = $this->publish( array( 'headline' => 'Bridge' ) );
-		$this->visit( $id, array( 'isInside' => true, 'host' => '' ) );
+		$this->visit(
+			$id,
+			array(
+				'isInside' => true,
+				'host'     => '',
+			)
+		);
 		$total = $this->report( 'get_article_report', array( 'article_id' => $id ) )['total'];
 		self::assertSame( array( 1, 0 ), array( $total['views'], $total['visits'] ) );
 	}
 
 	public function test_wrong_messages_and_repetitions_do_not_count(): void {
-		self::assertNull( VisitReceiver::read( array( 'ads' => array(), 'view' => array( 'article' => '1' ) ) ) );
-		self::assertNull( VisitReceiver::read( array( 'ads' => array(), 'view' => array( 'article' => -1, 'seconds' => 1, 'depth' => 1, 'device' => 'phone' ) ) ) );
+		self::assertNull(
+			VisitReceiver::read(
+				array(
+					'ads'  => array(),
+					'view' => array( 'article' => '1' ),
+				)
+			)
+		);
+		self::assertNull(
+			VisitReceiver::read(
+				array(
+					'ads'  => array(),
+					'view' => array(
+						'article' => -1,
+						'seconds' => 1,
+						'depth'   => 1,
+						'device'  => 'phone',
+					),
+				)
+			)
+		);
 		$id = $this->publish( array( 'headline' => 'Repeated' ) );
 		for ( $turn = 0; $turn < 10; $turn++ ) {
 			$this->visit( $id, array( 'seconds' => 999999 ) );
@@ -97,7 +166,17 @@ final class AnalyticsTest extends NewsroomTestCase {
 		self::assertNotContains( 'Of somebody else', array_column( $report['articles'], 'label' ) );
 		self::assertSame( array( array(), array() ), array( $report['authors'], $report['terms'] ) );
 		$today = (string) wp_date( 'Y-m-d' );
-		self::assertSame( 'not_found', $this->run_refused( 'analytics.get_article_report', array( 'article_id' => $other, 'from' => $today, 'until' => $today ) )->error_code );
+		self::assertSame(
+			'not_found',
+			$this->run_refused(
+				'analytics.get_article_report',
+				array(
+					'article_id' => $other,
+					'from'       => $today,
+					'until'      => $today,
+				)
+			)->error_code
+		);
 	}
 
 	public function test_search_words_are_shown_when_several_people_used_them(): void {
@@ -124,7 +203,14 @@ final class AnalyticsTest extends NewsroomTestCase {
 	public function test_old_days_become_months(): void {
 		$id    = $this->publish( array( 'headline' => 'Old' ) );
 		$stats = self::get( ArticleStatRepository::class );
-		$row   = array( 'article_id' => $id, 'view_count' => 2, 'visit_count' => 1, 'read_seconds' => 60, 'scroll_sum' => 100, 'phone_count' => 1 );
+		$row   = array(
+			'article_id'   => $id,
+			'view_count'   => 2,
+			'visit_count'  => 1,
+			'read_seconds' => 60,
+			'scroll_sum'   => 100,
+			'phone_count'  => 1,
+		);
 		$stats->add( array( array( 'stat_on' => '2020-02-01' ) + $row, array( 'stat_on' => '2020-02-14' ) + $row, array( 'stat_on' => '2020-02-29' ) + $row ) );
 		delete_option( 'pressylo_numbers_joined_until' );
 		self::get( OldNumbers::class )->run();

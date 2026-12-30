@@ -637,6 +637,31 @@ function SearchGroup( { fields, errors, set }: GroupProps ) {
 			>
 				{ __( 'Hide from search engines', 'pressylo' ) }
 			</Switch>
+			<SelectField
+				label={ __( 'Text in search results', 'pressylo' ) }
+				help={ __(
+					'Without text, the article also disappears from answers of AI services.',
+					'pressylo'
+				) }
+				choices={ [
+					{
+						value: 'normal',
+						label: __( 'As in the settings', 'pressylo' ),
+					},
+					{
+						value: 'short',
+						label: __( 'Only a short part', 'pressylo' ),
+					},
+					{ value: 'none', label: __( 'None', 'pressylo' ) },
+				] }
+				value={ search.excerpt_rule || 'normal' }
+				onChange={ ( rule ) =>
+					change( {
+						excerpt_rule:
+							rule === 'normal' ? '' : ( rule as 'short' ),
+					} )
+				}
+			/>
 		</Group>
 	);
 }

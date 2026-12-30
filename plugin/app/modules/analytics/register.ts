@@ -1,8 +1,58 @@
-import { registerSettingsPages } from '@pressylo/app';
+import {
+	registerNavItems,
+	registerRoutes,
+	registerSettingsPages,
+	registerWidgets,
+} from '@pressylo/app';
 import { __ } from '@wordpress/i18n';
 import { ChartLine } from 'lucide-react';
+import { lazy } from 'react';
+
+const PERMISSION = 'view_analytics';
 
 export function registerAnalytics() {
+	registerRoutes(
+		{
+			path: 'analytics',
+			permission: PERMISSION,
+			load: () =>
+				import(
+					/* webpackChunkName: "analytics" */ './overview-screen'
+				),
+		},
+		{
+			path: 'analytics/articles/$id',
+			permission: PERMISSION,
+			load: () =>
+				import(
+					/* webpackChunkName: "analytics" */ './article-report-screen'
+				),
+		},
+		{
+			path: 'analytics/production',
+			permission: PERMISSION,
+			load: () =>
+				import(
+					/* webpackChunkName: "analytics" */ './production-screen'
+				),
+		}
+	);
+	registerNavItems( {
+		key: 'analytics',
+		label: __( 'Readers', 'pressylo' ),
+		icon: ChartLine,
+		to: '/analytics',
+		group: 'overview',
+		order: 40,
+	} );
+	registerWidgets( {
+		key: 'most-read',
+		permission: PERMISSION,
+		order: 40,
+		component: lazy(
+			() => import( /* webpackChunkName: "home" */ './readers-widget' )
+		),
+	} );
 	registerSettingsPages( {
 		key: 'counting',
 		label: __( 'Counting of visits', 'pressylo' ),
@@ -10,7 +60,10 @@ export function registerAnalytics() {
 		icon: ChartLine,
 		order: 10,
 		permission: 'manage_settings',
-		keywords: __( 'statistics readers privacy cookies views', 'pressylo' ),
+		keywords: __(
+			'statistics readers privacy cookies views google analytics',
+			'pressylo'
+		),
 		load: () =>
 			import( /* webpackChunkName: "analytics" */ './counting-page' ),
 	} );

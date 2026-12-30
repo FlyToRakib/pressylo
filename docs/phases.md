@@ -13,7 +13,7 @@
 | **P5** Traffic | **Holds in a simulation** with 1, 2 and 3 processor cores: 1,400 cached pages and 1,500 live blog files a second, 95% of the answers in 4–6 ms. Counting: about 285, 300–430 and 500 messages a second. Not measured on real hosting yet |
 | **P8** Photocards in Bangla | **Passed for speed and letters:** 0.05–0.22 s, 6–8 MB, 0 wrong of 21,373 letter combinations. The five templates still need the approval of the owner |
 | **P3** AI services | Waits for test keys of the owner. Done in Phase 12 at the latest |
-| **P4** Ads with cache plugins | Done in Phase 8, with the real delivery |
+| **P4** Ads with cache plugins | **Passed** in Phase 8 with LiteSpeed Cache, WP Super Cache and W3 Total Cache: pages come from the cache, ads change and are counted |
 | **P6** Speed of public pages | Done in Phases 6 and 7, with the real theme |
 | **P7** Doors of WordPress | **Passed** in Phase 4, with the real rights for articles |
 
@@ -141,6 +141,8 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 
 **A rule that came out of the tests:** an action that changes a record never fills missing fields with something empty (`InputFields::make_optional()`). What is not sent stays as it is.
 
+**Tests:** 185 tests inside a real WordPress, 307 small tests, 161 tests of Newsroom pages, 16 pieces of work and 260 tests of the website, all green.
+
 ## Phase 8: Advertising
 
 **Built, Newsroom:** advertisers, orders, campaigns with goals and targets, ads with approval, places, free places by day, invoices with payments and credit notes, reports with CSV, ad networks with `ads.txt`, and rules. A sponsored article names its sponsor.
@@ -159,3 +161,23 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | **Hooks** | `pressylo_ad_slot`, `pressylo_register_ad_networks`, `pressylo_visits_counted` |
 
 **Later:** classifieds in Phase 13, the place in the newsletter in Phase 10.
+
+**Tests:** 196 tests inside a real WordPress, 307 small tests, 200 tests of Newsroom pages, 17 pieces of work and 280 tests of the website, all green.
+
+## Phase 9: Search, AI search and analytics
+
+**Built, search:** titles, descriptions, social cards and data for search engines from what an article already has, news sitemap, sitemaps of authors and special coverage, IndexNow, `robots.txt` with a choice for each AI service, `llms.txt`, feeds for partners, old addresses with their targets, 13 checks with repair by rule, and the list "Ready for Google News". Pressylo steps back when another SEO plugin is on.
+
+**Built, analytics:** own counting without cookies and without names, most read, reports about the newspaper, an article and the work of the newsroom, a weekly report, and Google Analytics after consent.
+
+| Kind | Names |
+|---|---|
+| **Screens** | `/search-health`, `/search-health/articles`, `/redirects`, `/redirects/missing`, `/analytics`, `/analytics/articles/{id}`, `/analytics/production`, `/settings/search`, `/settings/robots`, `/settings/feeds`, `/settings/counting` |
+| **Actions, search** | `seo.check_article_seo`, `repair_article_seo`, `get_search_health`, `list_search_problems`, `list_redirects`, `list_missing_addresses`, `create_redirect`, `delete_redirect`, `list_robots`, `list_partner_feeds`, `create_partner_feed`, `delete_partner_feed` |
+| **Actions, analytics** | `analytics.get_newsroom_overview`, `get_article_report`, `list_most_read`, `get_production_report` |
+| **Tables** | `redirects`, `search_problems`, `partner_feeds`, `article_daily_stats`, `referrer_daily_stats`, `recent_views`, `search_terms` |
+| **Permissions** | `edit_seo`, `manage_redirects`, `manage_search_access`, `view_analytics`, `view_staff_analytics` |
+| **Event** | `week_ended` |
+| **Filters** | `pressylo_page_data`, `pressylo_article_data`, `pressylo_search_checks`, `pressylo_sitemaps`, `pressylo_may_count_visit`, `pressylo_most_read` |
+
+**Later:** numbers of newsletters, push messages and social posts in Phase 10. Repair with AI and for the whole archive in Phase 12.

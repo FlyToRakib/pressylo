@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Seo;
 
+use Closure;
 use Pressylo\Core\Container;
 use Pressylo\Modules\Articles\Articles;
 use Pressylo\Modules\Authors\PublicAuthors;
@@ -54,7 +55,7 @@ final class Sitemaps {
 	 */
 	public static function register( Container $container ): void {
 		$sitemaps = static fn(): self => $container->get( self::class );
-		add_filter( 'wp_sitemaps_posts_pre_url_list', static fn( mixed $list, string $type, int $page ): mixed => 'post' === $type ? $sitemaps()->list_articles( $page ) : $list, 10, 3 );
+		add_filter( 'wp_sitemaps_posts_pre_url_list', static fn( mixed $entries, string $type, int $page ): mixed => 'post' === $type ? $sitemaps()->list_articles( $page ) : $entries, 10, 3 );
 		add_filter( 'wp_sitemaps_posts_pre_max_num_pages', static fn( mixed $count, string $type ): mixed => 'post' === $type ? $sitemaps()->count_pages() : $count, 10, 2 );
 		add_filter( 'wp_sitemaps_posts_query_args', static fn( array $query ): array => array( 'has_password' => false ) + $query );
 		add_filter(
@@ -63,14 +64,22 @@ final class Sitemaps {
 			10,
 			2
 		);
-		add_filter( 'wp_sitemaps_taxonomies_pre_url_list', static fn( mixed $list, string $taxonomy, int $page ): mixed => $sitemaps()->list_terms( $taxonomy, $page ) ?? $list, 10, 3 );
+		add_filter( 'wp_sitemaps_taxonomies_pre_url_list', static fn( mixed $entries, string $taxonomy, int $page ): mixed => $sitemaps()->list_terms( $taxonomy, $page ) ?? $entries, 10, 3 );
 		add_filter( 'wp_sitemaps_taxonomies_pre_max_num_pages', static fn( mixed $count, string $taxonomy ): mixed => $sitemaps()->count_term_pages( $taxonomy ) ?? $count, 10, 2 );
 		// Authors have their own pages, also those without an account.
 		add_filter( 'wp_sitemaps_add_provider', static fn( mixed $provider, string $name ): mixed => 'users' === $name ? false : $provider, 10, 2 );
 		add_action(
 			'init',
 			static function () use ( $sitemaps ): void {
-				wp_register_sitemap_provider( 'authors', new ListSitemap( 'authors', static fn(): array => $sitemaps()->list_authors() ) );
+				/**
+				 * Adds a sitemap of pages that are no posts.
+				 *
+				 * @param array<string, Closure(): list<string>> $lists All addresses by the name of the sitemap. Only small letters.
+				 */
+				$lists = apply_filters( 'pressylo_sitemaps', array( 'authors' => static fn(): array => $sitemaps()->list_authors() ) );
+				foreach ( $lists as $name => $list_addresses ) {
+					wp_register_sitemap_provider( $name, new ListSitemap( $name, $list_addresses ) );
+				}
 			},
 			20
 		);
@@ -164,10 +173,10 @@ final class Sitemaps {
 	/**
 	 * Pages of authors who tell something about themselves.
 	 *
-	 * @return list<array{loc: string}>
+	 * @return list<string>
 	 */
 	private function list_authors(): array {
 		$authors = array_filter( $this->authors->find_all( self::MOST_AUTHORS ), static fn( array $author ): bool => '' !== trim( $author['biography'] ) );
-		return array_values( array_map( static fn( array $author ): array => array( 'loc' => $author['url'] ), $authors ) );
+		return array_values( array_column( $authors, 'url' ) );
 	}
 }

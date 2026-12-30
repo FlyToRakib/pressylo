@@ -12,6 +12,7 @@ for person in anna rafi; do
 done
 wp user update anna --display_name='Anna Rahman' --role=pressylo_owner --quiet
 wp user update rafi --display_name='Rafi Islam' --role=pressylo_reporter --quiet
+wp eval-file ../tools/wordpress/add-visits.php
 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t . ../tools/wordpress/router.php >/dev/null 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
@@ -19,7 +20,10 @@ cd ..
 result=0
 npm run test:browser -- --project=light --project=dark --project=phone || result=$?
 npm run test:browser -- --project=work --workers=1 --output=test-results/work-traces || result=$?
-if [ -s site/wp-content/debug.log ]; then
+# Two requests at once may both save the list of WordPress's own timed tasks.
+# The second one finds nothing to do, and WordPress writes that down. For our
+# own tasks it still counts as an error.
+if grep -vP 'event error for hook: (?!pressylo|action_scheduler)\w+, Error code: could_not_set' site/wp-content/debug.log 2>/dev/null | grep -q .; then
 	cat site/wp-content/debug.log
 	exit 1
 fi

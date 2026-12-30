@@ -90,6 +90,7 @@ final class CoverageModule extends Module {
 	public function start( Container $container ): void {
 		add_filter( 'pressylo_page_zones', static fn( array $zones ): array => $container->get( PublicCoverage::class )->fill_zones( $zones ) );
 		add_filter( 'pressylo_article_series', static fn( mixed $series, int $id ): ?array => $container->get( PublicCoverage::class )->find_series( $id ), 10, 2 ); // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- The first one is empty.
+		add_filter( 'pressylo_sitemaps', static fn( array $lists ): array => $lists + array( 'coverage' => static fn(): array => $container->get( PublicCoverage::class )->list_addresses() ) );
 		add_action( 'deleted_post', static fn( int $id ) => $container->get( CoverageArticleRepository::class )->forget_article( $id ) );
 	}
 

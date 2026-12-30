@@ -26,7 +26,7 @@ final class VisitReceiver {
 	 * A page that stays open longer is not read any more.
 	 */
 	private const MOST_SECONDS = 1800;
-	private const DEVICES    = array( 'phone', 'tablet', 'desktop' );
+	private const DEVICES      = array( 'phone', 'tablet', 'desktop' );
 
 	/**
 	 * Programs that look at pages. They mostly do not run scripts anyway.

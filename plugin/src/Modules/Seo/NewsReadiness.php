@@ -51,7 +51,7 @@ final class NewsReadiness {
 		return array(
 			self::describe( 'visible', __( 'The website may be found', 'pressylo' ), (bool) get_option( 'blog_public' ), __( 'WordPress asks search engines to stay away. Change it under Settings, Reading.', 'pressylo' ), '' ),
 			self::describe( 'addresses', __( 'Readable addresses', 'pressylo' ), '' !== (string) get_option( 'permalink_structure' ), __( 'Choose readable addresses.', 'pressylo' ), 'settings/addresses' ),
-			self::describe( 'logo', __( 'Logo', 'pressylo' ), $pictures['logo'] > 0, __( 'Upload the logo of the newspaper.', 'pressylo' ), 'settings/appearance' ),
+			self::describe( 'logo', __( 'Logo', 'pressylo' ), $pictures['logo'] > 0, __( 'Upload the logo of the newspaper.', 'pressylo' ), 'settings/brand' ),
 			self::describe( 'publisher', __( 'Publisher', 'pressylo' ), '' !== $facts['publisher'], __( 'Say who publishes the newspaper.', 'pressylo' ), 'settings/publication' ),
 			self::describe( 'contact', __( 'Contact', 'pressylo' ), $page( 'contact' ) && ( '' !== $facts['email'] || '' !== $facts['phone'] ), __( 'Choose a page for contact, and enter an email address or phone number.', 'pressylo' ), 'settings/publication' ),
 			self::describe( 'about', __( 'About us', 'pressylo' ), $page( 'about' ), __( 'Choose a page about the newspaper and its team.', 'pressylo' ), 'settings/publication' ),

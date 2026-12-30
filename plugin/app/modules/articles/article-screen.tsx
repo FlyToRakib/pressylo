@@ -2,7 +2,14 @@
  * The editor: one page for writing, with everything else beside it.
  */
 import { Loaded, NotFound } from '@pressylo/app';
-import { can, getStart, runAction, useAction, useChange } from '@pressylo/data';
+import {
+	can,
+	getStart,
+	isModuleOn,
+	runAction,
+	useAction,
+	useChange,
+} from '@pressylo/data';
 import {
 	Button,
 	Dialog,
@@ -46,6 +53,7 @@ import {
 	markAsReviewed,
 } from './article-actions';
 import { nameArticle } from './article-names';
+import { ArticleSearch } from './article-search';
 import { ArticleSettings, type Fields, Group } from './article-settings';
 import { hasBlockEditor } from './block-editor';
 import { ChosenText } from './chosen-text';
@@ -466,6 +474,18 @@ function Editor( {
 			/>
 		</Group>
 	);
+	const searchGroup = isModuleOn( 'seo' ) && (
+		<Group title={ __( 'How it is found', 'pressylo' ) }>
+			<ArticleSearch
+				articleId={ first.id }
+				isSaving={ isSaving }
+				canRepair={ canWrite && ! isSuggesting && ! isPublic }
+				getVersion={ () => draft.getReference().version }
+				saveAnd={ saveAnd }
+				onRepaired={ () => onReload() }
+			/>
+		</Group>
+	);
 	const settings = (
 		<fieldset disabled={ ! canWrite || isSuggesting } className="min-w-0">
 			<ArticleSettings
@@ -663,6 +683,7 @@ function Editor( {
 									<>
 										{ progressGroup }
 										{ settings }
+										{ searchGroup }
 									</>
 								}
 								block={ block }

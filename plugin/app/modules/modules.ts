@@ -18,6 +18,7 @@ import { registerMediaLibrary } from './media-library/register';
 import { registerMyAccount } from './my-account/register';
 import { registerNotifications } from './notifications/register';
 import { registerPeople } from './people/register';
+import { registerSeo } from './seo/register';
 import { registerSettings } from './settings/register';
 import { registerSpeed } from './speed/register';
 import { registerTaxonomy } from './taxonomy/register';
@@ -39,6 +40,7 @@ export function registerModules() {
 	registerAuditLog();
 	registerSettings();
 	registerFrontPage();
+	registerSeo();
 	registerAdvertising();
 	registerAnalytics();
 	registerSpeed();

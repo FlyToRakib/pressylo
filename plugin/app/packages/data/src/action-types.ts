@@ -2329,6 +2329,186 @@ export interface ActionTypes {
 			weight: number;
 		};
 	};
+	'analytics.get_article_report': {
+		method: 'GET';
+		input: {
+			article_id: number;
+			from: string;
+			until: string;
+		};
+		output: {
+			headline: string;
+			published_at: string | null;
+			is_counting: boolean;
+			is_estimate: boolean;
+			total: {
+				key: string;
+				label: string;
+				views: number;
+				visits: number;
+				average_seconds: number;
+				average_depth: number;
+				phone_percent: number;
+			};
+			days: Array< {
+				key: string;
+				label: string;
+				views: number;
+				visits: number;
+				average_seconds: number;
+				average_depth: number;
+				phone_percent: number;
+			} >;
+			sources: Array< {
+				key: string;
+				label: string;
+				views: number;
+			} >;
+		};
+	};
+	'analytics.get_newsroom_overview': {
+		method: 'GET';
+		input: {
+			from: string;
+			until: string;
+		};
+		output: {
+			is_counting: boolean;
+			is_estimate: boolean;
+			now: number;
+			total: {
+				key: string;
+				label: string;
+				views: number;
+				visits: number;
+				average_seconds: number;
+				average_depth: number;
+				phone_percent: number;
+			};
+			before: {
+				key: string;
+				label: string;
+				views: number;
+				visits: number;
+				average_seconds: number;
+				average_depth: number;
+				phone_percent: number;
+			};
+			days: Array< {
+				key: string;
+				label: string;
+				views: number;
+				visits: number;
+				average_seconds: number;
+				average_depth: number;
+				phone_percent: number;
+			} >;
+			articles: Array< {
+				key: string;
+				label: string;
+				views: number;
+				visits: number;
+				average_seconds: number;
+				average_depth: number;
+				phone_percent: number;
+			} >;
+			sections: Array< {
+				key: string;
+				label: string;
+				views: number;
+				visits: number;
+				average_seconds: number;
+				average_depth: number;
+				phone_percent: number;
+			} >;
+			formats: Array< {
+				key: string;
+				label: string;
+				views: number;
+				visits: number;
+				average_seconds: number;
+				average_depth: number;
+				phone_percent: number;
+			} >;
+			authors: Array< {
+				key: string;
+				label: string;
+				views: number;
+				visits: number;
+				average_seconds: number;
+				average_depth: number;
+				phone_percent: number;
+			} >;
+			sources: Array< {
+				key: string;
+				label: string;
+				views: number;
+			} >;
+			terms: Array< {
+				term: string;
+				searches: number;
+			} >;
+		};
+	};
+	'analytics.get_production_report': {
+		method: 'GET';
+		input: {
+			from: string;
+			until: string;
+		};
+		output: {
+			articles: number;
+			words: number;
+			corrections: number;
+			retractions: number;
+			has_assignments: boolean;
+			assigned: number;
+			average_minutes: number;
+			with_deadline: number;
+			late: number;
+			days: Array< {
+				key: string;
+				label: string;
+				articles: number;
+				words: number;
+			} >;
+			sections: Array< {
+				key: string;
+				label: string;
+				articles: number;
+				words: number;
+			} >;
+			desks: Array< {
+				key: string;
+				label: string;
+				articles: number;
+				words: number;
+			} >;
+			people: Array< {
+				key: string;
+				label: string;
+				articles: number;
+				words: number;
+			} >;
+		};
+	};
+	'analytics.list_most_read': {
+		method: 'GET';
+		input: {
+			period?: 'hour' | 'day' | 'week';
+			section_id?: number;
+			limit?: number;
+		};
+		output: {
+			is_counting: boolean;
+			articles: Array< {
+				id: number;
+				headline: string;
+				url: string;
+				views: number;
+			} >;
+		};
+	};
 	'articles.autosave_article': {
 		method: 'POST';
 		input: {
@@ -2402,6 +2582,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids?: Array< number >;
 			place_name?: string;
@@ -2513,6 +2694,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids?: Array< number >;
 			place_name?: string;
@@ -2604,6 +2786,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids: Array< number >;
 			place_name: string;
@@ -2721,6 +2904,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids: Array< number >;
 			place_name: string;
@@ -2830,6 +3014,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids: Array< number >;
 			place_name: string;
@@ -3068,6 +3253,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids: Array< number >;
 			place_name: string;
@@ -3166,6 +3352,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids: Array< number >;
 			place_name: string;
@@ -3291,6 +3478,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids: Array< number >;
 			place_name: string;
@@ -3390,6 +3578,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids: Array< number >;
 			place_name: string;
@@ -3489,6 +3678,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids: Array< number >;
 			place_name: string;
@@ -3598,6 +3788,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids: Array< number >;
 			place_name: string;
@@ -3707,6 +3898,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids: Array< number >;
 			place_name: string;
@@ -3812,6 +4004,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids?: Array< number >;
 			place_name?: string;
@@ -3903,6 +4096,7 @@ export interface ActionTypes {
 				description?: string;
 				is_hidden?: boolean;
 				original_url?: string;
+				excerpt_rule?: '' | 'short' | 'none';
 			};
 			related_ids: Array< number >;
 			place_name: string;
@@ -6459,6 +6653,213 @@ export interface ActionTypes {
 		output: {
 			values: Record< string, unknown >;
 			set_secrets: Array< string >;
+		};
+	};
+	'seo.check_article_seo': {
+		method: 'GET';
+		input: {
+			article_id: number;
+		};
+		output: {
+			title: string;
+			description: string;
+			url: string;
+			image_url: string;
+			version: number;
+			problems: Array< {
+				key: string;
+				label: string;
+				text: string;
+				repaired_by: string;
+			} >;
+		};
+	};
+	'seo.create_partner_feed': {
+		method: 'POST';
+		input: {
+			name: string;
+			section_id?: number;
+			has_full_text?: boolean;
+		};
+		output: {
+			id: number;
+			url: string;
+		};
+	};
+	'seo.create_redirect': {
+		method: 'POST';
+		input: {
+			path: string;
+			target?: string;
+			status_code?: '301' | '302' | '410';
+		};
+		output: {
+			id: number;
+			path: string;
+			target: string;
+			status_code: number;
+			hit_count: number;
+			last_hit_at: string | null;
+			is_own: boolean;
+		};
+	};
+	'seo.delete_partner_feed': {
+		method: 'POST';
+		input: {
+			feed_id: number;
+		};
+		output: {
+			id: number;
+		};
+	};
+	'seo.delete_redirect': {
+		method: 'POST';
+		input: {
+			redirect_id: number;
+		};
+		output: {
+			id: number;
+		};
+	};
+	'seo.get_search_health': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			problems: Array< string >;
+			other_plugin: string;
+			news: Array< {
+				key: string;
+				label: string;
+				is_ok: boolean;
+				help: string;
+				path: string;
+			} >;
+			checks: Array< {
+				key: string;
+				label: string;
+				repaired_by: string;
+				article_count: number;
+			} >;
+			redirect_count: number;
+			missing_count: number;
+			sitemap_url: string;
+			news_url: string;
+		};
+	};
+	'seo.list_missing_addresses': {
+		method: 'GET';
+		input: {
+			filter?: {
+				search?: string;
+			};
+			sort?: '-hit_count' | '-created_at';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				path: string;
+				target: string;
+				status_code: number;
+				hit_count: number;
+				last_hit_at: string | null;
+				is_own: boolean;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'seo.list_partner_feeds': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			feeds: Array< {
+				id: number;
+				name: string;
+				section_id: number;
+				has_full_text: boolean;
+				last_used_on: string | null;
+			} >;
+		};
+	};
+	'seo.list_redirects': {
+		method: 'GET';
+		input: {
+			filter?: {
+				search?: string;
+			};
+			sort?: '-created_at' | '-hit_count';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				path: string;
+				target: string;
+				status_code: number;
+				hit_count: number;
+				last_hit_at: string | null;
+				is_own: boolean;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'seo.list_robots': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			robots: Array< {
+				name: string;
+				purpose: string;
+				owner: string;
+				url: string;
+				may_ignore: boolean;
+			} >;
+		};
+	};
+	'seo.list_search_problems': {
+		method: 'GET';
+		input: {
+			filter?: {
+				check?: string;
+			};
+			sort?: '-article';
+			limit?: number;
+			cursor?: string;
+			fields?: Array< string >;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				article_id: number;
+				headline: string;
+				check: string;
+				found_at: string;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'seo.repair_article_seo': {
+		method: 'POST';
+		input: {
+			article_id: number;
+			version: number;
+		};
+		output: {
+			title: string;
+			description: string;
+			url: string;
+			image_url: string;
+			version: number;
+			problems: Array< {
+				key: string;
+				label: string;
+				text: string;
+				repaired_by: string;
+			} >;
 		};
 	};
 	'taxonomy.create_desk': {

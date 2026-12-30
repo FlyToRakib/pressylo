@@ -117,6 +117,8 @@ final class ArticleFields {
 					'description'  => self::text( 500 ),
 					'is_hidden'    => $flag,
 					'original_url' => self::text( 2000 ),
+					// How much of the text search engines may show. Empty is as much as they like.
+					'excerpt_rule' => InputFields::choice( array( '', 'short', 'none' ) ),
 				),
 				array()
 			),

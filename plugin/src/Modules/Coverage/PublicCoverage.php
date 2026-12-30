@@ -24,6 +24,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PublicCoverage {
 
 	/**
+	 * A page with fewer articles helps nobody who searches.
+	 */
+	private const LEAST_ARTICLES = 3;
+	private const MOST_ADDRESSES = 2000;
+
+	/**
 	 * What is needed.
 	 *
 	 * @param CoveragePackageRepository $packages        The packages.
@@ -61,6 +67,18 @@ final class PublicCoverage {
 	 */
 	public function find_all( int $limit, int $offset = 0 ): array {
 		return array_map( fn( array $row ): array => array_diff_key( $this->describe( $row ), array( 'articles' => true ) ), $this->packages->find_public( $limit, $offset ) );
+	}
+
+	/**
+	 * Addresses for search engines.
+	 *
+	 * @return list<string>
+	 */
+	public function list_addresses(): array {
+		$rows   = $this->packages->find_public( self::MOST_ADDRESSES );
+		$counts = $this->articles->count_in( array_column( $rows, 'id' ) );
+		$full   = array_filter( $rows, static fn( array $row ): bool => ( $counts[ $row['id'] ] ?? 0 ) >= self::LEAST_ARTICLES );
+		return array_values( array_map( fn( array $row ): string => $this->pages->get_url( 'coverage', $row['slug'] ), $full ) );
 	}
 
 	/**
