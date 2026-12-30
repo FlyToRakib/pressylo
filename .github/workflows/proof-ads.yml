@@ -61,7 +61,12 @@ jobs:
       - run: |
           curl -sD - -o page.html http://127.0.0.1$([ -f server.log ] && echo :8080) | head -30
           tail -5 page.html
-          tail -20 server.log site/wp-content/debug.log || true
+          grep -o '<script[^>]*src=[^>]*>' page.html || true
+          grep -o 'window.pressyloVisit=[^;]*' page.html || true
+          curl -si -A 'Mozilla/5.0 Chrome/140' -d '{"ads":[{"id":1,"slot":"header_top","device":"desktop","what":"loaded"}]}' "http://127.0.0.1$([ -f server.log ] && echo :8080)/?pressylo-visit=1" | head -20
+          for file in server.log site/wp-content/debug.log; do tail -n 30 "$file" || true; done
+          wp --path=site option get pressylo_analytics_settings --format=json || true
+          wp --path=site eval-file tools/proofs/ads/numbers.php || true
           docker logs web 2>&1 | tail -20 || true
         if: failure()
         continue-on-error: true
