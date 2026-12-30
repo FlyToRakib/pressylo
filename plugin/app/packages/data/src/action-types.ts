@@ -4696,6 +4696,265 @@ export interface ActionTypes {
 			version: number;
 		};
 	};
+	'automations.create_automation': {
+		method: 'POST';
+		input: {
+			name: string;
+			event?: string;
+			schedule?: {
+				days?: 'every_day' | 'weekdays' | 'once_a_week';
+				weekday?: number;
+				time?: string;
+			};
+			conditions?: Array< {
+				field:
+					| 'section'
+					| 'topic'
+					| 'author'
+					| 'format'
+					| 'is_breaking'
+					| 'is_written_by_ai'
+					| 'stage';
+				values: Array< string >;
+			} >;
+			steps: Array< {
+				step: string;
+				settings: Array< {
+					name: string;
+					value?: string;
+				} >;
+			} >;
+			is_active?: boolean;
+		};
+		output: {
+			id: number;
+			version: number;
+			name: string;
+			event: string;
+			schedule: {
+				days?: 'every_day' | 'weekdays' | 'once_a_week';
+				weekday?: number;
+				time?: string;
+			};
+			conditions: Array< {
+				field:
+					| 'section'
+					| 'topic'
+					| 'author'
+					| 'format'
+					| 'is_breaking'
+					| 'is_written_by_ai'
+					| 'stage';
+				values: Array< string >;
+			} >;
+			steps: Array< {
+				step: string;
+				settings: Array< {
+					name: string;
+					value: string;
+				} >;
+			} >;
+			is_active: boolean;
+			owner_name: string;
+			next_run_at: string;
+			pause_reason: string;
+		};
+	};
+	'automations.delete_automation': {
+		method: 'POST';
+		input: {
+			automation_id: number;
+		};
+		output: {
+			is_deleted: boolean;
+		};
+	};
+	'automations.list_automation_runs': {
+		method: 'GET';
+		input: {
+			filter?: {
+				automation_id?: number;
+				status?: 'waiting' | 'running' | 'done' | 'skipped' | 'failed';
+			};
+			sort?: '-id';
+			limit?: number;
+			cursor?: string;
+		};
+		output: {
+			items: Array< {
+				id: number;
+				automation_id: number;
+				name: string;
+				article_id: number;
+				headline: string;
+				status: string;
+				created_at: string;
+				results: Array< {
+					label: string;
+					status: string;
+					message: string;
+				} >;
+			} >;
+			next_cursor: string | null;
+		};
+	};
+	'automations.list_automations': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			automations: Array< {
+				id: number;
+				version: number;
+				name: string;
+				event: string;
+				schedule: {
+					days?: 'every_day' | 'weekdays' | 'once_a_week';
+					weekday?: number;
+					time?: string;
+				};
+				conditions: Array< {
+					field:
+						| 'section'
+						| 'topic'
+						| 'author'
+						| 'format'
+						| 'is_breaking'
+						| 'is_written_by_ai'
+						| 'stage';
+					values: Array< string >;
+				} >;
+				steps: Array< {
+					step: string;
+					settings: Array< {
+						name: string;
+						value: string;
+					} >;
+				} >;
+				is_active: boolean;
+				owner_name: string;
+				next_run_at: string;
+				pause_reason: string;
+			} >;
+			people: Array< {
+				id: number;
+				name: string;
+			} >;
+			events: Array< {
+				event: string;
+				label: string;
+				has_article: boolean;
+			} >;
+			steps: Array< {
+				step: string;
+				label: string;
+				needs_article: boolean;
+				fields: Array< {
+					name: string;
+					label: string;
+					kind: 'text' | 'long_text' | 'choice' | 'people';
+					help: string;
+					is_required: boolean;
+					choices: Array< {
+						value: string;
+						label: string;
+					} >;
+				} >;
+			} >;
+		};
+	};
+	'automations.retry_automation_run': {
+		method: 'POST';
+		input: {
+			run_id: number;
+		};
+		output: {
+			is_waiting: boolean;
+		};
+	};
+	'automations.test_automation': {
+		method: 'GET';
+		input: {
+			automation_id: number;
+			article_id?: number;
+		};
+		output: {
+			is_met: boolean;
+			steps: Array< {
+				label: string;
+				problem: string;
+				settings: Array< {
+					label: string;
+					value: string;
+				} >;
+			} >;
+		};
+	};
+	'automations.update_automation': {
+		method: 'POST';
+		input: {
+			automation_id: number;
+			version: number;
+			name?: string;
+			event?: string;
+			schedule?: {
+				days?: 'every_day' | 'weekdays' | 'once_a_week';
+				weekday?: number;
+				time?: string;
+			};
+			conditions?: Array< {
+				field:
+					| 'section'
+					| 'topic'
+					| 'author'
+					| 'format'
+					| 'is_breaking'
+					| 'is_written_by_ai'
+					| 'stage';
+				values: Array< string >;
+			} >;
+			steps?: Array< {
+				step: string;
+				settings: Array< {
+					name: string;
+					value?: string;
+				} >;
+			} >;
+			is_active?: boolean;
+		};
+		output: {
+			id: number;
+			version: number;
+			name: string;
+			event: string;
+			schedule: {
+				days?: 'every_day' | 'weekdays' | 'once_a_week';
+				weekday?: number;
+				time?: string;
+			};
+			conditions: Array< {
+				field:
+					| 'section'
+					| 'topic'
+					| 'author'
+					| 'format'
+					| 'is_breaking'
+					| 'is_written_by_ai'
+					| 'stage';
+				values: Array< string >;
+			} >;
+			steps: Array< {
+				step: string;
+				settings: Array< {
+					name: string;
+					value: string;
+				} >;
+			} >;
+			is_active: boolean;
+			owner_name: string;
+			next_run_at: string;
+			pause_reason: string;
+		};
+	};
 	'coverage.archive_coverage_package': {
 		method: 'POST';
 		input: {
@@ -6035,7 +6294,9 @@ export interface ActionTypes {
 	};
 	'photocards.get_photocard': {
 		method: 'GET';
-		input: { photocard_id: number };
+		input: {
+			photocard_id: number;
+		};
 		output: {
 			id: number;
 			version: number;

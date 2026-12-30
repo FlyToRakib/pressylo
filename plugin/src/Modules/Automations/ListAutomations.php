@@ -56,6 +56,13 @@ final class ListAutomations extends Action {
 			InputFields::describe(
 				array(
 					'automations' => InputFields::describe_list( Automations::get_fields() ),
+					// Names of the people in the steps.
+					'people'      => InputFields::describe_list(
+						array(
+							'id'   => array( 'type' => 'integer' ),
+							'name' => array( 'type' => 'string' ),
+						)
+					),
 					'events'      => InputFields::describe_list(
 						array(
 							'event'       => array( 'type' => 'string' ),
@@ -126,8 +133,39 @@ final class ListAutomations extends Action {
 		$page = $this->table->list( AccessScope::everything(), ListQuery::from_input( array( 'limit' => 100 ) ) );
 		return array(
 			'automations' => array_map( $this->automations->describe( ... ), $page->rows ),
+			'people'      => $this->name_people( $page->rows ),
 			'events'      => $events,
 			'steps'       => $steps,
 		);
+	}
+
+	/**
+	 * Names of the people in the steps, for the screen.
+	 *
+	 * @param list<array<string, mixed>> $rows Automations.
+	 * @return list<array{id: int, name: string}>
+	 */
+	private function name_people( array $rows ): array {
+		$ids = array();
+		foreach ( $rows as $row ) {
+			foreach ( $row['steps'] as $step ) {
+				$ids = array( ...$ids, ...wp_parse_id_list( array_column( $step['settings'], 'value', 'name' )['people'] ?? '' ) );
+			}
+		}
+		$ids = array_values( array_unique( array_filter( $ids ) ) );
+		return $ids ? array_map(
+			static fn( object $user ): array => array(
+				'id'   => (int) $user->ID,
+				'name' => (string) $user->display_name,
+			),
+			array_values(
+				get_users(
+					array(
+						'include' => $ids,
+						'fields'  => array( 'ID', 'display_name' ),
+					)
+				)
+			)
+		) : array();
 	}
 }

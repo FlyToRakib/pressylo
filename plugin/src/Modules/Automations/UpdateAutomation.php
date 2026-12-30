@@ -70,7 +70,21 @@ final class UpdateAutomation extends Action {
 		$old    = $this->automations->find( $input['automation_id'] );
 		$fields = Automations::get_input_fields();
 		$new    = $this->automations->save( $old, array_intersect_key( $input, $fields ) + array_intersect_key( $this->automations->describe( $old ), $fields ), $input['version'], $context->actor );
-		$context->record_change( RecordChange::create( 'automation', $new['id'], $new['name'], array( 'is_active' => $old['is_active'], 'steps' => count( $old['steps'] ) ), array( 'is_active' => $new['is_active'], 'steps' => count( $new['steps'] ) ) ) );
+		$context->record_change(
+			RecordChange::create(
+				'automation',
+				$new['id'],
+				$new['name'],
+				array(
+					'is_active' => $old['is_active'],
+					'steps'     => count( $old['steps'] ),
+				),
+				array(
+					'is_active' => $new['is_active'],
+					'steps'     => count( $new['steps'] ),
+				)
+			)
+		);
 		return $this->automations->describe( $new );
 	}
 }

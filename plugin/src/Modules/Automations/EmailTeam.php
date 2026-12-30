@@ -27,8 +27,8 @@ final class EmailTeam extends AutomationStep {
 	/**
 	 * What is needed.
 	 *
-	 * @param Mailer $mailer Sends it.
-	 * @param Policy $policy Who belongs to the team.
+	 * @param Mailer          $mailer Sends it.
+	 * @param Policy          $policy Who belongs to the team.
 	 * @param NewsroomAddress $newsroom Where the button leads.
 	 */
 	public function __construct(

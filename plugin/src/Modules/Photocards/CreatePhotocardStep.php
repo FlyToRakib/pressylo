@@ -25,7 +25,7 @@ final class CreatePhotocardStep extends AutomationStep {
 	/**
 	 * What is needed.
 	 *
-	 * @param PhotocardTemplates $templates All templates.
+	 * @param PhotocardTemplates  $templates All templates.
 	 * @param PhotocardRepository $cards What was made.
 	 */
 	public function __construct(

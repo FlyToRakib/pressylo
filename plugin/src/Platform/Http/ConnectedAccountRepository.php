@@ -142,7 +142,7 @@ final class ConnectedAccountRepository extends Repository {
 	 *
 	 * @global wpdb $wpdb Knows the name of the database.
 	 *
-	 * @param int               $id   The account.
+	 * @param int                $id   The account.
 	 * @param callable(): Result $work What to do.
 	 * @return Result
 	 * @throws OutsideRequestException When another process takes too long.

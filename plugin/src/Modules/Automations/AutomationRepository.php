@@ -47,7 +47,7 @@ final class AutomationRepository extends Repository {
 	 * @return list<string>
 	 */
 	public function find_used_events(): array {
-		return array_column( $this->database->select_rows( "SELECT DISTINCT trigger_event FROM %i WHERE is_active = 1 AND trigger_event <> ''", array( $this->get_full_table_name() ) ), 'trigger_event' );
+		return array_map( strval( ... ), array_column( $this->database->select_rows( "SELECT DISTINCT trigger_event FROM %i WHERE is_active = 1 AND trigger_event <> ''", array( $this->get_full_table_name() ) ), 'trigger_event' ) );
 	}
 
 	/**

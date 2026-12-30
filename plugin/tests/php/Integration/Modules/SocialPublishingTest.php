@@ -60,19 +60,90 @@ final class SocialPublishingTest extends NewsroomTestCase {
 		$headers       = array();
 		$body          = array();
 		$usual         = array(
-			'/getMe'               => array( 200, array( 'ok' => true, 'result' => array( 'id' => 7 ) ) ),
-			'/getChatMember'       => array( 200, array( 'ok' => true, 'result' => array( 'can_post_messages' => true ) ) ),
-			'/getChat'             => array( 200, array( 'ok' => true, 'result' => array( 'type' => 'channel', 'title' => 'Our channel' ) ) ),
-			'api.telegram.org'     => array( 200, array( 'ok' => true, 'result' => array( 'message_id' => 41 ) ) ),
-			'?fields=name'         => array( 200, array( 'id' => '12345', 'name' => 'Our page', 'access_token' => 'page-key' ) ),
-			'graph.facebook.com'   => array( 200, array( 'id' => '9', 'post_id' => '12345_9' ) ),
-			'/oauth2/token'        => array( 200, array( 'access_token' => 'x-key-' . count( $this->asked ), 'refresh_token' => 'x-more', 'expires_in' => 7200 ) ),
-			'/users/me'            => array( 200, array( 'data' => array( 'id' => '1', 'username' => 'ourpaper' ) ) ),
-			'/media/upload'        => array( 200, array( 'data' => array( 'id' => '55' ) ) ),
-			'api.x.com'            => array( 201, array( 'data' => array( 'id' => '77', 'text' => '' ) ) ),
-			'initializeUpload'     => array( 200, array( 'value' => array( 'uploadUrl' => 'https://www.linkedin.com/upload/1', 'image' => 'urn:li:image:1' ) ) ),
-			'/organizations/'      => array( 200, array( 'localizedName' => 'Our company' ) ),
-			'linkedin.com'         => array( 201, array() ),
+			'/getMe'             => array(
+				200,
+				array(
+					'ok'     => true,
+					'result' => array( 'id' => 7 ),
+				),
+			),
+			'/getChatMember'     => array(
+				200,
+				array(
+					'ok'     => true,
+					'result' => array( 'can_post_messages' => true ),
+				),
+			),
+			'/getChat'           => array(
+				200,
+				array(
+					'ok'     => true,
+					'result' => array(
+						'type'  => 'channel',
+						'title' => 'Our channel',
+					),
+				),
+			),
+			'api.telegram.org'   => array(
+				200,
+				array(
+					'ok'     => true,
+					'result' => array( 'message_id' => 41 ),
+				),
+			),
+			'?fields=name'       => array(
+				200,
+				array(
+					'id'           => '12345',
+					'name'         => 'Our page',
+					'access_token' => 'page-key',
+				),
+			),
+			'graph.facebook.com' => array(
+				200,
+				array(
+					'id'      => '9',
+					'post_id' => '12345_9',
+				),
+			),
+			'/oauth2/token'      => array(
+				200,
+				array(
+					'access_token'  => 'x-key-' . count( $this->asked ),
+					'refresh_token' => 'x-more',
+					'expires_in'    => 7200,
+				),
+			),
+			'/users/me'          => array(
+				200,
+				array(
+					'data' => array(
+						'id'       => '1',
+						'username' => 'ourpaper',
+					),
+				),
+			),
+			'/media/upload'      => array( 200, array( 'data' => array( 'id' => '55' ) ) ),
+			'api.x.com'          => array(
+				201,
+				array(
+					'data' => array(
+						'id'   => '77',
+						'text' => '',
+					),
+				),
+			),
+			'initializeUpload'   => array(
+				200,
+				array(
+					'value' => array(
+						'uploadUrl' => 'https://www.linkedin.com/upload/1',
+						'image'     => 'urn:li:image:1',
+					),
+				),
+			),
+			'/organizations/'    => array( 200, array( 'localizedName' => 'Our company' ) ),
+			'linkedin.com'       => array( 201, array() ),
 		);
 		foreach ( $this->answers + $usual as $part => $answer ) {
 			if ( str_contains( $url, $part ) ) {
@@ -192,13 +263,25 @@ final class SocialPublishingTest extends NewsroomTestCase {
 	}
 
 	public function test_keys_are_checked_and_never_shown(): void {
-		$this->answers['/getChatMember'] = array( 200, array( 'ok' => true, 'result' => array( 'can_post_messages' => false ) ) );
+		$this->answers['/getChatMember'] = array(
+			200,
+			array(
+				'ok'     => true,
+				'result' => array( 'can_post_messages' => false ),
+			),
+		);
 		$this->open_owner_session();
 		$input = array(
 			'network' => 'telegram_channel',
 			'keys'    => array(
-				array( 'name' => 'channel', 'value' => '@ourpaper' ),
-				array( 'name' => 'bot_token', 'value' => '123456:' . str_repeat( 'a', 35 ) ),
+				array(
+					'name'  => 'channel',
+					'value' => '@ourpaper',
+				),
+				array(
+					'name'  => 'bot_token',
+					'value' => '123456:' . str_repeat( 'a', 35 ),
+				),
 			),
 		);
 		self::assertSame( 'invalid_input', $this->run_refused( 'social_publishing.connect_account', $input )->error_code );
@@ -230,7 +313,13 @@ final class SocialPublishingTest extends NewsroomTestCase {
 	public function test_a_busy_network_is_asked_again_and_a_silent_one_is_not(): void {
 		$account                       = $this->connect_telegram();
 		$id                            = $this->publish();
-		$this->answers['/sendMessage'] = array( 429, array( 'ok' => false, 'parameters' => array( 'retry_after' => 300 ) ) );
+		$this->answers['/sendMessage'] = array(
+			429,
+			array(
+				'ok'         => false,
+				'parameters' => array( 'retry_after' => 300 ),
+			),
+		);
 		$input                         = array(
 			'article_id' => $id,
 			'account_id' => $account['id'],
@@ -261,7 +350,7 @@ final class SocialPublishingTest extends NewsroomTestCase {
 	}
 
 	public function test_an_account_with_old_keys_is_reported(): void {
-		$account = $this->connect(
+		$account                = $this->connect(
 			'facebook_page',
 			array(
 				'page_id'      => '12345',
@@ -269,12 +358,20 @@ final class SocialPublishingTest extends NewsroomTestCase {
 			),
 			array( 'image' => 'link' )
 		);
-		$id      = $this->publish();
-		$input   = array(
+		$id                     = $this->publish();
+		$input                  = array(
 			'article_id' => $id,
 			'account_id' => $account['id'],
 		);
-		$this->answers['/feed'] = array( 400, array( 'error' => array( 'code' => 190, 'message' => 'Expired' ) ) );
+		$this->answers['/feed'] = array(
+			400,
+			array(
+				'error' => array(
+					'code'    => 190,
+					'message' => 'Expired',
+				),
+			),
+		);
 		$this->run_action( 'social_publishing.publish_social_post', $input );
 		$this->run_jobs();
 		self::assertSame( 'Bearer page-key', $this->find_asked( '/feed' )[0]['headers']['Authorization'] );
@@ -307,8 +404,14 @@ final class SocialPublishingTest extends NewsroomTestCase {
 			array(
 				'network' => 'x_profile',
 				'keys'    => array(
-					array( 'name' => 'client_id', 'value' => 'our-app' ),
-					array( 'name' => 'client_secret', 'value' => 'our-secret' ),
+					array(
+						'name'  => 'client_id',
+						'value' => 'our-app',
+					),
+					array(
+						'name'  => 'client_secret',
+						'value' => 'our-secret',
+					),
 				),
 			)
 		);

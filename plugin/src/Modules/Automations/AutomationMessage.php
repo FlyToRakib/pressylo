@@ -47,7 +47,7 @@ final class AutomationMessage extends NotificationType {
 	 *
 	 * @param array<string, mixed> $payload "people", "title", "text", "article_id" and "run_key".
 	 */
-	public function describe( array $payload ): ?NewNotification {
+	public function describe( array $payload ): NewNotification {
 		return new NewNotification(
 			'automation_message:' . sha1( "{$payload['run_key']}|{$payload['title']}" ),
 			$payload['article_id'] ? "articles/{$payload['article_id']}" : 'home',
@@ -91,7 +91,7 @@ final class AutomationMessage extends NotificationType {
 	public function get_placeholders(): array {
 		return array(
 			'headline' => __( 'Title of the message', 'pressylo' ),
-			'text' => __( 'Text of the message', 'pressylo' ),
+			'text'     => __( 'Text of the message', 'pressylo' ),
 		);
 	}
 

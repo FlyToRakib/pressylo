@@ -83,7 +83,7 @@ final class PublishSocialPost extends Action {
 			throw ActionException::invalid_input( array( 'article_id' => esc_html__( 'The article is not public yet.', 'pressylo' ) ) );
 		}
 		$account = $this->accounts->find( $input['account_id'] );
-		$values = array(
+		$values  = array(
 			'text'         => (string) ( $input['text'] ?? '' ),
 			'image'        => (string) $input['image'],
 			'photocard_id' => (int) ( $input['photocard_id'] ?? 0 ),

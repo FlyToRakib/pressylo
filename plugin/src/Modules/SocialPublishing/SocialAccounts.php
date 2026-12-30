@@ -249,10 +249,10 @@ final class SocialAccounts {
 	/**
 	 * Saves checked keys.
 	 *
-	 * @param SocialNetwork                                                          $network    The network.
+	 * @param SocialNetwork                                                     $network    The network.
 	 * @param array{name: string, keys: array<string, string>, expires_at: int} $checked    From the network.
-	 * @param int                                                                    $account_id The old account, or 0.
-	 * @param int                                                                    $user_id    Who it is.
+	 * @param int                                                               $account_id The old account, or 0.
+	 * @param int                                                               $user_id    Who it is.
 	 * @return array<string, mixed> The account.
 	 */
 	private function save( SocialNetwork $network, array $checked, int $account_id, int $user_id ): array {

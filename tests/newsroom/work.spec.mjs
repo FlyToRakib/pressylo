@@ -764,3 +764,31 @@ test( 'a page is written and enters a menu', async ( { page } ) => {
 	).toContainText( 'Every day a new newspaper' );
 	expect( problems ).toEqual( [] );
 } );
+
+test( 'work is done by itself', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await page.goto( `${ NEWSROOM }/automations` );
+	await page.getByRole( 'link', { name: /Use it: Tell colleagues/ } ).click();
+	await page.getByLabel( 'Name', { exact: false } ).first().fill( 'Tell me' );
+	await page.getByRole( 'searchbox', { name: 'Who' } ).fill( 'admin' );
+	await page
+		.getByRole( 'listitem' )
+		.getByRole( 'button', { name: /admin/i } )
+		.first()
+		.click();
+	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
+	const row = page.getByRole( 'group', { name: 'Tell me' } );
+	await expect( row ).toBeVisible();
+	await takePicture( page, 'work-automation' );
+	await row.getByRole( 'link', { name: 'Tell me' } ).click();
+	await expect(
+		page.getByRole( 'heading', { name: 'Try it' } )
+	).toBeVisible();
+	await page.getByRole( 'button', { name: 'Delete' } ).click();
+	await page
+		.getByRole( 'alertdialog' )
+		.getByRole( 'button', { name: 'Delete' } )
+		.click();
+	await expect( row ).toHaveCount( 0 );
+	expect( problems ).toEqual( [] );
+} );

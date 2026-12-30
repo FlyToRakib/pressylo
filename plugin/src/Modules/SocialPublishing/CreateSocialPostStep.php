@@ -25,7 +25,7 @@ final class CreateSocialPostStep extends AutomationStep {
 	/**
 	 * What is needed.
 	 *
-	 * @param SocialAccounts $accounts Our accounts.
+	 * @param SocialAccounts       $accounts Our accounts.
 	 * @param SocialPostRepository $posts What was posted.
 	 */
 	public function __construct(

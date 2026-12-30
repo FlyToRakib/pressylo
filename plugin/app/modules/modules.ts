@@ -7,6 +7,7 @@ import { registerAnalytics } from './analytics/register';
 import { registerArticles } from './articles/register';
 import { registerAssignments } from './assignments/register';
 import { registerAuditLog } from './audit-log/register';
+import { registerAutomations } from './automations/register';
 import { registerAuthors } from './authors/register';
 import { registerCoverage } from './coverage/register';
 import { registerFrontPage } from './front-page/register';
@@ -41,6 +42,7 @@ export function registerModules() {
 	registerAccess();
 	registerPhotocards();
 	registerSocialPublishing();
+	registerAutomations();
 	registerAuditLog();
 	registerSettings();
 	registerFrontPage();

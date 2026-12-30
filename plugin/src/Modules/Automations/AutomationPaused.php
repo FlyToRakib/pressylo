@@ -56,7 +56,7 @@ final class AutomationPaused extends NotificationType {
 	 *
 	 * @param array<string, mixed> $payload "automation_id", "name" and "reason".
 	 */
-	public function describe( array $payload ): ?NewNotification {
+	public function describe( array $payload ): NewNotification {
 		return new NewNotification(
 			"automation_paused:{$payload['automation_id']}:" . gmdate( 'YmdHi' ),
 			'automations',
@@ -97,7 +97,7 @@ final class AutomationPaused extends NotificationType {
 	 */
 	public function get_placeholders(): array {
 		return array(
-			'name' => __( 'Name of the automation', 'pressylo' ),
+			'name'   => __( 'Name of the automation', 'pressylo' ),
 			'reason' => __( 'Why it was paused', 'pressylo' ),
 		);
 	}

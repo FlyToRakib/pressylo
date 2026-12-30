@@ -73,11 +73,11 @@ final class SocialPosts {
 	/**
 	 * Plans a post.
 	 *
-	 * @param int                                                     $article_id The article.
-	 * @param array<string, mixed>                                    $account    The account.
+	 * @param int                                                   $article_id The article.
+	 * @param array<string, mixed>                                  $account    The account.
 	 * @param array{text: string, image: string, photocard_id: int} $values     What is posted. Empty values take those of the account.
-	 * @param string|null                                             $send_at    When, or null for when the article is published.
-	 * @param int                                                     $user_id    Who plans it. 0 for the system.
+	 * @param string|null                                           $send_at    When, or null for when the article is published.
+	 * @param int                                                   $user_id    Who plans it. 0 for the system.
 	 * @return array<string, mixed> The post.
 	 * @throws ActionException When it was posted there already, or when the text is too long.
 	 */

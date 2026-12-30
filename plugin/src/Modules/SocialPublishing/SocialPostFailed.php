@@ -109,7 +109,7 @@ final class SocialPostFailed extends NotificationType {
 	public function get_placeholders(): array {
 		return array(
 			'headline' => __( 'Headline of the article', 'pressylo' ),
-			'problem' => __( 'What is wrong', 'pressylo' ),
+			'problem'  => __( 'What is wrong', 'pressylo' ),
 		);
 	}
 }
