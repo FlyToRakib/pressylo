@@ -260,7 +260,7 @@ The sample newspaper comes from the plugin, because themes may not import conten
 
 | Format | Header | Special |
 |---|---|---|
-| Standard, breaking, analysis, explainer, interview, fact-check, press release | Headline, standfirst, byline, picture | – |
+| Standard, breaking, analysis, explainer, interview, fact-check, press release | Headline, standfirst, byline, picture as wide as the text | – |
 | With wide picture | Picture over the full width, headline below | For long stories |
 | Video, audio | Player on top | Transcript |
 | Photo gallery | Large pictures with caption and credit | Keyboard, swipe, each picture has an address after `#`, so search engines see one page |
@@ -280,6 +280,17 @@ The sample newspaper comes from the plugin, because themes may not import conten
 8. Topics, about the author
 9. Related stories, newsletter, comments
 10. Most read
+
+**Places on a computer.** One grid for all formats, so nothing jumps between two articles:
+
+| Place | What stands there |
+|---|---|
+| Over the text and the contents list | Headline, standfirst, byline, tools. For videos and photo galleries also the player or the pictures, because there the picture is the story |
+| In the middle, 728 px | Picture, ad `article_top`, text. 728 px is the usual wide ad, so it fits |
+| On the left | Contents list, beside the picture. Without a list the place stays free |
+| On the right, 300 px, from the height of the headline | Ad `article_side`, most read, widgets. The last part stays in view |
+
+The picture is small on purpose: headline, picture and the first ad are seen without scrolling, and the text begins sooner. The file of the picture stays 1280 px wide for sharp screens, and search engines get 1200 px.
 
 A **retracted** article shows only the explanation. The **print view** has text, pictures, byline, address and date, no ads or menus.
 
@@ -346,7 +357,7 @@ Files in the folder `pressylo/`, used as described in Plugin §22.5. They only a
 | `article_top` | Below the picture | 320×100 | 728×90 |
 | `article_inline` | Between paragraphs | 300×250 | 300×250, 336×280 |
 | `article_end` | After the text | 300×250 | 728×90 |
-| `article_side` | Beside the text | – | 300×600, 160×600, 300×250 |
+| `article_side` | Beside the headline, at the top. From 1120 px | – | 300×600, 160×600, 300×250 |
 | `phone_sticky` | Bottom edge, can be closed. **Only own ads, never Google** | 320×50 | – |
 
 These are the sizes at first. The ad team can add own sizes up to the largest width and height of each place. Tablets use the computer size that fits, otherwise the phone size.
@@ -420,7 +431,7 @@ All have the Open Font License and lie in the theme. **Two font files at most** 
 
 - Text 18 px on phones, 20 px on computers, 65 to 75 letters in a line.
 - Headline sizes grow smoothly with the screen.
-- Page 1280 px at most, text 720 px, steps of 4 px.
+- Page 1280 px at most, text 728 px, steps of 4 px.
 - Line height 1.6 for text, 1.75 for Bangla and Arabic, 1.2 for headlines, 1.4 for Bangla headlines, so no sign above or below a letter is cut.
 
 ### 11.5 Fully responsive
@@ -429,8 +440,8 @@ All have the Open Font License and lie in the theme. **Two font files at most** 
 |---|---|---|---|---|
 | **320 to 599 px** | One column, 16 px at the sides | 1, small ones with the picture beside the text | Below the text | Phone menu, sections as a line to swipe |
 | **600 to 899 px** | One or two columns | 2 | Below the text | Phone menu, sections as a line |
-| **900 to 1199 px** | Two columns | 3 | On the front page and in lists | Full menu |
-| **1200 px and more** | Full layout, 1280 px at most | 4 | In articles too | Full menu |
+| **900 to 1199 px** | Two columns | 3 | On the front page and in lists. In articles from 1120 px, where text and side column both have room | Full menu |
+| **1200 px and more** | Full layout, 1280 px at most | 4 | Everywhere. Articles also have the contents list on the left | Full menu |
 
 Cards adapt to their own space with container queries, so they fit in every zone and widget area.
 

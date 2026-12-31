@@ -261,6 +261,53 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 	} );
 }
 
+/**
+ * Where the parts of an article stand on a computer.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ */
+const measureArticle = ( page ) =>
+	page.evaluate( () => {
+		const measure = ( selector ) => {
+			const box = document
+				.querySelector( `.pressylo-daily-article-grid > ${ selector }` )
+				?.getBoundingClientRect();
+			return box && { ...box.toJSON(), top: box.top + window.scrollY };
+		};
+		return {
+			head: measure( '.pressylo-daily-article-head' ),
+			lead: measure( '.pressylo-daily-article-lead' ),
+			text: measure( '.pressylo-daily-text' ),
+			side: measure( '.pressylo-daily-article-side' ),
+			ad: measure( '.pressylo-daily-article-side > .pressylo-ad' ),
+		};
+	} );
+
+test( 'an article shows more than its picture at first', async ( { page } ) => {
+	test.skip( ! isOurTheme || page.viewportSize().width < 1332 );
+	await page.goto( PAGES.article );
+	const { head, lead, text, side, ad } = await measureArticle( page );
+	expect( lead.width ).toBe( 728 );
+	expect( lead.width ).toBe( text.width );
+	expect( lead.left ).toBe( text.left );
+	expect( side.top ).toBe( head.top );
+	expect( side.left ).toBeGreaterThanOrEqual( head.right );
+	// A long side column opens no gap between headline, picture and text.
+	expect( lead.top - head.bottom ).toBeLessThan( 40 );
+	if ( STATE === 'ads' ) {
+		expect( ad.top ).toBe( head.top );
+	}
+} );
+
+test( 'pictures of a gallery are larger than the text', async ( { page } ) => {
+	test.skip( ! isOurTheme || STATE === 'theme' || ! PAGES.gallery );
+	test.skip( page.viewportSize().width < 1332 );
+	await page.goto( PAGES.gallery );
+	const { lead, text, side } = await measureArticle( page );
+	expect( lead.width ).toBeGreaterThan( text.width );
+	expect( lead.right ).toBeLessThan( side.left );
+} );
+
 test.describe( 'tools of the page', () => {
 	test.skip( ! isOurTheme || STATE === 'ads' );
 

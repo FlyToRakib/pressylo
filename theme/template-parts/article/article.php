@@ -24,14 +24,14 @@ $pressylo_daily_outline = post_password_required() || $pressylo_daily_article['i
 $pressylo_daily_parts   = array( 'article' => $pressylo_daily_article );
 ?>
 <article id="post-<?php the_ID(); ?>" <?php post_class( "pressylo-daily-article pressylo-daily-article--{$pressylo_daily_kind}" ); ?><?php pressylo_daily_show_language( $pressylo_daily_article['language'] ?? '' ); ?>>
-	<?php
-	get_template_part( 'template-parts/article/header', null, $pressylo_daily_parts );
-	if ( ! post_password_required() && ! $pressylo_daily_article['is_retracted'] ) {
-		get_template_part( 'template-parts/article/lead-media', null, $pressylo_daily_parts );
-		pressylo_daily_show_ad( 'article_top' );
-	}
-	?>
 	<div class="pressylo-daily-wide pressylo-daily-article-grid">
+		<?php
+		get_template_part( 'template-parts/article/header', null, $pressylo_daily_parts );
+		if ( ! post_password_required() && ! $pressylo_daily_article['is_retracted'] ) {
+			get_template_part( 'template-parts/article/lead-media', null, $pressylo_daily_parts );
+			pressylo_daily_show_ad( 'article_top' );
+		}
+		?>
 		<?php if ( count( $pressylo_daily_outline ) >= 3 ) : ?>
 			<details class="pressylo-daily-contents" open>
 				<summary><?php esc_html_e( 'In this article', 'pressylo-daily' ); ?></summary>
@@ -60,11 +60,9 @@ $pressylo_daily_parts   = array( 'article' => $pressylo_daily_article );
 			?>
 		</div>
 		<aside class="pressylo-daily-article-side" aria-label="<?php esc_attr_e( 'More from us', 'pressylo-daily' ); ?>">
+			<?php pressylo_daily_show_ad( 'article_side' ); ?>
 			<section><?php pressylo_daily_show_most_read(); ?></section>
-			<?php
-			dynamic_sidebar( 'article-side' );
-			pressylo_daily_show_ad( 'article_side' );
-			?>
+			<?php dynamic_sidebar( 'article-side' ); ?>
 		</aside>
 	</div>
 </article>
