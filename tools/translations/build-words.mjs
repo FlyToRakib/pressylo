@@ -4,7 +4,8 @@
  *
  * node tools/translations/build-words.mjs [--check]
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { findTexts, PRODUCTS } from './find-texts.mjs';
 
 const LOCALE = 'bn_BD';
@@ -49,28 +50,47 @@ for ( const [ product, { files, folder } ] of Object.entries( PRODUCTS ) ) {
 			script[ key ] = words;
 		}
 	}
-	if ( isCheck || problems.length ) {
+	if ( problems.length ) {
 		continue;
 	}
-	mkdirSync( folder, { recursive: true } );
 	const rows = Object.entries( php )
 		.map(
 			( [ key, words ] ) =>
 				`\t\t${ write( key ) } => ${ write( words ) },\n`
 		)
 		.join( '' );
-	writeFileSync(
+	save(
 		// WordPress wants no name in the files of a theme.
 		`${ folder }/${ product === 'pressylo' ? 'pressylo-' : '' }${ LOCALE }.l10n.php`,
 		`<?php\n// Made by tools/translations/build-words.mjs.\nif ( ! defined( 'ABSPATH' ) ) {\n\texit;\n}\nreturn array(\n\t'domain'       => '${ product }',\n\t'plural-forms' => '${ PLURAL }',\n\t'language'     => '${ LOCALE }',\n\t'messages'     => array(\n${ rows }\t),\n);\n`
 	);
 	if ( Object.keys( script ).length > 1 ) {
-		writeFileSync(
+		save(
 			`${ folder }/${ product }-${ LOCALE }-newsroom.json`,
 			JSON.stringify( {
 				domain: 'messages',
 				locale_data: { messages: script },
 			} )
+		);
+	}
+}
+
+/**
+ * Writes a file, or says that the one in the project is old.
+ *
+ * @param {string} path  Where.
+ * @param {string} words What.
+ */
+function save( path, words ) {
+	if ( ! isCheck ) {
+		mkdirSync( dirname( path ), { recursive: true } );
+		writeFileSync( path, words );
+	} else if (
+		! existsSync( path ) ||
+		readFileSync( path, 'utf8' ) !== words
+	) {
+		problems.push(
+			`${ path } is old. Start tools/translations/build-words.mjs`
 		);
 	}
 }
