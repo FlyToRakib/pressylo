@@ -138,6 +138,16 @@ const load = ( KIND, RATE = 0 ) => {
 };
 const isGood = ( { high, wrong, dropped } ) =>
 	high <= 500 && wrong < 0.1 && dropped < 1;
+/*
+ * Readers wait for pages and the live blog, so those must be fast. Nobody waits
+ * for the counting of visits: it must only take all of them, without errors.
+ */
+const isGoodForReaders = ( { kinds, wrong, dropped } ) =>
+	Math.max( kinds.pages, kinds.live ) <= 500 && wrong < 0.1 && dropped < 1;
+const lineOfAll = ( name, asked, result ) =>
+	print(
+		`| ${ name } | ${ asked } | ${ result.perSecond } | ${ result.middle } ms | pages ${ result.kinds.pages } ms, live ${ result.kinds.live } ms, visits ${ result.kinds.visits } ms | ${ result.wrong }%, not sent ${ result.dropped }% | ${ isGoodForReaders( result ) ? 'ok' : '**too much**' } |`
+	);
 const line = ( name, asked, result ) =>
 	print(
 		`| ${ name } | ${ asked } | ${ result.perSecond } | ${ result.middle } ms | ${ result.high } ms | ${ result.wrong }% | ${ isGood( result ) ? 'ok' : '**too much**' } |`
@@ -165,9 +175,9 @@ for ( const [ kind, steps ] of Object.entries( STEPS ) ) {
 	await wait( 3 );
 }
 const together = load( 'together' );
-line( '**10,000 readers together**', '170 + 500 + 170', together );
+lineOfAll( '**10,000 readers together**', '170 + 500 + 170', together );
 await wait( 3 );
-line( '**Peak together**', '500 + 500 + 170', load( 'peak' ) );
+lineOfAll( '**Peak together**', '500 + 500 + 170', load( 'peak' ) );
 const kept = Number(
 	sql( 'SELECT COUNT(*) FROM wp_pressylo_metric_events' ).trim()
 );
@@ -183,4 +193,6 @@ docker( 'compose', 'down', '-v' );
 // Machines on GitHub differ by half in speed. The planned load has to hold with
 // three cores on each of them. Two cores hold it only on a quick machine, so
 // medium and small ones are measured to say it openly.
-process.exit( kept && ( size !== 'large' || isGood( together ) ) ? 0 : 1 );
+process.exit(
+	kept && ( size !== 'large' || isGoodForReaders( together ) ) ? 0 : 1
+);

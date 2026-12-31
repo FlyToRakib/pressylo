@@ -37,6 +37,13 @@ const kinds = {
 export const options = {
 	scenarios: kinds[ __ENV.KIND ],
 	discardResponseBodies: true,
+	// Always kept. They make k6 measure each kind also alone.
+	thresholds: Object.fromEntries(
+		Object.keys( kinds[ __ENV.KIND ] ).map( ( kind ) => [
+			`http_req_duration{scenario:${ kind }}`,
+			[ 'p(95)>=0' ],
+		] )
+	),
 	summaryTrendStats: [ 'med', 'p(95)', 'max' ],
 };
 
@@ -85,8 +92,19 @@ export function handleSummary( { metrics } ) {
 	const wrong = 1 - ( metrics.checks?.values.rate ?? 0 );
 	const dropped = metrics.dropped_iterations?.values.count ?? 0;
 	const total = metrics.http_reqs.values.count;
+	const high = Object.fromEntries(
+		Object.keys( kinds[ __ENV.KIND ] ).map( ( kind ) => [
+			kind,
+			Math.round(
+				metrics[ `http_req_duration{scenario:${ kind }}` ].values[
+					'p(95)'
+				]
+			),
+		] )
+	);
 	return {
 		'/results/last.json': JSON.stringify( {
+			kinds: high,
 			perSecond: Math.round( metrics.http_reqs.values.rate ),
 			middle: Math.round( values.med * 10 ) / 10,
 			high: Math.round( values[ 'p(95)' ] ),
