@@ -160,6 +160,8 @@ final class Articles {
 	public function describe_all( array $rows ): array {
 		$ids = array_column( $rows, 'id' );
 		_prime_post_caches( $ids, true, true );
+		// The address of an article asks for its main section.
+		$this->records->prime( $ids );
 		$posts = array_filter( array_map( get_post( ... ), $ids ), static fn( mixed $post ): bool => $post instanceof WP_Post );
 		_prime_post_caches( array_values( array_filter( array_map( static fn( WP_Post $post ): int => (int) get_post_thumbnail_id( $post ), $posts ) ) ), false, true );
 		$bylines = $this->bylines->get_for( $ids );

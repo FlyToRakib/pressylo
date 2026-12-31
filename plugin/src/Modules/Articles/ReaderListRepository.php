@@ -76,6 +76,15 @@ final class ReaderListRepository {
 	}
 
 	/**
+	 * When the newest article was published.
+	 *
+	 * @return string In UTC. Empty when there is none.
+	 */
+	public function find_last_day(): string {
+		return (string) $this->database->select_value( 'SELECT MAX( published_at ) FROM %i', array( $this->database->get_table( 'article_search' ) ) );
+	}
+
+	/**
 	 * How many articles there are in a period, up to 10,000.
 	 *
 	 * @param string $from  Published at this moment or later. Empty for all.

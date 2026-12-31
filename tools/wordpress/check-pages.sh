@@ -15,6 +15,15 @@ for page in / '/?p=1' '/?s=hello' '/?cat=1' '/?author=1'; do
 	grep -q '</html>' page.html
 	echo "OK $page"
 done
+for feed in '/?feed=rss2' '/?feed=atom' '/?feed=rss2&cat=1' '/?feed=comments-rss2'; do
+	if ! curl -sfL -o feed.xml "http://127.0.0.1:8080$feed" || ! grep -qE '</(rss|feed)>' feed.xml; then
+		echo "FAILED $feed"
+		curl -sL "http://127.0.0.1:8080$feed" | tail -c 600
+		cat wp-content/debug.log 2>/dev/null
+		exit 1
+	fi
+	echo "OK $feed"
+done
 test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8080/?p=999999')" = 404
 echo 'OK not found page'
 wp eval 'if ( ! did_action( "pressylo_loaded" ) ) { WP_CLI::error( "Pressylo did not start." ); }'

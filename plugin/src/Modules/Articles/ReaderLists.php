@@ -111,7 +111,7 @@ final class ReaderLists {
 			10,
 			3
 		);
-		add_filter( 'pre_render_block', self::remember_months( ... ), 10, 2 );
+		add_filter( 'pre_render_block', static fn( mixed $html, array $block ): mixed => null === $html && 'core/archives' === ( $block['blockName'] ?? '' ) ? $container->get( self::class )->remember_months( $block ) : $html, 10, 2 );
 		add_filter( 'pre_handle_404', static fn( mixed $is_handled ): bool => true === $is_handled || ( is_author() && null !== $container->get( self::class )->get_author() ) );
 		add_filter( 'wp_get_attachment_image_attributes', static fn( array $attributes, WP_Post $picture ): array => $container->get( PublicArticles::class )->add_focal_point( $attributes, $picture ), 10, 2 );
 		add_filter( 'author_link', static fn( string $url, mixed $user_id ): string => $container->get( PublicAuthors::class )->replace_url( $url, (int) $user_id ), 10, 2 );
@@ -126,18 +126,18 @@ final class ReaderLists {
 
 	/**
 	 * The block "Archives" lists all months. WordPress reads every article for
-	 * it, on each page that has it. New is at most one month, so one hour is
-	 * early enough.
+	 * it, on each page that has it. The list only changes when an article of a
+	 * new month comes, or when all older ones of a month are gone.
 	 *
-	 * @param mixed                $html  What another plugin shows, or null.
 	 * @param array<string, mixed> $block The block.
+	 * @return string|null Null when WordPress shall make it.
 	 */
-	private static function remember_months( mixed $html, array $block ): mixed {
+	private function remember_months( array $block ): ?string {
 		static $is_making = false;
-		if ( null !== $html || $is_making || 'core/archives' !== ( $block['blockName'] ?? '' ) ) {
-			return $html;
+		if ( $is_making ) {
+			return null;
 		}
-		$key   = 'pressylo_months_' . md5( (string) wp_json_encode( $block['attrs'] ?? array() ) . determine_locale() );
+		$key   = 'pressylo_months_' . md5( (string) wp_json_encode( $block['attrs'] ?? array() ) . determine_locale() . substr( $this->lists->find_last_day(), 0, 7 ) );
 		$saved = get_transient( $key );
 		if ( is_string( $saved ) ) {
 			// WordPress loads the styles of a block only when it makes the block itself.
@@ -149,7 +149,7 @@ final class ReaderLists {
 		$is_making = true;
 		$html      = render_block( $block );
 		$is_making = false;
-		set_transient( $key, $html, HOUR_IN_SECONDS );
+		set_transient( $key, $html, DAY_IN_SECONDS );
 		return $html;
 	}
 

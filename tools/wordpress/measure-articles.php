@@ -91,6 +91,8 @@ foreach ( $lists as $name => list( $action, $input ) ) {
 	}
 	$note( $name, $times, 300, (string) $queries, $saved, $queries > 25 && '' === $problem ? "{$queries} queries" : $problem );
 }
+// The server reads all files of PHP once.
+wp_remote_get( home_url( '/?p=999999999' ), array( 'timeout' => 60 ) );
 foreach ( array_filter( $pages ) as $name => $address ) {
 	$times   = array();
 	$problem = '';
@@ -106,7 +108,7 @@ foreach ( array_filter( $pages ) as $name => $address ) {
 		);
 		$times[] = ( hrtime( true ) - $started ) / 1e6;
 		if ( 200 !== wp_remote_retrieve_response_code( $answer ) ) {
-			$problem = is_wp_error( $answer ) ? $answer->get_error_message() : 'status ' . wp_remote_retrieve_response_code( $answer ) . ' ' . substr( trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( wp_remote_retrieve_body( $answer ) ) ) ), 0, 200 );
+			$problem = is_wp_error( $answer ) ? $answer->get_error_message() : 'status ' . wp_remote_retrieve_response_code( $answer ) . ' ' . substr( trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( wp_remote_retrieve_body( $answer ) ) ) ), -200 );
 			break;
 		}
 		if ( 0 === $run && is_file( ABSPATH . 'queries.json' ) ) {
