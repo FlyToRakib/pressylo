@@ -1,10 +1,17 @@
 import {
 	ListPage,
+	type ReadyView,
 	useDeskChoices,
 	useListState,
 	useSectionChoices,
 } from '@pressylo/app';
-import { can, formatDateTime, formatTimeAgo, useChange } from '@pressylo/data';
+import {
+	can,
+	formatDateTime,
+	formatTimeAgo,
+	getToday,
+	useChange,
+} from '@pressylo/data';
 import {
 	Badge,
 	Button,
@@ -30,6 +37,7 @@ import {
 	listArticles,
 	type ListedArticle,
 } from './article-actions';
+import { getArticleBulk } from './article-bulk';
 import { getStages, getStoryFormats, nameArticle } from './article-names';
 import { StageBadge } from './stage-badge';
 import { WriteDialog } from '../ai/write-dialog';
@@ -97,6 +105,30 @@ function Headline( { article }: { article: ListedArticle } ) {
 	);
 }
 
+const getReadyViews = (): ReadyView[] => [
+	{ label: __( 'Mine', 'pressylo' ), settings: { is_own: 'true' } },
+	...( can( 'publish_articles' ) || can( 'approve_section_edit' )
+		? [
+				{
+					label: __( 'Needs edit', 'pressylo' ),
+					settings: { needs_edit: 'true' },
+				},
+				{
+					label: __( 'Late', 'pressylo' ),
+					settings: { is_late: 'true' },
+				},
+			]
+		: [] ),
+	{
+		label: __( 'Scheduled', 'pressylo' ),
+		settings: { stage: 'scheduled' },
+	},
+	{
+		label: __( 'Published today', 'pressylo' ),
+		settings: { published_from: getToday(), post_status: 'publish' },
+	},
+];
+
 export default function ArticlesScreen() {
 	const { state, change } = useListState();
 	const navigate = useNavigate();
@@ -139,7 +171,15 @@ export default function ArticlesScreen() {
 					'Search in headlines and texts',
 					'pressylo'
 				) }
-				hiddenFilters={ [ 'is_in_trash' ] }
+				hiddenFilters={ [
+					'is_in_trash',
+					'is_own',
+					'needs_edit',
+					'is_late',
+					'post_status',
+				] }
+				views={ isTrash ? [] : getReadyViews() }
+				bulk={ getArticleBulk( isTrash, sections, desks ) }
 				filters={ [
 					{
 						name: 'stage',
@@ -164,6 +204,19 @@ export default function ArticlesScreen() {
 						name: 'story_format',
 						label: __( 'Kind', 'pressylo' ),
 						choices: getStoryFormats(),
+					},
+					{
+						name: 'author_id',
+						label: __( 'Author', 'pressylo' ),
+						isPerson: true,
+					},
+					{
+						name: 'published_from',
+						label: __( 'Published from', 'pressylo' ),
+					},
+					{
+						name: 'published_until',
+						label: __( 'Published until', 'pressylo' ),
 					},
 				] }
 				actions={

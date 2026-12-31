@@ -7,6 +7,47 @@ import { type Found, SearchChoice } from './search-choice';
 
 const listColleagues = defineAction( 'accounts.list_colleagues', 'GET' );
 
+/**
+ * Somebody whose number stands in the address, for a filter of a list.
+ *
+ * @param props          Properties.
+ * @param props.label    What the person is, e.g. "Author".
+ * @param props.value    Number of the person, or empty.
+ * @param props.onChange Called with the new number.
+ */
+export function ColleagueFilter( {
+	label,
+	value,
+	onChange,
+}: {
+	label: string;
+	value: string;
+	onChange: ( value: string ) => void;
+} ) {
+	const [ known, setKnown ] = useState< Found[] >( [] );
+	const isKnown = known.some( ( { id } ) => String( id ) === value );
+	const { data } = useAction(
+		listColleagues,
+		{ user_id: Number( value ) },
+		{ isEnabled: value !== '' && ! isKnown }
+	);
+	const chosen = [ ...known, ...( data?.items ?? [] ) ].filter(
+		( { id } ) => String( id ) === value
+	);
+	return (
+		<div className="min-w-48 flex-1 sm:w-56 sm:flex-none">
+			<ColleagueChoice
+				label={ label }
+				chosen={ chosen.slice( 0, 1 ) }
+				onChange={ ( people ) => {
+					setKnown( people );
+					onChange( String( people[ 0 ]?.id ?? '' ) );
+				} }
+			/>
+		</div>
+	);
+}
+
 export function ColleagueChoice( {
 	error,
 	...props

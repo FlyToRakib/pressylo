@@ -2,13 +2,14 @@
  * What can be done with a whole article, in the list and in the editor.
  */
 import { Question } from '@pressylo/app';
-import { useChange } from '@pressylo/data';
+import { queryClient, useChange } from '@pressylo/data';
 import { type MenuItem, showError, showMessage } from '@pressylo/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { __ } from '@wordpress/i18n';
 import { Copy, ExternalLink, History, Trash2, Undo2, Undo } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import {
+	bringBack,
 	deleteArticle,
 	duplicateArticle,
 	restoreArticle,
@@ -16,6 +17,7 @@ import {
 	unpublishArticle,
 } from './article-actions';
 import { nameArticle } from './article-names';
+import { isOnWebsite } from './use-draft';
 
 interface StepArticle {
 	id: number;
@@ -68,8 +70,20 @@ export function useArticleSteps(
 			),
 	} );
 	const trash = useChange( trashArticle, {
-		onFinished: () =>
-			finish( __( 'The article is in the trash.', 'pressylo' ) ),
+		onFinished: ( { article_id: id } ) => {
+			setAsked( null );
+			showMessage( __( 'The article is in the trash.', 'pressylo' ), {
+				undo: () =>
+					void bringBack( id ).then(
+						() =>
+							queryClient.invalidateQueries( {
+								queryKey: [ 'articles' ],
+							} ),
+						showError
+					),
+			} );
+			onGone();
+		},
 	} );
 	const remove = useChange( deleteArticle, {
 		onFinished: () =>
@@ -170,8 +184,13 @@ export function useArticleSteps(
 							icon: Trash2,
 							isDanger: true,
 							startsGroup: true,
+							// Only what readers would miss is worth a question.
 							onSelect: () =>
-								setAsked( { step: 'trash', article } ),
+								isOnWebsite( article.status )
+									? setAsked( { step: 'trash', article } )
+									: trash.mutate( reference, {
+											onError: showError,
+										} ),
 						},
 					]
 				: [] ),

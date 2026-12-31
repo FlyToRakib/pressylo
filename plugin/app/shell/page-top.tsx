@@ -1,4 +1,4 @@
-import { navItems, usePreferences } from '@pressylo/app';
+import { canOpen, commands, navItems, usePreferences } from '@pressylo/app';
 import {
 	defineAction,
 	getStart,
@@ -10,15 +10,17 @@ import {
 	Avatar,
 	getInitials,
 	Button,
+	getButtonClasses,
 	IconButton,
 	Menu,
 	showError,
 } from '@pressylo/ui';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	Bell,
 	CircleQuestionMark,
+	ExternalLink,
 	Keyboard,
 	LogOut,
 	Moon,
@@ -46,7 +48,12 @@ function useSignOut() {
 }
 
 function ProfileMenu( { onOpen }: { onOpen: ( layer: Layer ) => void } ) {
-	const { account, role_labels: labels, admin_url: adminUrl } = getStart();
+	const {
+		account,
+		role_labels: labels,
+		admin_url: adminUrl,
+		website_url: websiteUrl,
+	} = getStart();
 	const navigate = useNavigate();
 	const signOut = useSignOut();
 	// Only there for people who may open a page of the settings.
@@ -100,10 +107,11 @@ function ProfileMenu( { onOpen }: { onOpen: ( layer: Layer ) => void } ) {
 						]
 					: [] ),
 				{
-					key: 'help',
-					label: __( 'Help', 'pressylo' ),
-					icon: CircleQuestionMark,
-					onSelect: () => onOpen( 'help' ),
+					key: 'website',
+					label: __( 'View site', 'pressylo' ),
+					icon: ExternalLink,
+					onSelect: () =>
+						void window.open( websiteUrl, '_blank', 'noopener' ),
 				},
 				{
 					key: 'shortcuts',
@@ -204,6 +212,9 @@ export function PageTop( {
 } ) {
 	const navigate = useNavigate();
 	const newCommands = getNewCommands();
+	const urgent = commands
+		.getAll()
+		.filter( ( command ) => command.isUrgent && canOpen( command ) );
 	return (
 		<header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-card px-3 md:px-6">
 			<button
@@ -222,6 +233,26 @@ export function PageTop( {
 					Ctrl K
 				</kbd>
 			</button>
+			<a
+				href={ getStart().website_url }
+				target="_blank"
+				rel="noreferrer"
+				className={ `${ getButtonClasses( 'quiet' ) } max-lg:hidden` }
+			>
+				<ExternalLink size={ 16 } aria-hidden />
+				{ __( 'View site', 'pressylo' ) }
+			</a>
+			{ urgent.map( ( { key, label, icon: Icon, to } ) => (
+				<Link
+					key={ key }
+					to={ to as never }
+					aria-label={ label }
+					className={ getButtonClasses( 'danger' ) }
+				>
+					<Icon size={ 16 } aria-hidden />
+					<span className="hidden lg:inline">{ label }</span>
+				</Link>
+			) ) }
 			{ newCommands.length > 0 && (
 				<Menu
 					label={ __( 'Add something new', 'pressylo' ) }
@@ -248,10 +279,11 @@ export function PageTop( {
 				icon={ CircleQuestionMark }
 				label={ __( 'Help for this page', 'pressylo' ) }
 				onPress={ () => onOpen( 'help' ) }
-				className="hidden sm:grid"
 			/>
 			<NotificationBell unreadCount={ unreadCount } />
-			<ThemeMenu />
+			<span className="hidden sm:contents">
+				<ThemeMenu />
+			</span>
 			<ProfileMenu onOpen={ onOpen } />
 		</header>
 	);

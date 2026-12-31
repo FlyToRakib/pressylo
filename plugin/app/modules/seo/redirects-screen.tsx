@@ -1,15 +1,33 @@
 /**
  * Old addresses and where they lead.
  */
-import { ListPage, Question } from '@pressylo/app';
-import { can, formatNumber, useChange } from '@pressylo/data';
-import { Badge, Button, getButtonClasses, IconButton } from '@pressylo/ui';
+import { ListPage } from '@pressylo/app';
+import {
+	can,
+	formatNumber,
+	queryClient,
+	runAction,
+	useChange,
+} from '@pressylo/data';
+import {
+	Badge,
+	Button,
+	getButtonClasses,
+	IconButton,
+	showError,
+	showMessage,
+} from '@pressylo/ui';
 import { Link } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
 import { Plus, Signpost, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { RedirectDialog } from './redirect-dialog';
-import { deleteRedirect, listRedirects, type Redirect } from './seo-actions';
+import {
+	createRedirect,
+	deleteRedirect,
+	listRedirects,
+	type Redirect,
+} from './seo-actions';
 
 const describeTarget = ( { target, status_code: code }: Redirect ) =>
 	code === 410 ? (
@@ -18,12 +36,34 @@ const describeTarget = ( { target, status_code: code }: Redirect ) =>
 		target
 	);
 
+const addAgain = ( row: Redirect ) =>
+	runAction( createRedirect, {
+		path: row.path,
+		target: row.target,
+		status_code: String( row.status_code ) as '301' | '302' | '410',
+	} );
+
 export default function RedirectsScreen() {
 	const [ isAdding, setIsAdding ] = useState( false );
-	const [ chosen, setChosen ] = useState< Redirect | null >( null );
-	const remove = useChange( deleteRedirect, {
-		onFinished: () => setChosen( null ),
-	} );
+	const remove = useChange( deleteRedirect );
+	const removeRow = ( row: Redirect ) =>
+		remove.mutate(
+			{ redirect_id: row.id },
+			{
+				onError: showError,
+				onSuccess: () =>
+					showMessage( __( 'The entry was removed.', 'pressylo' ), {
+						undo: () =>
+							void addAgain( row ).then(
+								() =>
+									queryClient.invalidateQueries( {
+										queryKey: [ 'seo' ],
+									} ),
+								showError
+							),
+					} ),
+			}
+		);
 	const add = (
 		<Button kind="main" icon={ Plus } onPress={ () => setIsAdding( true ) }>
 			{ __( 'New entry', 'pressylo' ) }
@@ -49,6 +89,27 @@ export default function RedirectsScreen() {
 					</Link>
 					{ add }
 				</>
+			}
+			bulk={
+				can( 'manage_redirects' )
+					? {
+							getName: ( { path } ) => path,
+							refreshes: [ 'seo' ],
+							steps: [
+								{
+									key: 'remove',
+									label: __( 'Remove', 'pressylo' ),
+									icon: Trash2,
+									isDanger: true,
+									run: ( { id } ) =>
+										runAction( deleteRedirect, {
+											redirect_id: id,
+										} ),
+									undo: addAgain,
+								},
+							],
+						}
+					: undefined
 			}
 			columns={ [
 				{
@@ -88,7 +149,7 @@ export default function RedirectsScreen() {
 									__( 'Remove: %s', 'pressylo' ),
 									row.path
 								) }
-								onPress={ () => setChosen( row ) }
+								onPress={ () => removeRow( row ) }
 							/>
 						),
 				},
@@ -108,23 +169,6 @@ export default function RedirectsScreen() {
 					path=""
 					onClose={ () => setIsAdding( false ) }
 				/>
-			) }
-			{ chosen && (
-				<Question
-					title={ __( 'Remove this entry?', 'pressylo' ) }
-					confirmLabel={ __( 'Remove', 'pressylo' ) }
-					isPending={ remove.isPending }
-					error={ remove.error }
-					onConfirm={ () =>
-						remove.mutate( { redirect_id: chosen.id } )
-					}
-					onClose={ () => setChosen( null ) }
-				>
-					{ __(
-						'Readers who still use the old address will not find the page.',
-						'pressylo'
-					) }
-				</Question>
 			) }
 		</ListPage>
 	);

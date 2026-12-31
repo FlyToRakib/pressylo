@@ -3,9 +3,11 @@ import {
 	registerHelpTopics,
 	registerNavItems,
 	registerRoutes,
+	registerWidgets,
 } from '@pressylo/app';
 import { __ } from '@wordpress/i18n';
 import { CalendarDays, ClipboardList, Lightbulb } from 'lucide-react';
+import { lazy } from 'react';
 
 export function registerAssignments() {
 	registerRoutes(
@@ -75,6 +77,15 @@ export function registerAssignments() {
 			isNew: true,
 		}
 	);
+	registerWidgets( {
+		key: 'today',
+		permission: 'publish_articles',
+		order: 15,
+		isWide: true,
+		component: lazy(
+			() => import( /* webpackChunkName: "home" */ './today-widget' )
+		),
+	} );
 	registerHelpTopics( {
 		key: 'assignments',
 		path: '/assignments',

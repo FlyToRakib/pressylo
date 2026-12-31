@@ -3,9 +3,14 @@ import {
 	registerHelpTopics,
 	registerNavItems,
 	registerRoutes,
+	registerWidgets,
 } from '@pressylo/app';
 import { __ } from '@wordpress/i18n';
-import { FilePenLine, Newspaper, PenLine } from 'lucide-react';
+import { FilePenLine, Newspaper, PenLine, Zap } from 'lucide-react';
+import { lazy } from 'react';
+
+const loadDeadlines = () =>
+	import( /* webpackChunkName: "home" */ './deadlines-widget' );
 
 export function registerArticles() {
 	registerRoutes(
@@ -25,6 +30,14 @@ export function registerArticles() {
 			path: 'articles/$id/history',
 			load: () =>
 				import( /* webpackChunkName: "articles" */ './history-screen' ),
+		},
+		{
+			path: 'breaking-news',
+			permission: 'publish_breaking_news',
+			load: () =>
+				import(
+					/* webpackChunkName: "articles" */ './breaking-news-screen'
+				),
 		},
 		{
 			path: 'corrections',
@@ -52,15 +65,45 @@ export function registerArticles() {
 			order: 40,
 		}
 	);
-	registerCommands( {
-		key: 'new-article',
-		label: __( 'Article', 'pressylo' ),
-		icon: PenLine,
-		to: '/articles?new=1',
-		permission: 'create_articles',
-		isNew: true,
-		shortcut: 'a',
-	} );
+	registerCommands(
+		{
+			key: 'new-article',
+			label: __( 'Article', 'pressylo' ),
+			icon: PenLine,
+			to: '/articles?new=1',
+			permission: 'create_articles',
+			isNew: true,
+			shortcut: 'a',
+		},
+		{
+			key: 'new-breaking-news',
+			label: __( 'Breaking', 'pressylo' ),
+			icon: Zap,
+			to: '/breaking-news',
+			permission: 'publish_breaking_news',
+			isUrgent: true,
+		}
+	);
+	registerWidgets(
+		{
+			key: 'own-deadlines',
+			permission: 'create_articles',
+			order: 20,
+			isWide: true,
+			component: lazy( async () => ( {
+				default: ( await loadDeadlines() ).OwnDeadlines,
+			} ) ),
+		},
+		{
+			key: 'late-stories',
+			permission: 'publish_articles',
+			order: 30,
+			isWide: true,
+			component: lazy( async () => ( {
+				default: ( await loadDeadlines() ).LateStories,
+			} ) ),
+		}
+	);
 	registerHelpTopics( {
 		key: 'articles',
 		path: '/articles',

@@ -29,12 +29,14 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ChevronDown, History } from 'lucide-react';
 import { useState } from 'react';
-import { moveEntry } from './move-entry';
+import { hasRoom, moveEntry, placeArticle } from './move-entry';
+import { PagePreview } from './page-preview';
 import {
 	discardDraft,
 	getPage,
 	listVersions,
 	type Page,
+	type Placed,
 	publishPage,
 	restoreVersion,
 	saveDraft,
@@ -171,6 +173,7 @@ function Planner( { page }: { page: Page } ) {
 	const [ opened, setOpened ] = useState<
 		'versions' | 'schedule' | 'discard' | null
 	>( null );
+	const [ dragged, setDragged ] = useState< Placed | null >( null );
 	const close = () => setOpened( null );
 	const save = useChange( saveDraft );
 	const publish = useChange( publishPage, {
@@ -313,27 +316,55 @@ function Planner( { page }: { page: Page } ) {
 					/>
 				</Card>
 			) }
-			{ zones.map( ( zone, index ) => (
-				<PlannerZone
-					key={ zone.key }
-					zone={ zone }
-					isPending={ isPending }
-					canGoUp={ Boolean( zones[ index - 1 ]?.is_movable ) }
-					canGoDown={ Boolean( zones[ index + 1 ]?.is_movable ) }
-					onChange={ ( changed, onSaved ) =>
-						send(
-							zones.map( ( one ) =>
-								one.key === changed.key ? changed : one
-							),
-							page.layout,
-							onSaved
-						)
-					}
-					onMove={ ( step ) =>
-						send( moveEntry( zones, index, step ) )
-					}
+			<div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+				<div className="grid min-w-0 gap-4 max-xl:order-last">
+					{ zones.map( ( zone, index ) => (
+						<PlannerZone
+							key={ zone.key }
+							zone={ zone }
+							blocks={ zones.filter(
+								( other ) =>
+									other.key !== zone.key && hasRoom( other )
+							) }
+							dragged={ dragged }
+							onDrag={ setDragged }
+							onPlace={ ( article, key, place, onSaved ) => {
+								setDragged( null );
+								send(
+									placeArticle( zones, article, key, place ),
+									page.layout,
+									onSaved
+								);
+							} }
+							isPending={ isPending }
+							canGoUp={ Boolean(
+								zones[ index - 1 ]?.is_movable
+							) }
+							canGoDown={ Boolean(
+								zones[ index + 1 ]?.is_movable
+							) }
+							onChange={ ( changed, onSaved ) =>
+								send(
+									zones.map( ( one ) =>
+										one.key === changed.key ? changed : one
+									),
+									page.layout,
+									onSaved
+								)
+							}
+							onMove={ ( step ) =>
+								send( moveEntry( zones, index, step ) )
+							}
+						/>
+					) ) }
+				</div>
+				<PagePreview
+					title={ __( 'Preview of this page', 'pressylo' ) }
+					// Each saved step is another picture.
+					url={ `${ page.preview_url }&v=${ page.version }` }
+					className="xl:sticky xl:top-18"
 				/>
-			) ) }
+			</div>
 			{ opened === 'versions' && (
 				<Versions pageKey={ page.page_key } onClose={ close } />
 			) }

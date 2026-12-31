@@ -2,6 +2,7 @@ import {
 	type ActionInput,
 	type ActionOutput,
 	defineAction,
+	runAction,
 	type ListItem,
 } from '@pressylo/data';
 
@@ -33,6 +34,10 @@ export const restoreRevision = defineAction(
 );
 export const publishArticle = defineAction(
 	'articles.publish_article',
+	'POST'
+);
+export const publishBreakingNews = defineAction(
+	'articles.publish_breaking_news',
 	'POST'
 );
 export const scheduleArticle = defineAction(
@@ -77,6 +82,17 @@ export const retractArticle = defineAction(
 	'POST'
 );
 export const deleteArticle = defineAction( 'articles.delete_article', 'POST' );
+
+/**
+ * Takes an article out of the trash that was just moved there.
+ *
+ * @param id Its number.
+ */
+export const bringBack = async ( id: number ) => {
+	// Moving it made a new version.
+	const { version } = await runAction( getArticle, { article_id: id } );
+	return runAction( restoreArticle, { article_id: id, version } );
+};
 
 export type Article = ActionOutput< 'articles.get_article' >;
 export type ListedArticle = ListItem< 'articles.list_articles' >;

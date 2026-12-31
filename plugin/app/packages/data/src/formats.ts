@@ -31,7 +31,7 @@ export const formatNumber = ( number: number, decimals = 0 ) =>
  * The server writes moments in UTC: "2027-01-05 08:30:00" or seconds. With an
  * offset at the end, they say it themselves.
  */
-const readMoment = ( moment: string | number ) =>
+export const readMoment = ( moment: string | number ) =>
 	new Date(
 		typeof moment === 'number'
 			? moment * 1000

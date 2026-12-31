@@ -215,6 +215,7 @@ final class ArticlesModule extends Module {
 			CompareRevisions::class,
 			RestoreRevision::class,
 			PublishArticle::class,
+			PublishBreakingNews::class,
 			ScheduleArticle::class,
 			UnpublishArticle::class,
 			MarkArticleAsReviewed::class,

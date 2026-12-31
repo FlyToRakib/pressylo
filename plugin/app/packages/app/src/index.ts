@@ -1,10 +1,11 @@
 export { ArticleChoice } from './article-choice';
+export type { Bulk, BulkStep } from './bulk-bar';
 export { canOpen } from './can-open';
 export { ColleagueChoice } from './colleague-choice';
 export type { CustomFieldProps, FormField } from './form';
 export { DateField } from './lazy-date-field';
 export { useLeaveWarning } from './leave-warning';
-export type { ListFilter } from './list-tools';
+export type { ListFilter, ReadyView } from './list-tools';
 export { getLinkTo, useListState } from './list-state';
 export { Loaded } from './loaded';
 export {

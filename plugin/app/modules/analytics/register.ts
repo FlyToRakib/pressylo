@@ -45,14 +45,26 @@ export function registerAnalytics() {
 		group: 'overview',
 		order: 40,
 	} );
-	registerWidgets( {
-		key: 'most-read',
-		permission: PERMISSION,
-		order: 40,
-		component: lazy(
-			() => import( /* webpackChunkName: "home" */ './readers-widget' )
-		),
-	} );
+	registerWidgets(
+		{
+			key: 'figures',
+			permission: PERMISSION,
+			order: 8,
+			component: lazy(
+				() =>
+					import( /* webpackChunkName: "home" */ './figures-widget' )
+			),
+		},
+		{
+			key: 'most-read',
+			permission: PERMISSION,
+			order: 40,
+			component: lazy(
+				() =>
+					import( /* webpackChunkName: "home" */ './readers-widget' )
+			),
+		}
+	);
 	registerSettingsPages( {
 		key: 'counting',
 		label: __( 'Counting of visits', 'pressylo' ),

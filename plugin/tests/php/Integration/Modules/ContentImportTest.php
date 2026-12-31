@@ -135,7 +135,7 @@ final class ContentImportTest extends NewsroomTestCase {
 	public function test_a_copy_names_its_original_and_disturbs_no_reader(): void {
 		$item    = $this->submit( $this->create_source( array(), true ), array( 'original_url' => 'https://example.com/story' ) );
 		$article = $this->read( $item['article_id'] );
-		self::assertSame( 'https://example.com/story', $article['search_settings']['original_url'] );
+		self::assertSame( 'https://example.com/story', ( (array) $article['search_settings'] )['original_url'] );
 		self::assertSame( 'off', $article['push_mode'] );
 	}
 

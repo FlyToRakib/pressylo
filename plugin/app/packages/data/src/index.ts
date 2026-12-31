@@ -23,6 +23,7 @@ export {
 	formatWeekday,
 	getToday,
 	joinMoment,
+	readMoment,
 	splitMoment,
 } from './formats';
 export { leaveNewsroom } from './leave-newsroom';

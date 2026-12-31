@@ -256,16 +256,16 @@ final class NewsroomPage {
 		$css        = Brand::STANDARD_COLOR === $color && '' === $dark ? '' : AccentPalette::write_css( $color, $dark );
 		$this->assets->prepare( $bundle, $this->script_key, $css, $article ? BlockEditor::FILES : array() );
 		$page = array(
-			'name'         => $this->brand->get_name(),
-			'color_mode'   => $is_sign_in ? 'system' : UserPreferences::get( get_current_user_id() )['color_mode'],
-			'manifest_url' => NewsroomAddress::has_nice_addresses() ? $this->address->get_url( NewsroomFiles::MANIFEST ) : '',
+			'name'          => $this->brand->get_name(),
+			'color_mode'    => $is_sign_in ? 'system' : UserPreferences::get( get_current_user_id() )['color_mode'],
+			'manifest_url'  => NewsroomAddress::has_nice_addresses() ? $this->address->get_url( NewsroomFiles::MANIFEST ) : '',
 			'icon_url'      => $this->files->find_icon( 192 ),
 			'dark_icon_url' => $this->brand->read()['site_icon_dark_id'] ? $this->brand->get_picture_url( 'site_icon_dark', 192 ) : '',
-			'start'        => $is_sign_in ? $this->start->describe_sign_in( $this->read_return_path(), self::read_return_url() ) : $this->start->describe_app() + array(
+			'start'         => $is_sign_in ? $this->start->describe_sign_in( $this->read_return_path(), self::read_return_url() ) : $this->start->describe_app() + array(
 				'page_path' => $path,
 				'editor'    => $article ? $this->editor->get_settings( $article ) : null,
 			),
-			'assets'       => $this->assets,
+			'assets'        => $this->assets,
 		);
 		require dirname( PRESSYLO_FILE ) . '/templates/newsroom.php';
 	}

@@ -558,6 +558,13 @@ test( 'an article is put at the top of the front page', async ( { page } ) => {
 	await expect(
 		page.getByText( 'Draft. Readers do not see it yet.' )
 	).toBeVisible();
+	// The real page stands beside the list.
+	await expect(
+		page
+			.frameLocator( 'iframe[title="Preview of this page"]' )
+			.locator( 'main h2' )
+			.first()
+	).toContainText( 'The river has reached the town' );
 	await takePicture( page, 'work-front-page' );
 	await page.getByRole( 'button', { name: 'Publish' } ).click();
 	await expect(
@@ -567,6 +574,43 @@ test( 'an article is put at the top of the front page', async ( { page } ) => {
 	await expect( page.locator( 'main h2' ).first() ).toContainText(
 		'The river has reached the town'
 	);
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'breaking news is public in one step, and several articles change at once', async ( {
+	page,
+} ) => {
+	const problems = watchProblems( page );
+	await page.goto( `${ NEWSROOM }/` );
+	await page
+		.getByRole( 'banner' )
+		.getByRole( 'link', { name: 'Breaking' } )
+		.click();
+	const headline = 'The harbour is closed after a fire';
+	await page.getByLabel( 'Headline' ).fill( headline );
+	await page
+		.getByLabel( 'What has happened?' )
+		.fill( 'Nobody is hurt. Ferries wait outside the harbour.' );
+	await page.getByRole( 'button', { name: /Please choose/ } ).click();
+	await page.getByRole( 'option' ).nth( 1 ).click();
+	await page.getByRole( 'button', { name: 'Publish now' } ).click();
+	await expect(
+		page.getByText( 'The article is on the website.' )
+	).toBeVisible();
+
+	await page.goto( `${ NEWSROOM }/articles?search=harbour` );
+	await page.getByRole( 'button', { name: 'Mine' } ).click();
+	await page
+		.getByRole( 'checkbox', { name: headline } )
+		.first()
+		.check( { force: true } );
+	await takePicture( page, 'work-several-articles' );
+	await page.getByRole( 'button', { name: 'Take off the website' } ).click();
+	await page
+		.getByRole( 'alertdialog' )
+		.getByRole( 'button', { name: 'Take off the website' } )
+		.click();
+	await expect( page.getByText( '1 entry is done.' ) ).toBeVisible();
 	expect( problems ).toEqual( [] );
 } );
 

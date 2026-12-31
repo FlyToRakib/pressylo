@@ -24,6 +24,7 @@ const SCREENS = [
 	'corrections',
 	'front-page',
 	'breaking',
+	'breaking-news',
 	'pages',
 	'pages?new=1',
 	'pages/2',

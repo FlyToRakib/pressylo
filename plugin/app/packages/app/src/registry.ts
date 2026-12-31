@@ -45,6 +45,8 @@ export interface Command {
 	permission?: string;
 	/** Also in the menu "+ New". */
 	isNew?: boolean;
+	/** A button of its own in the top bar. For what cannot wait. */
+	isUrgent?: boolean;
 	/** One letter: opened with "N" and then this letter. */
 	shortcut?: string;
 }

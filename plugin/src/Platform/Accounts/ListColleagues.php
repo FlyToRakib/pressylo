@@ -42,7 +42,13 @@ final class ListColleagues extends Action {
 			__( 'Finds people of the newsroom by their name.', 'pressylo' ),
 			ActionEffect::Read,
 			'access_newsroom',
-			InputFields::describe( array( 'search' => InputFields::text( 100 ) ), array() ),
+			InputFields::describe(
+				array(
+					'search'  => InputFields::text( 100 ),
+					'user_id' => InputFields::id( 0 ),
+				),
+				array()
+			),
 			InputFields::describe(
 				array(
 					'items' => InputFields::describe_list(
@@ -65,7 +71,9 @@ final class ListColleagues extends Action {
 	 * @return array<string, mixed>
 	 */
 	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Everybody in the Newsroom gets the same.
-		$page = $this->accounts->list( trim( $input['search'] ), '', AccountStatus::Active->value, 1 );
+		// Articles of somebody who has left can still be looked for.
+		$status = $input['user_id'] ? '' : AccountStatus::Active->value;
+		$page   = $this->accounts->list( trim( $input['search'] ), '', $status, 1, $input['user_id'] );
 		return array(
 			'items' => array_map(
 				static fn( array $account ): array => array(

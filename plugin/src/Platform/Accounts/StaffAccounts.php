@@ -215,9 +215,10 @@ final class StaffAccounts {
 	 * @param string $role_key Only this role, or empty.
 	 * @param string $status   Only this state, or empty.
 	 * @param int    $page     Number of the page.
+	 * @param int    $user_id  Only this person, or 0.
 	 * @return array{items: list<array<string, mixed>>, next_cursor: string|null}
 	 */
-	public function list( string $search, string $role_key, string $status, int $page ): array {
+	public function list( string $search, string $role_key, string $status, int $page, int $user_id = 0 ): array {
 		$names = array( 'administrator' );
 		foreach ( $this->roles->get_all() as $role ) {
 			if ( DefaultRoles::READER !== $role->key ) {
@@ -235,6 +236,9 @@ final class StaffAccounts {
 				'items'       => array(),
 				'next_cursor' => null,
 			);
+		}
+		if ( $user_id ) {
+			$query['include'] = array( $user_id );
 		}
 		if ( '' !== $search ) {
 			$query['search']         = "*{$search}*";

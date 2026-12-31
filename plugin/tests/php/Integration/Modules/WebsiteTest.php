@@ -67,7 +67,6 @@ final class WebsiteTest extends NewsroomTestCase {
 		);
 	}
 
-	#[DataProvider( 'headlines' )]
 	public function test_paid_links_are_marked(): void {
 		$write = static fn( string $link ): string => "<!-- wp:paragraph --><p>{$link}</p><!-- /wp:paragraph -->";
 		$print = static function ( int $id ): string {
@@ -75,7 +74,7 @@ final class WebsiteTest extends NewsroomTestCase {
 			setup_postdata( $GLOBALS['post'] );
 			return (string) apply_filters( 'the_content', get_post( $id )->post_content );
 		};
-		$id = $this->publish( array( 'content' => $write( '<a href="https://shop.example.com/" rel="nofollow" class="pressylo-paid-link">Shop</a> <a href="https://example.com/">Free</a>' ) ) );
+		$id    = $this->publish( array( 'content' => $write( '<a href="https://shop.example.com/" rel="nofollow" class="pressylo-paid-link">Shop</a> <a href="https://example.com/">Free</a>' ) ) );
 		self::assertTrue( self::get( PublicArticles::class )->describe( $id )['has_paid_links'] );
 		$text = $print( $id );
 		self::assertStringContainsString( 'rel="nofollow sponsored"', $text );
@@ -91,6 +90,7 @@ final class WebsiteTest extends NewsroomTestCase {
 		wp_reset_postdata();
 	}
 
+	#[DataProvider( 'headlines' )]
 	public function test_chooses_words_for_the_address( string $headline, string $expected ): void {
 		self::assertSame( $expected, AddressWords::create( $headline ) );
 	}

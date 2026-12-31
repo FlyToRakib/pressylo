@@ -1,6 +1,7 @@
 import {
 	registerHelpTopics,
 	registerNavItems,
+	registerWidgets,
 	registerRoutes,
 } from '@pressylo/app';
 import { __ } from '@wordpress/i18n';
@@ -15,6 +16,7 @@ import {
 	Megaphone,
 	ReceiptText,
 } from 'lucide-react';
+import { lazy } from 'react';
 
 export function registerAdvertising() {
 	registerRoutes(
@@ -129,6 +131,14 @@ export function registerAdvertising() {
 				import( /* webpackChunkName: "advertising" */ './rules-page' ),
 		}
 	);
+	registerWidgets( {
+		key: 'ad-income',
+		permission: 'view_ad_reports',
+		order: 50,
+		component: lazy(
+			() => import( /* webpackChunkName: "home" */ './income-widget' )
+		),
+	} );
 	registerNavItems(
 		{
 			key: 'ads',

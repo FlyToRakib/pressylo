@@ -178,7 +178,7 @@ final class CardContents {
 			return null;
 		}
 		$row = $this->media->find_by_attachments( array( $id ), AccessScope::everything() )[ $id ] ?? array();
-		if ( MediaLicence::Unknown->value === ( $row['licence'] ?? '' ) || isset( $row['licence_ends_on'] ) && $row['licence_ends_on'] < wp_date( 'Y-m-d' ) ) {
+		if ( MediaLicence::Unknown->value === ( $row['licence'] ?? '' ) || ( isset( $row['licence_ends_on'] ) && $row['licence_ends_on'] < wp_date( 'Y-m-d' ) ) ) {
 			return null;
 		}
 		return new CardPhoto( $id, (int) ( $row['focal_x'] ?? 50 ), (int) ( $row['focal_y'] ?? 50 ), self::clean( (string) ( $row['credit'] ?? '' ) ) );

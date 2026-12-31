@@ -22,9 +22,10 @@ import {
 import { __ } from '@wordpress/i18n';
 import { type LucideIcon, SearchX } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
+import { type Bulk, BulkBar } from './bulk-bar';
 import { useShownColumns } from './column-choice';
 import { useListState } from './list-state';
-import { type ListFilter, ListTools } from './list-tools';
+import { type ListFilter, ListTools, type ReadyView } from './list-tools';
 import { Loaded } from './loaded';
 
 type ListName = {
@@ -58,6 +59,10 @@ interface ListPageProps< Name extends ListName > {
 	/** Name of the filter behind it. */
 	searchName?: string;
 	actions?: ReactNode;
+	/** Views that everybody has. */
+	views?: ReadyView[];
+	/** What can be done with many entries at once. */
+	bulk?: Bulk< ListItem< Name > > | undefined;
 	empty: {
 		icon: LucideIcon;
 		title: string;
@@ -120,6 +125,8 @@ export function ListPage< Name extends ListName >( {
 	searchLabel,
 	searchName = 'search',
 	actions,
+	views = [],
+	bulk,
 	empty,
 	children,
 }: ListPageProps< Name > ) {
@@ -149,6 +156,20 @@ export function ListPage< Name extends ListName >( {
 	} >;
 	const items = pages.flatMap( ( page ) => page.items );
 	const isFiltered = filterNames.some( ( name ) => state[ name ] );
+
+	const question = JSON.stringify( input );
+	const [ selection, setSelection ] = useState( {
+		question,
+		keys: new Set< string | number >(),
+	} );
+	// Another search shows other entries: what is not seen is not chosen.
+	const keys =
+		selection.question === question
+			? selection.keys
+			: new Set< string | number >();
+	const choose = ( wanted: Iterable< string | number > ) =>
+		setSelection( { question, keys: new Set( wanted ) } );
+	const chosenItems = items.filter( ( item ) => keys.has( getKey( item ) ) );
 
 	const shownColumns = useShownColumns( screen, columns );
 	const sortable = shownColumns.map(
@@ -215,6 +236,19 @@ export function ListPage< Name extends ListName >( {
 				hasMore={ list.hasNextPage }
 				isLoadingMore={ list.isFetchingNextPage }
 				onLoadMore={ () => void list.fetchNextPage() }
+				{ ...( bulk &&
+					bulk.steps.length > 0 && {
+						chosen: keys,
+						getName: bulk.getName,
+						onChoose: ( key: string | number, isChosen: boolean ) =>
+							choose(
+								isChosen
+									? [ ...keys, key ]
+									: [ ...keys ].filter(
+											( one ) => one !== key
+										)
+							),
+					} ) }
 			/>
 		);
 	}
@@ -234,6 +268,7 @@ export function ListPage< Name extends ListName >( {
 					text={ text }
 					onSearch={ setText }
 					filters={ filters }
+					views={ views }
 					chosen={ chosen }
 					onChange={ change }
 					columns={ columns.filter( ( { label } ) => label ) }
@@ -247,6 +282,18 @@ export function ListPage< Name extends ListName >( {
 					{ content }
 				</div>
 			</Card>
+			{ bulk && chosenItems.length > 0 && (
+				<>
+					<div className="h-4" />
+					<BulkBar
+						items={ chosenItems }
+						hasAll={ chosenItems.length === items.length }
+						bulk={ bulk }
+						onChooseAll={ () => choose( items.map( getKey ) ) }
+						onClear={ () => choose( [] ) }
+					/>
+				</>
+			) }
 		</>
 	);
 }

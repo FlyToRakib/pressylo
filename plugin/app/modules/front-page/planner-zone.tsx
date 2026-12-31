@@ -10,7 +10,9 @@ import {
 	Card,
 	Dialog,
 	IconButton,
+	joinClasses,
 	Menu,
+	SelectField,
 	TextField,
 } from '@pressylo/ui';
 import { __, sprintf } from '@wordpress/i18n';
@@ -23,10 +25,13 @@ import {
 	Settings2,
 } from 'lucide-react';
 import { useState } from 'react';
-import { moveEntry } from './move-entry';
+import { fitToArticles, hasRoom, moveEntry } from './move-entry';
 import type { Placed, Zone } from './planner-actions';
 import { nameFillMode } from './zone-names';
 import { ZoneSettings } from './zone-settings';
+
+const nameZone = ( zone: Zone ) =>
+	zone.name || zone.shown_section || zone.label;
 
 type Article = Zone[ 'automatic' ][ number ];
 
@@ -90,18 +95,96 @@ function PlacedSettings( {
 	);
 }
 
+/** The same as dragging, for the keyboard and for phones. */
+function MoveToBlock( {
+	article,
+	blocks,
+	isPending,
+	onMove,
+	onClose,
+}: {
+	article: Placed;
+	blocks: Zone[];
+	isPending: boolean;
+	onMove: ( key: string ) => void;
+	onClose: () => void;
+} ) {
+	const [ key, setKey ] = useState( '' );
+	return (
+		<Dialog
+			title={ __( 'Move to another block', 'pressylo' ) }
+			isOpen
+			onClose={ onClose }
+		>
+			<p className="font-semibold">{ article.headline }</p>
+			<SelectField
+				label={ __( 'Block', 'pressylo' ) }
+				value={ key }
+				choices={ blocks.map( ( block ) => ( {
+					value: block.key,
+					label: nameZone( block ),
+				} ) ) }
+				onChange={ setKey }
+			/>
+			<ActionRow>
+				<Button onPress={ onClose }>
+					{ __( 'Cancel', 'pressylo' ) }
+				</Button>
+				<Button
+					kind="main"
+					isDisabled={ ! key }
+					isPending={ isPending }
+					onPress={ () => onMove( key ) }
+				>
+					{ __( 'Move', 'pressylo' ) }
+				</Button>
+			</ActionRow>
+		</Dialog>
+	);
+}
+
+/** What moves an article with the mouse. */
+interface Drag {
+	canDrag: boolean;
+	onDragStart: () => void;
+	onDragEnd: () => void;
+	/** Left out where nothing can be dropped. */
+	onDrop?: ( () => void ) | undefined;
+}
+
 const ArticleLine = ( {
 	article,
 	children,
 	note,
+	drag,
 }: {
+	drag: Drag;
 	article: Article & { own_headline?: string };
 	children: React.ReactNode;
 	note?: string;
 } ) => (
 	<li
 		aria-label={ article.headline }
-		className="flex flex-wrap items-center gap-3 border-t border-line py-2 first:border-t-0"
+		draggable={ drag.canDrag }
+		onDragStart={ ( event ) => {
+			event.dataTransfer.setData( 'text/plain', article.headline );
+			event.dataTransfer.effectAllowed = 'move';
+			drag.onDragStart();
+		} }
+		onDragEnd={ drag.onDragEnd }
+		onDragOver={ ( event ) => drag.onDrop && event.preventDefault() }
+		onDrop={ ( event ) => {
+			if ( drag.onDrop ) {
+				event.preventDefault();
+				event.stopPropagation();
+				drag.onDrop();
+			}
+		} }
+		className={ joinClasses(
+			'flex flex-wrap items-center gap-3 border-t border-line py-2 first:border-t-0',
+			drag.canDrag && 'md:cursor-grab',
+			drag.onDrop && 'hover:border-t-accent'
+		) }
 	>
 		{ article.image_url ? (
 			<img
@@ -129,12 +212,28 @@ const ArticleLine = ( {
 
 export function PlannerZone( {
 	zone,
+	blocks,
+	dragged,
 	isPending,
 	canGoUp,
 	canGoDown,
 	onChange,
 	onMove,
+	onDrag,
+	onPlace,
 }: {
+	/** Other blocks with room for one more. */
+	blocks: Zone[];
+	/** What somebody holds with the mouse. */
+	dragged: Placed | null;
+	onDrag: ( article: Placed | null ) => void;
+	/** Puts an article into a block at a place. */
+	onPlace: (
+		article: Placed,
+		key: string,
+		index: number,
+		onSaved?: () => void
+	) => void;
 	zone: Zone;
 	isPending: boolean;
 	canGoUp: boolean;
@@ -146,24 +245,21 @@ export function PlannerZone( {
 	const [ opened, setOpened ] = useState<
 		'settings' | 'add' | Placed | null
 	>( null );
+	const [ moved, setMoved ] = useState< Placed | null >( null );
 	const close = () => setOpened( null );
-	const name = zone.name || zone.shown_section || zone.label;
+	const name = nameZone( zone );
+	const canDrop = Boolean( dragged && hasRoom( zone, dragged ) );
+	const makeDrag = ( article: Placed, index: number ): Drag => ( {
+		canDrag: ! isPending,
+		onDragStart: () => onDrag( article ),
+		onDragEnd: () => onDrag( null ),
+		onDrop:
+			dragged && canDrop
+				? () => onPlace( dragged, zone.key, index )
+				: undefined,
+	} );
 	const setPlaced = ( placed: Placed[], onSaved?: () => void ) =>
-		onChange(
-			{
-				...zone,
-				placed,
-				fill_mode:
-					placed.length && zone.fill_mode === 'newest'
-						? 'mixed'
-						: zone.fill_mode,
-				count: Math.min(
-					zone.max,
-					Math.max( zone.count, placed.length )
-				),
-			},
-			onSaved
-		);
+		onChange( fitToArticles( { ...zone, placed } ), onSaved );
 	const isFull = zone.placed.length >= zone.max;
 	return (
 		<Card
@@ -206,11 +302,33 @@ export function PlannerZone( {
 					<p className="text-[13px] text-muted">
 						{ nameFillMode( zone.fill_mode ) }
 					</p>
-					<ul aria-label={ name }>
+					<ul
+						aria-label={ name }
+						// Below the last one, or into an empty block.
+						onDragOver={ ( event ) =>
+							canDrop && event.preventDefault()
+						}
+						onDrop={ ( event ) => {
+							if ( dragged && canDrop ) {
+								event.preventDefault();
+								onPlace(
+									dragged,
+									zone.key,
+									zone.placed.length
+								);
+							}
+						} }
+						className={ joinClasses(
+							'rounded-md',
+							canDrop &&
+								'min-h-11 outline-2 outline-offset-2 outline-accent outline-dashed'
+						) }
+					>
 						{ zone.placed.map( ( article, index ) => (
 							<ArticleLine
 								key={ article.id }
 								article={ article }
+								drag={ makeDrag( article, index ) }
 								note={
 									article.pinned_until
 										? sprintf(
@@ -304,6 +422,19 @@ export function PlannerZone( {
 													},
 												]
 											: [] ),
+										...( blocks.length
+											? [
+													{
+														key: 'move',
+														label: __(
+															'Move to another block',
+															'pressylo'
+														),
+														onSelect: () =>
+															setMoved( article ),
+													},
+												]
+											: [] ),
 										{
 											key: 'remove',
 											label: __(
@@ -325,7 +456,14 @@ export function PlannerZone( {
 							</ArticleLine>
 						) ) }
 						{ zone.automatic.map( ( article ) => (
-							<ArticleLine key={ article.id } article={ article }>
+							<ArticleLine
+								key={ article.id }
+								article={ article }
+								drag={ makeDrag(
+									place( article ),
+									zone.placed.length
+								) }
+							>
 								{ zone.takes_articles && ! isFull && (
 									<Button
 										kind="quiet"
@@ -413,6 +551,17 @@ export function PlannerZone( {
 						}
 					/>
 				</Dialog>
+			) }
+			{ moved && (
+				<MoveToBlock
+					article={ moved }
+					blocks={ blocks }
+					isPending={ isPending }
+					onMove={ ( key ) =>
+						onPlace( moved, key, 0, () => setMoved( null ) )
+					}
+					onClose={ () => setMoved( null ) }
+				/>
 			) }
 			{ opened && typeof opened === 'object' && (
 				<PlacedSettings

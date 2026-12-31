@@ -39,7 +39,7 @@ final readonly class SecretNames {
 	public function protect( int $id ): void {
 		$path  = get_attached_file( $id, true );
 		$image = wp_get_attachment_metadata( $id, true );
-		if ( ! $path || ! is_array( $image ) || get_post_meta( $id, self::MARK, true ) || $this->uses->count_articles( $id ) > 0 ) {
+		if ( ! $path || ! isset( $image['file'] ) || get_post_meta( $id, self::MARK, true ) || $this->uses->count_articles( $id ) > 0 ) {
 			return;
 		}
 		$start = strtolower( wp_generate_password( 16, false ) ) . '-';

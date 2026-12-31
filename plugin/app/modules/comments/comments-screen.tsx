@@ -1,8 +1,8 @@
 /**
  * Comments of readers. One press for each decision.
  */
-import { ListPage } from '@pressylo/app';
-import { formatTimeAgo, useChange } from '@pressylo/data';
+import { type Bulk, ListPage } from '@pressylo/app';
+import { formatTimeAgo, runAction, useChange } from '@pressylo/data';
 import {
 	Badge,
 	Button,
@@ -15,6 +15,7 @@ import { Link } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	Ban,
+	Check,
 	ExternalLink,
 	MessageCircle,
 	MoreHorizontal,
@@ -189,6 +190,37 @@ const CommentText = ( { comment }: { comment: Comment } ) => (
 	</span>
 );
 
+/** Everything can come back: spam and trash are filters of this list. */
+const getBulk = (): Bulk< Comment > => ( {
+	getName: ( { author_name: name } ) =>
+		name || __( 'Without a name', 'pressylo' ),
+	refreshes: [ 'comments' ],
+	steps: [
+		{
+			key: 'approve',
+			label: __( 'Approve', 'pressylo' ),
+			icon: Check,
+			fits: ( { state } ) => state !== 'approved',
+			run: ( { id } ) => runAction( approveComment, { comment_id: id } ),
+		},
+		{
+			key: 'spam',
+			label: __( 'This is spam', 'pressylo' ),
+			icon: Ban,
+			fits: ( { state } ) => state !== 'spam',
+			run: ( { id } ) => runAction( markAsSpam, { comment_id: id } ),
+		},
+		{
+			key: 'trash',
+			label: __( 'Move to the trash', 'pressylo' ),
+			icon: Trash2,
+			isDanger: true,
+			fits: ( { state } ) => state !== 'trash',
+			run: ( { id } ) => runAction( trashComment, { comment_id: id } ),
+		},
+	],
+} );
+
 export default function CommentsScreen() {
 	const advice = useCommentAdvice();
 	return (
@@ -200,6 +232,7 @@ export default function CommentsScreen() {
 			searchLabel={ __( 'Search in comments', 'pressylo' ) }
 			hiddenFilters={ [ 'article_id' ] }
 			actions={ advice.button }
+			bulk={ getBulk() }
 			filters={ [
 				{
 					name: 'state',

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\SocialPublishing;
 
+use Pressylo\Extension\SocialNetwork;
 use Pressylo\Modules\Articles\ArticleRecords;
 use Pressylo\Modules\Articles\Articles;
 use Pressylo\Modules\Articles\PublicArticles;

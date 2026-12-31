@@ -227,6 +227,54 @@ final class ArticlesTest extends IntegrationTestCase {
 		self::assertSame( array( $draft['id'] ), $list( array( 'search' => (string) $draft['id'] ) ) );
 	}
 
+	public function test_ready_views_of_the_list(): void {
+		$late   = $this->write(
+			array(
+				'headline' => 'Late',
+				'due_at'   => gmdate( 'c', time() - HOUR_IN_SECONDS ),
+			)
+		);
+		$soon   = $this->write(
+			array(
+				'headline' => 'Soon',
+				'due_at'   => gmdate( 'c', time() + HOUR_IN_SECONDS ),
+			)
+		);
+		$public = $this->publish( $this->write( array( 'headline' => 'Public' ) ) );
+		$list   = fn( array $filter ): array => array_column( $this->run_action( 'articles.list_articles', array( 'filter' => $filter ) )['items'], 'id' );
+		self::assertSame( array( $late['id'] ), $list( array( 'is_late' => true ) ) );
+		self::assertEqualsCanonicalizing( array( $late['id'], $soon['id'] ), $list( array( 'has_deadline' => true ) ) );
+		self::assertSame( array(), $list( array( 'needs_edit' => true ) ) );
+		self::assertContains( $public['id'], $list( array( 'is_own' => true ) ) );
+		update_option( 'timezone_string', 'Asia/Dhaka' );
+		$today  = wp_date( 'Y-m-d' );
+		$filter = array(
+			'published_from'  => $today,
+			'published_until' => $today,
+			'post_status'     => 'publish',
+		);
+		self::assertSame( array( $public['id'] ), $list( $filter ) );
+		$this->open_session( $this->create_person( 'editor_in_chief' ), true );
+		self::assertSame( array(), $list( array( 'is_own' => true ) ) );
+	}
+
+	public function test_breaking_news_in_one_step(): void {
+		$section = $this->create_other_section();
+		$article = $this->run_action(
+			'articles.publish_breaking_news',
+			array(
+				'headline'        => 'The bridge is closed',
+				'text'            => 'Police closed the bridge this morning.',
+				'main_section_id' => $section,
+			)
+		);
+		self::assertSame( 'publish', $article['status'] );
+		self::assertTrue( $article['is_breaking'] );
+		self::assertSame( 'breaking', $article['story_format'] );
+		self::assertSame( $section, $article['main_section_id'] );
+		self::assertStringContainsString( '<!-- wp:paragraph -->', $article['content'] );
+	}
+
 	public function test_the_trash(): void {
 		$article = $this->publish( $this->write() );
 		self::assertSame( 'wrong_state', $this->run_refused( 'articles.delete_article', array( 'article_id' => $article['id'] ) )->error_code );

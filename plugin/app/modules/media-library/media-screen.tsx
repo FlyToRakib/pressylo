@@ -1,10 +1,18 @@
 import { ListPage, UploadButton } from '@pressylo/app';
-import { formatDate, queryClient, useAction } from '@pressylo/data';
+import { formatDate, queryClient, runAction, useAction } from '@pressylo/data';
 import { Badge } from '@pressylo/ui';
 import { __, _x } from '@wordpress/i18n';
-import { File, FileAudio, FileVideo, Images } from 'lucide-react';
+import {
+	File,
+	FileAudio,
+	FileVideo,
+	Images,
+	Pencil,
+	Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import {
+	deleteMedia,
 	getLicences,
 	getMediaTypes,
 	listCollections,
@@ -12,6 +20,7 @@ import {
 	type MediaFile,
 } from './media-actions';
 import { MediaDetails } from './media-details';
+import { SeveralMedia } from './several-media';
 
 const ICONS = { video: FileVideo, audio: FileAudio, document: File };
 
@@ -89,6 +98,38 @@ export default function MediaScreen() {
 						}
 					/>
 				}
+				bulk={ {
+					getName: ( file ) => file.title || file.file_name,
+					refreshes: [ 'media_library' ],
+					steps: [
+						{
+							key: 'edit',
+							label: __( 'Change', 'pressylo' ),
+							icon: Pencil,
+							run: () => Promise.resolve(),
+							render: ( files, onDone ) => (
+								<SeveralMedia
+									files={ files }
+									onDone={ onDone }
+								/>
+							),
+						},
+						{
+							key: 'delete',
+							label: __( 'Delete', 'pressylo' ),
+							icon: Trash2,
+							isDanger: true,
+							question: __(
+								'Deleted files cannot come back. Files that an article uses stay.',
+								'pressylo'
+							),
+							run: ( { id } ) =>
+								runAction( deleteMedia, {
+									attachment_ids: [ id ],
+								} ),
+						},
+					],
+				} }
 				columns={ [
 					{
 						key: 'title',

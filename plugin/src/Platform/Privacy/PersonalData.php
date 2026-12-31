@@ -23,10 +23,10 @@ final class PersonalData {
 	/**
 	 * Adds one kind of records.
 	 *
-	 * @param string                                                         $key    Unique name, e.g. "pressylo-news-tips".
-	 * @param callable(): string                                             $label  Name that people see. Asked when WordPress has loaded its words.
+	 * @param string                                                             $key    Unique name, e.g. "pressylo-news-tips".
+	 * @param callable(): string                                                 $label  Name that people see. Asked when WordPress has loaded its words.
 	 * @param Closure(string): list<array{id: int, data: array<string, string>}> $find   All records of an email address. "data" has the values by their names.
-	 * @param Closure(int): void                                             $remove Removes one record.
+	 * @param Closure(int): void                                                 $remove Removes one record.
 	 */
 	public static function register( string $key, callable $label, Closure $find, Closure $remove ): void {
 		add_filter(
@@ -74,8 +74,8 @@ final class PersonalData {
 	/**
 	 * A record as WordPress wants it.
 	 *
-	 * @param string                                       $key    Unique name.
-	 * @param string                                       $label  Name that people see.
+	 * @param string                                      $key    Unique name.
+	 * @param string                                      $label  Name that people see.
 	 * @param array{id: int, data: array<string, string>} $record The record.
 	 * @return array<string, mixed>
 	 */

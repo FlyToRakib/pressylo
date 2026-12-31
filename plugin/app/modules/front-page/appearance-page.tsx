@@ -20,6 +20,7 @@ import {
 import { __ } from '@wordpress/i18n';
 import { Palette } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
+import { PagePreview } from './page-preview';
 
 export const getAppearance = defineAction( 'front_page.get_appearance', 'GET' );
 export const updateAppearance = defineAction(
@@ -90,7 +91,6 @@ export function AppearanceField( {
 
 /** The real website with settings that are not saved. */
 export function Preview( { url, values }: { url: string; values: Values } ) {
-	const [ isPhone, setPhone ] = useState( false );
 	const isReady = Object.values( values ).every(
 		( value ) =>
 			typeof value !== 'string' ||
@@ -106,24 +106,10 @@ export function Preview( { url, values }: { url: string; values: Values } ) {
 		setShown( address );
 	}
 	return (
-		<Card
-			isFlush
-			title={ __( 'Preview', 'pressylo' ) }
-			action={
-				<Switch isSelected={ isPhone } onChange={ setPhone }>
-					{ __( 'As on a phone', 'pressylo' ) }
-				</Switch>
-			}
-			className="overflow-hidden"
-		>
-			<iframe
-				title={ __( 'Preview of the front page', 'pressylo' ) }
-				src={ source }
-				className={ `mx-auto block h-[70dvh] border-t border-line bg-white ${
-					isPhone ? 'w-97.5 max-w-full' : 'w-full'
-				}` }
-			/>
-		</Card>
+		<PagePreview
+			title={ __( 'Preview of the front page', 'pressylo' ) }
+			url={ source }
+		/>
 	);
 }
 
