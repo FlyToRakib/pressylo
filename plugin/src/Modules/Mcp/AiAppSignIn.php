@@ -131,7 +131,7 @@ final class AiAppSignIn {
 	 * @param string $route A route.
 	 */
 	private static function is_server( string $route ): bool {
-		return '/' . AiAppAddresses::NAMESPACE . '/' . AiAppAddresses::ROUTE === untrailingslashit( $route );
+		return '/' . AiAppAddresses::REST_NAMESPACE . '/' . AiAppAddresses::ROUTE === untrailingslashit( $route );
 	}
 
 	/**

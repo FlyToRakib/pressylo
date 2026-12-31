@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class EmailEventRoute {
 
-	public const NAMESPACE = 'pressylo/v1';
+	public const REST_NAMESPACE = 'pressylo/v1';
 	public const PATH      = '/public/email-events';
 
 	private const MOST_BYTES = MB_IN_BYTES;
@@ -54,7 +54,7 @@ final class EmailEventRoute {
 	 */
 	public function register(): void {
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			self::PATH . '/(?P<provider>[a-z0-9_]{2,40})/(?P<secret>[a-z0-9]{40})',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,

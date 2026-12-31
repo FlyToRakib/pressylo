@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class AiAppAddresses {
 
-	public const NAMESPACE = 'pressylo';
+	public const REST_NAMESPACE = 'pressylo';
 	public const ROUTE     = 'mcp';
 	public const BASE      = '/ai-apps';
 	public const SCOPE     = 'newsroom';
@@ -31,7 +31,7 @@ final class AiAppAddresses {
 	 * The address that people enter in their app.
 	 */
 	public static function get_server_url(): string {
-		return rest_url( self::NAMESPACE . '/' . self::ROUTE );
+		return rest_url( self::REST_NAMESPACE . '/' . self::ROUTE );
 	}
 
 	/**

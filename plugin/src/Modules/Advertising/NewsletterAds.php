@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class NewsletterAds {
 
 	private const SLOT      = 'newsletter_inline';
-	private const NAMESPACE = 'pressylo/v1';
+	private const REST_NAMESPACE = 'pressylo/v1';
 	private const PATH      = '/public/ad-click';
 
 	/**
@@ -60,7 +60,7 @@ final class NewsletterAds {
 	 */
 	public function register(): void {
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			self::PATH . '/(?P<creative_id>[0-9]{1,18})/(?P<token>[0-9a-f]{20})',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -116,7 +116,7 @@ final class NewsletterAds {
 			'label'     => $this->settings->get_label() . $paid_by,
 			'headline'  => (string) ( $ad['headline'] ?? '' ),
 			'text'      => (string) ( $ad['text'] ?? '' ),
-			'url'       => rest_url( self::NAMESPACE . self::PATH . "/{$ad['id']}/" . self::sign( (int) $ad['id'] ) ),
+			'url'       => rest_url( self::REST_NAMESPACE . self::PATH . "/{$ad['id']}/" . self::sign( (int) $ad['id'] ) ),
 			'image_url' => (string) ( $ad['image'] ?? '' ),
 			'alt'       => (string) ( $ad['alt'] ?? '' ),
 			'width'     => $size->width ?? 0,

@@ -72,7 +72,7 @@ final class AiAppServer {
 		}
 		new McpServer(
 			'pressylo',
-			AiAppAddresses::NAMESPACE,
+			AiAppAddresses::REST_NAMESPACE,
 			AiAppAddresses::ROUTE,
 			'Pressylo',
 			'The newsroom of a newspaper. Search with find_actions, read with read_data, and prepare changes with prepare_change. A person confirms each change in the Newsroom.',

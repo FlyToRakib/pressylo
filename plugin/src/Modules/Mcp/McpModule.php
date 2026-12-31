@@ -86,7 +86,7 @@ final class McpModule extends Module {
 				$container->get( AiAppSignIn::class )->register();
 				$container->get( AiAppRoutes::class )->register();
 				$route = $GLOBALS['wp']->query_vars['rest_route'] ?? '';
-				if ( ! is_string( $route ) || '' === $route || str_starts_with( $route, '/' . AiAppAddresses::NAMESPACE . '/' . AiAppAddresses::ROUTE ) ) {
+				if ( ! is_string( $route ) || '' === $route || str_starts_with( $route, '/' . AiAppAddresses::REST_NAMESPACE . '/' . AiAppAddresses::ROUTE ) ) {
 					$container->get( AiAppServer::class )->start();
 				}
 			}

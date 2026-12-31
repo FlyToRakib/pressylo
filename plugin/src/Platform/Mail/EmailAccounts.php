@@ -125,7 +125,7 @@ final class EmailAccounts {
 				'is_tested'    => true === ( $saved['is_tested'] ?? false ),
 				'is_working'   => $row && self::CONNECTED === $row['status'],
 				'event_help'   => $help,
-				'event_url'    => $row && '' !== $help ? rest_url( EmailEventRoute::NAMESPACE . EmailEventRoute::PATH . "/{$key}/{$saved['secret']}" ) : '',
+				'event_url'    => $row && '' !== $help ? rest_url( EmailEventRoute::REST_NAMESPACE . EmailEventRoute::PATH . "/{$key}/{$saved['secret']}" ) : '',
 			);
 		}
 		return $result;

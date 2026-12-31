@@ -35,8 +35,9 @@ echo 'OK theme without the plugin'
 test -n "$(wp db query "SHOW TABLES LIKE '%pressylo_audit_log_entries'" --skip-column-names)"
 echo 'OK data stays when nobody chose otherwise'
 wp plugin install ../dist/pressylo.zip --activate
-if [ -s wp-content/debug.log ]; then
-	cat wp-content/debug.log
+# Two old habits of WordPress itself that PHP 8.6 announces. Everything else counts.
+if grep -vE 'PHP Deprecated:  (Function spl_object_hash\(\) .*/wp-includes/plugin\.php|Returning a value from a constructor .*/wp-includes/pomo/streams\.php) on line' wp-content/debug.log 2>/dev/null | grep . | head -n 100 | tee errors.txt | grep -q .; then
+	cat errors.txt
 	exit 1
 fi
 echo 'OK no notice and no error'

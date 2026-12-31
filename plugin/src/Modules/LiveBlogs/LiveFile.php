@@ -36,7 +36,7 @@ final class LiveFile {
 	 */
 	public function get_url( string $public_key ): string {
 		$url = $this->files->get_url( "live-{$public_key}" );
-		return '' === $url ? rest_url( LiveBlogRoute::NAMESPACE . "/live/{$public_key}" ) : $url;
+		return '' === $url ? rest_url( LiveBlogRoute::REST_NAMESPACE . "/live/{$public_key}" ) : $url;
 	}
 
 	/**

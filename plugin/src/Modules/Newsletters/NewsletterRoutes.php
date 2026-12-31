@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class NewsletterRoutes {
 
-	private const NAMESPACE = 'pressylo/v1';
+	private const REST_NAMESPACE = 'pressylo/v1';
 	private const LEAVE     = '/public/newsletter-leave';
 	private const OPEN      = '/public/newsletter-open';
 
@@ -46,7 +46,7 @@ final class NewsletterRoutes {
 	public function register(): void {
 		$token = array( 'token' => array( 'type' => 'string' ) );
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			self::LEAVE . '/(?P<token>[0-9a-f-]{40,90})',
 			array(
 				array(
@@ -64,7 +64,7 @@ final class NewsletterRoutes {
 			)
 		);
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			self::OPEN . '/(?P<issue_id>[0-9]{1,18})/(?P<token>[0-9a-f]{20})',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -81,7 +81,7 @@ final class NewsletterRoutes {
 	 * @param string $token Of SubscriberLinks.
 	 */
 	public static function get_leave_url( string $token ): string {
-		return rest_url( self::NAMESPACE . self::LEAVE . "/{$token}" );
+		return rest_url( self::REST_NAMESPACE . self::LEAVE . "/{$token}" );
 	}
 
 	/**
@@ -90,7 +90,7 @@ final class NewsletterRoutes {
 	 * @param int $issue_id The issue.
 	 */
 	public static function get_open_url( int $issue_id ): string {
-		return rest_url( self::NAMESPACE . self::OPEN . "/{$issue_id}/" . self::sign( $issue_id ) );
+		return rest_url( self::REST_NAMESPACE . self::OPEN . "/{$issue_id}/" . self::sign( $issue_id ) );
 	}
 
 	/**

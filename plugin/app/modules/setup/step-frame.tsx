@@ -5,7 +5,7 @@ import {
 	createContext,
 	type ReactNode,
 	useContext,
-	useEffect,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from 'react';
@@ -37,8 +37,9 @@ export const useSaveStep = () =>
 /** The question, its explanation in one sentence, and the way on. */
 export function StepTitle( { title, text }: { title: string; text: string } ) {
 	const heading = useRef< HTMLHeadingElement >( null );
-	// Who listens to the screen hears the new question.
-	useEffect( () => heading.current?.focus(), [] );
+	// Who listens to the screen hears the new question. Before it is painted, so
+	// nobody who types at once loses the first letters.
+	useLayoutEffect( () => heading.current?.focus(), [] );
 	return (
 		<header>
 			<h2

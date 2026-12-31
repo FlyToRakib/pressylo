@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class LiveBlogRoute {
 
-	public const NAMESPACE = 'pressylo/v1';
+	public const REST_NAMESPACE = 'pressylo/v1';
 
 	/**
 	 * What is needed.
@@ -41,7 +41,7 @@ final class LiveBlogRoute {
 	 */
 	public function register(): void {
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/live/(?P<key>[a-z0-9]{24})',
 			array(
 				'methods'             => WP_REST_Server::READABLE,

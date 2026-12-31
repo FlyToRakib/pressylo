@@ -1011,7 +1011,9 @@ test( 'a new newspaper is set up', async ( { page } ) => {
 	const skip = page.getByRole( 'button', { name: 'Skip', exact: true } );
 	const question = ( name ) =>
 		expect( page.getByRole( 'heading', { name, level: 2 } ) ).toBeVisible();
-	await page.getByLabel( 'Name of the newspaper' ).fill( 'River Post' );
+	const newspaper = page.getByLabel( 'Name of the newspaper' );
+	await newspaper.fill( 'River Post' );
+	await expect( newspaper ).toHaveValue( 'River Post' );
 	await next.click();
 	await question( 'What kind of newspaper is it?' );
 	await page.getByText( 'Local news' ).click();
