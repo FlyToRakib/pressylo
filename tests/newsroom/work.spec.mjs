@@ -37,10 +37,13 @@ async function openArticleSettings( page ) {
  */
 async function closeArticleSettings( page ) {
 	if ( IS_PHONE ) {
-		await page.keyboard.press( 'Escape' );
-		await expect(
-			page.getByRole( 'dialog', { name: 'Settings of the article' } )
-		).toHaveCount( 0 );
+		const settings = page.getByRole( 'dialog', {
+			name: 'Settings of the article',
+		} );
+		await settings
+			.getByRole( 'button', { name: 'Close', exact: true } )
+			.click();
+		await expect( settings ).toHaveCount( 0 );
 	}
 }
 

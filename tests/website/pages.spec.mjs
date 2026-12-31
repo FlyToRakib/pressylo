@@ -202,7 +202,9 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 			shifts.filter( ( [ value ] ) => value > 0.01 ),
 			'the page jumps'
 		).toEqual( [] );
-		await page.evaluate( () => window.scrollTo( 0, 0 ) );
+		await page.evaluate( () =>
+			window.scrollTo( { top: 0, behavior: 'instant' } )
+		);
 		await loadAll( page );
 		await takePicture( page, `ads-${ project.name }-${ name }` );
 		await checkAccess( page );

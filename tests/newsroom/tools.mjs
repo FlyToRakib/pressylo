@@ -48,6 +48,8 @@ export function watchProblems( page ) {
 		if (
 			message.type() === 'error' &&
 			! message.text().startsWith( 'Failed to load resource' ) &&
+			// Firefox tells of a font that was not needed any more, because the page was left.
+			! message.text().includes( 'status=2152398850' ) &&
 			// Safari does not know this setting for Android and says so.
 			! message.text().includes( '"interactive-widget"' ) &&
 			// The preview of an email refuses scripts, also those of this test.
