@@ -16,6 +16,7 @@ import {
 	can,
 	formatDateTime,
 	formatNumber,
+	getToday,
 	useAction,
 	useChange,
 } from '@pressylo/data';
@@ -36,7 +37,7 @@ import {
 	UnsavedChanges,
 } from '@pressylo/ui';
 import { Link, useParams } from '@tanstack/react-router';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { ChartNoAxesColumn, Plus } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -44,6 +45,7 @@ import {
 	type Campaign,
 	type Creative,
 	endCampaign,
+	getAdAvailability,
 	getCampaign,
 	listCreatives,
 	pauseCampaign,
@@ -63,6 +65,7 @@ import {
 	formatMoney,
 	MoneyField,
 	Progress,
+	shiftDay,
 	StateBadge,
 	useAdSlots,
 } from './ad-parts';
@@ -71,6 +74,7 @@ import { getOpenTiers, isSold } from './campaigns-screen';
 import { CreativeDialog } from './creative-dialog';
 import { CampaignTargeting } from './campaign-targeting';
 
+const DAYS_CHECKED = 90;
 const DAILY_VIEWS_MOST = 100_000_000;
 const VIEWS_MOST = 1_000_000_000;
 
@@ -287,6 +291,59 @@ function CampaignSteps( {
 	);
 }
 
+/** Says so when more is sold than there is room for. */
+function RoomNotice( {
+	campaign,
+	slots,
+}: {
+	campaign: Campaign;
+	slots: AdSlot[];
+} ) {
+	const today = getToday();
+	const start = campaign.starts_at?.slice( 0, 10 ) ?? today;
+	const from = start > today ? start : today;
+	const most = shiftDay( from, DAYS_CHECKED );
+	const end = campaign.ends_at?.slice( 0, 10 ) ?? most;
+	const until = end < most ? end : most;
+	const booked = useAction(
+		getAdAvailability,
+		{ from, until },
+		{ isEnabled: from <= until }
+	);
+	const full = ( booked.data?.rooms ?? [] )
+		.filter(
+			( { slot_key: key, overbooked_days: days } ) =>
+				days.length && campaign.slot_keys?.includes( key )
+		)
+		.map(
+			( { slot_key: key } ) =>
+				slots.find( ( slot ) => slot.key === key )?.name ?? key
+		);
+	return (
+		full.length > 0 && (
+			<Notice tone="warning">
+				<p>
+					{ sprintf(
+						/* translators: %s: names of places. */
+						__(
+							'More is sold than there is room for: %s. Choose more places, other days or fewer views.',
+							'pressylo'
+						),
+						full.join( ', ' )
+					) }
+				</p>
+				<Link
+					to="/ads/availability"
+					search={ { from, until } as never }
+					className="inline-flex min-h-11 items-center font-semibold underline md:min-h-6"
+				>
+					{ __( 'Look at the calendar', 'pressylo' ) }
+				</Link>
+			</Notice>
+		)
+	);
+}
+
 /** What was delivered, in one line of numbers. */
 const Delivered = ( { campaign }: { campaign: Campaign } ) => (
 	<Card title={ __( 'Delivered', 'pressylo' ) }>
@@ -346,6 +403,9 @@ function CampaignForm( {
 					<p>{ save.error.message }</p>
 					{ errors.slot_keys && <p>{ errors.slot_keys }</p> }
 				</Notice>
+			) }
+			{ isSold( tier ) && (
+				<RoomNotice campaign={ campaign } slots={ slots } />
 			) }
 			<Delivered campaign={ campaign } />
 			<AdsCard campaign={ campaign } slots={ slots } />

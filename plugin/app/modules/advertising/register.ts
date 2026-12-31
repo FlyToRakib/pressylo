@@ -125,6 +125,12 @@ export function registerAdvertising() {
 				),
 		},
 		{
+			path: 'ads/prices',
+			permission: 'manage_ad_slots',
+			load: () =>
+				import( /* webpackChunkName: "advertising" */ './prices-page' ),
+		},
+		{
 			path: 'ads/rules',
 			permission: 'manage_ad_slots',
 			load: () =>

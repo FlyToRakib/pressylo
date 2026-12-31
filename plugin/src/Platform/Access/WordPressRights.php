@@ -86,6 +86,10 @@ final class WordPressRights {
 				$rights[ $right ] = isset( $permissions[ substr( $right, strlen( Role::PREFIX ) ) ] );
 			}
 		}
+		if ( ! empty( $rights['upload_files'] ) && in_array( 'upload_files', $wanted, true ) && ! wp_is_serving_rest_request() && ! array_intersect_key( $this->policy->get_permissions( $user ), array_flip( array( 'upload_media', 'manage_media' ) ) ) ) {
+			// Otherwise the WordPress admin would show an advertiser everybody's pictures.
+			$rights['upload_files'] = false;
+		}
 		return $rights;
 	}
 

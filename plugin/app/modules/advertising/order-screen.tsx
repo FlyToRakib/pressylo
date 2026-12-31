@@ -33,15 +33,17 @@ import {
 	UnsavedChanges,
 } from '@pressylo/ui';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import {
 	type AdOrder,
 	cancelAdOrder,
 	getAdOrder,
+	getRateCard,
 	issueInvoice,
 	listCampaigns,
+	type RateCard,
 	updateAdOrder,
 } from './ad-actions';
 import {
@@ -57,6 +59,9 @@ type Line = AdOrder[ 'lines' ][ number ] & { key: string };
 
 /** A thousand views have one price. */
 const VIEWS_PER_PRICE = 1000;
+
+/** A discount counts hundredths of a percent. */
+const RATE_PARTS = 10_000;
 
 const getAmount = ( {
 	price_model: model,
@@ -181,6 +186,53 @@ function LineFields( {
 		</div>
 	);
 }
+
+/** Prices of the list that become lines with one click. */
+function PriceChoice( {
+	card,
+	onChoose,
+}: {
+	card: RateCard;
+	onChoose: ( price: RateCard[ 'prices' ][ number ] ) => void;
+} ) {
+	return (
+		<div className="max-w-md">
+			<SelectField
+				label={ __( 'Add from the price list', 'pressylo' ) }
+				choices={ [
+					{ value: '', label: __( 'Please choose', 'pressylo' ) },
+					...card.prices.map( ( price, place ) => ( {
+						value: String( place ),
+						label: `${ price.label } · ${ formatMoney( price.unit_amount, card.currency ) } · ${ getLabel( getPriceModels(), price.price_model ) }`,
+					} ) ),
+				] }
+				value=""
+				onChange={ ( place ) => {
+					const price = card.prices[ Number( place ) ];
+					if ( place && price ) {
+						onChoose( price );
+					}
+				} }
+			/>
+		</div>
+	);
+}
+
+/**
+ * Discount of the price list for a sum.
+ *
+ * @param card The price list.
+ * @param sum  In hundredths.
+ */
+const getDiscount = ( card: RateCard | undefined, sum: number ) => {
+	const rate = Math.max(
+		0,
+		...( card?.discounts ?? [] )
+			.filter( ( { from_amount: from } ) => sum > 0 && sum >= from )
+			.map( ( one ) => one.rate )
+	);
+	return Math.round( ( sum * rate ) / RATE_PARTS );
+};
 
 /** Sums as the server has calculated them. */
 const Sums = ( { order }: { order: AdOrder } ) => {
@@ -331,6 +383,33 @@ function OrderForm( { order }: { order: AdOrder } ) {
 	useLeaveWarning( isChanged && ! save.isSuccess );
 	const errors = save.error instanceof ActionError ? save.error.fields : {};
 	const { lines } = values;
+	const card = useAction( getRateCard, {} ).data;
+	const usual = getDiscount(
+		card,
+		lines.reduce( ( sum, line ) => sum + getAmount( line ), 0 )
+	);
+	const addLine = ( line: Partial< Line > ) => {
+		setAdded( added + 1 );
+		change( {
+			lines: [
+				...lines,
+				{
+					key: `new-${ added }`,
+					id: 0,
+					line_type: 'campaign',
+					label: '',
+					campaign_id: 0,
+					campaign_name: '',
+					price_model: 'fixed',
+					quantity: 1,
+					unit_amount: 0,
+					amount: 0,
+					billed_amount: 0,
+					...line,
+				},
+			],
+		} );
+	};
 	return (
 		<div className="grid gap-4">
 			<OrderSteps order={ order } isChanged={ isChanged } />
@@ -369,32 +448,27 @@ function OrderForm( { order }: { order: AdOrder } ) {
 						}
 					/>
 				) ) }
-				<Button
-					icon={ Plus }
-					onPress={ () => {
-						setAdded( added + 1 );
-						change( {
-							lines: [
-								...lines,
-								{
-									key: `new-${ added }`,
-									id: 0,
-									line_type: 'campaign',
-									label: '',
-									campaign_id: 0,
-									campaign_name: '',
-									price_model: 'fixed',
-									quantity: 1,
-									unit_amount: 0,
-									amount: 0,
-									billed_amount: 0,
-								},
-							],
-						} );
-					} }
-				>
-					{ __( 'Add a line', 'pressylo' ) }
-				</Button>
+				<div className="grid gap-4">
+					<div>
+						<Button icon={ Plus } onPress={ () => addLine( {} ) }>
+							{ __( 'Add a line', 'pressylo' ) }
+						</Button>
+					</div>
+					{ card && card.prices.length > 0 && (
+						<PriceChoice
+							card={ card }
+							onChoose={ ( price ) =>
+								addLine( {
+									...price,
+									quantity:
+										price.price_model === 'cpm'
+											? VIEWS_PER_PRICE
+											: 1,
+								} )
+							}
+						/>
+					) }
+				</div>
 			</Card>
 			<Card title={ __( 'About', 'pressylo' ) }>
 				<div className="grid gap-4 sm:grid-cols-2">
@@ -410,15 +484,32 @@ function OrderForm( { order }: { order: AdOrder } ) {
 						error={ errors.ends_on }
 						onChange={ ( day ) => change( { ends_on: day } ) }
 					/>
-					<MoneyField
-						label={ __( 'Discount', 'pressylo' ) }
-						unit={ first.currency }
-						amount={ values.discount_amount }
-						error={ errors.discount_amount }
-						onChange={ ( amount ) =>
-							change( { discount_amount: amount } )
-						}
-					/>
+					<div className="grid content-start gap-2">
+						<MoneyField
+							label={ __( 'Discount', 'pressylo' ) }
+							unit={ first.currency }
+							amount={ values.discount_amount }
+							error={ errors.discount_amount }
+							onChange={ ( amount ) =>
+								change( { discount_amount: amount } )
+							}
+						/>
+						{ usual > 0 && usual !== values.discount_amount && (
+							<div>
+								<Button
+									onPress={ () =>
+										change( { discount_amount: usual } )
+									}
+								>
+									{ sprintf(
+										/* translators: %s: amount of money. */
+										__( 'Price list: %s', 'pressylo' ),
+										formatMoney( usual, first.currency )
+									) }
+								</Button>
+							</div>
+						) }
+					</div>
 					<div className="sm:col-span-2">
 						<TextField
 							label={ __( 'Note for us', 'pressylo' ) }

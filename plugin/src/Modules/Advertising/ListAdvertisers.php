@@ -46,6 +46,7 @@ final class ListAdvertisers extends Action {
 			InputFields::describe(
 				ListQuery::get_schema_fields(
 					array(
+						'ids'           => InputFields::ids( 200, 1 ),
 						'is_active'     => InputFields::flag(),
 						'sales_user_id' => InputFields::id(),
 						'search'        => InputFields::text( 100 ),

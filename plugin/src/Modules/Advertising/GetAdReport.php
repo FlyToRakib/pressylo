@@ -43,7 +43,7 @@ final class GetAdReport extends Action {
 		return new ActionDefinition(
 			'advertising.get_ad_report',
 			__( 'Show a campaign report', 'pressylo' ),
-			__( 'Shows views and clicks of a campaign by day, ad, place and device.', 'pressylo' ),
+			__( 'Shows views, clicks and income of a campaign by day, ad, place and device.', 'pressylo' ),
 			ActionEffect::Read,
 			'view_own_campaigns',
 			InputFields::describe(

@@ -87,5 +87,7 @@ final readonly class Role {
 		'moderate_comments'       => array( 'moderate_comments' ),
 		'upload_media'            => array( 'upload_files' ),
 		'manage_media'            => array( 'upload_files' ),
+		// Advertisers hand in pictures. WordPressRights allows it only in the app.
+		'view_own_campaigns'      => array( 'upload_files' ),
 	);
 }

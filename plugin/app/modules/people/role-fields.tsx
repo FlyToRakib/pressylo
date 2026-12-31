@@ -3,11 +3,13 @@
  */
 import {
 	DateField,
+	type Found,
+	SearchChoice,
 	SeveralChoices,
 	useDeskChoices,
 	useSectionChoices,
 } from '@pressylo/app';
-import { useAction } from '@pressylo/data';
+import { can, useAction } from '@pressylo/data';
 import {
 	Button,
 	IconButton,
@@ -17,9 +19,16 @@ import {
 } from '@pressylo/ui';
 import { __, sprintf } from '@wordpress/i18n';
 import { Plus, Trash2 } from 'lucide-react';
-import { type AssignedRole, listRoles, type Role } from './people-actions';
+import { useState } from 'react';
+import {
+	type AssignedRole,
+	listAdvertisers,
+	listRoles,
+	type Role,
+} from './people-actions';
 
 const MOST_ROLES = 5;
+const MOST_ADVERTISERS = 20;
 
 /** What the form holds. The day is one at the publication. */
 export interface ChosenRole {
@@ -48,9 +57,66 @@ export const writeRoles = ( roles: ChosenRole[] ) =>
 		.filter( ( { role } ) => role )
 		.map( ( { ends_at: end, scope_type: scope, ...role } ) => ( {
 			...role,
-			scope_type: scope as 'all' | 'own' | 'section' | 'desk',
+			scope_type: scope as
+				'all' | 'own' | 'section' | 'desk' | 'advertiser',
 			ends_at: end || null,
 		} ) );
+
+/** Companies of somebody who sees only their ads. */
+function AdvertiserFields( {
+	ids,
+	error,
+	onChange,
+}: {
+	ids: number[];
+	error: string | undefined;
+	onChange: ( ids: number[] ) => void;
+} ) {
+	const [ text, setText ] = useState( '' );
+	const [ known, setKnown ] = useState< Found[] >( [] );
+	const chosen = useAction(
+		listAdvertisers,
+		{ filter: { ids } },
+		{ isEnabled: ids.length > 0, keepsOld: true }
+	);
+	const found = useAction(
+		listAdvertisers,
+		{ filter: { search: text, is_active: true } },
+		{ isEnabled: text.length > 1, keepsOld: true }
+	);
+	const names = [ ...known, ...( chosen.data?.items ?? [] ) ];
+	return (
+		<div className="grid gap-1 sm:col-span-2">
+			<SearchChoice
+				label={ __( 'Advertisers', 'pressylo' ) }
+				help={ __(
+					'This person sees their campaigns, reports and invoices, and can send in ads.',
+					'pressylo'
+				) }
+				isRequired
+				most={ MOST_ADVERTISERS }
+				chosen={ ids.map( ( id ) => ( {
+					id,
+					name: names.find( ( one ) => one.id === id )?.name ?? '…',
+				} ) ) }
+				found={ ( found.data?.items ?? [] ).map( ( { id, name } ) => ( {
+					id,
+					name,
+				} ) ) }
+				isSearching={ found.isFetching }
+				error={ found.error }
+				onSearch={ setText }
+				onChange={ ( now ) => {
+					setKnown( now );
+					onChange( now.map( ( { id } ) => id ) );
+				} }
+			/>
+			{ error && (
+				<p className="text-[13px] font-medium text-danger">{ error }</p>
+			) }
+		</div>
+	);
+}
 
 export function RoleFields( {
 	value,
@@ -98,6 +164,14 @@ export function RoleFields( {
 					{
 						value: 'desk',
 						label: __( 'Only some desks', 'pressylo' ),
+					},
+				]
+			: [] ),
+		...( can( 'manage_own_orders' )
+			? [
+					{
+						value: 'advertiser',
+						label: __( 'Only some advertisers', 'pressylo' ),
 					},
 				]
 			: [] ),
@@ -178,6 +252,15 @@ export function RoleFields( {
 							change( place, { ends_at: day } )
 						}
 					/>
+					{ role.scope_type === 'advertiser' && (
+						<AdvertiserFields
+							ids={ role.scope_ids }
+							error={ errors[ `roles.${ place }.scope_ids` ] }
+							onChange={ ( ids ) =>
+								change( place, { scope_ids: ids } )
+							}
+						/>
+					) }
 					{ [ 'section', 'desk' ].includes( role.scope_type ) && (
 						<div className="sm:col-span-2">
 							<SeveralChoices

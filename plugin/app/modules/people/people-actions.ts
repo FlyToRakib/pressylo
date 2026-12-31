@@ -25,6 +25,10 @@ export const resetSecondStep = defineAction(
 	'POST'
 );
 export const assignRoles = defineAction( 'access.assign_role', 'POST' );
+export const listAdvertisers = defineAction(
+	'advertising.list_advertisers',
+	'GET'
+);
 export const listRoles = defineAction( 'access.list_roles', 'GET' );
 
 export type Person = ActionOutput< 'accounts.get_staff_account' >;

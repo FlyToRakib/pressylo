@@ -30,6 +30,14 @@ final class PrivacyText {
 			__( 'Push messages: we store the address that the browser gives us, until somebody ends them.', 'pressylo' ),
 			__( 'Services: name here the services that you have connected, for example for email, ads, statistics or AI, and what they receive.', 'pressylo' ),
 		);
+		/**
+		 * Lines of the draft for the privacy page.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param list<string> $lines Sentences.
+		 */
+		$lines = (array) apply_filters( 'pressylo_privacy_lines', $lines );
 		wp_add_privacy_policy_content( 'Pressylo', '<p>' . implode( '</p><p>', array_map( 'esc_html', $lines ) ) . '</p>' );
 	}
 }

@@ -34,6 +34,46 @@ final class AdSettings {
 	}
 
 	/**
+	 * Schema of a price.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function get_price_fields(): array {
+		return array(
+			'line_type'   => InputFields::choice( array_column( OrderLineType::cases(), 'value' ) ),
+			'label'       => InputFields::text( 190, 1 ),
+			'price_model' => InputFields::choice( array_column( PriceModel::cases(), 'value' ) ),
+			// In hundredths.
+			'unit_amount' => array(
+				'type'    => 'integer',
+				'minimum' => 0,
+				'maximum' => 100000000000,
+			),
+		);
+	}
+
+	/**
+	 * Schema of a discount.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function get_discount_fields(): array {
+		return array(
+			'from_amount' => array(
+				'type'    => 'integer',
+				'minimum' => 0,
+				'maximum' => 100000000000,
+			),
+			// Hundredths of a percent.
+			'rate'        => array(
+				'type'    => 'integer',
+				'minimum' => 1,
+				'maximum' => 10000,
+			),
+		);
+	}
+
+	/**
 	 * Describes them.
 	 */
 	public static function describe_section(): SettingsSection {
@@ -84,6 +124,18 @@ final class AdSettings {
 					) + InputFields::text( 12 ),
 					'days_to_pay'          => $number( 0, 120, 30 ),
 					'invoice_note'         => InputFields::text( 1000 ),
+					'prices'               => array(
+						'type'     => 'array',
+						'items'    => InputFields::describe( self::get_price_fields() ),
+						'maxItems' => 100,
+						'default'  => array(),
+					),
+					'discounts'            => array(
+						'type'     => 'array',
+						'items'    => InputFields::describe( self::get_discount_fields() ),
+						'maxItems' => 10,
+						'default'  => array(),
+					),
 				),
 				array()
 			)
@@ -93,13 +145,13 @@ final class AdSettings {
 	/**
 	 * All of them.
 	 *
-	 * @return array{is_active: bool, label: string, refused_categories: list<string>, own_only_section_ids: list<int>, no_ads_section_ids: list<int>, network_consent: string, is_personal: bool, age_treatment: string, has_auto_ads: bool, image_kilobytes: int, paragraphs_before: int, words_before: int, words_between: int, most_in_article: int, currency: string, tax_name: string, tax_rate: int, invoice_prefix: string, days_to_pay: int, invoice_note: string}
+	 * @return array{is_active: bool, label: string, refused_categories: list<string>, own_only_section_ids: list<int>, no_ads_section_ids: list<int>, network_consent: string, is_personal: bool, age_treatment: string, has_auto_ads: bool, image_kilobytes: int, paragraphs_before: int, words_before: int, words_between: int, most_in_article: int, currency: string, tax_name: string, tax_rate: int, invoice_prefix: string, days_to_pay: int, invoice_note: string, prices: list<array{line_type: string, label: string, price_model: string, unit_amount: int}>, discounts: list<array{from_amount: int, rate: int}>}
 	 */
 	public function read(): array {
 		/**
 		 * As the schema above says.
 		 *
-		 * @var array{is_active: bool, label: string, refused_categories: list<string>, own_only_section_ids: list<int>, no_ads_section_ids: list<int>, network_consent: string, is_personal: bool, age_treatment: string, has_auto_ads: bool, image_kilobytes: int, paragraphs_before: int, words_before: int, words_between: int, most_in_article: int, currency: string, tax_name: string, tax_rate: int, invoice_prefix: string, days_to_pay: int, invoice_note: string} $values
+		 * @var array{is_active: bool, label: string, refused_categories: list<string>, own_only_section_ids: list<int>, no_ads_section_ids: list<int>, network_consent: string, is_personal: bool, age_treatment: string, has_auto_ads: bool, image_kilobytes: int, paragraphs_before: int, words_before: int, words_between: int, most_in_article: int, currency: string, tax_name: string, tax_rate: int, invoice_prefix: string, days_to_pay: int, invoice_note: string, prices: list<array{line_type: string, label: string, price_model: string, unit_amount: int}>, discounts: list<array{from_amount: int, rate: int}>} $values
 		 */
 		$values = $this->settings->get( self::SECTION );
 		return $values;

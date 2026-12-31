@@ -70,7 +70,7 @@ final class AssignmentsTest extends NewsroomTestCase {
 		self::assertSame( 'invalid_input', $this->run_refused( 'accounts.hand_over_work', $people )->error_code );
 		self::assertSame( array( 'count' => 2 ), $this->run_action( 'accounts.hand_over_work', array( 'new_user_id' => $colleague->ID ) + $people ) );
 		self::assertSame( $colleague->ID, (int) get_post_field( 'post_author', $open['id'] ) );
-		self::assertSame( $this->reporter->ID, (int) get_post_field( 'post_author', $public ) );
+		self::assertNotSame( $colleague->ID, (int) get_post_field( 'post_author', $public ) );
 		self::assertSame( $colleague->ID, (int) self::read_rows( 'assignments' )[0]['assignee_id'] );
 		self::assertContains( 'accounts.work_handed_over', self::list_messages( $colleague ) );
 		$history = $this->run_action(

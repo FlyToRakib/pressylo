@@ -24,7 +24,7 @@ import {
 import { __, sprintf } from '@wordpress/i18n';
 import { Download } from 'lucide-react';
 import { getAdIncome, getAdReport, listCampaigns } from './ad-actions';
-import { formatMoney, PeriodFields, shiftDay } from './ad-parts';
+import { formatMoney, PeriodFields, Progress, shiftDay } from './ad-parts';
 
 const DAYS_SHOWN = 30;
 const PERCENT = 100;
@@ -36,6 +36,21 @@ interface Counts {
 	viewable: number;
 	clicks: number;
 }
+
+/**
+ * A share in percent.
+ *
+ * @param part  How many.
+ * @param whole Of how many.
+ */
+const getShare = ( part: number, whole: number ) =>
+	whole
+		? sprintf(
+				/* translators: %s: number. */
+				__( '%s%%', 'pressylo' ),
+				formatNumber( Math.min( 1, part / whole ) * PERCENT, 1 )
+			)
+		: '–';
 
 const getRate = ( {
 	viewable,
@@ -76,6 +91,13 @@ function CountTable( { title, rows }: { title: string; rows: Counts[] } ) {
 						render: ( { viewable } ) => formatNumber( viewable ),
 					},
 					{
+						key: 'share',
+						label: __( 'Seen of the loaded', 'pressylo' ),
+						isNumber: true,
+						render: ( { viewable, loaded } ) =>
+							getShare( viewable, loaded ),
+					},
+					{
 						key: 'clicks',
 						label: __( 'Clicks', 'pressylo' ),
 						isNumber: true,
@@ -110,7 +132,14 @@ function CampaignReport( {
 	return (
 		<Loaded questions={ [ report ] }>
 			{ () => {
-				const { campaign, days, total, ...parts } = report.data!;
+				const {
+					campaign,
+					days,
+					total,
+					earned_amount: earned,
+					currency,
+					...parts
+				} = report.data!;
 				const found = new Map(
 					days.map( ( day ) => [ day.key, day ] )
 				);
@@ -178,6 +207,33 @@ function CampaignReport( {
 											),
 											getRate( total ),
 										],
+										[
+											__(
+												'Seen of the loaded',
+												'pressylo'
+											),
+											getShare(
+												total.viewable,
+												total.loaded
+											),
+										],
+										[
+											__(
+												'Price of these days',
+												'pressylo'
+											),
+											earned > 0 &&
+												formatMoney( earned, currency ),
+										],
+										[
+											__( 'Of the goal', 'pressylo' ),
+											campaign.percent !== null && (
+												<Progress
+													key="goal"
+													percent={ campaign.percent }
+												/>
+											),
+										],
 									] }
 								/>
 								<h3 className="font-semibold">
@@ -233,6 +289,8 @@ function Income( { from, until }: { from: string; until: string } ) {
 					[ __( 'Month', 'pressylo' ), data.months ],
 					[ __( 'Advertiser', 'pressylo' ), data.advertisers ],
 					[ __( 'Kind', 'pressylo' ), data.kinds ],
+					[ __( 'Place', 'pressylo' ), data.places ],
+					[ __( 'Seller', 'pressylo' ), data.sellers ],
 				] as const;
 				return (
 					<>

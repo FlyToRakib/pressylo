@@ -76,6 +76,38 @@ final class AdStatRepository extends Repository {
 	}
 
 	/**
+	 * How often each place is seen on a usual day.
+	 *
+	 * @param string $from  First day.
+	 * @param string $until Last day.
+	 * @return array<string, int> By place. A place that nobody saw is missing.
+	 */
+	public function get_usual_views( string $from, string $until ): array {
+		$views = array();
+		foreach ( $this->database->select_rows( 'SELECT slot_key, SUM(viewable_count) AS viewable, COUNT(DISTINCT stat_on) AS days FROM %i WHERE stat_on BETWEEN %s AND %s GROUP BY slot_key', array( $this->get_full_table_name(), $from, $until ) ) as $row ) {
+			$views[ (string) $row['slot_key'] ] = intdiv( (int) $row['viewable'], max( 1, (int) $row['days'] ) );
+		}
+		return $views;
+	}
+
+	/**
+	 * Views of campaigns by place, since they began.
+	 *
+	 * @param list<int> $campaign_ids The campaigns.
+	 * @return array<int, array<string, int>> By campaign and place.
+	 */
+	public function count_places( array $campaign_ids ): array {
+		$views = array();
+		foreach ( array_chunk( $campaign_ids, 500 ) as $ids ) {
+			$rows = $this->database->select_rows( 'SELECT campaign_id, slot_key, SUM(viewable_count) AS viewable FROM %i WHERE campaign_id IN (' . Database::list_placeholders( count( $ids ) ) . ') GROUP BY campaign_id, slot_key', array( $this->get_full_table_name(), ...$ids ) );
+			foreach ( $rows as $row ) {
+				$views[ (int) $row['campaign_id'] ][ (string) $row['slot_key'] ] = (int) $row['viewable'];
+			}
+		}
+		return $views;
+	}
+
+	/**
 	 * One line of a report.
 	 *
 	 * @param array<string, string|null> $row From the table.

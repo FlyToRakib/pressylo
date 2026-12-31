@@ -1003,6 +1003,13 @@ export interface ActionTypes {
 				status: 'draft' | 'running' | 'paused' | 'ended';
 				starts_at: string;
 				ends_at: string | null;
+				first_day: string;
+				last_day: string;
+			} >;
+			rooms: Array< {
+				slot_key: string;
+				usual_views: number | null;
+				overbooked_days: Array< string >;
 			} >;
 		};
 	};
@@ -1029,6 +1036,16 @@ export interface ActionTypes {
 				net_amount: number;
 			} >;
 			kinds: Array< {
+				key: string;
+				label: string;
+				net_amount: number;
+			} >;
+			places: Array< {
+				key: string;
+				label: string;
+				net_amount: number;
+			} >;
+			sellers: Array< {
 				key: string;
 				label: string;
 				net_amount: number;
@@ -1142,6 +1159,8 @@ export interface ActionTypes {
 						| 'list'
 					>;
 					devices: Array< 'phone' | 'tablet' | 'desktop' >;
+					earned_amount: number;
+					currency: string;
 					days: Array< number >;
 					hours: Array< number >;
 					languages: Array< string >;
@@ -1166,6 +1185,8 @@ export interface ActionTypes {
 				viewable: number;
 				clicks: number;
 			};
+			earned_amount: number;
+			currency: string;
 			days: Array< {
 				key: string;
 				label: string;
@@ -1312,6 +1333,29 @@ export interface ActionTypes {
 			} >;
 		};
 	};
+	'advertising.get_rate_card': {
+		method: 'GET';
+		input: {};
+		output: {
+			currency: string;
+			prices: Array< {
+				line_type:
+					| 'campaign'
+					| 'sponsored_article'
+					| 'newsletter'
+					| 'photocard'
+					| 'notice'
+					| 'other';
+				label: string;
+				price_model: 'fixed' | 'cpm' | 'cpc';
+				unit_amount: number;
+			} >;
+			discounts: Array< {
+				from_amount: number;
+				rate: number;
+			} >;
+		};
+	};
 	'advertising.issue_invoice': {
 		method: 'POST';
 		input: {
@@ -1439,6 +1483,7 @@ export interface ActionTypes {
 		method: 'GET';
 		input: {
 			filter?: {
+				ids?: Array< number >;
 				is_active?: boolean;
 				sales_user_id?: number;
 				search?: string;

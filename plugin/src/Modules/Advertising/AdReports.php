@@ -42,7 +42,9 @@ final class AdReports {
 	 * @param AdSlots              $slots       Names of places.
 	 * @param AdInvoiceRepository  $invoices    Income.
 	 * @param AdvertiserRepository $advertisers Who gets a report.
-	 * @param Mailer               $mailer      Sends it.
+	 * @param Mailer                 $mailer      Sends it.
+	 * @param CampaignSlotRepository $places      Where campaigns stand.
+	 * @param AdSettings             $settings    Currency.
 	 */
 	public function __construct(
 		private readonly AdStatRepository $stats,
@@ -53,6 +55,8 @@ final class AdReports {
 		private readonly AdInvoiceRepository $invoices,
 		private readonly AdvertiserRepository $advertisers,
 		private readonly Mailer $mailer,
+		private readonly CampaignSlotRepository $places,
+		private readonly AdSettings $settings,
 	) {
 	}
 
@@ -64,8 +68,10 @@ final class AdReports {
 	public static function get_fields(): array {
 		$counts = array_fill_keys( array( 'loaded', 'viewable', 'clicks' ), array( 'type' => 'integer' ) );
 		return array(
-			'campaign' => InputFields::describe( Campaigns::get_fields() ),
-			'total'    => InputFields::describe( $counts ),
+			'campaign'      => InputFields::describe( Campaigns::get_fields() ),
+			'total'         => InputFields::describe( $counts ),
+			'earned_amount' => array( 'type' => 'integer' ),
+			'currency'      => array( 'type' => 'string' ),
 		) + array_fill_keys(
 			array_keys( self::PARTS ),
 			InputFields::describe_list(
@@ -114,7 +120,37 @@ final class AdReports {
 			'viewable' => array_sum( array_column( $report['days'], 'viewable' ) ),
 			'clicks'   => array_sum( array_column( $report['days'], 'clicks' ) ),
 		);
-		return $report;
+		return $report + array(
+			'earned_amount' => self::get_earned_amount( $campaign, $report['total'], $from, $until ),
+			'currency'      => $this->settings->read()['currency'],
+		);
+	}
+
+	/**
+	 * What a campaign brought in some days. A fixed price counts by days.
+	 *
+	 * @param array<string, mixed>                              $campaign The campaign.
+	 * @param array{loaded: int, viewable: int, clicks: int} $total    What was delivered in these days.
+	 * @param string                                            $from     First day.
+	 * @param string                                            $until    Last day.
+	 */
+	private static function get_earned_amount( array $campaign, array $total, string $from, string $until ): int {
+		if ( ! $campaign['advertiser_id'] ) {
+			return 0;
+		}
+		if ( PriceModel::Fixed->value === $campaign['price_model'] ) {
+			if ( null === $campaign['ends_at'] ) {
+				return $campaign['unit_amount'];
+			}
+			$count = static fn( array $days ): int => max( 0, 1 + (int) round( ( strtotime( $days[1] ) - strtotime( $days[0] ) ) / DAY_IN_SECONDS ) );
+			return (int) round( $campaign['unit_amount'] * $count( AdRooms::find_days( $campaign, $from, $until ) ) / $count( AdRooms::find_days( $campaign, '1970-01-01', '9999-12-31' ) ) );
+		}
+		return Campaigns::get_spent_amount(
+			array(
+				'delivered_impressions' => $total['viewable'],
+				'delivered_clicks'      => $total['clicks'],
+			) + $campaign
+		);
 	}
 
 	/**
@@ -132,7 +168,7 @@ final class AdReports {
 			'paid_amount' => $number,
 			'open_amount' => $number,
 		) + array_fill_keys(
-			array( 'months', 'advertisers', 'kinds' ),
+			array( 'months', 'advertisers', 'kinds', 'places', 'sellers' ),
 			InputFields::describe_list(
 				array(
 					'key'        => $text,
@@ -158,6 +194,8 @@ final class AdReports {
 			'months'      => array(),
 			'advertisers' => array(),
 			'kinds'       => array(),
+			'places'      => array(),
+			'sellers'     => array(),
 		);
 		$add    = static function ( string $part, string $key, string $label, int $amount ) use ( &$parts ): void {
 			$parts[ $part ][ $key ] ??= array(
@@ -168,10 +206,10 @@ final class AdReports {
 
 			$parts[ $part ][ $key ]['net_amount'] += $amount;
 		};
-		foreach ( $this->invoices->find_issued( $from, $until, $sales_ids ) as $row ) {
-			if ( $row['currency'] !== $currency ) {
-				continue;
-			}
+		$rows   = array_filter( $this->invoices->find_issued( $from, $until, $sales_ids ), static fn( array $row ): bool => $row['currency'] === $currency );
+		$shares = $this->find_shares( array_values( array_unique( array_filter( array_merge( ...array_map( static fn( array $row ): array => array_column( $row['invoice_lines'], 'campaign_id' ), array_values( $rows ) ) ) ) ) ) );
+		cache_users( array_values( array_unique( array_filter( array_column( $rows, 'sales_user_id' ) ) ) ) );
+		foreach ( $rows as $row ) {
 			$net                    = $row['net_amount'] - $row['discount_amount'];
 			$income['net_amount']  += $net;
 			$income['tax_amount']  += $row['tax_amount'];
@@ -179,9 +217,14 @@ final class AdReports {
 			$income['open_amount'] += AdInvoices::get_open_amount( $row );
 			$add( 'months', substr( $row['issued_on'], 0, 7 ), substr( $row['issued_on'], 0, 7 ), $net );
 			$add( 'advertisers', (string) $row['advertiser_id'], (string) $row['parties']['to']['name'], $net );
+			$seller = $row['sales_user_id'] ? get_userdata( $row['sales_user_id'] ) : false;
+			$add( 'sellers', (string) $row['sales_user_id'], $seller ? $seller->display_name : __( 'Nobody', 'pressylo' ), $net );
 			foreach ( $row['invoice_lines'] as $line ) {
 				$kind = OrderLineType::from( $line['line_type'] );
 				$add( 'kinds', $kind->value, $kind->get_label(), $line['amount'] );
+				foreach ( self::split( $line['amount'], $shares[ $line['campaign_id'] ?? 0 ] ?? array() ) as $key => $amount ) {
+					$add( 'places', (string) $key, $this->slots->find( (string) $key )['name'] ?? (string) $key, $amount );
+				}
 			}
 		}
 		return array( 'currency' => $currency ) + $income + array_map(
@@ -191,6 +234,39 @@ final class AdReports {
 			},
 			$parts
 		);
+	}
+
+	/**
+	 * Which part of a campaign each place has: by views, or equal parts.
+	 *
+	 * @param list<int> $campaign_ids The campaigns.
+	 * @return array<int, array<string, int>> Weights by campaign and place.
+	 */
+	private function find_shares( array $campaign_ids ): array {
+		$views  = $this->stats->count_places( $campaign_ids );
+		$shares = array();
+		foreach ( $this->places->find_for_campaigns( $campaign_ids ) as $id => $keys ) {
+			$shares[ $id ] = array_sum( $views[ $id ] ?? array() ) ? $views[ $id ] : array_fill_keys( $keys, 1 );
+		}
+		return $shares;
+	}
+
+	/**
+	 * Splits an amount without losing a hundredth.
+	 *
+	 * @param int                $amount  The amount.
+	 * @param array<string, int> $weights Parts by key.
+	 * @return array<string, int>
+	 */
+	private static function split( int $amount, array $weights ): array {
+		$parts = array();
+		$open  = array_sum( $weights );
+		foreach ( $weights as $key => $weight ) {
+			$parts[ $key ] = $open ? (int) round( $amount * $weight / $open ) : 0;
+			$amount       -= $parts[ $key ];
+			$open         -= $weight;
+		}
+		return $parts;
 	}
 
 	/**

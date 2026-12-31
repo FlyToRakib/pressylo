@@ -16,13 +16,18 @@ use Pressylo\Modules\Advertising\AdPlacementRules;
 use Pressylo\Modules\Advertising\AdSettings;
 use Pressylo\Modules\Advertising\AdSlots;
 use Pressylo\Modules\Advertising\AdSlotView;
+use Pressylo\Modules\Advertising\AdStatRepository;
 use Pressylo\Modules\Advertising\AdStopList;
 use Pressylo\Modules\Advertising\CampaignRepository;
+use Pressylo\Modules\Advertising\GoogleAds;
 use Pressylo\Modules\Analytics\MetricEventRepository;
 use Pressylo\Modules\Analytics\VisitProcessor;
 use Pressylo\Modules\Analytics\VisitReceiver;
 use Pressylo\Modules\Articles\ArticleRecords;
 use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Access\RoleAssignment;
+use Pressylo\Platform\Access\RoleAssignmentRepository;
+use Pressylo\Platform\Access\ScopeType;
 use Pressylo\Platform\Cache\PreparedLists;
 use Pressylo\Theme\PublicPages;
 use WP_Query;
@@ -373,12 +378,13 @@ final class AdvertisingTest extends NewsroomTestCase {
 						'label'       => 'Summer',
 						'campaign_id' => $campaign['id'],
 						'price_model' => 'cpm',
+						'quantity'    => 1000,
 						'unit_amount' => 100000,
 					),
 				),
 			)
 		);
-		self::assertSame( 0, $order['open_amount'] );
+		self::assertSame( array( 100000, 0 ), array( $order['net_amount'], $order['open_amount'] ) );
 		$this->count_visit( $ad['id'], 'a', array( 'viewable' ) );
 		$this->count_visit( $ad['id'], 'b', array( 'viewable' ) );
 		self::get( VisitProcessor::class )->run();
@@ -393,6 +399,155 @@ final class AdvertisingTest extends NewsroomTestCase {
 		);
 		self::assertSame( array( 'cancelled', 200 ), array( $order['status'], $order['open_amount'] ) );
 		self::assertSame( 'ended', $this->run_action( 'advertising.get_campaign', array( 'campaign_id' => $campaign['id'] ) )['status'] );
+	}
+
+	public function test_too_much_sold_is_found_on_its_days(): void {
+		$first = gmdate( 'Y-m-d', strtotime( '+2 days' ) );
+		$last  = gmdate( 'Y-m-d', strtotime( '+4 days' ) );
+		$this->change(
+			'update_campaign',
+			$this->add_campaign( $this->add_advertiser()['id'] ),
+			array(
+				'starts_at'       => "{$first} 06:00:00",
+				'ends_at'         => "{$last} 18:00:00",
+				'impression_goal' => 3000,
+			)
+		);
+		$look = fn(): array => $this->run_action(
+			'advertising.get_ad_availability',
+			array(
+				'from'  => gmdate( 'Y-m-d' ),
+				'until' => gmdate( 'Y-m-d', strtotime( '+10 days' ) ),
+			)
+		);
+		$find = static fn( array $answer ): array => array_column( $answer['rooms'], null, 'slot_key' )['article_end'];
+		self::assertSame( array( $first, $last ), array( $look()['bookings'][0]['first_day'], $look()['bookings'][0]['last_day'] ) );
+		self::assertSame( array( null, array() ), array( $find( $look() )['usual_views'], $find( $look() )['overbooked_days'] ) );
+
+		$seen = static fn( int $views, int $days ): array => array(
+			array(
+				'campaign_id'    => 999,
+				'stat_on'        => gmdate( 'Y-m-d', strtotime( "-{$days} days" ) ),
+				'creative_id'    => 1,
+				'slot_key'       => 'article_end',
+				'device'         => 'phone',
+				'loaded_count'   => $views,
+				'viewable_count' => $views,
+				'click_count'    => 0,
+			),
+		);
+		self::get( AdStatRepository::class )->add( $seen( 500, 3 ) );
+		self::assertSame( 500, $find( $look() )['usual_views'] );
+		self::assertCount( 3, $find( $look() )['overbooked_days'] );
+		self::get( AdStatRepository::class )->add( $seen( 9500, 4 ) );
+		self::assertSame( array( 5000, array() ), array( $find( $look() )['usual_views'], $find( $look() )['overbooked_days'] ) );
+	}
+
+	public function test_the_price_list_has_places_and_other_products(): void {
+		update_option(
+			'pressylo_advertising_settings',
+			array(
+				'prices'    => array(
+					array(
+						'line_type'   => 'notice',
+						'label'       => 'Death notice',
+						'price_model' => 'fixed',
+						'unit_amount' => 150000,
+					),
+				),
+				'discounts' => array(
+					array(
+						'from_amount' => 1000000,
+						'rate'        => 1000,
+					),
+				),
+			)
+		);
+		$this->run_action(
+			'advertising.update_ad_slot',
+			array(
+				'slot_key'    => 'article_end',
+				'version'     => 0,
+				'rate_amount' => 90000,
+				'rate_model'  => 'cpc',
+			)
+		);
+		$this->open_session( $this->seller );
+		$card = $this->run_action( 'advertising.get_rate_card' );
+		self::assertSame( array( 90000, 150000 ), array_column( $card['prices'], 'unit_amount' ) );
+		self::assertSame( array( 'campaign', 'notice' ), array_column( $card['prices'], 'line_type' ) );
+		self::assertSame( 1000, $card['discounts'][0]['rate'] );
+	}
+
+	public function test_income_is_shown_by_place_and_seller(): void {
+		list( $campaign, $ad ) = $this->run_campaign(
+			array(
+				'slot_keys'   => array( 'article_end', 'article_inline' ),
+				'price_model' => 'cpc',
+				'unit_amount' => 500,
+				'click_goal'  => 100,
+			)
+		);
+		$order                 = $this->run_action(
+			'advertising.create_ad_order',
+			array(
+				'advertiser_id' => $campaign['advertiser_id'],
+				'is_confirmed'  => true,
+				'lines'         => array(
+					array(
+						'line_type'   => 'campaign',
+						'label'       => 'Summer',
+						'campaign_id' => $campaign['id'],
+						'price_model' => 'cpc',
+						'quantity'    => 10,
+						'unit_amount' => 500,
+					),
+				),
+			)
+		);
+		$this->count_visit( $ad['id'], 'a', array( 'loaded', 'viewable', 'click' ) );
+		$this->count_visit( $ad['id'], 'b', array( 'loaded', 'viewable' ), 'article_inline' );
+		self::get( VisitProcessor::class )->run();
+		$this->run_action( 'advertising.issue_invoice', array( 'order_id' => $order['id'] ) );
+		$days   = array(
+			'from'  => current_time( 'Y-m-d' ),
+			'until' => current_time( 'Y-m-d' ),
+		);
+		$income = $this->run_action( 'advertising.get_ad_income', $days );
+		self::assertSame( array( 'article_end', 'article_inline' ), array_column( $income['places'], 'key' ) );
+		self::assertSame( array( 250, 250 ), array_column( $income['places'], 'net_amount' ) );
+		self::assertSame( array( 500 ), array_column( $income['sellers'], 'net_amount' ) );
+		$report = $this->run_action( 'advertising.get_ad_report', array( 'campaign_id' => $campaign['id'] ) + $days );
+		self::assertSame( array( 500, 2 ), array( $report['earned_amount'], $report['total']['loaded'] ) );
+	}
+
+	public function test_an_advertiser_sends_in_only_own_pictures(): void {
+		$campaign = $this->add_campaign( $this->add_advertiser()['id'] );
+		$other    = $this->add_campaign( $this->add_advertiser( array( 'name' => 'Rival' ) )['id'] );
+		$foreign  = self::create_picture( 'Secret plan' );
+		$guest    = $this->create_person( 'reader' );
+		self::get( RoleAssignmentRepository::class )->save( $guest, array( new RoleAssignment( 'advertiser', ScopeType::Advertiser, array( $campaign['advertiser_id'] ) ) ) );
+		$this->open_session( $guest );
+		// Only the app may take a file. The WordPress admin would show everybody's.
+		self::assertSame( wp_is_serving_rest_request(), current_user_can( 'upload_files' ) );
+		$own = self::create_picture( 'Summer sale' );
+		self::assertSame( array( $own ), array_column( $this->run_action( 'media_library.list_media' )['items'], 'id' ) );
+
+		$ad = array(
+			'campaign_id'   => $campaign['id'],
+			'creative_type' => 'native',
+			'headline'      => 'Everything for half the price',
+			'target_url'    => 'https://example.com/shop',
+		);
+		self::assertArrayHasKey( 'media_id', $this->run_refused( 'advertising.submit_creative', array( 'media_id' => $foreign ) + $ad )->details['field_errors'] );
+		self::assertSame( 'not_found', $this->run_refused( 'advertising.submit_creative', array( 'campaign_id' => $other['id'] ) + $ad )->error_code );
+		self::assertSame( 'waiting', $this->run_action( 'advertising.submit_creative', array( 'media_id' => $own ) + $ad )['review_status'] );
+	}
+
+	public function test_the_reader_of_google_must_not_be_kept_away(): void {
+		self::assertSame( array(), GoogleAds::find_problems( "User-agent: *\nDisallow: /\n" ) );
+		self::assertSame( array(), GoogleAds::find_problems( "User-agent: Mediapartners-Google\nDisallow:\n\nUser-agent: GPTBot\nDisallow: /\n" ) );
+		self::assertCount( 1, GoogleAds::find_problems( "User-agent: GPTBot\nUser-agent: Mediapartners-Google # ads\nDisallow: /\n" ) );
 	}
 
 	public function test_a_network_adds_its_line_to_ads_txt(): void {

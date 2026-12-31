@@ -28,6 +28,7 @@ final class AdvertiserRepository extends Repository {
 	 */
 	protected function get_filters(): array {
 		return array(
+			'ids'           => 'id',
 			'is_active'     => 'is_active',
 			'sales_user_id' => 'sales_user_id',
 			'gets_report'   => 'gets_report',

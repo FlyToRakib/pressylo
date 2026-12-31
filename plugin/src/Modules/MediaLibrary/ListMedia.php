@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\MediaLibrary;
 
 use Pressylo\Platform\Access\AccessScope;
+use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -29,9 +30,13 @@ final class ListMedia extends Action {
 	/**
 	 * What is needed.
 	 *
-	 * @param MediaItems $items Reads files.
+	 * @param MediaItems $items  Reads files.
+	 * @param Policy     $policy Knows who works here.
 	 */
-	public function __construct( private readonly MediaItems $items ) {
+	public function __construct(
+		private readonly MediaItems $items,
+		private readonly Policy $policy,
+	) {
 	}
 
 	/**
@@ -62,8 +67,7 @@ final class ListMedia extends Action {
 				),
 				array()
 			),
-			InputFields::describe_page( MediaItems::get_fields() ),
-			is_for_colleagues: true
+			InputFields::describe_page( MediaItems::get_fields() )
 		);
 	}
 
@@ -74,8 +78,10 @@ final class ListMedia extends Action {
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
 	 */
-	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Everybody in the Newsroom may see them.
-		$page = $this->items->list( AccessScope::everything(), ListQuery::from_input( $input + array( 'fields' => array() ) ) );
+	public function run( array $input, ActionContext $context ): array {
+		// Guests, such as advertisers, see only what they have sent in.
+		$scope = $this->policy->is_colleague( $context->actor ) ? AccessScope::everything() : AccessScope::limited_to( array( 'own' => array( $context->actor->user_id ) ) );
+		$page  = $this->items->list( $scope, ListQuery::from_input( $input + array( 'fields' => array() ) ) );
 		return array(
 			'items'       => $this->items->describe_all( $page->rows ),
 			'next_cursor' => $page->next_cursor,

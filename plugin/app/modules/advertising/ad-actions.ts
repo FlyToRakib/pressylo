@@ -111,6 +111,7 @@ export const getAdAvailability = defineAction(
 	'advertising.get_ad_availability',
 	'GET'
 );
+export const getRateCard = defineAction( 'advertising.get_rate_card', 'GET' );
 
 export type AdSlot =
 	ActionOutput< 'advertising.list_ad_slots' >[ 'slots' ][ number ];
@@ -119,4 +120,6 @@ export type Campaign = ActionOutput< 'advertising.get_campaign' >;
 export type Creative = ListItem< 'advertising.list_creatives' >;
 export type AdOrder = ActionOutput< 'advertising.get_ad_order' >;
 export type Invoice = ActionOutput< 'advertising.get_invoice' >;
+export type Availability = ActionOutput< 'advertising.get_ad_availability' >;
+export type RateCard = ActionOutput< 'advertising.get_rate_card' >;
 export type AdNetworkFacts = ActionOutput< 'advertising.get_ad_networks' >;

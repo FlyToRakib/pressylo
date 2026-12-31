@@ -67,26 +67,28 @@ final class CampaignSlotRepository extends Repository {
 	 * @param list<string> $keys   Places.
 	 * @param string       $begins First moment in UTC.
 	 * @param string       $ends   Last moment in UTC.
-	 * @return list<array{slot_key: string, id: int, name: string, status: string, advertiser_id: int, priority_tier: string, starts_at: string, ends_at: string|null}>
+	 * @return list<array{slot_key: string, id: int, name: string, status: string, advertiser_id: int, priority_tier: string, starts_at: string, ends_at: string|null, impression_goal: int, delivered_impressions: int}>
 	 */
 	public function find_bookings( array $keys, string $begins, string $ends ): array {
 		if ( ! $keys ) {
 			return array();
 		}
 		$rows = $this->database->select_rows(
-			'SELECT s.slot_key, c.id, c.name, c.status, c.advertiser_id, c.priority_tier, c.starts_at, c.ends_at FROM %i s JOIN %i c ON c.id = s.campaign_id WHERE s.slot_key IN (' . Database::list_placeholders( count( $keys ), '%s' ) . ') AND c.status <> %s AND c.priority_tier IN ( %s, %s ) AND c.starts_at < %s AND ( c.ends_at IS NULL OR c.ends_at > %s ) ORDER BY c.starts_at, c.id LIMIT 2000',
+			'SELECT s.slot_key, c.id, c.name, c.status, c.advertiser_id, c.priority_tier, c.starts_at, c.ends_at, c.impression_goal, c.delivered_impressions FROM %i s JOIN %i c ON c.id = s.campaign_id WHERE s.slot_key IN (' . Database::list_placeholders( count( $keys ), '%s' ) . ') AND c.status <> %s AND c.priority_tier IN ( %s, %s ) AND c.starts_at < %s AND ( c.ends_at IS NULL OR c.ends_at > %s ) ORDER BY c.starts_at, c.id LIMIT 2000',
 			array( $this->get_full_table_name(), $this->database->get_table( 'ad_campaigns' ), ...$keys, ...array( CampaignStatus::Ended->value, PriorityTier::Sponsorship->value, PriorityTier::Standard->value, $ends, $begins ) )
 		);
 		return array_map(
 			static fn( array $row ): array => array(
-				'slot_key'      => (string) $row['slot_key'],
-				'id'            => (int) $row['id'],
-				'name'          => (string) $row['name'],
-				'status'        => (string) $row['status'],
-				'advertiser_id' => (int) $row['advertiser_id'],
-				'priority_tier' => (string) $row['priority_tier'],
-				'starts_at'     => (string) $row['starts_at'],
-				'ends_at'       => null === $row['ends_at'] ? null : (string) $row['ends_at'],
+				'slot_key'              => (string) $row['slot_key'],
+				'id'                    => (int) $row['id'],
+				'name'                  => (string) $row['name'],
+				'status'                => (string) $row['status'],
+				'advertiser_id'         => (int) $row['advertiser_id'],
+				'priority_tier'         => (string) $row['priority_tier'],
+				'starts_at'             => (string) $row['starts_at'],
+				'ends_at'               => null === $row['ends_at'] ? null : (string) $row['ends_at'],
+				'impression_goal'       => (int) $row['impression_goal'],
+				'delivered_impressions' => (int) $row['delivered_impressions'],
 			),
 			$rows
 		);

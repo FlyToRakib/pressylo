@@ -116,6 +116,7 @@ final class AdvertisingModule extends Module {
 		add_filter( 'pressylo_newsletter_ad', static fn( mixed $ad ): array => is_array( $ad ) && $ad ? $ad : $container->get( NewsletterAds::class )->choose() );
 		add_action( 'pressylo_newsletter_sent', static fn( array $issue ) => $container->get( NewsletterAds::class )->count_sent( $issue ) );
 		add_action( 'rest_api_init', static fn() => $container->get( NewsletterAds::class )->register() );
+		add_filter( 'pressylo_privacy_lines', static fn( array $lines ): array => array_filter( array( GoogleAds::ADSENSE, GoogleAds::AD_MANAGER ), $container->get( AdNetworks::class )->get_account( ... ) ) ? array( ...$lines, GoogleAds::get_privacy_text() ) : $lines );
 		add_filter( 'pressylo_media_replace_problem', static fn( mixed $reason, int $id ): string => '' === $reason && $container->get( CreativeRepository::class )->uses_media( $id ) ? __( 'This file is used in an ad. Please change the picture there, so that somebody approves it.', 'pressylo' ) : (string) $reason, 10, 2 );
 		add_filter( 'pressylo_media_delete_problem', static fn( mixed $reason, int $id ): string => '' === $reason && $container->get( CreativeRepository::class )->uses_media( $id ) ? __( 'This file is used in an ad, so it cannot be deleted.', 'pressylo' ) : (string) $reason, 10, 2 );
 		add_filter( 'pressylo_public_article', static fn( array $article ): array => self::add_sponsor( $container, $article ) );
@@ -205,6 +206,7 @@ final class AdvertisingModule extends Module {
 			new RecurringTask( 'advertising.check_links', __( 'Check pages behind ads', 'pressylo' ), 'advertising', 'day', static fn() => $container->get( AdLinkCheck::class )->run() )
 		);
 		$registries->health_checks->add( new HealthCheck( 'advertising.ads_txt', __( 'File for ad networks', 'pressylo' ), 'advertising', static fn(): array => $container->get( AdsTxt::class )->find_problems() ) );
+		$registries->health_checks->add( new HealthCheck( 'advertising.google_reader', __( 'Google can read pages with ads', 'pressylo' ), 'advertising', static fn(): array => '' === $container->get( AdNetworks::class )->get_account( GoogleAds::ADSENSE ) ? array() : GoogleAds::find_problems( GoogleAds::read_robots() ) ) );
 		$registries->inbox_sources->add( $container->get( CreativeInbox::class ) );
 		$registries->notification_types->add(
 			$container->get( CreativeWaits::class ),
@@ -230,6 +232,7 @@ final class AdvertisingModule extends Module {
 			CreateAdSlot::class,
 			UpdateAdSlot::class,
 			GetAdAvailability::class,
+			GetRateCard::class,
 			ListCampaigns::class,
 			GetCampaign::class,
 			CreateCampaign::class,

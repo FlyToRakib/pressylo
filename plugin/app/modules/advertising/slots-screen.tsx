@@ -207,6 +207,12 @@ export default function SlotsScreen() {
 						{ canChange && (
 							<>
 								<Link
+									to="/ads/prices"
+									className={ getButtonClasses() }
+								>
+									{ __( 'Price list', 'pressylo' ) }
+								</Link>
+								<Link
 									to="/ads/rules"
 									className={ getButtonClasses() }
 								>

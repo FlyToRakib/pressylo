@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Advertising;
 
 use Pressylo\Platform\Access\AccessScope;
+use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -34,11 +35,13 @@ final class SubmitCreative extends Action {
 	 * @param Creatives          $creatives The work.
 	 * @param CreativeRepository $rows      Saves them.
 	 * @param Campaigns          $campaigns The work.
+	 * @param Policy             $policy    Knows who works here.
 	 */
 	public function __construct(
 		private readonly Creatives $creatives,
 		private readonly CreativeRepository $rows,
 		private readonly Campaigns $campaigns,
+		private readonly Policy $policy,
 	) {
 	}
 
@@ -70,6 +73,13 @@ final class SubmitCreative extends Action {
 		$campaign = $this->campaigns->find( $input['campaign_id'], $context->scope );
 		if ( CampaignStatus::Ended->value === $campaign['status'] ) {
 			throw new ActionException( 'wrong_state', esc_html__( 'This campaign has ended already.', 'pressylo' ), 409 );
+		}
+		if ( ! $this->policy->is_colleague( $context->actor ) ) {
+			foreach ( array( 'media_id', 'phone_media_id' ) as $field ) {
+				if ( ! empty( $input[ $field ] ) && (int) get_post_field( 'post_author', $input[ $field ] ) !== $context->actor->user_id ) {
+					throw ActionException::invalid_input( array( $field => esc_html__( 'Please choose a picture that you have sent in yourself.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- A name from the code.
+				}
+			}
 		}
 		$values = $this->creatives->read( $input, $campaign );
 		$id     = $this->rows->insert(

@@ -199,7 +199,7 @@ final class AdOrders {
 			}
 			$id     = isset( $known[ $line['id'] ?? 0 ] ) ? $line['id'] : 0;
 			$model  = OrderLineType::Campaign->value === $line['line_type'] && $campaign ? $line['price_model'] : PriceModel::Fixed->value;
-			$amount = $line['quantity'] * $line['unit_amount'];
+			$amount = PriceModel::Cpm->value === $model ? intdiv( $line['quantity'] * $line['unit_amount'], 1000 ) : $line['quantity'] * $line['unit_amount'];
 			if ( $amount < ( $billed[ $id ] ?? 0 ) ) {
 				throw ActionException::invalid_input( array( 'lines' => esc_html__( 'More was billed already than this line would cost.', 'pressylo' ) ) );
 			}

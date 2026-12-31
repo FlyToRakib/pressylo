@@ -57,6 +57,7 @@ const SCREENS = [
 	'ads/availability',
 	'ads/reports',
 	'ads/slots',
+	'ads/prices',
 	'ads/networks',
 	'ads/rules',
 	'search-health',

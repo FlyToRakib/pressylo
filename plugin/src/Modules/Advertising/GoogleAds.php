@@ -24,6 +24,47 @@ final class GoogleAds {
 	public const AD_MANAGER = 'google_ad_manager';
 
 	/**
+	 * What keeps the reader of Google away. It looks at each page with ads,
+	 * and follows only rules that name it.
+	 *
+	 * @param string $robots Text of robots.txt.
+	 * @return list<string>
+	 */
+	public static function find_problems( string $robots ): array {
+		$names    = array();
+		$is_rule  = false;
+		$problems = array();
+		foreach ( explode( "\n", $robots ) as $line ) {
+			list( $field, $value ) = array_pad( array_map( trim( ... ), explode( ':', strtolower( explode( '#', $line )[0] ), 2 ) ), 2, '' );
+			if ( 'user-agent' === $field ) {
+				$names   = $is_rule ? array( $value ) : array( ...$names, $value );
+				$is_rule = false;
+			} elseif ( '' !== $field ) {
+				$is_rule = true;
+				if ( 'disallow' === $field && in_array( $value, array( '/', '/*' ), true ) && in_array( 'mediapartners-google', $names, true ) ) {
+					$problems[] = __( 'robots.txt keeps "Mediapartners-Google" away. Google cannot read your pages, so it has no fitting ads. Take this rule out.', 'pressylo' );
+				}
+			}
+		}
+		return $problems;
+	}
+
+	/**
+	 * Text of robots.txt as robots get it.
+	 */
+	public static function read_robots(): string {
+		$file = ABSPATH . 'robots.txt';
+		return is_file( $file ) ? (string) file_get_contents( $file ) : (string) apply_filters( 'robots_txt', "User-agent: *\n", (bool) get_option( 'blog_public' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A file on this server, and the filter of WordPress.
+	}
+
+	/**
+	 * What the privacy page says about Google.
+	 */
+	public static function get_privacy_text(): string {
+		return __( 'Ads of Google: Google and other companies use cookies to choose ads by earlier visits to this and other websites. You can switch off personal ads of Google at https://www.google.com/settings/ads, and those of many other companies at https://www.aboutads.info/choices/.', 'pressylo' );
+	}
+
+	/**
 	 * AdSense fills places that are not sold.
 	 */
 	public static function describe_adsense(): AdNetwork {

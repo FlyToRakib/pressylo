@@ -4,6 +4,7 @@
 import { SettingsForm, SeveralChoices, useSectionChoices } from '@pressylo/app';
 import {
 	Card,
+	Notice,
 	NumberField,
 	PageHeader,
 	SelectField,
@@ -210,7 +211,7 @@ export default function RulesPage() {
 										'pressylo'
 									) }
 									help={ __(
-										'In Europe and some other countries the law asks for it.',
+										'Google asks for a certified consent tool in the European Economic Area, the United Kingdom and Switzerland. The page “Ad networks” explains it.',
 										'pressylo'
 									) }
 									choices={ [
@@ -256,6 +257,14 @@ export default function RulesPage() {
 										'pressylo'
 									) }
 								</Switch>
+								{ values.has_auto_ads && (
+									<Notice tone="warning">
+										{ __(
+											'Google then decides where and how many ads stand on a page. Our limits for number, distance and calm pages do not count for them.',
+											'pressylo'
+										) }
+									</Notice>
+								) }
 								<SelectField
 									label={ __(
 										'Is the website made for young people?',

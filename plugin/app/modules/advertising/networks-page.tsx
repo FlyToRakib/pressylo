@@ -74,6 +74,40 @@ function NetworkCard( { network }: { network: Network } ) {
 	);
 }
 
+/** What the owner has to do outside Pressylo. */
+const ConsentCard = () => (
+	<Card title={ __( 'Before you show ads of Google', 'pressylo' ) }>
+		<ul className="grid list-disc gap-2 ps-5">
+			<li>
+				{ __(
+					'Readers in the European Economic Area, the United Kingdom and Switzerland must agree to personal ads. Google accepts only consent tools that it has certified. Install one of them as a plugin.',
+					'pressylo'
+				) }{ ' ' }
+				<a
+					href="https://support.google.com/adsense/answer/13554116"
+					target="_blank"
+					rel="noreferrer"
+					className="font-semibold text-accent-text underline"
+				>
+					{ __( 'List of Google', 'pressylo' ) }
+				</a>
+			</li>
+			<li>
+				{ __(
+					'Until a reader agrees, nothing is loaded from Google. You choose this under “Rules”.',
+					'pressylo'
+				) }
+			</li>
+			<li>
+				{ __(
+					'Your privacy page must name the cookies of Google. A text for it stands in the WordPress admin under Settings, Privacy, Policy Guide.',
+					'pressylo'
+				) }
+			</li>
+		</ul>
+	</Card>
+);
+
 function AdsTxtCard( { file }: { file: AdNetworkFacts[ 'ads_txt' ] } ) {
 	const [ text, setText ] = useState( file.own_text );
 	const save = useChange( updateAdsTxt, {
@@ -164,6 +198,7 @@ export default function NetworksPage() {
 								network={ network }
 							/>
 						) ) }
+						<ConsentCard />
 						<AdsTxtCard file={ facts.data!.ads_txt } />
 					</div>
 				) }

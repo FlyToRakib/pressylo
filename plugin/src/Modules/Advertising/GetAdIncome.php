@@ -43,7 +43,7 @@ final class GetAdIncome extends Action {
 		return new ActionDefinition(
 			'advertising.get_ad_income',
 			__( 'Show income from ads', 'pressylo' ),
-			__( 'Shows what was billed by month, advertiser and kind, without tax.', 'pressylo' ),
+			__( 'Shows what was billed by month, advertiser, kind, place and salesperson, without tax.', 'pressylo' ),
 			ActionEffect::Read,
 			'view_ad_reports',
 			InputFields::describe(

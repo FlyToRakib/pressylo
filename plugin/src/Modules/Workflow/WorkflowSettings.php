@@ -52,9 +52,9 @@ final class WorkflowSettings {
 						'type'     => 'array',
 						'items'    => InputFields::describe(
 							array(
-								'key'         => array( 'pattern' => '^[a-z0-9_]+$' ) + InputFields::text( 40, 1 ),
-								'label'       => InputFields::text( 200 ),
-								'is_required' => array( 'type' => 'boolean' ),
+								'key'           => array( 'pattern' => '^[a-z0-9_]+$' ) + InputFields::text( 40, 1 ),
+								'label'         => InputFields::text( 200 ),
+								'is_required'   => array( 'type' => 'boolean' ),
 								// Empty means: for every kind of story.
 								'story_formats' => array(
 									'type'        => 'array',

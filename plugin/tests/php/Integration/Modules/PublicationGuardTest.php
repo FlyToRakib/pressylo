@@ -212,7 +212,7 @@ final class PublicationGuardTest extends IntegrationTestCase {
 
 	public function test_guests_see_no_colleagues(): void {
 		$this->open_session( $this->create_person( 'advertiser' ) );
-		foreach ( array( 'accounts.list_colleagues', 'advertising.list_sponsors', 'authors.list_author_profiles', 'media_library.list_media' ) as $name ) {
+		foreach ( array( 'accounts.list_colleagues', 'advertising.list_sponsors', 'authors.list_author_profiles' ) as $name ) {
 			self::assertSame( 'permission_denied', $this->run_refused( $name )->error_code, $name );
 		}
 	}
