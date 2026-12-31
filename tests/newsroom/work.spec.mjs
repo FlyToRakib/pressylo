@@ -1209,14 +1209,11 @@ test( 'an article of another app is used', async ( { page } ) => {
 	const problems = watchProblems( page );
 	await page.goto( `${ NEWSROOM }/imports/items` );
 	const title = 'Ferry timetable changes in January';
-	await expect( page.getByText( title ).first() ).toBeVisible();
+	// We may print what our own app sends, so it is a draft at once.
+	const draft = page.getByRole( 'link', { name: title } ).first();
+	await expect( draft ).toBeVisible();
 	await takePicture( page, 'work-import' );
-	await page
-		.locator( 'main tr, main li' )
-		.filter( { hasText: title } )
-		.getByRole( 'button', { name: 'Use it' } )
-		.first()
-		.click();
+	await draft.click();
 	await expect( page ).toHaveURL( /articles\/\d+$/ );
 	await expect(
 		page

@@ -552,6 +552,10 @@
 			font-size: 1.375rem;
 		}
 
+		.search-form {
+			margin-block-end: 12px;
+		}
+
 		a:hover {
 			color: var(--pressylo-daily-accent-text);
 		}
