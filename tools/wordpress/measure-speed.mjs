@@ -142,7 +142,7 @@ for ( const name of NAMES ) {
  *
  * @param {import('@playwright/test').Browser} browser Chrome.
  * @param {string}                             address Page.
- * @param {(page: Object) => Promise<void>} act     What the reader does.
+ * @param {(page: Object) => Promise<void>}    act     What the reader does.
  */
 async function measureReaction( browser, address, act ) {
 	const page = await browser.newPage( {
