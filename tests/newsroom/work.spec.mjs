@@ -486,9 +486,10 @@ test( 'an idea becomes an article that two people have seen', async ( {
 	await expect( page.locator( 'main ins' ).first() ).toBeVisible();
 	await takePicture( page, 'work-suggestion' );
 	await page.getByRole( 'button', { name: 'Use the change' } ).click();
+	// The page of the article loads anew, with the editor of WordPress.
 	await expect(
 		page.getByText( 'The website shows the change.' )
-	).toBeVisible();
+	).toBeVisible( { timeout: 15_000 } );
 
 	await page.getByRole( 'button', { name: 'Actions' } ).click();
 	await page
