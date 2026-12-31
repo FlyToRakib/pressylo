@@ -394,7 +394,7 @@ jobs:
             - run: sh tools/wordpress/check-litespeed.sh
 
     preview:
-        name: Preview in WordPress Playground
+        name: Preview in Docker
         needs: check
         if: ${{ ! cancelled() && ( contains( inputs.part, 'preview' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
@@ -410,7 +410,7 @@ jobs:
               with:
                   name: packages
                   path: dist
-            - run: node tools/release/preview.mjs dist --check
+            - run: node tools/release/preview/start.mjs dist
 
     source:
         name: Build by the readme
