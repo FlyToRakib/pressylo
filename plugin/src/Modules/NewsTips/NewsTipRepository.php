@@ -36,6 +36,17 @@ final class NewsTipRepository extends Repository {
 	}
 
 	/**
+	 * The next tips by their number.
+	 *
+	 * @param int $after_id Only later ones.
+	 * @param int $most     At most so many.
+	 * @return list<array<string, mixed>>
+	 */
+	public function find_next( int $after_id, int $most ): array {
+		return array_map( $this->convert_row( ... ), $this->database->select_rows( 'SELECT * FROM %i WHERE id > %d ORDER BY id LIMIT %d', array( $this->get_full_table_name(), $after_id, $most ) ) );
+	}
+
+	/**
 	 * How many are older.
 	 *
 	 * @param string $before Moment in UTC.

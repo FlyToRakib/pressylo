@@ -63,7 +63,7 @@ final class XProfile implements SocialSignIn {
 			),
 			'client_secret' => array(
 				'label'     => 'Client Secret',
-				'help'      => __( 'X charges money for each post, and much more for a post with a link. Look at its prices first.', 'pressylo' ),
+				'help'      => __( 'X charges money for each post, and much more for a post with a link. That is why our posts there have no link. Look at its prices first.', 'pressylo' ),
 				'is_secret' => true,
 			),
 		);

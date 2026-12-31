@@ -46,6 +46,17 @@ final class ClassifiedsTest extends NewsroomTestCase {
 		return $this->run_action( 'classifieds.list_classifieds', array( 'limit' => 1 ) )['items'][0];
 	}
 
+	public function test_its_writer_can_be_forgotten(): void {
+		$this->submit();
+		$this->submit( array( 'contact' => 'not-baker@example.com' ) );
+		$export = apply_filters( 'wp_privacy_personal_data_exporters', array() )['pressylo-classifieds']['callback'];
+		$erase  = apply_filters( 'wp_privacy_personal_data_erasers', array() )['pressylo-classifieds']['callback'];
+		self::assertCount( 1, $export( 'baker@example.com', 1 )['data'] );
+		self::assertTrue( $erase( 'baker@example.com', 1 )['items_removed'] );
+		self::assertSame( array(), $export( 'baker@example.com', 1 )['data'] );
+		self::assertCount( 1, self::read_rows( 'classifieds' ) );
+	}
+
 	public function test_a_notice_of_a_reader_waits_until_somebody_approves_it(): void {
 		$seller = $this->create_person( 'owner' );
 		self::assertSame( 200, $this->submit() );

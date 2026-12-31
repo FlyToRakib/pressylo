@@ -187,6 +187,8 @@ final class EPaperTest extends NewsroomTestCase {
 		self::assertSame( array(), array_intersect( array( $pdf, $image ), $list() ) );
 		$edition = $this->change( 'publish_epaper_edition', $edition );
 		self::assertContains( $pdf, $list() );
+		self::assertMatchesRegularExpression( '/^[a-z0-9]{16}-river(-\d+)?\.png$/', wp_basename( (string) get_attached_file( $image ) ) );
+		self::assertFileExists( (string) get_attached_file( $image ) );
 		$this->change( 'unpublish_epaper_edition', $edition );
 		self::assertNotContains( $pdf, $list() );
 		self::assertMatchesRegularExpression( '/^today-[a-z0-9]{16}\.pdf$/', apply_filters( 'wp_handle_upload_prefilter', array( 'name' => 'today.pdf' ) )['name'] );

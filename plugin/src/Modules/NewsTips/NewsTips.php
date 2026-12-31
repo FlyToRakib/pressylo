@@ -15,6 +15,7 @@ use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Crypto\Encryptor;
 use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Data\Moment;
+use Pressylo\Platform\Privacy\PersonalData;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -124,6 +125,37 @@ final class NewsTips {
 				array_walk( $files, $this->files->delete( ... ) );
 			}
 		);
+	}
+
+	/**
+	 * Tips with an email address in their contact data. They are encrypted, so each one is read.
+	 *
+	 * @param string $email The address.
+	 * @return list<array{id: int, data: array<string, string>}>
+	 */
+	public function find_personal_data( string $email ): array {
+		$found = array();
+		$last  = 0;
+		do {
+			$rows = $this->tips->find_next( $last, 200 );
+			foreach ( $rows as $row ) {
+				$last    = $row['id'];
+				$contact = $this->encryptor->decrypt( $row['contact_encrypted'], self::PURPOSE );
+				if ( PersonalData::has_address( $contact, $email ) ) {
+					$found[] = array(
+						'id'   => $row['id'],
+						'data' => array(
+							__( 'Date', 'pressylo' )    => $row['created_at'],
+							__( 'Subject', 'pressylo' ) => $this->encryptor->decrypt( $row['subject_encrypted'], self::PURPOSE ),
+							__( 'Text', 'pressylo' )    => $this->encryptor->decrypt( $row['body_encrypted'], self::PURPOSE ),
+							__( 'Contact', 'pressylo' ) => $contact,
+							__( 'Files', 'pressylo' )   => implode( ', ', array_column( $this->read_files( $row ), 'name' ) ),
+						),
+					);
+				}
+			}
+		} while ( $rows );
+		return $found;
 	}
 
 	/**

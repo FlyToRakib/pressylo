@@ -125,19 +125,18 @@ final class PhotocardsTest extends NewsroomTestCase {
 		self::assertStringContainsString( 'too long', $preview['problem'] );
 	}
 
-	public function test_a_photo_with_an_ended_licence_is_never_used(): void {
+	public function test_only_a_photo_with_a_licence_is_used(): void {
 		$id      = $this->publish();
 		$picture = self::create_picture( 'River' );
 		set_post_thumbnail( $id, $picture );
-		self::assertSame( 'standard', $this->run_action( 'photocards.create_photocard', array( 'article_id' => $id ) )['photocards'][0]['template_key'] );
-		$this->run_action(
-			'media_library.update_media',
-			array(
-				'attachment_ids'  => array( $picture ),
-				'licence_ends_on' => '2020-01-01',
-			)
-		);
-		self::assertSame( 'no_photo', $this->run_action( 'photocards.create_photocard', array( 'article_id' => $id ) )['photocards'][0]['template_key'] );
+		foreach ( array(
+			array( 'no_photo', array( 'credit' => 'Rana' ) ),
+			array( 'standard', array( 'licence' => 'own' ) ),
+			array( 'no_photo', array( 'licence_ends_on' => '2020-01-01' ) ),
+		) as list( $design, $rights ) ) {
+			$this->run_action( 'media_library.update_media', array( 'attachment_ids' => array( $picture ) ) + $rights );
+			self::assertSame( $design, $this->run_action( 'photocards.create_photocard', array( 'article_id' => $id ) )['photocards'][0]['template_key'] );
+		}
 	}
 
 	public function test_top_stories_stand_on_one_card(): void {

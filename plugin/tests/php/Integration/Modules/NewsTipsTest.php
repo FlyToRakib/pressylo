@@ -46,6 +46,18 @@ final class NewsTipsTest extends NewsroomTestCase {
 		return wp_upload_dir()['basedir'] . '/pressylo/private';
 	}
 
+	public function test_its_writer_can_be_forgotten(): void {
+		$files = count( (array) glob( self::get_folder() . '/*.bin' ) );
+		$this->submit( array( 'contact' => 'Rana, Rana@Example.com, 01700' ) );
+		$export = apply_filters( 'wp_privacy_personal_data_exporters', array() )['pressylo-news-tips']['callback'];
+		$erase  = apply_filters( 'wp_privacy_personal_data_erasers', array() )['pressylo-news-tips']['callback'];
+		self::assertSame( array(), $export( 'ana@example.com', 1 )['data'] );
+		self::assertStringContainsString( self::SECRET, (string) wp_json_encode( $export( 'rana@example.com', 1 ) ) );
+		self::assertTrue( $erase( 'rana@example.com', 1 )['items_removed'] );
+		self::assertSame( array(), self::read_rows( 'news_tips' ) );
+		self::assertCount( $files, (array) glob( self::get_folder() . '/*.bin' ) );
+	}
+
 	public function test_a_tip_is_stored_encrypted_and_says_nothing_outside(): void {
 		$this->sign_in();
 		$person         = wp_get_current_user();

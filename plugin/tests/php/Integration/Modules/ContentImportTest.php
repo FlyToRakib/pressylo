@@ -132,6 +132,25 @@ final class ContentImportTest extends NewsroomTestCase {
 		self::assertSame( 'draft', get_post_status( $again['article_id'] ) );
 	}
 
+	public function test_a_copy_names_its_original_and_disturbs_no_reader(): void {
+		$item    = $this->submit( $this->create_source( array(), true ), array( 'original_url' => 'https://example.com/story' ) );
+		$article = $this->read( $item['article_id'] );
+		self::assertSame( 'https://example.com/story', $article['search_settings']['original_url'] );
+		self::assertSame( 'off', $article['push_mode'] );
+	}
+
+	public function test_editors_of_the_section_hear_of_what_waits(): void {
+		$owner  = wp_get_current_user();
+		$other  = $this->open_limited_session( $this->create_other_section() );
+		$editor = $this->open_limited_session( $this->section_id );
+		$this->open_session( $owner, true );
+		$this->change_session( array( 'confirmed_at' => time() ) );
+		$item = $this->submit( $this->create_source( array(), true ), array( 'body' => 'Only a few words.' ) );
+		self::assertSame( 'waiting', $item['status'] );
+		self::assertContains( 'content_import.item_waits', self::list_messages( $editor ) );
+		self::assertNotContains( 'content_import.item_waits', self::list_messages( $other ) );
+	}
+
 	public function test_every_check_can_stop_an_article(): void {
 		$source = $this->create_source( array( 'hourly_limit' => 100 ), true );
 		$cases  = array(

@@ -16,6 +16,7 @@ use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Audit\RecordChange;
 use Pressylo\Platform\Events\Events;
+use Pressylo\Platform\Privacy\PersonalData;
 use Pressylo\Theme\PublicPages;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -172,6 +173,44 @@ final class Classifieds {
 			$event[] = Actor::for_system();
 			Events::send( ...$event );
 		}
+	}
+
+	/**
+	 * Notices with an email address in their contact data.
+	 *
+	 * @param string $email The address.
+	 * @return list<array{id: int, data: array<string, string>}>
+	 */
+	public function find_personal_data( string $email ): array {
+		$found = array();
+		foreach ( $this->rows->find_by_contact( trim( $email ) ) as $row ) {
+			if ( PersonalData::has_address( $row['contact'], $email ) ) {
+				$found[] = array(
+					'id'   => $row['id'],
+					'data' => array(
+						__( 'Date', 'pressylo' )    => $row['created_at'],
+						__( 'Title', 'pressylo' )   => $row['title'],
+						__( 'Text', 'pressylo' )    => $row['body'],
+						__( 'Price', 'pressylo' )   => $row['price_text'],
+						__( 'Contact', 'pressylo' ) => $row['contact'],
+					),
+				);
+			}
+		}
+		return $found;
+	}
+
+	/**
+	 * Deletes a notice, because its writer wants to be forgotten.
+	 *
+	 * @param int $id Its id.
+	 */
+	public function forget( int $id ): void {
+		$row   = $this->find( $id );
+		$event = self::describe_event( array( 'status' => ClassifiedRepository::ENDED ) + $row, $this->get_url( $row ) );
+		$this->rows->delete( $id );
+		$event[] = Actor::for_system();
+		Events::send( ...$event );
 	}
 
 	/**

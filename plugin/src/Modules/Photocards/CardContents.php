@@ -15,6 +15,7 @@ use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Modules\Articles\StoryFormat;
 use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Modules\MediaLibrary\MediaDetailsRepository;
+use Pressylo\Modules\MediaLibrary\MediaLicence;
 use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Brand\DateLine;
@@ -168,7 +169,7 @@ final class CardContents {
 	}
 
 	/**
-	 * A photo that may be used. An ended licence means none.
+	 * A photo that may be used. None when nobody knows its licence, or when it has ended.
 	 *
 	 * @param int $id Its id.
 	 */
@@ -177,7 +178,7 @@ final class CardContents {
 			return null;
 		}
 		$row = $this->media->find_by_attachments( array( $id ), AccessScope::everything() )[ $id ] ?? array();
-		if ( isset( $row['licence_ends_on'] ) && $row['licence_ends_on'] < wp_date( 'Y-m-d' ) ) {
+		if ( MediaLicence::Unknown->value === ( $row['licence'] ?? '' ) || isset( $row['licence_ends_on'] ) && $row['licence_ends_on'] < wp_date( 'Y-m-d' ) ) {
 			return null;
 		}
 		return new CardPhoto( $id, (int) ( $row['focal_x'] ?? 50 ), (int) ( $row['focal_y'] ?? 50 ), self::clean( (string) ( $row['credit'] ?? '' ) ) );

@@ -156,7 +156,7 @@ final class ContentImportModule extends Module {
 			new PublicEvent( 'import_item_received', __( 'An article came from another program', 'pressylo' ), 'content_import' ),
 			new PublicEvent( 'import_item_waiting', __( 'An imported article waits for a person', 'pressylo' ), 'content_import' )
 		);
-		$registries->notification_types->add( $container->get( SourceFailed::class ), $container->get( PublishingStopped::class ) );
+		$registries->notification_types->add( $container->get( SourceFailed::class ), $container->get( PublishingStopped::class ), $container->get( ItemWaits::class ) );
 		$registries->inbox_sources->add( $container->get( ImportInbox::class ) );
 		$registries->actions->add_classes(
 			$container,

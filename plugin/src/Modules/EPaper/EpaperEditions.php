@@ -33,6 +33,7 @@ final class EpaperEditions {
 	 * @param PublicEpaper            $public_epaper Addresses and titles.
 	 * @param PdfPages                $pdf          Files that were made from a PDF.
 	 * @param JobRunner               $jobs         Reads a PDF.
+	 * @param SecretNames             $names        Hides where a page lies.
 	 */
 	public function __construct(
 		private readonly EpaperEditionRepository $editions,
@@ -40,6 +41,7 @@ final class EpaperEditions {
 		private readonly PublicEpaper $public_epaper,
 		private readonly PdfPages $pdf,
 		private readonly JobRunner $jobs,
+		private readonly SecretNames $names,
 	) {
 	}
 
@@ -124,7 +126,9 @@ final class EpaperEditions {
 			if ( ! $found && ( ! is_array( $image ) || ! wp_attachment_is_image( $page['image_id'] ) ) ) {
 				throw ActionException::invalid_input( array( "pages.{$number}" => esc_html__( 'This picture does not exist.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Only a number.
 			}
-			if ( $found ) {
+			if ( ! $found ) {
+				$this->names->protect( $page['image_id'] );
+			} else {
 				$kept[ $found['id'] ] = true;
 			}
 			$pages[] = array( 'title' => sanitize_text_field( $page['title'] ?? '' ) ) + ( $found ?? array(

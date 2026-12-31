@@ -85,7 +85,7 @@ final class SocialPosts {
 	public function plan( int $article_id, array $account, array $values, ?string $send_at, int $user_id ): array {
 		$network = $this->accounts->get_network( $account );
 		$text    = trim( sanitize_textarea_field( $values['text'] ) );
-		if ( '' !== $text && $network->count_text( SocialText::fill( $text, $this->get_words( $article_id ), $network ) ) > $network->get_text_limit() ) {
+		if ( '' !== $text && $network->count_text( SocialText::fill( $text, self::choose_places( $this->get_words( $article_id ), $network ), $network ) ) > $network->get_text_limit() ) {
 			/* translators: 1: name of a network, 2: number of characters. */
 			throw ActionException::invalid_input( array( 'text' => esc_html( sprintf( __( '%1$s allows %2$s characters.', 'pressylo' ), $network->get_label(), number_format_i18n( $network->get_text_limit() ) ) ) ) );
 		}
@@ -274,9 +274,10 @@ final class SocialPosts {
 			return;
 		}
 		$words   = $this->get_words( $post['article_id'] );
+		$places  = self::choose_places( $words, $network );
 		$picture = $card && 'ready' === $card['status'] ? $card : SocialPictures::find( $article['image_id'] );
 		$message = new SocialMessage(
-			SocialText::fill( '' === $post['text'] ? $options['text'] : $post['text'], $words, $network ),
+			SocialText::fill( '' === $post['text'] ? $options['text'] : $post['text'], $places, $network ),
 			$words['url'],
 			$words['headline'],
 			$words['summary'],
@@ -419,6 +420,17 @@ final class SocialPosts {
 			$post['lock_version']
 		);
 		return $this->posts->find( $post['id'], AccessScope::everything() ) ?? array();
+	}
+
+	/**
+	 * X takes much more money for a post with a link, so our posts there have none.
+	 *
+	 * @param array{headline: string, summary: string, section: string, url: string} $words   From get_words().
+	 * @param SocialNetwork                                                          $network Where it is posted.
+	 * @return array<string, string>
+	 */
+	private static function choose_places( array $words, SocialNetwork $network ): array {
+		return 'x_profile' === $network->get_key() ? array( 'url' => '' ) + $words : $words;
 	}
 
 	/**

@@ -200,6 +200,36 @@ final class EmailLogEntryRepository extends Repository {
 	}
 
 	/**
+	 * All emails to one address, for WordPress's privacy tools.
+	 *
+	 * @param string $email The address.
+	 * @return list<array{id: int, data: array<string, string>}>
+	 */
+	public function find_personal_data( string $email ): array {
+		$rows = $this->database->select_rows( 'SELECT id, subject, created_at FROM %i WHERE recipient_hash = %s ORDER BY id', array( $this->get_full_table_name(), $this->suppressions->get_hash( $email ) ) );
+		return array_map(
+			static fn( array $row ): array => array(
+				'id'   => (int) $row['id'],
+				'data' => array(
+					__( 'Date', 'pressylo' )          => (string) $row['created_at'],
+					__( 'Email address', 'pressylo' ) => $email,
+					__( 'Subject', 'pressylo' )       => (string) $row['subject'],
+				),
+			),
+			$rows
+		);
+	}
+
+	/**
+	 * Deletes one.
+	 *
+	 * @param int $id Its id.
+	 */
+	public function delete( int $id ): void {
+		$this->database->execute( 'DELETE FROM %i WHERE id = %d', array( $this->get_full_table_name(), $id ) );
+	}
+
+	/**
 	 * Forgets a person whose account is deleted.
 	 *
 	 * @param int $user_id Account.

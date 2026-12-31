@@ -36,6 +36,7 @@ use Pressylo\Platform\Mail\ResendEmail;
 use Pressylo\Platform\Mail\SendEmailsJob;
 use Pressylo\Platform\Mail\SendTestEmail;
 use Pressylo\Platform\Mail\WebsiteEmails;
+use Pressylo\Platform\Privacy\PersonalData;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -93,6 +94,12 @@ final class MailModule extends Module {
 		add_action( 'phpmailer_init', static fn( PHPMailer $mailer ) => $container->get( MailServer::class )->connect( $mailer ) );
 		add_filter( 'pre_wp_mail', static fn( mixed $result ): mixed => $container->get( WebsiteEmails::class )->prepare( $result ) );
 		add_action( 'rest_api_init', static fn() => $container->get( EmailEventRoute::class )->register() );
+		PersonalData::register(
+			'pressylo-emails',
+			static fn(): string => __( 'Emails that were sent', 'pressylo' ),
+			static fn( string $email ): array => $container->get( EmailLogEntryRepository::class )->find_personal_data( $email ),
+			static fn( int $id ) => $container->get( EmailLogEntryRepository::class )->delete( $id )
+		);
 		add_action( 'deleted_user', static fn( int $user_id ) => $container->get( EmailLogEntryRepository::class )->forget_user( $user_id ) );
 	}
 

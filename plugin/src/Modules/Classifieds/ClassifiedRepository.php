@@ -56,6 +56,26 @@ final class ClassifiedRepository extends Repository {
 	}
 
 	/**
+	 * Notices with some words in their contact data.
+	 *
+	 * @param string $words E.g. an email address.
+	 * @return list<array<string, mixed>>
+	 */
+	public function find_by_contact( string $words ): array {
+		global $wpdb;
+		return array_map( $this->convert_row( ... ), $this->database->select_rows( 'SELECT * FROM %i WHERE contact LIKE %s ORDER BY id', array( $this->get_full_table_name(), '%' . $wpdb->esc_like( $words ) . '%' ) ) );
+	}
+
+	/**
+	 * Deletes one.
+	 *
+	 * @param int $id Its id.
+	 */
+	public function delete( int $id ): void {
+		$this->database->execute( 'DELETE FROM %i WHERE id = %d', array( $this->get_full_table_name(), $id ) );
+	}
+
+	/**
 	 * How many ended before a moment.
 	 *
 	 * @param string $before The moment.

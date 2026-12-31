@@ -15,6 +15,7 @@ use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Platform\Data\Migration;
+use Pressylo\Platform\Privacy\PersonalData;
 use Pressylo\Theme\PublicPage;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -88,6 +89,15 @@ final class NewsTipsModule extends Module {
 	 */
 	public function start( Container $container ): void {
 		add_action( 'pressylo_tips_panel', static fn() => $container->get( NewsTipsPage::class )->print_panel() );
+		PersonalData::register(
+			'pressylo-news-tips',
+			static fn(): string => __( 'News tips', 'pressylo' ),
+			static fn( string $email ): array => $container->get( NewsTips::class )->find_personal_data( $email ),
+			static function ( int $id ) use ( $container ): void {
+				$tips = $container->get( NewsTips::class );
+				$tips->delete( $tips->find( $id ) );
+			}
+		);
 		add_filter( 'pressylo_may_count_visit', static fn( mixed $may_count ): bool => true === $may_count && ! $container->get( NewsTipsPage::class )->is_open() );
 	}
 

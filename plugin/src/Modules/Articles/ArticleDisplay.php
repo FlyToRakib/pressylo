@@ -11,6 +11,7 @@ namespace Pressylo\Modules\Articles;
 
 use Pressylo\Core\Container;
 use Pressylo\Theme\ThemeSupport;
+use WP_HTML_Tag_Processor;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,6 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * prints labels and corrections itself.
  */
 final class ArticleDisplay {
+
+	/**
+	 * Class of a link that somebody pays for. The editor sets it.
+	 */
+	public const PAID_LINK = 'pressylo-paid-link';
 
 	private const HEADING = '~<h([23])((?:\s[^>]*)?)>(.*?)</h\1>~is';
 
@@ -55,6 +61,7 @@ final class ArticleDisplay {
 	 */
 	public static function register( Container $container ): void {
 		add_filter( 'the_content', static fn( mixed $content ): string => self::is_article() ? self::add_heading_ids( (string) $content ) : (string) $content, 12 );
+		add_filter( 'the_content', static fn( mixed $content ): string => $container->get( self::class )->mark_paid_links( (string) $content, (int) get_the_ID() ), 13 );
 		add_filter( 'the_content', static fn( mixed $content ): string => self::is_article() && ! ThemeSupport::is_declared() ? $container->get( self::class )->add_notices( (string) $content ) : (string) $content, 110 );
 	}
 
@@ -95,6 +102,32 @@ final class ArticleDisplay {
 			},
 			$content
 		);
+	}
+
+	/**
+	 * Tells search engines which links are paid for. In a paid article these are all links to other websites.
+	 *
+	 * @param string $content Text as readers get it.
+	 * @param int    $id      The article.
+	 */
+	public function mark_paid_links( string $content, int $id ): string {
+		if ( ! str_contains( $content, '<a ' ) || 'post' !== get_post_type( $id ) ) {
+			return $content;
+		}
+		$is_sponsored = $this->articles->describe( $id )['is_sponsored'] ?? false;
+		if ( ! $is_sponsored && ! str_contains( $content, self::PAID_LINK ) ) {
+			return $content;
+		}
+		$own_host = wp_parse_url( home_url(), PHP_URL_HOST );
+		$links    = new WP_HTML_Tag_Processor( $content );
+		while ( $links->next_tag( 'A' ) ) {
+			$host = wp_parse_url( (string) $links->get_attribute( 'href' ), PHP_URL_HOST );
+			if ( $links->has_class( self::PAID_LINK ) || ( $is_sponsored && $host && $host !== $own_host ) ) {
+				$words = wp_parse_list( strtolower( (string) $links->get_attribute( 'rel' ) ) );
+				$links->set_attribute( 'rel', implode( ' ', array_unique( array( ...$words, 'sponsored' ) ) ) );
+			}
+		}
+		return $links->get_updated_html();
 	}
 
 	/**

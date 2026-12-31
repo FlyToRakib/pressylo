@@ -440,7 +440,8 @@ final class SocialPublishingTest extends NewsroomTestCase {
 		);
 		$this->run_jobs();
 		$text = json_decode( $this->find_asked( '/tweets' )[0]['body'], true )['text'];
-		self::assertStringEndsWith( (string) get_permalink( $id ), $text );
+		// X takes much more money for a link.
+		self::assertStringNotContainsString( 'http', $text );
 		self::assertLessThanOrEqual( 280, self::get( XProfile::class )->count_text( $text ) );
 		self::assertSame( 'https://x.com/ourpaper/status/77', $this->list_posts( $id )[0]['url'] );
 	}

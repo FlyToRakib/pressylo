@@ -16,6 +16,7 @@ use Pressylo\Extension\Permission;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Platform\Data\Migration;
+use Pressylo\Platform\Privacy\PersonalData;
 use Pressylo\Theme\PublicPage;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -79,6 +80,12 @@ final class ClassifiedsModule extends Module {
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
+		PersonalData::register(
+			'pressylo-classifieds',
+			static fn(): string => __( 'Classifieds', 'pressylo' ),
+			static fn( string $email ): array => $container->get( Classifieds::class )->find_personal_data( $email ),
+			static fn( int $id ) => $container->get( Classifieds::class )->forget( $id )
+		);
 		add_action( 'pressylo_classified_form', static fn() => $container->get( ClassifiedsPage::class )->print_form() );
 	}
 

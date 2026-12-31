@@ -96,6 +96,19 @@ final class Brand {
 	}
 
 	/**
+	 * The icon for tabs of dark browsers stands behind the others, so they take it.
+	 *
+	 * @param array<mixed> $tags Lines of WordPress for the head of a page.
+	 * @return array<mixed>
+	 */
+	public function add_dark_icon( array $tags ): array {
+		if ( $tags && $this->read()['site_icon_dark_id'] > 0 ) {
+			$tags[] = '<link rel="icon" href="' . esc_url( $this->get_picture_url( 'site_icon_dark', 192 ) ) . '" sizes="192x192" media="(prefers-color-scheme: dark)" />';
+		}
+		return $tags;
+	}
+
+	/**
 	 * Media ids of all pictures. 0 for none.
 	 *
 	 * @return array{logo: int, logo_dark: int, mark: int, site_icon: int, site_icon_dark: int, share_image: int}

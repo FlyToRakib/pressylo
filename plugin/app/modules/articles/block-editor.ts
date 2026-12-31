@@ -5,6 +5,7 @@
 import type { MediaItem } from '@pressylo/app';
 import { uploadFile } from '@pressylo/data';
 import type { ComponentType, ReactNode } from 'react';
+import { registerPaidLink } from './paid-link';
 
 export interface Block {
 	clientId: string;
@@ -178,4 +179,5 @@ export function prepareBlockEditor( MediaUpload: ComponentType< never > ) {
 	if ( ! wp.blocks.getBlockType( 'core/paragraph' ) ) {
 		wp.blockLibrary.registerCoreBlocks();
 	}
+	registerPaidLink();
 }

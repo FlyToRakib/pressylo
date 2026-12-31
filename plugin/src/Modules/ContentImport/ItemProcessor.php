@@ -169,6 +169,13 @@ final class ItemProcessor {
 		if ( isset( $data['story_format'] ) ) {
 			$fields['story_format'] = $data['story_format'];
 		}
+		if ( ! $item['article_id'] ) {
+			// Only at first, so an editor can decide otherwise. Readers get no push message about texts that came by themselves.
+			$fields['push_mode'] = 'off';
+			if ( '' !== $item['original_url'] ) {
+				$fields['search_settings'] = array( 'original_url' => $item['original_url'] );
+			}
+		}
 		$picture = $item['article_id'] ? 0 : $this->fetch_picture( $data + array( 'image_licence' => $rules['image_licence'] ?? '' ), $actor );
 		return $fields + ( $picture ? array( 'main_image_id' => $picture ) : array() );
 	}

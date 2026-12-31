@@ -2,7 +2,7 @@
 /**
  * The page on which the app runs.
  *
- * @var array{name: string, color_mode: string, manifest_url: string, icon_url: string, start: array<string, mixed>, assets: Pressylo\Platform\Newsroom\NewsroomAssets} $page
+ * @var array{name: string, color_mode: string, manifest_url: string, icon_url: string, dark_icon_url: string, start: array<string, mixed>, assets: Pressylo\Platform\Newsroom\NewsroomAssets} $page
  *
  * @package Pressylo
  */
@@ -22,6 +22,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e2128">
 	<title><?php echo esc_html( $page['name'] ); ?></title>
 	<link rel="icon" href="<?php echo esc_url( $page['icon_url'] ); ?>">
+	<?php if ( '' !== $page['dark_icon_url'] ) : ?>
+		<link rel="icon" media="(prefers-color-scheme: dark)" href="<?php echo esc_url( $page['dark_icon_url'] ); ?>">
+	<?php endif; ?>
 	<link rel="apple-touch-icon" href="<?php echo esc_url( $page['icon_url'] ); ?>">
 	<?php if ( '' !== $page['manifest_url'] ) : ?>
 		<link rel="manifest" href="<?php echo esc_url( $page['manifest_url'] ); ?>" crossorigin="use-credentials">

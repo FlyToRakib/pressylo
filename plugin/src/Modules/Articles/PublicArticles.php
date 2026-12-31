@@ -168,7 +168,7 @@ final class PublicArticles {
 			'source'          => $row['source_name'],
 			'lead_media'      => $row['lead_media'] ? $row['lead_media'] : array(),
 			'format_fields'   => $row['format_fields'] ? $row['format_fields'] : array(),
-			'has_paid_links'  => $row['has_paid_links'],
+			'has_paid_links'  => $row['has_paid_links'] || str_contains( $post->post_content, ArticleDisplay::PAID_LINK ),
 			'is_ai_labelled'  => 'written' === $row['ai_use'],
 		);
 		/**

@@ -14,6 +14,7 @@ use Pressylo\Modules\Articles\AddArticleDetailsJob;
 use Pressylo\Modules\Articles\AddressStyle;
 use Pressylo\Modules\Articles\AddressWords;
 use Pressylo\Modules\Articles\ArticleDisplay;
+use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Modules\Articles\SiteAddresses;
 use Pressylo\Modules\FrontPage\SampleNewspaper;
 
@@ -67,6 +68,29 @@ final class WebsiteTest extends NewsroomTestCase {
 	}
 
 	#[DataProvider( 'headlines' )]
+	public function test_paid_links_are_marked(): void {
+		$write = static fn( string $link ): string => "<!-- wp:paragraph --><p>{$link}</p><!-- /wp:paragraph -->";
+		$print = static function ( int $id ): string {
+			$GLOBALS['post'] = get_post( $id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- As WordPress does it on the page of an article.
+			setup_postdata( $GLOBALS['post'] );
+			return (string) apply_filters( 'the_content', get_post( $id )->post_content );
+		};
+		$id = $this->publish( array( 'content' => $write( '<a href="https://shop.example.com/" rel="nofollow" class="pressylo-paid-link">Shop</a> <a href="https://example.com/">Free</a>' ) ) );
+		self::assertTrue( self::get( PublicArticles::class )->describe( $id )['has_paid_links'] );
+		$text = $print( $id );
+		self::assertStringContainsString( 'rel="nofollow sponsored"', $text );
+		self::assertSame( 1, substr_count( $text, 'sponsored' ) );
+
+		$id = $this->publish(
+			array(
+				'content'      => $write( '<a href="https://example.com/">Buy</a> <a href="' . home_url( '/about/' ) . '">We</a>' ),
+				'is_sponsored' => true,
+			)
+		);
+		self::assertSame( 1, substr_count( $print( $id ), 'rel="sponsored"' ) );
+		wp_reset_postdata();
+	}
+
 	public function test_chooses_words_for_the_address( string $headline, string $expected ): void {
 		self::assertSame( $expected, AddressWords::create( $headline ) );
 	}
