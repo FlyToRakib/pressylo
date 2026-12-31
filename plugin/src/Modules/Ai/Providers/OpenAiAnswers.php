@@ -24,6 +24,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 abstract class OpenAiAnswers extends AiProvider {
 
 	/**
+	 * Whether it reads PDF files.
+	 */
+	public function can_read_documents(): bool {
+		return true;
+	}
+
+	/**
 	 * What is asked, in their form.
 	 *
 	 * @param AiRequest $request What is asked.
@@ -32,7 +39,11 @@ abstract class OpenAiAnswers extends AiProvider {
 	 */
 	final protected static function write_body( AiRequest $request, string $model ): array {
 		$content = array_map(
-			static fn( array $file ): array => array(
+			static fn( array $file ): array => 'application/pdf' === $file['mime_type'] ? array(
+				'type'      => 'input_file',
+				'filename'  => 'source.pdf',
+				'file_data' => "data:application/pdf;base64,{$file['data']}",
+			) : array(
 				'type'      => 'input_image',
 				'image_url' => "data:{$file['mime_type']};base64,{$file['data']}",
 			),

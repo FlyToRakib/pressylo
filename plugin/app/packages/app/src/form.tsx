@@ -71,6 +71,8 @@ export interface CustomFieldProps {
 	values: Values;
 	error: string | undefined;
 	onChange: ( value: string ) => void;
+	/** Fills in another field of the form. */
+	onOther: ( name: string, value: string ) => void;
 }
 
 const DifferenceList = loadLater(
@@ -204,6 +206,7 @@ interface InputProps {
 	values: Values;
 	error: string | undefined;
 	onChange: ( value: string | number | boolean ) => void;
+	onOther: ( name: string, value: string ) => void;
 	onBlur: () => void;
 }
 
@@ -226,6 +229,7 @@ function renderCustom( field: FormField, parts: CustomFieldProps ) {
 		value: parts.value,
 		values: parts.values,
 		onChange: parts.onChange,
+		onOther: parts.onOther,
 		get error() {
 			isShown = true;
 			return parts.error;
@@ -245,6 +249,7 @@ function FormInput( {
 	values,
 	error,
 	onChange,
+	onOther,
 	onBlur,
 }: InputProps ) {
 	const shared = {
@@ -304,6 +309,7 @@ function FormInput( {
 				values,
 				error,
 				onChange,
+				onOther,
 			} );
 		case 'date':
 			return (
@@ -525,6 +531,11 @@ export function Form< Name extends ActionName >( {
 											values={ current }
 											error={ fieldState.error?.message }
 											onChange={ input.onChange }
+											onOther={ ( name, value ) =>
+												form.setValue( name, value, {
+													shouldDirty: true,
+												} )
+											}
 											onBlur={ input.onBlur }
 										/>
 									</div>

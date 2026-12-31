@@ -22,6 +22,7 @@ use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Data\Migration;
+use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Jobs\JobRunner;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -108,7 +109,18 @@ final class ContentImportModule extends Module {
 			10,
 			3
 		);
-		add_action( 'pressylo_article_published', static fn( array $payload ) => $container->get( ImportedItemRepository::class )->mark_published( (int) $payload['article_id'] ) );
+		add_action(
+			'pressylo_article_published',
+			static function ( array $payload ) use ( $container ): void {
+				$items = $container->get( ImportedItemRepository::class );
+				$item  = $items->find_by_article( (int) $payload['article_id'] );
+				if ( $item ) {
+					$items->mark_published( $item['article_id'] );
+					Events::send( 'import_item_published', ImportedItems::describe_event( $item ), Actor::for_system() );
+				}
+			}
+		);
+		add_action( 'pressylo_ai_draft_finished', static fn( array $payload ) => $container->get( ItemProcessor::class )->continue_after_ai( (int) $payload['article_id'], ! empty( $payload['has_failed'] ) ) );
 	}
 
 	/**
@@ -156,7 +168,9 @@ final class ContentImportModule extends Module {
 		);
 		$registries->public_events->add(
 			new PublicEvent( 'import_item_received', __( 'An article came from another program', 'pressylo' ), 'content_import' ),
-			new PublicEvent( 'import_item_waiting', __( 'An imported article waits for a person', 'pressylo' ), 'content_import' )
+			new PublicEvent( 'import_item_waiting', __( 'An imported article waits for a person', 'pressylo' ), 'content_import' ),
+			new PublicEvent( 'import_item_published', __( 'An imported article was published', 'pressylo' ), 'content_import' ),
+			new PublicEvent( 'import_item_skipped', __( 'An imported article was refused', 'pressylo' ), 'content_import' )
 		);
 		$registries->notification_types->add( $container->get( SourceFailed::class ), $container->get( PublishingStopped::class ), $container->get( ItemWaits::class ) );
 		$registries->inbox_sources->add( $container->get( ImportInbox::class ) );

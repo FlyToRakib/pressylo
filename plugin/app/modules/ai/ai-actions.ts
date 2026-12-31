@@ -8,6 +8,10 @@ export const summarizeArticle = defineAction( 'ai.summarize_article', 'POST' );
 export const improveText = defineAction( 'ai.improve_text', 'POST' );
 export const checkClaims = defineAction( 'ai.check_claims', 'POST' );
 export const writeSocialTexts = defineAction( 'ai.write_social_texts', 'POST' );
+export const writeNewsletterText = defineAction(
+	'ai.write_newsletter_text',
+	'POST'
+);
 export const prepareArticle = defineAction( 'ai.prepare_article', 'POST' );
 export const acceptSuggestions = defineAction(
 	'ai.accept_suggestions',

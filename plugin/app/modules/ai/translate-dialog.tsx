@@ -1,8 +1,9 @@
 import { useChange } from '@pressylo/data';
-import { ActionRow, Button, Dialog, Notice, TextField } from '@pressylo/ui';
+import { ActionRow, Button, Dialog, Notice, SelectField } from '@pressylo/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { __ } from '@wordpress/i18n';
 import { useState } from 'react';
+import { getLanguages } from '../articles/article-names';
 import { translateArticle } from './ai-actions';
 import type { TextDialogProps } from './text-dialogs';
 
@@ -31,15 +32,10 @@ export function TranslateDialog( { articleId, onClose }: TextDialogProps ) {
 				{ translate.error && (
 					<Notice tone="danger">{ translate.error.message }</Notice>
 				) }
-				<TextField
+				<SelectField
 					label={ __( 'Into which language', 'pressylo' ) }
-					help={ __(
-						'For example: Bangla, English, Spanish.',
-						'pressylo'
-					) }
+					choices={ getLanguages() }
 					value={ language }
-					maxLength={ 60 }
-					isRequired
 					onChange={ setLanguage }
 				/>
 				<p className="text-muted">
@@ -55,7 +51,7 @@ export function TranslateDialog( { articleId, onClose }: TextDialogProps ) {
 					<Button
 						type="submit"
 						kind="main"
-						isDisabled={ language.trim().length < 2 }
+						isDisabled={ ! language }
 						isPending={ translate.isPending }
 					>
 						{ __( 'Translate', 'pressylo' ) }

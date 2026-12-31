@@ -2497,6 +2497,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -2549,6 +2550,7 @@ export interface ActionTypes {
 		};
 		output: {
 			claims: Array< {
+				kind: 'claim' | 'missing' | 'one_sided' | 'legal' | 'headline';
 				text: string;
 				reason: string;
 			} >;
@@ -2635,6 +2637,7 @@ export interface ActionTypes {
 		};
 		output: {
 			alt_text: string;
+			caption: string;
 		};
 	};
 	'ai.disconnect_ai_provider': {
@@ -3029,6 +3032,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -3045,6 +3049,7 @@ export interface ActionTypes {
 			instruction?: string;
 			material?: string;
 			sources?: Array< string >;
+			file_ids?: Array< number >;
 			section_id?: number;
 			story_format?:
 				| 'standard'
@@ -3069,6 +3074,11 @@ export interface ActionTypes {
 		output: {
 			article_id: number;
 		};
+	};
+	'ai.write_newsletter_text': {
+		method: 'POST';
+		input: { article_ids?: Array< number > };
+		output: { subject: string; introduction: string };
 	};
 	'ai.write_social_texts': {
 		method: 'POST';
@@ -3565,6 +3575,7 @@ export interface ActionTypes {
 			place_name?: string;
 			kicker?: string;
 			dateline?: string;
+			language?: string;
 			source_name?: string;
 			front_headline?: string;
 			social_headline?: string;
@@ -3678,6 +3689,7 @@ export interface ActionTypes {
 			place_name?: string;
 			kicker?: string;
 			dateline?: string;
+			language?: string;
 			source_name?: string;
 			front_headline?: string;
 			social_headline?: string;
@@ -3771,6 +3783,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -3890,6 +3903,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -4001,6 +4015,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -4245,6 +4260,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -4346,6 +4362,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -4447,6 +4464,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -4574,6 +4592,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -4675,6 +4694,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -4776,6 +4796,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -4887,6 +4908,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -4998,6 +5020,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -5105,6 +5128,7 @@ export interface ActionTypes {
 			place_name?: string;
 			kicker?: string;
 			dateline?: string;
+			language?: string;
 			source_name?: string;
 			front_headline?: string;
 			social_headline?: string;
@@ -5198,6 +5222,7 @@ export interface ActionTypes {
 			place_name: string;
 			kicker: string;
 			dateline: string;
+			language: string;
 			source_name: string;
 			front_headline: string;
 			social_headline: string;
@@ -5835,6 +5860,7 @@ export interface ActionTypes {
 					| 'author'
 					| 'format'
 					| 'is_breaking'
+					| 'language'
 					| 'is_written_by_ai'
 					| 'stage';
 				values: Array< string >;
@@ -5865,6 +5891,7 @@ export interface ActionTypes {
 					| 'author'
 					| 'format'
 					| 'is_breaking'
+					| 'language'
 					| 'is_written_by_ai'
 					| 'stage';
 				values: Array< string >;
@@ -5941,6 +5968,7 @@ export interface ActionTypes {
 						| 'author'
 						| 'format'
 						| 'is_breaking'
+						| 'language'
 						| 'is_written_by_ai'
 						| 'stage';
 					values: Array< string >;
@@ -6030,6 +6058,7 @@ export interface ActionTypes {
 					| 'author'
 					| 'format'
 					| 'is_breaking'
+					| 'language'
 					| 'is_written_by_ai'
 					| 'stage';
 				values: Array< string >;
@@ -6060,6 +6089,7 @@ export interface ActionTypes {
 					| 'author'
 					| 'format'
 					| 'is_breaking'
+					| 'language'
 					| 'is_written_by_ai'
 					| 'stage';
 				values: Array< string >;
@@ -6482,6 +6512,7 @@ export interface ActionTypes {
 			status:
 				| 'received'
 				| 'working'
+				| 'writing'
 				| 'draft'
 				| 'idea'
 				| 'waiting'
@@ -6512,6 +6543,11 @@ export interface ActionTypes {
 					| 'press_photo'
 					| 'creative_commons'
 					| 'public_domain';
+				label?: string;
+				text_length?: 'full' | 'short';
+				ai_step?:
+					'none' | 'topics' | 'translation' | 'summary' | 'article';
+				ai_instruction?: string;
 				list_path?: string;
 				paths?: {
 					external_id?: string;
@@ -6554,6 +6590,11 @@ export interface ActionTypes {
 					| 'press_photo'
 					| 'creative_commons'
 					| 'public_domain';
+				label?: string;
+				text_length?: 'full' | 'short';
+				ai_step?:
+					'none' | 'topics' | 'translation' | 'summary' | 'article';
+				ai_instruction?: string;
 				list_path?: string;
 				paths?: {
 					external_id?: string;
@@ -6610,6 +6651,7 @@ export interface ActionTypes {
 			status:
 				| 'received'
 				| 'working'
+				| 'writing'
 				| 'draft'
 				| 'idea'
 				| 'waiting'
@@ -6643,6 +6685,15 @@ export interface ActionTypes {
 						| 'press_photo'
 						| 'creative_commons'
 						| 'public_domain';
+					label?: string;
+					text_length?: 'full' | 'short';
+					ai_step?:
+						| 'none'
+						| 'topics'
+						| 'translation'
+						| 'summary'
+						| 'article';
+					ai_instruction?: string;
 					list_path?: string;
 					paths?: {
 						external_id?: string;
@@ -6682,6 +6733,7 @@ export interface ActionTypes {
 				status?:
 					| 'received'
 					| 'working'
+					| 'writing'
 					| 'draft'
 					| 'idea'
 					| 'waiting'
@@ -6705,6 +6757,7 @@ export interface ActionTypes {
 				status:
 					| 'received'
 					| 'working'
+					| 'writing'
 					| 'draft'
 					| 'idea'
 					| 'waiting'
@@ -6742,6 +6795,7 @@ export interface ActionTypes {
 			status:
 				| 'received'
 				| 'working'
+				| 'writing'
 				| 'draft'
 				| 'idea'
 				| 'waiting'
@@ -6767,6 +6821,9 @@ export interface ActionTypes {
 			external_id: string;
 			headline?: string;
 			body?: string;
+			material?: string;
+			instruction?: string;
+			language?: string;
 			standfirst?: string;
 			section?: string | number;
 			topics?: Array< string >;
@@ -6813,6 +6870,7 @@ export interface ActionTypes {
 			status:
 				| 'received'
 				| 'working'
+				| 'writing'
 				| 'draft'
 				| 'idea'
 				| 'waiting'
@@ -6849,6 +6907,11 @@ export interface ActionTypes {
 					| 'press_photo'
 					| 'creative_commons'
 					| 'public_domain';
+				label?: string;
+				text_length?: 'full' | 'short';
+				ai_step?:
+					'none' | 'topics' | 'translation' | 'summary' | 'article';
+				ai_instruction?: string;
 				list_path?: string;
 				paths?: {
 					external_id?: string;
@@ -6901,6 +6964,11 @@ export interface ActionTypes {
 					| 'press_photo'
 					| 'creative_commons'
 					| 'public_domain';
+				label?: string;
+				text_length?: 'full' | 'short';
+				ai_step?:
+					'none' | 'topics' | 'translation' | 'summary' | 'article';
+				ai_instruction?: string;
 				list_path?: string;
 				paths?: {
 					external_id?: string;
@@ -6943,6 +7011,11 @@ export interface ActionTypes {
 					| 'press_photo'
 					| 'creative_commons'
 					| 'public_domain';
+				label?: string;
+				text_length?: 'full' | 'short';
+				ai_step?:
+					'none' | 'topics' | 'translation' | 'summary' | 'article';
+				ai_instruction?: string;
 				list_path?: string;
 				paths?: {
 					external_id?: string;

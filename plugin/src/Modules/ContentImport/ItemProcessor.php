@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\ContentImport;
 
+use Pressylo\Modules\Articles\ArticleLanguage;
+use Pressylo\Modules\Articles\ArticleRecords;
 use Pressylo\Modules\Articles\ArticleText;
 use Pressylo\Modules\Articles\BlockText;
 use Pressylo\Modules\MediaLibrary\RemotePicture;
@@ -20,6 +22,7 @@ use Pressylo\Platform\Actions\ActionRunner;
 use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Http\OutsideRequestException;
+use Pressylo\Platform\Jobs\JobRunner;
 use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -32,6 +35,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ItemProcessor {
 
 	/**
+	 * Words of a short text, and of a whole article.
+	 */
+	private const SHORT = 100;
+	private const USUAL = 500;
+
+	/**
 	 * What is needed.
 	 *
 	 * @param ImportedItemRepository $items    All items.
@@ -40,6 +49,8 @@ final class ItemProcessor {
 	 * @param RemotePicture          $pictures Fetches pictures.
 	 * @param ActionRunner           $actions  Does everything with the rights of a person.
 	 * @param Database               $database Transactions.
+	 * @param ArticleRecords         $records  Version of an article.
+	 * @param JobRunner              $jobs     The background.
 	 */
 	public function __construct(
 		private readonly ImportedItemRepository $items,
@@ -48,6 +59,8 @@ final class ItemProcessor {
 		private readonly RemotePicture $pictures,
 		private readonly ActionRunner $actions,
 		private readonly Database $database,
+		private readonly ArticleRecords $records,
+		private readonly JobRunner $jobs,
 	) {
 	}
 
@@ -61,14 +74,45 @@ final class ItemProcessor {
 		if ( ! $source ) {
 			return;
 		}
-		if ( 'facts_only' === $source['rights'] ) {
+		$step = self::find_ai_step( $source, $item );
+		if ( 'facts_only' === $source['rights'] && ! self::is_new_text( $step ) ) {
 			$this->save( $item, 'idea', __( 'We have no right to print this text. Use it as an idea.', 'pressylo' ) );
 			return;
 		}
 		try {
-			$item = $this->write( $source, $item, ImportSources::get_actor( $source ) );
+			if ( isset( $item['payload']['ai_result'] ) ) {
+				$item = $this->take_ai_text( $source, $item, self::is_new_text( $step ) );
+			} else {
+				$item = $this->write( $source, $item, ImportSources::get_actor( $source ), self::is_new_text( $step ) );
+				if ( 'none' !== $step ) {
+					// First the state, because AI can be very quick.
+					$this->save( $item, 'writing' );
+					++$item['lock_version'];
+					if ( $this->start_ai( $source, $item, $step ) ) {
+						return;
+					}
+				}
+				if ( 'none' !== $step && 'topics' !== $step ) {
+					$this->save( $item, 'waiting', __( 'AI is switched off, or the person who looks after this source may not use it.', 'pressylo' ) );
+					return;
+				}
+			}
 		} catch ( ActionException $error ) {
 			$this->save( $item, 'waiting', self::explain( $error ) );
+			return;
+		}
+		$this->finish( $source, $item );
+	}
+
+	/**
+	 * Where the article goes.
+	 *
+	 * @param array<string, mixed> $source The source.
+	 * @param array<string, mixed> $item   The item with its article.
+	 */
+	private function finish( array $source, array $item ): void {
+		if ( 'facts_only' === $source['rights'] ) {
+			$this->save( $item, 'draft' );
 			return;
 		}
 		if ( 'publish' === $source['result_mode'] ) {
@@ -99,15 +143,167 @@ final class ItemProcessor {
 	}
 
 	/**
-	 * Saves the article.
+	 * AI has done its part. The rest follows in the background.
+	 *
+	 * @param int  $article_id The article.
+	 * @param bool $has_failed Whether it had to stop.
+	 */
+	public function continue_after_ai( int $article_id, bool $has_failed ): void {
+		$item = $this->items->find_by_article( $article_id );
+		if ( ! $item || 'writing' !== $item['status'] ) {
+			return;
+		}
+		$this->items->update(
+			$item['id'],
+			array(
+				'status'  => 'received',
+				'payload' => array( 'ai_result' => $has_failed ? 'failed' : 'finished' ) + $item['payload'],
+			),
+			$item['lock_version']
+		);
+		$this->jobs->add_once( ProcessItemsJob::KEY );
+	}
+
+	/**
+	 * What AI does with an item.
 	 *
 	 * @param array<string, mixed> $source The source.
 	 * @param array<string, mixed> $item   The item.
-	 * @param Actor                $actor  With whose rights.
+	 * @return string One of ImportSources::AI_STEPS.
+	 */
+	private static function find_ai_step( array $source, array $item ): string {
+		$data = $item['payload'];
+		if ( '' !== trim( $data['material'] ?? '' ) ) {
+			return 'article';
+		}
+		$step = $source['rules']['ai_step'] ?? 'none';
+		if ( 'translation' === $step && ! empty( $data['language'] ) && ArticleLanguage::is_own( $data['language'] ) ) {
+			$step = 'none';
+		}
+		// Without an editor somebody must fill in topics and search data.
+		return 'none' === $step && 'publish' === $source['result_mode'] ? 'topics' : $step;
+	}
+
+	/**
+	 * Whether AI writes a text of its own.
+	 *
+	 * @param string $step One of ImportSources::AI_STEPS.
+	 */
+	private static function is_new_text( string $step ): bool {
+		return in_array( $step, array( 'summary', 'article' ), true );
+	}
+
+	/**
+	 * Hands the article to AI.
+	 *
+	 * @param array<string, mixed> $source The source.
+	 * @param array<string, mixed> $item   The item with its article.
+	 * @param string               $step   One of ImportSources::AI_STEPS.
+	 * @return bool Whether it has begun.
+	 */
+	private function start_ai( array $source, array $item, string $step ): bool {
+		$data = $item['payload'];
+		$wish = match ( $step ) {
+			'topics'      => array(
+				'kind'         => 'preparation',
+				'is_automatic' => 'topics' !== ( $source['rules']['ai_step'] ?? '' ),
+			),
+			'translation' => array(
+				'kind'     => 'translation',
+				'language' => ArticleLanguage::get_name( '' ),
+			),
+			default       => array(
+				'kind'                  => 'article',
+				'topic'                 => $item['title'],
+				'instruction'           => trim( ( $source['rules']['ai_instruction'] ?? '' ) . "\n" . ( $data['instruction'] ?? '' ) ) . ( 'summary' === $step ? "\nOnly a short summary, without headings." : '' ),
+				'material'              => '' === trim( $data['material'] ?? '' ) ? ArticleText::strip( ( $data['standfirst'] ?? '' ) . "\n" . ( $data['body'] ?? '' ) ) : $data['material'],
+				'sources'               => '' === trim( $data['material'] ?? '' ) ? array() : array_slice( array_values( array_filter( $data['source_urls'] ?? array(), static fn( string $url ): bool => false !== wp_http_validate_url( $url ) ) ), 0, 10 ),
+				'story_format'          => $data['story_format'] ?? 'standard',
+				'length'                => 'summary' === $step ? self::SHORT : self::USUAL,
+				'language'              => empty( $data['material'] ) || empty( $data['language'] ) ? '' : ArticleLanguage::get_name( $data['language'] ),
+				'is_web_search_allowed' => false,
+			),
+		};
+		/**
+		 * Lets AI work on an article that came from outside.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param bool                 $is_started Whether somebody does it. The event "ai_draft_finished" must follow.
+		 * @param int                  $article_id The article.
+		 * @param array<string, mixed> $wish       "kind" is "article", "translation" or "preparation". The rest says how.
+		 * @param int                  $user_id    With whose rights.
+		 */
+		return true === apply_filters( 'pressylo_start_imported_article', false, $item['article_id'], $wish, ImportSources::get_actor( $source )->user_id );
+	}
+
+	/**
+	 * Reads what AI has made of the article.
+	 *
+	 * @param array<string, mixed> $source      The source.
+	 * @param array<string, mixed> $item        The item.
+	 * @param bool                 $is_new_text Whether AI has written the text itself.
+	 * @return array<string, mixed> The item with its new title and version.
+	 * @throws ActionException When a person must go on.
+	 */
+	private function take_ai_text( array $source, array $item, bool $is_new_text ): array {
+		$post = get_post( $item['article_id'] ) ?? throw ActionException::not_found();
+		if ( 'draft' !== $post->post_status ) {
+			throw new ActionException( 'wrong_state', esc_html__( 'Somebody has already worked on this article.', 'pressylo' ), 409 );
+		}
+		$is_written = $is_new_text || 'translation' === ( $source['rules']['ai_step'] ?? '' );
+		if ( $is_written && 'failed' === $item['payload']['ai_result'] ) {
+			throw new ActionException( 'ai_failed', esc_html__( 'AI could not finish this article. Open it to see why.', 'pressylo' ), 409 );
+		}
+		$version = (int) $this->records->get( $post )['lock_version'];
+		if ( $is_new_text && '' !== $item['original_url'] ) {
+			$version = $this->actions->run(
+				'articles.update_article',
+				array(
+					'article_id' => $post->ID,
+					'version'    => $version,
+					'content'    => $post->post_content . "\n\n" . self::write_link( $source, $item ),
+				),
+				ImportSources::get_actor( $source )
+			)['version'];
+		}
+		$changes = array(
+			'title'           => mb_substr( $post->post_title, 0, 300 ),
+			'article_version' => $version,
+			'payload'         => array( 'is_ai_written' => $is_written || ! empty( $item['payload']['is_ai_written'] ) ) + $item['payload'],
+		);
+		$this->items->update( $item['id'], $changes, $item['lock_version'] );
+		return array( 'lock_version' => $item['lock_version'] + 1 ) + $changes + $item;
+	}
+
+	/**
+	 * A line that leads to the original.
+	 *
+	 * @param array<string, mixed> $source The source.
+	 * @param array<string, mixed> $item   The item.
+	 */
+	private static function write_link( array $source, array $item ): string {
+		return '' === $item['original_url'] ? '' : BlockText::create( '<p>' . esc_html__( 'Source:', 'pressylo' ) . ' <a href="' . esc_url( $item['original_url'] ) . '">' . esc_html( $source['name'] ) . '</a></p>' );
+	}
+
+	/**
+	 * Saves the article.
+	 *
+	 * @param array<string, mixed> $source      The source.
+	 * @param array<string, mixed> $item        The item.
+	 * @param Actor                $actor       With whose rights.
+	 * @param bool                 $has_no_text Whether AI writes the text later.
 	 * @return array<string, mixed> The item with its article.
 	 */
-	private function write( array $source, array $item, Actor $actor ): array {
+	private function write( array $source, array $item, Actor $actor, bool $has_no_text = false ): array {
 		$fields = $this->read_fields( $source, $item, $actor );
+		if ( $has_no_text ) {
+			$fields = array(
+				'content'    => '',
+				'standfirst' => '',
+				'ai_use'     => 'written',
+			) + $fields;
+		}
 		return $this->database->run_transaction(
 			function () use ( $item, $actor, $fields ): array {
 				$article = $item['article_id'] ? $this->actions->run(
@@ -145,11 +341,11 @@ final class ItemProcessor {
 		);
 		if ( 'facts_only' === $source['rights'] ) {
 			// Nothing of the text of others comes into our article, not even as a draft.
-			return $fields + array( 'content' => '' === $item['original_url'] ? '' : BlockText::create( '<p>' . esc_html__( 'Source:', 'pressylo' ) . ' <a href="' . esc_url( $item['original_url'] ) . '">' . esc_html( $source['name'] ) . '</a></p>' ) );
+			return $fields + array( 'content' => self::write_link( $source, $item ) );
 		}
 		$section = self::find_section( $data['section'] ?? '', (int) ( $rules['section_id'] ?? 0 ) );
 		$fields += array(
-			'content'    => BlockText::create( $data['body'] ?? '' ),
+			'content'    => 'short' === ( $rules['text_length'] ?? '' ) ? BlockText::create( '<p>' . esc_html( wp_trim_words( ArticleText::strip( $data['body'] ?? '' ), self::SHORT ) ) . '</p>' ) . "\n\n" . self::write_link( $source, $item ) : BlockText::create( $data['body'] ?? '' ),
 			'standfirst' => ArticleText::strip( $data['standfirst'] ?? '' ),
 			'topic_ids'  => self::find_topics( $data['topics'] ?? array() ),
 			'bylines'    => empty( $rules['author_profile_id'] ) ? array() : array(
@@ -169,7 +365,13 @@ final class ItemProcessor {
 		if ( isset( $data['story_format'] ) ) {
 			$fields['story_format'] = $data['story_format'];
 		}
+		if ( ! empty( $data['language'] ) && ! ArticleLanguage::is_own( $data['language'] ) && 'translation' !== ( $rules['ai_step'] ?? '' ) ) {
+			$fields['language'] = $data['language'];
+		}
 		if ( ! $item['article_id'] ) {
+			if ( ! empty( $rules['label'] ) ) {
+				$fields['label'] = $rules['label'];
+			}
 			// Only at first, so an editor can decide otherwise. Readers get no push message about texts that came by themselves.
 			$fields['push_mode'] = 'off';
 			if ( '' !== $item['original_url'] ) {
@@ -307,11 +509,7 @@ final class ItemProcessor {
 		if ( 'waiting' === $status ) {
 			Events::send(
 				'import_item_waiting',
-				array(
-					'item_id'    => $item['id'],
-					'source_id'  => $item['source_id'],
-					'article_id' => $item['article_id'],
-				),
+				ImportedItems::describe_event( $item ),
 				Actor::for_system()
 			);
 		}

@@ -23,7 +23,7 @@ $pressylo_daily_kind    = array(
 $pressylo_daily_outline = $pressylo_daily_article['word_count'] >= 1200 ? pressylo_daily_ask_plugin( 'article_outline' ) : array();
 $pressylo_daily_parts   = array( 'article' => $pressylo_daily_article );
 ?>
-<article id="post-<?php the_ID(); ?>" <?php post_class( "pressylo-daily-article pressylo-daily-article--{$pressylo_daily_kind}" ); ?>>
+<article id="post-<?php the_ID(); ?>" <?php post_class( "pressylo-daily-article pressylo-daily-article--{$pressylo_daily_kind}" ); ?><?php pressylo_daily_show_language( $pressylo_daily_article['language'] ?? '' ); ?>>
 	<?php
 	get_template_part( 'template-parts/article/header', null, $pressylo_daily_parts );
 	if ( ! post_password_required() && ! $pressylo_daily_article['is_retracted'] ) {

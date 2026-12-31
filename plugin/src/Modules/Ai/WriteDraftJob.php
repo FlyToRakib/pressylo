@@ -116,20 +116,23 @@ final class WriteDraftJob extends BackgroundJob {
 			),
 			$draft['lock_version']
 		);
-		$this->announce( $draft );
+		$this->announce( $draft, true );
 	}
 
 	/**
 	 * Tells that it is over.
 	 *
-	 * @param array<string, mixed> $draft The draft.
+	 * @param array<string, mixed> $draft      The draft.
+	 * @param bool                 $has_failed Whether it had to stop.
 	 */
-	private function announce( array $draft ): void {
+	private function announce( array $draft, bool $has_failed = false ): void {
 		Events::send(
 			'ai_draft_finished',
 			array(
 				'article_id' => $draft['article_id'],
 				'user_id'    => $draft['created_by'],
+				'has_failed' => $has_failed,
+				'is_quiet'   => ! empty( $draft['input']['is_quiet'] ),
 			),
 			Actor::for_system()
 		);

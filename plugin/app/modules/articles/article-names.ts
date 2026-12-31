@@ -77,3 +77,16 @@ export const getVerdicts = () => [
 
 export const nameArticle = ( headline: string ) =>
 	headline || __( 'Without a headline', 'pressylo' );
+
+const LANGUAGES =
+	'ar as az bg bn cs da de el en es et fa fi fil fr gu he hi hr hu id it ja ka kn ko lt lv ml mr ms my nb ne nl or pa pl ps pt ro ru si sk sl sr sv sw ta te th tr uk ur uz vi zh';
+
+/** Languages with their names, for articles that are not in the usual one. */
+export function getLanguages(): { value: string; label: string }[] {
+	const names = new Intl.DisplayNames( [ document.documentElement.lang ], {
+		type: 'language',
+	} );
+	return LANGUAGES.split( ' ' )
+		.map( ( value ) => ( { value, label: names.of( value ) ?? value } ) )
+		.sort( ( first, second ) => first.label.localeCompare( second.label ) );
+}

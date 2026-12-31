@@ -39,9 +39,24 @@ export const getResults = (): Array< {
 	},
 ];
 
+export const getAiSteps = () => [
+	{ value: 'none', label: __( 'Nothing', 'pressylo' ) },
+	{ value: 'topics', label: __( 'Topics and search data', 'pressylo' ) },
+	{
+		value: 'translation',
+		label: __( 'Translate it into our language', 'pressylo' ),
+	},
+	{ value: 'summary', label: __( 'Write a short summary', 'pressylo' ) },
+	{
+		value: 'article',
+		label: __( 'Write a new article from the facts', 'pressylo' ),
+	},
+];
+
 export const getStates = (): Record< Item[ 'status' ], [ string, Tone ] > => ( {
 	received: [ __( 'Just arrived', 'pressylo' ), 'info' ],
 	working: [ __( 'Just arrived', 'pressylo' ), 'info' ],
+	writing: [ __( 'AI works on it', 'pressylo' ), 'info' ],
 	idea: [ __( 'Idea', 'pressylo' ), 'neutral' ],
 	waiting: [ __( 'Waits for you', 'pressylo' ), 'warning' ],
 	draft: [ __( 'Draft', 'pressylo' ), 'neutral' ],

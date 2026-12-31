@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Modules;
 
+use ZipArchive;
+
 /**
  * The service is only pretended. What counts is what we send, what we accept
  * and what we save.
@@ -640,5 +642,152 @@ final class AiTest extends NewsroomTestCase {
 		$this->run_jobs();
 		$sent = array_filter( $this->requests, static fn( array $request ): bool => str_contains( (string) wp_json_encode( $request ), 'A stop of the bus' ) );
 		self::assertCount( 1, $sent, 'An article was repaired twice.' );
+	}
+
+	/**
+	 * A file of the library.
+	 *
+	 * @param string $name    Its name.
+	 * @param string $kind    Its type.
+	 * @param string $content What is in it.
+	 */
+	private static function create_file( string $name, string $kind, string $content ): int {
+		$file = wp_upload_bits( $name, null, $content );
+		self::assertFalse( $file['error'] );
+		$id = wp_insert_attachment(
+			array(
+				'post_title'     => $name,
+				'post_mime_type' => $kind,
+				'post_status'    => 'inherit',
+			),
+			$file['file'],
+			0,
+			true
+		);
+		self::assertIsInt( $id );
+		return $id;
+	}
+
+	public function test_ai_reads_files_of_the_library(): void {
+		$this->connect();
+		$path = wp_tempnam( 'report.docx' );
+		$zip  = new ZipArchive();
+		$zip->open( $path, ZipArchive::OVERWRITE );
+		$zip->addFromString( 'word/document.xml', '<w:document><w:p><w:t>The roof costs forty thousand &amp; more.</w:t></w:p></w:document>' );
+		$zip->close();
+		$word = self::create_file( 'report.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', (string) file_get_contents( $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of this test.
+		$pdf  = self::create_file( 'council.pdf', 'application/pdf', '%PDF-1.4 example' );
+		$this->expect(
+			array(
+				'facts'         => array(
+					array(
+						'text'   => 'The roof costs forty thousand.',
+						'source' => 1,
+					),
+				),
+				'found_sources' => array(),
+			),
+			array(
+				'headline'   => 'A roof for the market',
+				'standfirst' => 'It costs forty thousand.',
+				'parts'      => array(
+					array(
+						'kind' => 'paragraph',
+						'text' => 'The roof costs forty thousand.',
+					),
+				),
+			),
+			array( 'claims' => array() )
+		);
+		$id = $this->run_action(
+			'ai.write_article',
+			array(
+				'topic'    => 'A roof',
+				'language' => 'fr',
+				'file_ids' => array( $word, $pdf ),
+			)
+		)['article_id'];
+		$this->run_jobs();
+		$work = $this->run_action( 'ai.get_ai_work', array( 'article_id' => $id ) );
+		self::assertSame( array( 'finished', '' ), array( $work['status'], $work['problem'] ) );
+		$sent = (string) wp_json_encode( $this->requests, JSON_UNESCAPED_SLASHES );
+		self::assertStringContainsString( 'The roof costs forty thousand & more.', $sent );
+		self::assertStringContainsString( base64_encode( '%PDF-1.4 example' ), $sent ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- As it is sent.
+		self::assertSame( 'fr', $this->read( $id )['language'] );
+		self::assertArrayHasKey(
+			'file_ids',
+			$this->run_refused(
+				'ai.write_article',
+				array(
+					'topic'    => 'A roof',
+					'file_ids' => array( self::create_picture( 'River' ) ),
+				)
+			)->details['field_errors']
+		);
+	}
+
+	public function test_ai_writes_an_imported_article(): void {
+		$this->connect();
+		$source = $this->run_action(
+			'content_import.create_import_source',
+			array(
+				'source_type' => 'app',
+				'name'        => 'City desk app',
+				'rights'      => 'own',
+				'rules'       => array( 'section_id' => $this->section_id ),
+			)
+		);
+		$this->expect(
+			array(
+				'facts'         => array(),
+				'found_sources' => array(),
+			),
+			array(
+				'headline'   => 'A roof for the market',
+				'standfirst' => 'It costs forty thousand.',
+				'parts'      => array(
+					array(
+						'kind' => 'paragraph',
+						'text' => 'The roof costs forty thousand.',
+					),
+				),
+			)
+		);
+		$item = $this->run_action(
+			'content_import.submit_item',
+			array(
+				'source_id'   => $source['id'],
+				'external_id' => 'm-1',
+				'material'    => 'The roof costs forty thousand.',
+				'instruction' => 'Write a news article.',
+			)
+		);
+		$this->run_jobs();
+		$this->run_jobs();
+		$item = $this->run_action( 'content_import.get_submitted_item', array( 'item_id' => $item['id'] ) );
+		self::assertSame( 'draft', $item['status'], $item['wait_reason'] );
+		$article = $this->read( $item['article_id'] );
+		self::assertSame( array( 'A roof for the market', 'written' ), array( $article['headline'], $article['ai_use'] ) );
+		self::assertStringContainsString( 'forty thousand', $article['content'] );
+	}
+
+	public function test_ai_writes_the_words_of_a_newsletter(): void {
+		$this->connect();
+		$id = $this->publish( array( 'headline' => 'Bridge opens' ) );
+		$this->expect(
+			array(
+				'subject'      => 'The bridge is open',
+				'introduction' => 'Cars can cross the river again.',
+			)
+		);
+		self::assertSame(
+			array(
+				'subject'      => 'The bridge is open',
+				'introduction' => 'Cars can cross the river again.',
+			),
+			$this->run_action( 'ai.write_newsletter_text', array( 'article_ids' => array( $id ) ) )
+		);
+		$draft = $this->write_text();
+		self::assertSame( 'ai_no_text', $this->run_refused( 'ai.write_newsletter_text', array( 'article_ids' => array( $draft['id'] ) ) )->error_code );
 	}
 }

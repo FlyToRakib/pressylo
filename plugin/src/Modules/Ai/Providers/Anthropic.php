@@ -91,6 +91,13 @@ final class Anthropic extends AiProvider {
 	}
 
 	/**
+	 * Whether it reads PDF files.
+	 */
+	public function can_read_documents(): bool {
+		return true;
+	}
+
+	/**
 	 * Whether it can look on the internet.
 	 */
 	public function can_search_web(): bool {
@@ -115,7 +122,7 @@ final class Anthropic extends AiProvider {
 		);
 		$content    = array_map(
 			static fn( array $file ): array => array(
-				'type'   => 'image',
+				'type'   => 'application/pdf' === $file['mime_type'] ? 'document' : 'image',
 				'source' => array(
 					'type'       => 'base64',
 					'media_type' => $file['mime_type'],

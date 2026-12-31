@@ -243,7 +243,9 @@ export function MediaDetails( {
 									render: ( {
 										value,
 										error,
+										values,
 										onChange,
+										onOther,
 									}: CustomFieldProps ) => (
 										<div className="grid gap-2">
 											<TextField
@@ -262,7 +264,15 @@ export function MediaDetails( {
 											/>
 											<DescribeImage
 												attachmentId={ file.id }
-												onText={ onChange }
+												onText={ ( words ) => {
+													onChange( words.alt_text );
+													if ( ! values.caption ) {
+														onOther(
+															'caption',
+															words.caption
+														);
+													}
+												} }
 											/>
 										</div>
 									),

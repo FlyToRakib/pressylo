@@ -164,6 +164,7 @@ final class PublicArticles {
 			'reading_minutes' => max( 1, (int) round( $row['word_count'] / self::WORDS_PER_MINUTE ) ),
 			'word_count'      => $row['word_count'],
 			'dateline'        => $row['dateline'],
+			'language'        => $row['language'],
 			'place'           => $row['place_name'],
 			'source'          => $row['source_name'],
 			'lead_media'      => $row['lead_media'] ? $row['lead_media'] : array(),

@@ -50,10 +50,10 @@ final class SubmitItem extends Action {
 		return new ActionDefinition(
 			'content_import.submit_item',
 			__( 'Send an article', 'pressylo' ),
-			__( 'Sends one finished article. Whether it becomes a draft or goes online depends on the source. The same external_id never makes a second article.', 'pressylo' ),
+			__( 'Sends a finished article with headline and body, or material with an instruction for AI. Whether it becomes a draft or goes online depends on the source. The same external_id never makes a second article.', 'pressylo' ),
 			ActionEffect::Write,
 			'submit_items',
-			InputFields::describe( array( 'source_id' => InputFields::id() ) + ImportFields::get(), array( 'external_id', 'headline', 'body' ) ),
+			InputFields::describe( array( 'source_id' => InputFields::id() ) + ImportFields::get(), array( 'external_id' ) ),
 			InputFields::describe( ImportedItems::get_fields() ),
 			AuditGroup::Editorial,
 			is_audited: false,
@@ -67,7 +67,7 @@ final class SubmitItem extends Action {
 	 * @param array<string, mixed> $input   Checked input.
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
-	 * @throws ActionException When the key belongs to no source.
+	 * @throws ActionException When the key belongs to no source, or there is nothing to work with.
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$actor  = $context->actor;
@@ -82,6 +82,12 @@ final class SubmitItem extends Action {
 		}
 		if ( ! $source || 'active' !== $source['status'] ) {
 			throw new ActionException( 'no_source', esc_html__( 'This key belongs to no source, or the source is paused.', 'pressylo' ), 403 );
+		}
+		if ( '' === trim( $input['material'] ?? '' ) ) {
+			$missing = array_filter( array( 'headline', 'body' ), static fn( string $name ): bool => '' === trim( $input[ $name ] ?? '' ) );
+			if ( $missing ) {
+				throw ActionException::invalid_input( array_fill_keys( $missing, esc_html__( 'Send a headline and a text, or material for AI.', 'pressylo' ) ) );
+			}
 		}
 		unset( $input['source_id'] );
 		list( $item, $is_new ) = $this->items->receive( $source, $input, $actor->user_id );

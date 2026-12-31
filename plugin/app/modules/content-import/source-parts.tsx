@@ -94,6 +94,12 @@ export function AppExample( { source }: { source: Source } ) {
 						'pressylo'
 					) }
 				</p>
+				<p className="text-muted">
+					{ __(
+						'Instead of headline and body, the app can send material and instruction. Then AI writes the article from these facts and source_urls.',
+						'pressylo'
+					) }
+				</p>
 			</div>
 		</Card>
 	);

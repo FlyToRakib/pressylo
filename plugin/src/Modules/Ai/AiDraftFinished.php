@@ -56,7 +56,8 @@ final class AiDraftFinished extends NotificationType {
 	 * @param array<string, mixed> $payload "article_id" and "user_id".
 	 */
 	public function describe( array $payload ): ?NewNotification {
-		$draft = $this->drafts->find_for( $payload['article_id'] );
+		// Imported articles tell of themselves when somebody must look.
+		$draft = empty( $payload['is_quiet'] ) ? $this->drafts->find_for( $payload['article_id'] ) : null;
 		return $draft ? new NewNotification(
 			"ai.draft:{$draft['id']}:{$draft['lock_version']}",
 			"/articles/{$payload['article_id']}",

@@ -12,7 +12,11 @@ import { Button, Card, IconButton, SelectField } from '@pressylo/ui';
 import { __ } from '@wordpress/i18n';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { getStages, getStoryFormats } from '../articles/article-names';
+import {
+	getLanguages,
+	getStages,
+	getStoryFormats,
+} from '../articles/article-names';
 import type { Condition } from './automation-actions';
 import { getConditionFields } from './automation-names';
 
@@ -135,6 +139,8 @@ function Values( {
 			return (
 				<SeveralChoices { ...props } choices={ getStoryFormats() } />
 			);
+		case 'language':
+			return <SeveralChoices { ...props } choices={ getLanguages() } />;
 		case 'stage':
 			return <SeveralChoices { ...props } choices={ getStages() } />;
 		default:

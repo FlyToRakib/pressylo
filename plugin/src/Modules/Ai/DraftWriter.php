@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Ai;
 
-use Locale;
 use Pressylo\Modules\Articles\Articles;
+use Pressylo\Modules\Articles\ArticleLanguage;
 use Pressylo\Modules\Articles\ArticleText;
 use Pressylo\Modules\Articles\BlockText;
 use Pressylo\Platform\Access\Actor;
@@ -39,6 +39,7 @@ final class DraftWriter {
 	 * @param AiInstructions    $instructions Rules of the house.
 	 * @param AiAccount         $account      Tells what the service can.
 	 * @param SourceReader      $sources      Reads pages.
+	 * @param FileReader        $files        Reads files.
 	 * @param ArticlePreparer   $preparer     Fills in what stands around the text.
 	 * @param Articles          $articles     Finds articles.
 	 * @param ArticleTranslator $translator   Translates texts.
@@ -50,6 +51,7 @@ final class DraftWriter {
 		private readonly AiInstructions $instructions,
 		private readonly AiAccount $account,
 		private readonly SourceReader $sources,
+		private readonly FileReader $files,
 		private readonly ArticlePreparer $preparer,
 		private readonly Articles $articles,
 		private readonly ArticleTranslator $translator,
@@ -136,7 +138,7 @@ final class DraftWriter {
 	 * Reads pages and own notes. Each gets a number.
 	 *
 	 * @param array<string, mixed> $input What the person wants.
-	 * @return list<array{number: int, url: string, title: string, text: string}>
+	 * @return list<array{number: int, url: string, title: string, text: string, file_id?: int}>
 	 */
 	private function read_sources( array $input ): array {
 		$sources = array();
@@ -146,6 +148,15 @@ final class DraftWriter {
 				'url'    => '',
 				'title'  => __( 'Your notes', 'pressylo' ),
 				'text'   => trim( $input['material'] ),
+			);
+		}
+		foreach ( $input['file_ids'] ?? array() as $id ) {
+			$sources[] = array(
+				'number'  => count( $sources ) + 1,
+				'url'     => '',
+				'title'   => get_the_title( $id ),
+				'text'    => $this->files->read_text( $id ),
+				'file_id' => $id,
 			);
 		}
 		foreach ( $input['sources'] as $url ) {
@@ -169,10 +180,18 @@ final class DraftWriter {
 		$sources    = $work['sources'];
 		$readable   = array_filter( $sources, static fn( array $source ): bool => '' !== $source['text'] );
 		$may_search = $input['is_web_search_allowed'] && ( $this->account->get()[0] ?? null )?->can_search_web();
-		if ( ! $readable && ! $may_search ) {
+		$documents  = array();
+		$text       = array();
+		foreach ( $sources as $source ) {
+			$document = '' === $source['text'] && isset( $source['file_id'] ) ? $this->files->read_document( $source['file_id'] ) : null;
+			if ( $document ) {
+				$documents[] = $document;
+				$text[]      = 'Attached file ' . count( $documents ) . " is source {$source['number']}.";
+			}
+		}
+		if ( ! $readable && ! $documents && ! $may_search ) {
 			return array( 'facts' => array() );
 		}
-		$text = array();
 		foreach ( $readable as $source ) {
 			$text[] = AiInstructions::mark( "source {$source['number']}", $source['text'] );
 		}
@@ -200,6 +219,7 @@ final class DraftWriter {
 						),
 					)
 				),
+				$documents,
 				most_tokens: 12000,
 				is_difficult: true,
 				most_seconds: self::MOST_SECONDS,
@@ -245,7 +265,7 @@ final class DraftWriter {
 				$this->instructions->write( 'You are a reporter and write a complete article.' ),
 				( '' === $facts ? 'There are no sources. Write only what is generally known and certain, and stay careful.' : AiInstructions::mark( 'facts (number of the source in brackets)', $facts ) . "\n\nUse only these facts. Name the source in the text where readers want to know it." )
 					. "\n\nTopic: {$input['topic']}\nWhat the editor wants: {$input['instruction']}\nLength: about {$input['length']} words.\nKind of article: {$input['story_format']}."
-					. ( '' === $input['language'] ? ' Language: ' . self::get_site_language() . '.' : " Language: {$input['language']}." )
+					. ( '' === $input['language'] ? ' Language: ' . ArticleLanguage::get_name( '' ) . '.' : " Language: {$input['language']}." )
 					. "\n\nThe standfirst is one or two sentences. The parts are paragraphs of two to four sentences, with a heading after every three or four paragraphs of a long text.",
 				InputFields::describe(
 					array(
@@ -436,13 +456,6 @@ final class DraftWriter {
 	 */
 	private static function write_facts( array $facts ): string {
 		return implode( "\n", array_map( static fn( array $fact ): string => "- {$fact['text']} [{$fact['source']}]", $facts ) );
-	}
-
-	/**
-	 * Language of the website, in English.
-	 */
-	public static function get_site_language(): string {
-		return class_exists( Locale::class ) ? (string) Locale::getDisplayLanguage( get_locale(), 'en' ) : get_locale();
 	}
 
 	/**

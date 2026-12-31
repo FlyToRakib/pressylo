@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Ai;
 
+use Pressylo\Modules\Articles\ArticleLanguage;
 use Pressylo\Modules\Articles\StoryFormat;
 use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Actions\Action;
@@ -32,11 +33,13 @@ final class WriteArticle extends Action {
 	 * What is needed.
 	 *
 	 * @param DraftStarter $starter  Creates the article.
+	 * @param FileReader   $files    Files as sources.
 	 * @param AiSettings   $settings Decisions of the owner.
 	 * @param Policy       $policy   Who may use AI.
 	 */
 	public function __construct(
 		private readonly DraftStarter $starter,
+		private readonly FileReader $files,
 		private readonly AiSettings $settings,
 		private readonly Policy $policy,
 	) {
@@ -49,7 +52,7 @@ final class WriteArticle extends Action {
 		return new ActionDefinition(
 			'ai.write_article',
 			__( 'Write an article with AI', 'pressylo' ),
-			__( 'Creates a draft from a topic, notes and sources. It is written in the background, and a person checks it before it is published.', 'pressylo' ),
+			__( 'Creates a draft from a topic, notes, files and sources. It is written in the background, and a person checks it before it is published.', 'pressylo' ),
 			ActionEffect::Write,
 			'create_articles',
 			InputFields::describe(
@@ -63,6 +66,7 @@ final class WriteArticle extends Action {
 						'items'    => InputFields::text( 500, 8 ),
 						'default'  => array(),
 					),
+					'file_ids'              => InputFields::ids( FileReader::MOST_FILES ),
 					'section_id'            => InputFields::id( 0 ),
 					'story_format'          => InputFields::choice( StoryFormat::list_keys() ),
 					'length'                => array(
@@ -104,11 +108,21 @@ final class WriteArticle extends Action {
 				throw ActionException::invalid_input( array( "sources.{$number}" => esc_html__( 'This is no address of a page.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Only the number of a line.
 			}
 		}
+		if ( $wish['file_ids'] ) {
+			$this->files->check( $wish['file_ids'], $context->actor );
+		}
+		if ( 1 === preg_match( '/' . ArticleLanguage::get_schema()['pattern'] . '/', $wish['language'] ) ) {
+			$code             = ArticleLanguage::is_own( $wish['language'] ) ? '' : $wish['language'];
+			$wish['language'] = ArticleLanguage::get_name( $code );
+		}
 		$wish['is_web_search_allowed'] = $wish['is_web_search_allowed'] && $this->settings->read( 'searches_web' );
 		return array(
 			'article_id' => $this->starter->start(
 				$wish['topic'],
-				array( 'story_format' => $wish['story_format'] ) + ( $wish['section_id'] ? array( 'main_section_id' => $wish['section_id'] ) : array() ),
+				array(
+					'story_format' => $wish['story_format'],
+					'language'     => $code ?? '',
+				) + ( $wish['section_id'] ? array( 'main_section_id' => $wish['section_id'] ) : array() ),
 				AiTask::WholeArticle,
 				'article',
 				$wish,

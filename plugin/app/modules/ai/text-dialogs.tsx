@@ -4,6 +4,7 @@
 import { useChange } from '@pressylo/data';
 import {
 	ActionRow,
+	Badge,
 	Button,
 	Dialog,
 	Notice,
@@ -220,6 +221,14 @@ export function SummaryDialog( props: TextDialogProps ) {
 	);
 }
 
+const getFindings = () => ( {
+	claim: __( 'Check this', 'pressylo' ),
+	missing: __( 'Something is missing', 'pressylo' ),
+	one_sided: __( 'Takes sides', 'pressylo' ),
+	legal: __( 'Could bring trouble in court', 'pressylo' ),
+	headline: __( 'The headline says something else', 'pressylo' ),
+} );
+
 export function ClaimsDialog( { articleId, onClose }: TextDialogProps ) {
 	const question = useAnswer( checkClaims, { article_id: articleId } );
 	return (
@@ -235,11 +244,25 @@ export function ClaimsDialog( { articleId, onClose }: TextDialogProps ) {
 						{ question.data.claims.length ? (
 							<ul className="grid gap-3">
 								{ question.data.claims.map(
-									( { text, reason } ) => (
-										<li key={ text } className="grid gap-1">
-											<q className="wrap-anywhere">
-												{ text }
-											</q>
+									( { kind, text, reason } ) => (
+										<li
+											key={ `${ text } ${ reason }` }
+											className="grid justify-items-start gap-1"
+										>
+											<Badge
+												tone={
+													kind === 'legal'
+														? 'danger'
+														: 'neutral'
+												}
+											>
+												{ getFindings()[ kind ] }
+											</Badge>
+											{ text && (
+												<q className="wrap-anywhere">
+													{ text }
+												</q>
+											) }
 											<span className="text-muted">
 												{ reason }
 											</span>

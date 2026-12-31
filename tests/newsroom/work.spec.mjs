@@ -55,6 +55,11 @@ test( 'a person is added, gets another role and is blocked', async ( {
 		.getByRole( 'alertdialog' )
 		.getByRole( 'button', { name: 'Block' } )
 		.click();
+	// Somebody else can go on with the open work.
+	await page
+		.getByRole( 'dialog', { name: 'Who goes on with the open work?' } )
+		.getByRole( 'button', { name: 'Not now' } )
+		.click();
 	await expect( page.locator( 'main' ).getByText( 'Blocked' ) ).toBeVisible();
 	await takePicture( page, 'work-blocked' );
 
@@ -171,7 +176,8 @@ test( 'two people write in the same article', async ( { page } ) => {
 		page.getByText( 'Somebody else has saved this article' )
 	).toBeVisible();
 	await takePicture( page, 'work-conflict' );
-	await page.getByRole( 'button', { name: 'Show the other' } ).click();
+	await page.getByRole( 'button', { name: 'Show both' } ).click();
+	await page.getByRole( 'button', { name: 'Take the other' } ).click();
 	await expect( headline ).toHaveValue( 'Written in the second window' );
 } );
 
@@ -638,6 +644,7 @@ test( 'the breaking bar shows a message', async ( { page } ) => {
 	await page.getByRole( 'button', { name: 'Add a message' } ).click();
 	await page
 		.getByLabel( 'Text', { exact: true } )
+		.last()
 		.fill( 'Schools stay closed today' );
 	await takePicture( page, 'work-breaking' );
 	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
@@ -746,7 +753,9 @@ test( 'an old address leads to a new one', async ( { page } ) => {
 	const problems = watchProblems( page );
 	await page.goto( `${ NEWSROOM }/redirects` );
 	await page.getByRole( 'button', { name: 'New entry' } ).first().click();
-	await page.getByLabel( 'Old address' ).fill( '/former-page' );
+	await page
+		.getByRole( 'textbox', { name: 'Old address' } )
+		.fill( '/former-page' );
 	await page.getByLabel( 'New address' ).fill( '/?p=1' );
 	await takePicture( page, 'work-redirect' );
 	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();

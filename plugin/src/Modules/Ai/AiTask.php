@@ -60,7 +60,7 @@ enum AiTask: string {
 			self::Preparation   => __( 'Empty fields are filled in when an article is sent for approval.', 'pressylo' ),
 			self::SeoRepair     => __( 'Published articles are repaired by themselves. Headline, address and facts stay as they are.', 'pressylo' ),
 			self::SensitiveNews => __( 'Such articles show only our own ads.', 'pressylo' ),
-			self::ChannelTexts  => __( 'The texts are there when an article is sent for approval.', 'pressylo' ),
+			self::ChannelTexts  => __( 'The texts are there when an article is sent for approval. Newsletters get their subject and first words.', 'pressylo' ),
 			default             => '',
 		};
 	}

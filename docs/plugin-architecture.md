@@ -569,7 +569,7 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | **NewsTips** | R `list_news_tips`, `get_news_tip`, `get_news_tip_file` · W `assign_news_tip`, `turn_tip_into_assignment` · D `delete_news_tip` · P `submit_news_tip`. **Never available to API, AI or MCP** |
 | **Seo** | R `check_article_seo`, `list_search_problems`, `list_redirects`, `list_missing_addresses`, `get_search_health`, `list_robots`, `list_partner_feeds` · W `create_redirect`, `delete_redirect`, `repair_article_seo` · I `create_partner_feed`, `delete_partner_feed`. Robots, IndexNow and `llms.txt` are settings of the section `search` |
 | **Analytics** | R `get_newsroom_overview`, `get_article_report`, `list_most_read`, `get_production_report` · P `record_visit` |
-| **Ai** | R `get_ai_state`, `get_ai_work`, `get_ai_usage`, `get_archive_repair` · W `suggest_headlines`, `write_standfirst`, `summarize_article`, `improve_text`, `check_claims`, `check_comments`, `describe_image`, `transcribe_media`, `write_social_texts`, `translate_article`, `write_article`, `continue_ai_draft`, `confirm_ai_claim`, `prepare_article`, `accept_suggestions`, `undo_ai_change`, `ask_assistant` · I `list_change_requests`, `confirm_change_request`, `reject_change_request`, `list_ai_providers`, `connect_ai_provider`, `test_ai_provider`, `disconnect_ai_provider`, `start_archive_repair`, `stop_archive_repair`. Levels, limits and house style are settings of the section `ai` |
+| **Ai** | R `get_ai_state`, `get_ai_work`, `get_ai_usage`, `get_archive_repair` · W `suggest_headlines`, `write_standfirst`, `summarize_article`, `improve_text`, `check_claims`, `check_comments`, `describe_image`, `transcribe_media`, `write_social_texts`, `write_newsletter_text`, `translate_article`, `write_article`, `continue_ai_draft`, `confirm_ai_claim`, `prepare_article`, `accept_suggestions`, `undo_ai_change`, `ask_assistant` · I `list_change_requests`, `confirm_change_request`, `reject_change_request`, `list_ai_providers`, `connect_ai_provider`, `test_ai_provider`, `disconnect_ai_provider`, `start_archive_repair`, `stop_archive_repair`. Levels, limits and house style are settings of the section `ai` |
 | **Api** | I `list_api_keys`, `create_api_key`, `revoke_api_key`, `list_api_actions`, `list_webhooks`, `create_webhook`, `update_webhook`, `renew_webhook_secret`, `delete_webhook`, `list_webhook_deliveries`, `resend_webhook_delivery`, `test_webhook` |
 | **Mcp** | I `get_app_request`, `allow_app`, `list_mcp_connections`, `end_mcp_connection`, all for the own account |
 | **ContentImport** | R `list_import_sources`, `list_imported_items`, `get_submitted_item` · W `submit_item`, `accept_imported_item`, `skip_imported_item`, `run_import_source` · I `create_import_source`, `update_import_source`, `delete_import_source`, `trust_import_source`, `stop_automatic_publishing` |
@@ -1149,16 +1149,19 @@ sent by an app      ┘   → PublishingCheck → published, or waits with a rea
 |---|---|
 | `external_id` | Number of the app. Required. The same one again updates or is ignored, as set |
 | `headline`, `body` | Finished article, HTML or plain text |
+| `material`, `instruction` | Instead of a finished article: facts, and what AI writes from them and from `source_urls`. Always marked as written by AI |
+| `language` | Code such as `en`, when it is not the language of the website |
 | `standfirst`, `section`, `topics`, `story_format`, `author_name`, `original_url`, `published_at` | If wanted. Section by name, slug or number. Only topics that exist are used. `published_at` in the past keeps the old date, in the future it plans the article |
 | `image_url`, `image_credit`, `image_licence` | If wanted. The picture is fetched and checked like an upload. Without a licence, here or in the settings of the source, it is left out |
 | `source_urls` | Where the facts come from. Required for automatic publishing |
 | `is_ai_written` | Honest mark by the app. Copied to `ai_use` |
 
-- The answer comes at once: `200` with item number and state. Work follows in a job. `get_submitted_item` or the webhooks `import_item_received`, `import_item_waiting` and `article_published` tell the result.
+- The answer comes at once: `200` with item number and state. Work follows in a job. `get_submitted_item` or the webhooks `import_item_received`, `import_item_waiting`, `import_item_published` and `import_item_skipped` tell the result, each with `external_id`.
 - **Each app is an `import_sources` row** with its own key. The key has only `submit_items` and only for this source. It cannot read, change or delete anything else, so a stolen key can do little.
 - What the app wishes ("publish") never counts. **Only the setting of the source does.**
 - An outside API that we fetch from has other names for its fields. They are assigned once in the Newsroom (`list_path` and `paths`).
-- A source of the kind `facts_only` never fills an article with its text. It gives ideas: headline, address and name.
+- **AI step of a source** (`ai_step`): `none`, `topics`, `translation`, `summary`, `article`. The item is `writing` until AI has finished. The module asks for it by the filter `pressylo_start_imported_article`, so it works without the module Ai.
+- A source of the kind `facts_only` never fills an article with its text. It gives ideas: headline, address and name. With `summary` or `article`, AI writes a text of its own from the facts, and that stays a draft.
 - At most 60 messages a minute and 1 MB each. Pictures as address, not in the message.
 
 **`PublishingCheck`,** one class for the checks of Plan §18.4, in a fixed order, cheap ones first: permission and stop → limits → complete → not twice (`external_id`, original address, similar headline within 48 hours) → not copied → sources → sensitive → photo rights.
@@ -1396,7 +1399,7 @@ Order: publishing and sign-in codes, then photocards and social, then normal, th
 
 ### 23.2 Events
 
-PHP hooks `pressylo_{event}`, after the change is saved: `article_created`, `article_stage_changed`, `article_published`, `article_updated`, `article_unpublished`, `article_retracted`, `correction_published`, `breaking_news_published`, `live_update_published`, `front_page_published`, `assignment_created`, `assignment_completed`, `comment_approved`, `photocard_created`, `newsletter_sent`, `subscriber_confirmed`, `reader_registered`, `campaign_started`, `campaign_ended`, `invoice_issued`, `payment_recorded`, `campaign_end_approached`, `invoice_became_overdue`, `deadline_missed`, `publishing_failed`, `import_item_received`, `import_item_waiting`, `article_reviewed`, `cache_cleared`. Webhooks use the same names. Personal data is not in webhooks of readers and subscribers, only the id. `article_published` fires once, at the first publication. Later changes are `article_updated`. News tips have no event, to protect sources.
+PHP hooks `pressylo_{event}`, after the change is saved: `article_created`, `article_stage_changed`, `article_published`, `article_updated`, `article_unpublished`, `article_retracted`, `correction_published`, `breaking_news_published`, `live_update_published`, `front_page_published`, `assignment_created`, `assignment_completed`, `comment_approved`, `photocard_created`, `newsletter_sent`, `subscriber_confirmed`, `reader_registered`, `campaign_started`, `campaign_ended`, `invoice_issued`, `payment_recorded`, `campaign_end_approached`, `invoice_became_overdue`, `deadline_missed`, `publishing_failed`, `import_item_received`, `import_item_waiting`, `import_item_published`, `import_item_skipped`, `article_reviewed`, `cache_cleared`. Webhooks use the same names. Personal data is not in webhooks of readers and subscribers, only the id. `article_published` fires once, at the first publication. Later changes are `article_updated`. News tips have no event, to protect sources.
 
 **Only inside, never for webhooks and automations:** `pitch_submitted`, `pitch_decided`, `assignment_updated`, `assignment_answered`, `editorial_comment_created`, `pending_edit_submitted`, `pending_edit_decided`, `comment_received`, `creative_submitted`, `creative_decided`, `classified_submitted`, `deadline_approached`, `approval_waited_too_long`, `campaign_underdelivered`, `account_security_changed`, `account_locked`, `account_device_added`, `role_changed`, `service_needs_help`, `ai_draft_finished`, `change_request_created`. They serve the notifications of §21.1.
 
@@ -1438,6 +1441,11 @@ Places in pages are in §22, networks and page data in §14.4 and §16. The othe
 
 | Filter | Changes |
 |---|---|
+| `pressylo_hand_over_work` | Open work of a person goes to another one. Gets the number of what was handed over |
+| `pressylo_newsroom_start` | What the Newsroom knows when it opens |
+| `pressylo_story_formats` | Formats of articles that can be chosen |
+| `pressylo_privacy_lines` | Lines of the suggested privacy text |
+| `pressylo_newsletter_words` | Subject and introduction of an issue that is made by itself |
 | `pressylo_public_article` | What everybody may see of an article. Second value: its row |
 | `pressylo_publishing_problems`, `pressylo_needs_review_after_publishing` | What stops an article, and whether somebody looks at it afterwards |
 | `pressylo_article_addresses`, `pressylo_article_series`, `pressylo_page_zones`, `pressylo_running_live_blogs` | Pages to clear with an article, its series, zones of a page, live blogs of the front page |

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\ContentImport;
 
+use Pressylo\Modules\Articles\ArticleLanguage;
 use Pressylo\Modules\Articles\StoryFormat;
 use Pressylo\Modules\MediaLibrary\MediaLicence;
 use Pressylo\Platform\Actions\InputFields;
@@ -41,6 +42,10 @@ final class ImportFields {
 			'external_id'   => InputFields::text( 500, 1 ),
 			'headline'      => InputFields::text( 300 ),
 			'body'          => InputFields::text( 500000 ),
+			// Facts instead of a text. AI writes the article from them.
+			'material'      => InputFields::text( 100000 ),
+			'instruction'   => InputFields::text( 2000 ),
+			'language'      => ArticleLanguage::get_schema(),
 			'standfirst'    => InputFields::text( 1000 ),
 			// Name, address word or number.
 			'section'       => array( 'type' => array( 'string', 'integer' ) ),

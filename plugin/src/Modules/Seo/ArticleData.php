@@ -78,7 +78,7 @@ final class ArticleData {
 				'publisher'        => array( '@id' => PageData::get_publication_id() ),
 				'articleSection'   => $article['section']['name'],
 				'keywords'         => is_array( $topics ) ? array_map( Terms::get_name( ... ), array_values( $topics ) ) : array(),
-				'inLanguage'       => get_bloginfo( 'language' ),
+				'inLanguage'       => '' === $article['language'] ? get_bloginfo( 'language' ) : $article['language'],
 				'dateline'         => $article['dateline'],
 				'wordCount'        => $article['is_retracted'] ? 0 : $article['word_count'],
 				'isBasedOn'        => $page->url === $article['url'] ? '' : $page->url,

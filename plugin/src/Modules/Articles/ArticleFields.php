@@ -24,7 +24,7 @@ final class ArticleFields {
 	/**
 	 * Fields that lie in our own row under the same name.
 	 */
-	public const DETAILS = array( 'story_format', 'desk_id', 'priority', 'due_at', 'embargo_until', 'expires_at', 'expiry_action', 'is_breaking', 'is_exclusive', 'is_sponsored', 'sponsor_id', 'ad_mode', 'has_paid_links', 'lead_media', 'format_fields', 'search_settings', 'related_ids', 'place_name', 'kicker', 'dateline', 'source_name', 'front_headline', 'social_headline', 'label', 'push_mode', 'push_text', 'ai_use' );
+	public const DETAILS = array( 'story_format', 'desk_id', 'priority', 'due_at', 'embargo_until', 'expires_at', 'expiry_action', 'is_breaking', 'is_exclusive', 'is_sponsored', 'sponsor_id', 'ad_mode', 'has_paid_links', 'lead_media', 'format_fields', 'search_settings', 'related_ids', 'place_name', 'kicker', 'dateline', 'language', 'source_name', 'front_headline', 'social_headline', 'label', 'push_mode', 'push_text', 'ai_use' );
 
 	/**
 	 * Fields with a moment.
@@ -126,6 +126,7 @@ final class ArticleFields {
 			'place_name'      => self::text( 190 ),
 			'kicker'          => self::text( 190 ),
 			'dateline'        => self::text( 190 ),
+			'language'        => ArticleLanguage::get_schema(),
 			'source_name'     => self::text( 190 ),
 			'front_headline'  => self::text( 300 ),
 			'social_headline' => self::text( 300 ),

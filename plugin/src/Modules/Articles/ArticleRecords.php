@@ -121,6 +121,7 @@ final class ArticleRecords {
 			'place_name'        => '',
 			'kicker'            => '',
 			'dateline'          => '',
+			'language'          => '',
 			'source_name'       => '',
 			'front_headline'    => '',
 			'social_headline'   => '',

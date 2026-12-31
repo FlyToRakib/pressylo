@@ -1,13 +1,14 @@
 /**
  * A whole draft from a topic. It opens in the editor, where one can watch it.
  */
-import { Form, useSectionChoices } from '@pressylo/app';
+import { type CustomFieldProps, Form, useSectionChoices } from '@pressylo/app';
 import { formatMoney } from './ai-names';
 import { Dialog } from '@pressylo/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
-import { getStoryFormats } from '../articles/article-names';
+import { getLanguages, getStoryFormats } from '../articles/article-names';
 import { writeArticle } from './ai-actions';
+import { getFileIds, SourceFiles } from './source-files';
 import { useAi } from './use-ai';
 
 const NOT_BY_AI = [ 'live_blog', 'video', 'audio', 'gallery', 'sponsored' ];
@@ -38,6 +39,7 @@ export function WriteDialog( {
 				values={ {
 					topic,
 					sources: source,
+					file_ids: '',
 					section_id: '0',
 					story_format: 'standard',
 					length: 500,
@@ -69,6 +71,17 @@ export function WriteDialog( {
 						help: __(
 							'A press release, quotes, numbers. AI uses only what stands here and in the sources.',
 							'pressylo'
+						),
+					},
+					{
+						name: 'file_ids',
+						label: __( 'Files with facts', 'pressylo' ),
+						kind: 'custom',
+						render: ( { value, onChange }: CustomFieldProps ) => (
+							<SourceFiles
+								value={ value }
+								onChange={ onChange }
+							/>
 						),
 					},
 					{
@@ -128,19 +141,22 @@ export function WriteDialog( {
 					{
 						name: 'language',
 						label: __( 'Language', 'pressylo' ),
-						kind: 'text',
-						maxLength: 60,
+						kind: 'choice',
 						isExtra: true,
 						isHalf: true,
-						help: __(
-							'Empty means the language of the website.',
-							'pressylo'
-						),
+						choices: [
+							{
+								value: '',
+								label: __( 'As the website', 'pressylo' ),
+							},
+							...getLanguages(),
+						],
 					},
 				] }
 				prepare={ ( values ) => ( {
 					...values,
 					section_id: Number( values.section_id ),
+					file_ids: getFileIds( values.file_ids ),
 					sources: String( values.sources )
 						.split( /\s+/ )
 						.filter( Boolean ),

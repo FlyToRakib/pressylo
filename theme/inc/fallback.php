@@ -80,6 +80,7 @@ function pressylo_daily_make_article( int $id ): array {
 		'format_fields'   => array(),
 		'has_paid_links'  => false,
 		'is_ai_labelled'  => false,
+		'language'        => '',
 	);
 }
 

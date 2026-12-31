@@ -14,6 +14,8 @@ use Pressylo\Modules\ContentImport\FeedReader;
 use Pressylo\Modules\ContentImport\JsonReader;
 use Pressylo\Modules\ContentImport\SensitiveWords;
 use Pressylo\Modules\ContentImport\TextOverlap;
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Events\Events;
 
 /**
  * What comes from outside becomes a draft, and goes online only after every check.
@@ -286,5 +288,92 @@ final class ContentImportTest extends NewsroomTestCase {
 		self::assertSame( 'not_found', $this->run_refused( 'content_import.accept_imported_item', array( 'item_id' => $item['id'] ) )->error_code );
 		$this->open_limited_session( $this->section_id );
 		self::assertSame( array( $item['id'] ), array_column( $this->run_action( 'content_import.list_imported_items' )['items'], 'id' ) );
+	}
+
+	public function test_ai_works_before_an_article_goes_on(): void {
+		$wishes = array();
+		$start  = static function ( bool $is_started, int $article_id, array $wish ) use ( &$wishes ): bool {
+			$wishes[] = array( 'article_id' => $article_id ) + $wish;
+			return true;
+		};
+		add_filter( 'pressylo_start_imported_article', $start, 10, 3 );
+		$source = $this->create_source(
+			array(
+				'rights' => 'facts_only',
+				'rules'  => array(
+					'ai_step'        => 'summary',
+					'ai_instruction' => 'Short and friendly.',
+				),
+			)
+		);
+		$item   = $this->submit( $source, array( 'original_url' => 'https://example.com/story' ) );
+		self::assertSame( 'writing', $item['status'] );
+		self::assertSame( array( 'article', $item['article_id'], 100 ), array( $wishes[0]['kind'], $wishes[0]['article_id'], $wishes[0]['length'] ) );
+		self::assertStringContainsString( 'Short and friendly.', $wishes[0]['instruction'] );
+		self::assertStringContainsString( 'landing place', $wishes[0]['material'] );
+		self::assertStringNotContainsString( 'landing place', get_post( $item['article_id'] )->post_content );
+
+		self::get( Events::class )->send(
+			'ai_draft_finished',
+			array(
+				'article_id' => $item['article_id'],
+				'has_failed' => false,
+				'is_quiet'   => true,
+			),
+			Actor::for_system()
+		);
+		$this->run_jobs();
+		$item = $this->run_action( 'content_import.get_submitted_item', array( 'item_id' => $item['id'] ) );
+		self::assertSame( 'draft', $item['status'], $item['wait_reason'] );
+		self::assertSame( 'written', $this->read( $item['article_id'] )['ai_use'] );
+		self::assertStringContainsString( 'https://example.com/story', get_post( $item['article_id'] )->post_content );
+		remove_filter( 'pressylo_start_imported_article', $start );
+	}
+
+	public function test_material_needs_ai(): void {
+		$source = $this->create_source( array(), true );
+		$item   = $this->submit(
+			$source,
+			array(
+				'headline'    => '',
+				'body'        => '',
+				'material'    => 'The council pays for a roof. It costs forty thousand.',
+				'instruction' => 'Write about the roof.',
+			)
+		);
+		self::assertSame( 'waiting', $item['status'] );
+		self::assertStringContainsString( 'AI is switched off', $item['wait_reason'] );
+		self::assertSame( 'draft', get_post_status( $item['article_id'] ) );
+		$this->run_refused(
+			'content_import.submit_item',
+			array(
+				'source_id'   => $source['id'],
+				'external_id' => 'nothing',
+			)
+		);
+	}
+
+	public function test_a_short_text_a_label_and_another_language(): void {
+		$source  = $this->create_source(
+			array(
+				'rules' => array(
+					'section_id'  => $this->section_id,
+					'text_length' => 'short',
+					'label'       => 'Agency',
+				),
+			)
+		);
+		$item    = $this->submit(
+			$source,
+			array(
+				'body'         => '<p>' . str_repeat( self::TEXT . ' ', 5 ) . '</p>',
+				'original_url' => 'https://example.com/story',
+				'language'     => 'fr',
+			)
+		);
+		$article = $this->read( $item['article_id'] );
+		self::assertSame( array( 'Agency', 'fr' ), array( $article['label'], $article['language'] ) );
+		self::assertLessThan( 130, str_word_count( wp_strip_all_tags( $article['content'] ) ) );
+		self::assertStringContainsString( 'https://example.com/story', $article['content'] );
 	}
 }

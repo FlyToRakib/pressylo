@@ -31,8 +31,10 @@ import {
 } from '@pressylo/ui';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Send, Square, Trash2 } from 'lucide-react';
+import { Send, Square, Trash2, WandSparkles } from 'lucide-react';
 import { useState } from 'react';
+import { writeNewsletterText } from '../ai/ai-actions';
+import { useAi } from '../ai/use-ai';
 import { IssueState } from './issue-state';
 import {
 	deleteIssue,
@@ -184,6 +186,10 @@ function IssueEditor( { issue }: { issue: Issue } ) {
 	const save = useChange( updateIssue, {
 		onFinished: () => showMessage( __( 'Saved.', 'pressylo' ) ),
 	} );
+	const canWrite = useAi().canDo( 'channel_texts' );
+	const write = useChange( writeNewsletterText, {
+		onFinished: ( text ) => setValues( ( old ) => ( { ...old, ...text } ) ),
+	} );
 	const test = useChange( sendTest, {
 		onFinished: ( { recipient } ) =>
 			showMessage(
@@ -320,6 +326,27 @@ function IssueEditor( { issue }: { issue: Issue } ) {
 									setValues( { ...values, introduction } )
 								}
 							/>
+							{ canWrite && (
+								<Button
+									icon={ WandSparkles }
+									className="justify-self-start"
+									isPending={ write.isPending }
+									isDisabled={ values.articles.length === 0 }
+									onPress={ () =>
+										write.mutate(
+											{
+												article_ids:
+													values.articles.map(
+														( { id } ) => id
+													),
+											},
+											{ onError: showError }
+										)
+									}
+								>
+									{ __( 'Let AI write both', 'pressylo' ) }
+								</Button>
+							) }
 							<ArticleChoice
 								label={ __(
 									'Articles, in this order',

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Ai;
 
+use Pressylo\Modules\Articles\ArticleLanguage;
 use Pressylo\Modules\Articles\Articles;
 use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Actions\Action;
@@ -57,6 +58,7 @@ final class TranslateArticle extends Action {
 			InputFields::describe(
 				array(
 					'article_id' => InputFields::id(),
+					// A code such as "en", or the name of a language.
 					'language'   => InputFields::text( 60, 2 ),
 				)
 			),
@@ -80,11 +82,14 @@ final class TranslateArticle extends Action {
 		}
 		list( $source, $row ) = $this->articles->find( $input['article_id'], $context->actor );
 		$this->material->check( $row );
+		$is_code  = 1 === preg_match( '/' . ArticleLanguage::get_schema()['pattern'] . '/', $input['language'] );
+		$language = $is_code ? ArticleLanguage::get_name( $input['language'] ) : $input['language'];
 		return array(
 			'article_id' => $this->starter->start(
-				"{$source->post_title} ({$input['language']})",
+				"{$source->post_title} ({$language})",
 				array(
 					'story_format'    => $row['story_format'],
+					'language'        => $is_code && ! ArticleLanguage::is_own( $input['language'] ) ? $input['language'] : '',
 					'main_section_id' => $row['main_section_id'],
 					'main_image_id'   => (int) get_post_thumbnail_id( $source ),
 					'related_ids'     => array( $source->ID ),
@@ -93,7 +98,7 @@ final class TranslateArticle extends Action {
 				'translation',
 				array(
 					'source_article_id' => $source->ID,
-					'language'          => $input['language'],
+					'language'          => $language,
 				),
 				$context
 			),

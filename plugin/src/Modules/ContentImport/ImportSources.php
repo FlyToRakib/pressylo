@@ -34,6 +34,11 @@ final class ImportSources {
 	public const RIGHTS  = array( 'own', 'licensed', 'facts_only' );
 	public const RESULTS = array( 'draft', 'approval', 'publish' );
 
+	/**
+	 * What AI does first. "summary" and "article" are new texts from the facts of the old one.
+	 */
+	public const AI_STEPS = array( 'none', 'topics', 'translation', 'summary', 'article' );
+
 	private const MOST    = 100;
 	private const PURPOSE = 'import_source';
 
@@ -92,6 +97,12 @@ final class ImportSources {
 					'accepts_updates'   => InputFields::flag(),
 					// Licence of its pictures. Empty: no pictures.
 					'image_licence'     => InputFields::choice( array_column( MediaLicence::cases(), 'value' ) ),
+					// Small words above the headline, e.g. "Agency".
+					'label'             => InputFields::text( 20 ),
+					// The whole text, or its beginning with a link to the original.
+					'text_length'       => InputFields::choice( array( 'full', 'short' ) ),
+					'ai_step'           => InputFields::choice( self::AI_STEPS ),
+					'ai_instruction'    => InputFields::text( 2000 ),
 					// Where the list and the fields lie in the answer of an API, e.g. "data.items".
 					'list_path'         => InputFields::text( 200 ),
 					'paths'             => InputFields::describe( array_fill_keys( ImportFields::MAPPED, InputFields::text( 200 ) ), array() ),

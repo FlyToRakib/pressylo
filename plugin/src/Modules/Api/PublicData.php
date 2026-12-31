@@ -49,7 +49,7 @@ final class PublicData {
 			return null;
 		}
 		$topics = get_the_terms( $id, Terms::TOPIC );
-		return array_intersect_key( $article, array_flip( array( 'id', 'url', 'headline', 'standfirst', 'kicker', 'format', 'label', 'is_breaking', 'is_sponsored', 'is_retracted', 'is_ai_labelled', 'section', 'published_at', 'updated_at', 'word_count', 'reading_minutes', 'dateline', 'place', 'source' ) ) ) + array(
+		return array_intersect_key( $article, array_flip( array( 'id', 'url', 'headline', 'standfirst', 'kicker', 'format', 'label', 'is_breaking', 'is_sponsored', 'is_retracted', 'is_ai_labelled', 'section', 'published_at', 'updated_at', 'word_count', 'reading_minutes', 'dateline', 'language', 'place', 'source' ) ) ) + array(
 			'topics'  => array_map( self::describe_term( ... ), is_array( $topics ) ? array_values( $topics ) : array() ),
 			'authors' => array_map(
 				static fn( array $author ): array => array(

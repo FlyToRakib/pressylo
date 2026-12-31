@@ -2,7 +2,13 @@
  * All automations, with examples to begin with.
  */
 import { Loaded } from '@pressylo/app';
-import { formatDateTime, useAction, useChange } from '@pressylo/data';
+import {
+	can,
+	formatDateTime,
+	isModuleOn,
+	useAction,
+	useChange,
+} from '@pressylo/data';
 import {
 	Badge,
 	Card,
@@ -104,6 +110,7 @@ function AutomationRow( {
 
 export default function AutomationsScreen() {
 	const known = useAction( listAutomations, {} );
+	const morning = __( 'Send a newsletter every morning', 'pressylo' );
 	return (
 		<>
 			<PageHeader
@@ -173,6 +180,26 @@ export default function AutomationsScreen() {
 									/>
 								)
 							) }
+							{ isModuleOn( 'newsletters' ) &&
+								can( 'manage_newsletters' ) && (
+									<Row
+										title={ morning }
+										name={ morning }
+										end={
+											<Link
+												to="/newsletters/new"
+												className={ getButtonClasses(
+													'normal'
+												) }
+											>
+												{ __( 'Use it', 'pressylo' ) }
+												<span className="sr-only">
+													{ `: ${ morning }` }
+												</span>
+											</Link>
+										}
+									/>
+								) }
 						</Card>
 					</div>
 				) }

@@ -53,15 +53,27 @@ final class DescribeImage extends Action {
 		return new ActionDefinition(
 			'ai.describe_image',
 			__( 'Describe a picture', 'pressylo' ),
-			__( 'Says what can be seen on a picture of the library.', 'pressylo' ),
+			__( 'Says what can be seen on a picture of the library, and drafts a caption.', 'pressylo' ),
 			ActionEffect::Write,
 			'use_ai',
 			InputFields::describe( array( 'attachment_id' => InputFields::id() ) ),
-			InputFields::describe( array( 'alt_text' => array( 'type' => 'string' ) ) ),
+			InputFields::describe( self::get_fields() ),
 			AuditGroup::Editorial,
 			is_audited: false,
 			calls_per_minute: 20,
 			saves_itself: true
+		);
+	}
+
+	/**
+	 * What it answers.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function get_fields(): array {
+		return array(
+			'alt_text' => array( 'type' => 'string' ),
+			'caption'  => array( 'type' => 'string' ),
 		);
 	}
 
@@ -82,12 +94,15 @@ final class DescribeImage extends Action {
 			AiTask::Media,
 			new AiRequest(
 				$this->instructions->write( 'You describe photos of a newspaper for people who cannot see them.' ),
-				( '' === $caption ? '' : AiInstructions::mark( 'caption', $caption ) . "\n\n" ) . 'Say in one sentence of at most 140 letters what can be seen. Name a person only when the caption does. Do not begin with "Photo of".',
-				InputFields::describe( array( 'alt_text' => array( 'type' => 'string' ) ) ),
+				( '' === $caption ? '' : AiInstructions::mark( 'caption', $caption ) . "\n\n" ) . '"alt_text": say in one sentence of at most 140 letters what can be seen. Do not begin with "Photo of". "caption": the draft of a caption as it stands below a photo in a newspaper, one sentence of at most 200 letters. Where a name, a place or a day is needed and nobody has told it to you, write three dots. In both, name a person only when the caption above does.',
+				InputFields::describe( self::get_fields() ),
 				array( $file )
 			),
 			$context->actor->user_id
 		);
-		return array( 'alt_text' => AiText::shorten( $answer->data['alt_text'] ?? '', 300 ) );
+		return array(
+			'alt_text' => AiText::shorten( $answer->data['alt_text'] ?? '', 300 ),
+			'caption'  => AiText::shorten( $answer->data['caption'] ?? '', 500 ),
+		);
 	}
 }

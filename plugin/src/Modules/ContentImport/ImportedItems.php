@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class ImportedItems {
 
-	public const STATES = array( 'received', 'working', 'draft', 'idea', 'waiting', 'published', 'skipped' );
+	public const STATES = array( 'received', 'working', 'writing', 'draft', 'idea', 'waiting', 'published', 'skipped' );
 
 	/**
 	 * So many times more than usual within an hour looks like a mistake.
@@ -95,7 +95,7 @@ final class ImportedItems {
 		$hash = self::hash( (string) $data['external_id'] );
 		$url  = sanitize_url( (string) ( $data['original_url'] ?? '' ), array( 'http', 'https' ) );
 		$new  = array(
-			'title'        => mb_substr( sanitize_text_field( $data['headline'] ?? '' ), 0, 300 ),
+			'title'        => mb_substr( sanitize_text_field( empty( $data['headline'] ) ? wp_trim_words( $data['material'] ?? '', 12 ) : $data['headline'] ), 0, 300 ),
 			'original_url' => $url,
 			'url_hash'     => '' === $url ? '' : self::hash( self::shorten_url( $url ) ),
 			'payload'      => array( 'original_url' => $url ) + $data,
@@ -170,6 +170,21 @@ final class ImportedItems {
 		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $values );
 		$counted = array_filter( array_keys( $values ), static fn( int|string $name ): bool => 1 === preg_match( '/^(utm_|fbclid$|gclid$)/', (string) $name ) );
 		return untrailingslashit( strtolower( (string) preg_replace( '/^https?:\/\/(www\.)?/i', '', remove_query_arg( array_map( strval( ... ), $counted ), $url ) ) ) );
+	}
+
+	/**
+	 * What programs hear about an item.
+	 *
+	 * @param array<string, mixed> $row The item.
+	 * @return array<string, int|string>
+	 */
+	public static function describe_event( array $row ): array {
+		return array(
+			'item_id'     => $row['id'],
+			'source_id'   => $row['source_id'],
+			'article_id'  => $row['article_id'],
+			'external_id' => (string) ( $row['payload']['external_id'] ?? '' ),
+		);
 	}
 
 	/**

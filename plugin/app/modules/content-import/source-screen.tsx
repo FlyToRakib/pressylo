@@ -10,7 +10,7 @@ import {
 	useSectionChoices,
 	RecordHistory,
 } from '@pressylo/app';
-import { can, useAction, useChange } from '@pressylo/data';
+import { can, isModuleOn, useAction, useChange } from '@pressylo/data';
 import {
 	Button,
 	Card,
@@ -33,7 +33,12 @@ import {
 	updateSource,
 } from './import-actions';
 import { getLicences } from '../media-library/media-actions';
-import { getPathNames, getResults, getRights } from './import-names';
+import {
+	getAiSteps,
+	getPathNames,
+	getResults,
+	getRights,
+} from './import-names';
 import { AppExample, TableImport } from './source-parts';
 
 const splitWords = ( text: unknown ) =>
@@ -41,6 +46,9 @@ const splitWords = ( text: unknown ) =>
 		.split( /[,\n]/ )
 		.map( ( word ) => word.trim() )
 		.filter( Boolean );
+
+const isWrittenByAi = ( step: unknown ) =>
+	step === 'summary' || step === 'article';
 
 function Trust( { source }: { source: Source } ) {
 	const [ isAsking, setAsking ] = useState( false );
@@ -198,6 +206,51 @@ function SourceForm( { source }: { source: Source } ) {
 			isShown: ( { rights } ) => rights !== 'facts_only',
 		},
 		{
+			name: 'text_length',
+			label: __( 'How much of the text?', 'pressylo' ),
+			kind: 'radio',
+			choices: [
+				{ value: 'full', label: __( 'All of it', 'pressylo' ) },
+				{
+					value: 'short',
+					label: __(
+						'The beginning, with a link to the original',
+						'pressylo'
+					),
+				},
+			],
+			isShown: ( { rights, ai_step: step } ) =>
+				rights !== 'facts_only' && ! isWrittenByAi( step ),
+		},
+		...( isModuleOn( 'ai' )
+			? ( [
+					{
+						name: 'ai_step',
+						label: __( 'What does AI do first?', 'pressylo' ),
+						help: __(
+							'It needs a connected AI service. What AI has written is always marked.',
+							'pressylo'
+						),
+						kind: 'choice',
+						choices: getAiSteps(),
+					},
+					{
+						name: 'ai_instruction',
+						label: __( 'How to write it', 'pressylo' ),
+						kind: 'long_text',
+						maxLength: 2000,
+						isShown: ( { ai_step: step } ) => isWrittenByAi( step ),
+					},
+				] as FormField[] )
+			: [] ),
+		{
+			name: 'label',
+			label: __( 'Small label', 'pressylo' ),
+			help: __( 'E.g. the name of an agency.', 'pressylo' ),
+			kind: 'text',
+			maxLength: 20,
+		},
+		{
 			name: 'section_id',
 			label: __( 'Usual section', 'pressylo' ),
 			help: __(
@@ -301,6 +354,10 @@ function SourceForm( { source }: { source: Source } ) {
 					rights: source.rights,
 					result_mode: source.result_mode,
 					image_licence: rules.image_licence ?? '',
+					text_length: rules.text_length ?? 'full',
+					ai_step: rules.ai_step ?? 'none',
+					ai_instruction: rules.ai_instruction ?? '',
+					label: rules.label ?? '',
 					section_id: String( rules.section_id ?? 0 ),
 					needed_words: ( rules.needed_words ?? [] ).join( ', ' ),
 					refused_words: ( rules.refused_words ?? [] ).join( ', ' ),
@@ -343,6 +400,10 @@ function SourceForm( { source }: { source: Source } ) {
 						section_id: Number( values.section_id ),
 						accepts_updates: values.accepts_updates,
 						image_licence: values.image_licence,
+						text_length: values.text_length,
+						ai_step: values.ai_step,
+						ai_instruction: values.ai_instruction,
+						label: values.label,
 						...( isFetched
 							? {
 									needed_words: splitWords(

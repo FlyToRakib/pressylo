@@ -66,6 +66,18 @@ final class NewsletterClock {
 			$this->issues->forget( 'id', $issue['id'] );
 			return;
 		}
+		/**
+		 * Words of an issue that was made by itself.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param array<string, string> $words       "subject" and "introduction". Empty ones may be filled in.
+		 * @param list<int>             $article_ids Articles of the issue.
+		 */
+		$words = array_filter( apply_filters( 'pressylo_newsletter_words', array( 'subject' => '', 'introduction' => '' ), $issue['article_ids'] ) );
+		if ( $words ) {
+			$issue = $this->rules->update( $issue, array_intersect_key( $words, array_flip( array( 'subject', 'introduction' ) ) ), $issue['lock_version'] );
+		}
 		if ( $newsletter['is_automatic'] ) {
 			$this->rules->plan( $issue );
 			return;

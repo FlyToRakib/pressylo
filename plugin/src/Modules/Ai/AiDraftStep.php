@@ -41,17 +41,21 @@ enum AiDraftStep: string {
 	/**
 	 * Steps of a kind of draft, in their order.
 	 *
-	 * @param string $kind "article" or "translation".
+	 * @param string $kind "article", "translation" or "preparation".
 	 * @return list<self>
 	 */
 	public static function get_all_for( string $kind ): array {
-		return 'translation' === $kind ? array( self::Translation, self::Preparation ) : array( self::Sources, self::Facts, self::Text, self::Check, self::Preparation );
+		return match ( $kind ) {
+			'translation' => array( self::Translation, self::Preparation ),
+			'preparation' => array( self::Preparation ),
+			default       => array( self::Sources, self::Facts, self::Text, self::Check, self::Preparation ),
+		};
 	}
 
 	/**
 	 * What comes next.
 	 *
-	 * @param string $kind "article" or "translation".
+	 * @param string $kind As above.
 	 */
 	public function get_next( string $kind ): ?self {
 		$steps = self::get_all_for( $kind );

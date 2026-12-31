@@ -79,6 +79,7 @@ final class ArticlesModule extends Module {
 					'corrections'     => CorrectionRepository::get_table_definition(),
 				)
 			),
+			new Migration( 'articles_0002', array( 'article_details' => ArticleDetailsRepository::get_table_definition() ) ),
 		);
 	}
 

@@ -38,6 +38,11 @@ final class ActionTools {
 	 */
 	private const PRIVATE_PERMISSIONS = array( 'view_subscribers', 'manage_readers', 'manage_people', 'manage_roles', 'view_news_tips', 'manage_advertisers', 'manage_own_orders', 'manage_ad_money', 'view_audit_log', 'export_data', 'manage_settings', 'manage_api', 'manage_ai', 'connect_ai_apps' );
 
+	/**
+	 * These show nobody's data, although others with the same permission do.
+	 */
+	private const HARMLESS_ACTIONS = array( 'advertising.create_campaign', 'advertising.get_ad_availability', 'advertising.get_rate_card' );
+
 	private const PRIVATE_FIELDS = '/(^|_)(email|emails|phone|address|ip|secret|token)$/';
 	private const MOST_FOUND     = 8;
 	private const MOST_LETTERS   = 60_000;
@@ -145,7 +150,7 @@ final class ActionTools {
 		return ! $definition->is_public && ! $definition->is_interactive_only && ! $definition->needs_step_up && ! $definition->is_about_own_account
 			&& ActionEffect::Destructive !== $definition->effect
 			&& ! str_starts_with( $definition->name, 'ai.' )
-			&& ! in_array( $definition->permission, self::PRIVATE_PERMISSIONS, true )
+			&& ( ! in_array( $definition->permission, self::PRIVATE_PERMISSIONS, true ) || in_array( $definition->name, self::HARMLESS_ACTIONS, true ) )
 			&& ( ! $definition->needs_confirmation || Surface::Mcp !== $actor->surface || $this->policy->can( $actor, 'publish_through_ai_apps' ) )
 			&& $this->actions->is_available( $action, $actor );
 	}

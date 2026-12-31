@@ -15,11 +15,11 @@ export function DescribeImage( {
 	onText,
 }: {
 	attachmentId: number;
-	onText: ( text: string ) => void;
+	onText: ( text: { alt_text: string; caption: string } ) => void;
 } ) {
 	const ai = useAi();
 	const describe = useChange( describeImage, {
-		onFinished: ( { alt_text: text } ) => onText( text ),
+		onFinished: onText,
 	} );
 	if ( ! ai.canDo( 'media' ) ) {
 		return null;

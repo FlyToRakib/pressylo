@@ -147,12 +147,23 @@ final class ImportedItemRepository extends Repository {
 	}
 
 	/**
+	 * The item of an article.
+	 *
+	 * @param int $article_id The article.
+	 * @return array<string, mixed>|null
+	 */
+	public function find_by_article( int $article_id ): ?array {
+		$row = $this->database->select_row( 'SELECT * FROM %i WHERE article_id = %d', array( $this->get_full_table_name(), $article_id ) );
+		return $row ? $this->convert_row( $row ) : null;
+	}
+
+	/**
 	 * An article was published, by whoever.
 	 *
 	 * @param int $article_id The article.
 	 */
 	public function mark_published( int $article_id ): void {
-		$this->database->execute( "UPDATE %i SET status = 'published', wait_reason = '', updated_at = %s, lock_version = lock_version + 1 WHERE article_id = %d AND status IN ('waiting','draft','idea')", array( $this->get_full_table_name(), gmdate( 'Y-m-d H:i:s' ), $article_id ) );
+		$this->database->execute( "UPDATE %i SET status = 'published', wait_reason = '', updated_at = %s, lock_version = lock_version + 1 WHERE article_id = %d AND status IN ('waiting','draft','idea','writing')", array( $this->get_full_table_name(), gmdate( 'Y-m-d H:i:s' ), $article_id ) );
 	}
 
 	/**

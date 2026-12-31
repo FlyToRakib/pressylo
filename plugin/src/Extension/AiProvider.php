@@ -149,6 +149,13 @@ abstract class AiProvider implements Registrable {
 	}
 
 	/**
+	 * Whether it reads PDF files.
+	 */
+	public function can_read_documents(): bool {
+		return false;
+	}
+
+	/**
 	 * Whether it can look on the internet.
 	 */
 	public function can_search_web(): bool {

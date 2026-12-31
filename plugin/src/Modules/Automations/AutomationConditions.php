@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Automations;
 
 use Pressylo\Modules\Authors\ArticleBylineRepository;
+use Pressylo\Modules\Articles\ArticleLanguage;
 use Pressylo\Modules\Articles\ArticleRecords;
 use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Actions\InputFields;
@@ -24,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class AutomationConditions {
 
-	public const FIELDS = array( 'section', 'topic', 'author', 'format', 'is_breaking', 'is_written_by_ai', 'stage' );
+	public const FIELDS = array( 'section', 'topic', 'author', 'format', 'language', 'is_breaking', 'is_written_by_ai', 'stage' );
 	public const MOST   = 3;
 
 	/**
@@ -103,6 +104,7 @@ final class AutomationConditions {
 			'topic'            => $terms( Terms::TOPIC ),
 			'author'           => array_map( static fn( array $byline ): string => (string) $byline['author_profile_id'], $this->bylines->get_for( array( $post->ID ) )[ $post->ID ] ?? array() ),
 			'format'           => array( (string) $row['story_format'] ),
+			'language'         => array( ArticleLanguage::get_short_code( (string) $row['language'] ) ),
 			'is_breaking'      => array( $row['is_breaking'] ? 'yes' : 'no' ),
 			'is_written_by_ai' => array( 'none' === $row['ai_use'] ? 'no' : 'yes' ),
 			'stage'            => array( (string) $row['stage'] ),

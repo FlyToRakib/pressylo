@@ -377,3 +377,15 @@ function pressylo_daily_show_page_links( bool $has_more ): void {
 	}
 	echo '</div></nav>';
 }
+
+/**
+ * Says in which language an article is, when it is not that of the website. Browsers and screen readers need it.
+ *
+ * @param string $code E.g. "en". Empty for the usual language.
+ */
+function pressylo_daily_show_language( string $code ): void {
+	if ( '' !== $code ) {
+		$is_right_to_left = in_array( strtok( $code, '-' ), array( 'ar', 'dv', 'fa', 'he', 'ps', 'sd', 'ug', 'ur', 'yi' ), true );
+		echo ' lang="' . esc_attr( $code ) . '" dir="' . ( $is_right_to_left ? 'rtl' : 'ltr' ) . '"';
+	}
+}

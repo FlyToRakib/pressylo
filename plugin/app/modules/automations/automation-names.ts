@@ -40,6 +40,7 @@ export const getConditionFields = (): {
 	{ value: 'topic', label: __( 'Topic', 'pressylo' ) },
 	{ value: 'author', label: __( 'Author', 'pressylo' ) },
 	{ value: 'format', label: __( 'Kind of article', 'pressylo' ) },
+	{ value: 'language', label: __( 'Language', 'pressylo' ) },
 	{ value: 'is_breaking', label: __( 'Breaking news', 'pressylo' ) },
 	{
 		value: 'is_written_by_ai',
@@ -92,6 +93,20 @@ const getAllExamples = (): Example[] => [
 		title: __( 'Make a photocard of breaking news', 'pressylo' ),
 		event: 'article_published',
 		step: 'create_photocard',
+		conditions: [ { field: 'is_breaking', values: [ 'yes' ] } ],
+	},
+	{
+		key: 'push',
+		title: __( 'Send a push message about breaking news', 'pressylo' ),
+		event: 'article_published',
+		step: 'send_push',
+		conditions: [ { field: 'is_breaking', values: [ 'yes' ] } ],
+	},
+	{
+		key: 'newsletter',
+		title: __( 'Send breaking news as a newsletter', 'pressylo' ),
+		event: 'article_published',
+		step: 'send_newsletter',
 		conditions: [ { field: 'is_breaking', values: [ 'yes' ] } ],
 	},
 	{

@@ -38,6 +38,7 @@ import {
 } from './article-actions';
 import {
 	getCreditRoles,
+	getLanguages,
 	getStoryFormats,
 	getVerdicts,
 	nameArticle,
@@ -594,6 +595,20 @@ function WordsGroup( { fields, set }: GroupProps ) {
 				__( 'Place at the beginning', 'pressylo' ),
 				__( 'E.g. "Dhaka".', 'pressylo' )
 			) }
+			<SelectField
+				label={ __( 'Language of the text', 'pressylo' ) }
+				choices={ [
+					{
+						value: 'site',
+						label: __( 'As the website', 'pressylo' ),
+					},
+					...getLanguages(),
+				] }
+				value={ fields.language || 'site' }
+				onChange={ ( language ) =>
+					set( { language: language === 'site' ? '' : language } )
+				}
+			/>
 			{ text( 'place_name', __( 'Where it happened', 'pressylo' ) ) }
 			{ text(
 				'source_name',

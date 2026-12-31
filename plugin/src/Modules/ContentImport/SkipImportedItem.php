@@ -97,6 +97,7 @@ final class SkipImportedItem extends Action {
 			) + ( $gone ?? array() ),
 			$item['lock_version']
 		);
+		$context->raise_event( 'import_item_skipped', ImportedItems::describe_event( $item ) );
 		$context->record_change( RecordChange::create( 'imported_item', $item['id'], $item['title'], array(), array( 'status' => 'skipped' ) ) );
 		return ImportedItems::describe( $this->items->find( $item['id'], $context->scope ) );
 	}

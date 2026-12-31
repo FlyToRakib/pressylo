@@ -24,7 +24,7 @@ final readonly class AiRequest {
 	 * @param string                                                                                      $instructions     Rules for the model. Never text from outside.
 	 * @param string                                                                                      $text             What it works on.
 	 * @param array<string, mixed>|null                                                                   $schema           JSON Schema of the answer. Null for free text.
-	 * @param list<array{mime_type: string, data: string}>                                                $files            Pictures or sound, as base64.
+	 * @param list<array{mime_type: string, data: string}>                                                $files            Pictures, sound or PDF files, as base64.
 	 * @param bool                                                                                        $is_difficult     Whether the strong model is needed.
 	 * @param int                                                                                         $most_tokens      How long the answer may be.
 	 * @param int                                                                                         $most_seconds     How long we wait.

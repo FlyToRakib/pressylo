@@ -104,6 +104,13 @@ final class Google extends AiProvider {
 	}
 
 	/**
+	 * Whether it reads PDF files.
+	 */
+	public function can_read_documents(): bool {
+		return true;
+	}
+
+	/**
 	 * The request.
 	 *
 	 * @param AiRequest             $request What is asked.

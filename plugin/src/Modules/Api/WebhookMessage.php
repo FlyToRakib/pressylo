@@ -45,6 +45,10 @@ final class WebhookMessage {
 	public function create( string $event, array $payload ): array {
 		// Numbers and yes or no, never words: a name could be in them.
 		$data = array_filter( $payload, static fn( mixed $value ): bool => is_int( $value ) || is_bool( $value ) );
+		if ( isset( $payload['external_id'] ) ) {
+			// The number that the other program has given itself.
+			$data['external_id'] = (string) $payload['external_id'];
+		}
 		$id   = (int) ( $payload['article_id'] ?? 0 );
 		if ( $id > 0 ) {
 			$data['article'] = $this->describe_article( $id );
