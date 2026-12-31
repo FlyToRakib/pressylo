@@ -174,6 +174,8 @@ for ( const [ kind, steps ] of Object.entries( STEPS ) ) {
 	}
 	await wait( 3 );
 }
+// The steps before end with too much on purpose. The server has to finish that first.
+await wait( 25 );
 const together = load( 'together' );
 lineOfAll( '**10,000 readers together**', '170 + 500 + 170', together );
 await wait( 3 );
