@@ -286,4 +286,5 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | On a phone, light or dark could only be changed through the search | It is also in "My account" |
 | The history of photocards and live blogs showed headlines of other sections | Only who sees the article sees it. Found by reading all new code again |
 | A person could change an imported article while AI worked on it, and it went online under the trust of the source | It waits for a person then |
+| Two readers who renewed the same prepared list in the same instant could block each other in the database, and one saw an error page | A single query runs again after such a block, as whole transactions did already |
 | Whoever left an article very quickly could leave it locked for minutes | Taking and giving back the lock never overtake each other |

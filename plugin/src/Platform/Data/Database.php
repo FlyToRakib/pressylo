@@ -415,14 +415,16 @@ final class Database {
 	}
 
 	/**
-	 * Runs a query and turns an error into an exception.
+	 * Runs a query and turns an error into an exception. After a deadlock a
+	 * query outside of a transaction runs again: the database has undone all of it.
 	 *
-	 * @param string      $query  With placeholders.
-	 * @param list<mixed> $values One for each placeholder.
+	 * @param string      $query   With placeholders.
+	 * @param list<mixed> $values  One for each placeholder.
+	 * @param int         $attempt Which try it is.
 	 * @return int Rows that were found or changed.
 	 * @throws DatabaseException When it failed.
 	 */
-	private function run( string $query, array $values ): int {
+	private function run( string $query, array $values, int $attempt = 1 ): int {
 		global $wpdb;
 		$this->check_transaction( $query );
 		$was_silent = $wpdb->suppress_errors();
@@ -431,8 +433,12 @@ final class Database {
 		// phpcs:enable
 		$wpdb->suppress_errors( $was_silent );
 		if ( false === $result ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Never shown: see DatabaseException.
-			throw new DatabaseException( $wpdb->last_error, $wpdb->dbh instanceof \mysqli ? $wpdb->dbh->errno : 0 );
+			$error = new DatabaseException( $wpdb->last_error, $wpdb->dbh instanceof \mysqli ? $wpdb->dbh->errno : 0 );
+			if ( 0 === $this->depth && $error->is_deadlock() && $attempt < self::MOST_TRIES ) {
+				usleep( random_int( 5000, 30000 ) * $attempt );
+				return $this->run( $query, $values, $attempt + 1 );
+			}
+			throw $error;
 		}
 		if ( $this->depth > 0 && $this->connection_id !== $this->get_connection_id() ) {
 			// Other code has made a new connection.

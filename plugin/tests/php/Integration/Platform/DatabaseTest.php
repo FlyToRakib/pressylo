@@ -79,6 +79,21 @@ final class DatabaseTest extends IntegrationTestCase {
 		self::assertCount( 1, self::read_rows( 'sample_notes' ) );
 	}
 
+	public function test_a_single_query_is_tried_again_after_a_deadlock(): void {
+		$tries = 0;
+		$stop  = static function ( string $query ) use ( &$tries ): string {
+			if ( ! str_contains( $query, 'pressylo_test_lock' ) || ++$tries > 2 ) {
+				return $query;
+			}
+			return "SIGNAL SQLSTATE '40001' SET MYSQL_ERRNO = 1213, MESSAGE_TEXT = 'Deadlock found'";
+		};
+		add_filter( 'query', $stop );
+		global $wpdb;
+		$count = self::get( Database::class )->execute( "INSERT IGNORE INTO %i ( option_name, option_value, autoload ) VALUES ( %s, '1', 'off' )", array( $wpdb->options, 'pressylo_test_lock' ) );
+		remove_filter( 'query', $stop );
+		self::assertSame( array( 1, 3 ), array( $count, $tries ) );
+	}
+
 	public function test_missing_parts_are_found(): void {
 		$database = self::get( Database::class );
 		$updater  = self::get( DatabaseUpdater::class );

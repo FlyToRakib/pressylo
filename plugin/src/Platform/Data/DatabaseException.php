@@ -60,6 +60,13 @@ final class DatabaseException extends RuntimeException {
 	}
 
 	/**
+	 * Two requests waited for each other, and the database stopped this one.
+	 */
+	public function is_deadlock(): bool {
+		return self::DEADLOCK === $this->error_number;
+	}
+
+	/**
 	 * Two transactions waited for each other, or MariaDB refuses a row that
 	 * was changed since the transaction began. Trying again helps.
 	 */
