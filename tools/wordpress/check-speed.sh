@@ -29,4 +29,19 @@ trap 'kill "$server" "$cache" 2>/dev/null || true' EXIT
 sleep 1
 wp eval-file ../tools/wordpress/list-addresses.php > ../test-addresses.json
 cd ..
-node tools/wordpress/measure-speed.mjs test-addresses.json test-results/speed
+result=0
+node tools/wordpress/measure-speed.mjs test-addresses.json test-results/speed || result=$?
+# The pictures of the plugin for WordPress.org, without ads.
+kill "$cache" "$server"
+cd site
+wp db query "UPDATE $(wp db prefix)pressylo_ad_campaigns SET status = 'ended'"
+PRESSYLO_TEST_PASSWORD="$(openssl rand -hex 16)"
+export PRESSYLO_TEST_PASSWORD
+article="$(wp eval-file ../tools/wordpress/prepare-store-pictures.php)"
+PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t . ../tools/wordpress/router.php >/dev/null 2>&1 &
+server=$!
+sleep 1
+cd ..
+mkdir -p test-results/speed/wordpress-org
+node tools/wordpress/take-store-pictures.mjs "$article" test-results/speed/wordpress-org
+exit "$result"

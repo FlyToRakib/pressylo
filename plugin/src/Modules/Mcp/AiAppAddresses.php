@@ -23,9 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class AiAppAddresses {
 
 	public const REST_NAMESPACE = 'pressylo';
-	public const ROUTE     = 'mcp';
-	public const BASE      = '/ai-apps';
-	public const SCOPE     = 'newsroom';
+	public const ROUTE          = 'mcp';
+	public const BASE           = '/ai-apps';
+	public const SCOPE          = 'newsroom';
 
 	/**
 	 * The address that people enter in their app.

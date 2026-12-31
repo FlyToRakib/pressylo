@@ -11,9 +11,13 @@ if svn ls "https://plugins.svn.wordpress.org/pressylo/tags/$version" >/dev/null 
 	exit 1
 fi
 rsync -a --delete --exclude .svn upload/pressylo/ svn/trunk/
+# Icon, banner and pictures for the page of the plugin.
+svn update --quiet --set-depth infinity svn/assets
+rsync -a --delete --exclude .svn tools/release/wordpress-org/ svn/assets/
 cd svn
-svn add --force --quiet trunk
-svn status trunk | sed -n 's/^! *//p' | while IFS= read -r gone; do
+svn add --force --quiet trunk assets
+svn propset --quiet svn:mime-type image/png assets/*.png
+svn status trunk assets | sed -n 's/^! *//p' | while IFS= read -r gone; do
 	svn delete --quiet "$gone@"
 done
 svn copy --quiet trunk "tags/$version"

@@ -23,8 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class NewsletterRoutes {
 
 	private const REST_NAMESPACE = 'pressylo/v1';
-	private const LEAVE     = '/public/newsletter-leave';
-	private const OPEN      = '/public/newsletter-open';
+	private const LEAVE          = '/public/newsletter-leave';
+	private const OPEN           = '/public/newsletter-open';
 
 	/**
 	 * What is needed.

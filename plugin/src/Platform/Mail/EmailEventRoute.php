@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class EmailEventRoute {
 
 	public const REST_NAMESPACE = 'pressylo/v1';
-	public const PATH      = '/public/email-events';
+	public const PATH           = '/public/email-events';
 
 	private const MOST_BYTES = MB_IN_BYTES;
 	private const MOST_WRONG = 20;

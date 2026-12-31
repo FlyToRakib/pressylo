@@ -26,9 +26,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class NewsletterAds {
 
-	private const SLOT      = 'newsletter_inline';
+	private const SLOT           = 'newsletter_inline';
 	private const REST_NAMESPACE = 'pressylo/v1';
-	private const PATH      = '/public/ad-click';
+	private const PATH           = '/public/ad-click';
 
 	/**
 	 * An email is not a page of the website, so an ad for some pages stays out.
