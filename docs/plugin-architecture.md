@@ -1374,7 +1374,7 @@ For `/account`, `/latest`, `/newsletters`, `/corrections`, `/coverage`, `/e-pape
 | **Printed** | `related-story`, `article-list`, `live-updates`, `author-list`, `breaking-bar`, `byline`, `correction` | PHP prints them for each page, so they never show an article that was taken away. A theme can bring `pressylo/blocks/{name}.php` |
 | **With their module** | `poll`, `ad-slot`, `newsletter-form`, `contact-form` | Come with audience, ads and newsletter |
 
-Documents use the block "File" of WordPress, which shows a PDF in the page. A theme sets the variables `--pressylo-block-line`, `--pressylo-block-surface` and `--pressylo-block-accent`.
+Documents use the block "File" of WordPress, which shows a PDF in the page. A theme sets the variables `--pressylo-block-line`, `--pressylo-block-surface`, `--pressylo-block-muted`, `--pressylo-block-accent` and `--pressylo-block-accent-soft`.
 
 ### 22.7 With another theme
 

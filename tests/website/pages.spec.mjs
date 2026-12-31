@@ -347,6 +347,22 @@ test.describe( 'tools of the page', () => {
 		await expect( root ).toHaveAttribute( 'data-color-mode', chosen );
 	} );
 
+	test( 'words on buttons can be read under the mouse', async ( { page }, {
+		project,
+	} ) => {
+		test.skip( ! PAGES.article || project.use.hasTouch );
+		await page.goto( PAGES.article );
+		const buttons = page.locator(
+			'.pressylo-daily-tools > :is(a, button), .pressylo-daily-tools summary'
+		);
+		for ( const button of await buttons.all() ) {
+			await button.hover();
+			// Colors may change softly.
+			await page.waitForTimeout( 300 );
+			await checkAccess( page );
+		}
+	} );
+
 	test( 'rating and result of a fact check', async ( { page } ) => {
 		test.skip( ! PAGES.review || ! PAGES.fact_check );
 		const box = page.locator( '.pressylo-daily-format-box' );

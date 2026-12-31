@@ -460,6 +460,8 @@ Cards adapt to their own space with container queries, so they fit in every zone
 - With a screen height below 480 px, such as a phone held sideways, nothing stays fixed.
 - Safe areas of phones are respected. Focus and jump targets never land behind the header.
 
+**Buttons.** Red is only for the main action of a place, such as "Subscribe" or "Search"; with the mouse over it gets darker, the text stays white. Helpers such as "Share", "Save", text size and "Load more" have a line around them; with the mouse over they get the color `surface` and a darker line, never red. One that is switched on, such as "Saved", stays pale red.
+
 **No pop-ups.** No newsletter, app or sign-in window covers the text. Google warns against it, and readers leave. Sign-up boxes stand in the page.
 
 **Way of the reader**
