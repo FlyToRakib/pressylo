@@ -92,6 +92,7 @@ final class SeoModule extends Module {
 		Sitemaps::register( $container );
 		Feeds::register( $container );
 		Redirects::register( $container );
+		MovedAddresses::register( $container );
 		IndexNow::register( $container );
 		add_filter( 'robots_txt', static fn( string $text, mixed $is_public ): string => $container->get( RobotsFile::class )->add_rules( $text, (bool) $is_public ), 20, 2 );
 		add_action(

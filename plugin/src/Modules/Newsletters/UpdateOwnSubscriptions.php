@@ -66,7 +66,7 @@ final class UpdateOwnSubscriptions extends Action {
 			throw ActionException::permission_denied();
 		}
 		$this->subscribers->choose( $user, $input['newsletter_ids'] );
-		$context->record_change( RecordChange::create( 'user', $user->ID, $user->display_name, array(), array( 'newsletter_count' => count( $input['newsletter_ids'] ) ) ) );
+		$context->record_change( RecordChange::create( 'user', $user->ID, __( 'A reader', 'pressylo' ), array(), array( 'newsletter_count' => count( $input['newsletter_ids'] ) ) ) );
 		return array( 'is_done' => true );
 	}
 }

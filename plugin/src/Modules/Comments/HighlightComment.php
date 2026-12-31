@@ -85,7 +85,7 @@ final class HighlightComment extends Action {
 		} else {
 			delete_comment_meta( $input['comment_id'], Comments::HIGHLIGHT );
 		}
-		$context->record_change( RecordChange::create( 'comment', $input['comment_id'], $comment->comment_author, array( 'is_highlighted' => $was ), array( 'is_highlighted' => $input['is_highlighted'] ) ) );
+		$context->record_change( RecordChange::create( 'comment', $input['comment_id'], __( 'A comment', 'pressylo' ), array( 'is_highlighted' => $was ), array( 'is_highlighted' => $input['is_highlighted'] ) ) );
 		return Comments::describe( $comment );
 	}
 }

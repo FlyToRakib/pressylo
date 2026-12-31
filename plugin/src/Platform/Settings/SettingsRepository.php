@@ -9,11 +9,11 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Settings;
 
+use InvalidArgumentException;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\SettingsSection;
 use Pressylo\Platform\Crypto\Encryptor;
 use Pressylo\Platform\Data\Database;
-use InvalidArgumentException;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -127,6 +127,25 @@ final class SettingsRepository {
 		);
 		update_option( $option, $stored, false );
 		return array( $before, $after );
+	}
+
+	/**
+	 * Encrypts all secrets with the present key when they still have an old one.
+	 */
+	public function renew_secrets(): void {
+		foreach ( array_keys( $this->registries->settings_sections->get_all() ) as $section ) {
+			$names = $this->get_secret_names( $section );
+			if ( ! $names ) {
+				continue;
+			}
+			$this->lock( $section );
+			$stored = $this->read( $section );
+			foreach ( $names as $name ) {
+				$stored[ $name ] = $this->encryptor->renew( (string) $stored[ $name ], "settings.{$section}.{$name}" );
+			}
+			$this->database->after_rollback( static fn() => wp_cache_delete( self::get_option_name( $section ), 'options' ) );
+			update_option( self::get_option_name( $section ), $stored, false );
+		}
 	}
 
 	/**

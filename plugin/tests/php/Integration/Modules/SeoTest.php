@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Tests\Integration\Modules;
 
 use Pressylo\Modules\Articles\ArticleRecords;
+use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Modules\Seo\ArticleChecker;
 use Pressylo\Modules\Seo\DataMistakes;
 use Pressylo\Modules\Seo\IndexNow;
@@ -22,6 +23,7 @@ use Pressylo\Modules\Seo\PageProbe;
 use Pressylo\Modules\Seo\PartnerFeedRepository;
 use Pressylo\Modules\Seo\RedirectRepository;
 use Pressylo\Modules\Seo\Redirects;
+use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Cache\PreparedLists;
 use Pressylo\Platform\Settings\SettingsRepository;
 
@@ -254,6 +256,43 @@ final class SeoTest extends NewsroomTestCase {
 				)
 			)->error_code
 		);
+	}
+
+	public function test_a_page_that_moves_takes_its_readers_along(): void {
+		$this->open_session( $this->create_person( 'owner' ) );
+		$GLOBALS['wp_rewrite']->set_permalink_structure( '/%category%/%post_id%/' );
+		$path   = static fn( string $url ): string => Redirects::read_path( $url );
+		$leads  = fn(): array => array_column( $this->run_action( 'seo.list_redirects', array( 'per_page' => 100 ) )['items'], 'target', 'path' );
+		$topics = array();
+		foreach ( array( 'Harbour', 'Port' ) as $name ) {
+			$topics[] = $this->run_action( 'taxonomy.create_topic', array( 'name' => $name . wp_rand() ) )['id'];
+		}
+		$first = $path( get_term_link( $topics[0] ) );
+		wp_update_term( $topics[0], Terms::TOPIC, array( 'slug' => 'harbour-news-' . wp_rand() ) );
+		clean_term_cache( $topics[0] );
+		$second = $path( get_term_link( $topics[0] ) );
+		self::assertSame( $second, $path( $leads()[ $first ] ) );
+		$this->run_action(
+			'taxonomy.merge_topics',
+			array(
+				'topic_ids'      => array( $topics[0] ),
+				'replacement_id' => $topics[1],
+			)
+		);
+		$this->run_jobs();
+		$target = $path( get_term_link( $topics[1] ) );
+		self::assertSame( array( $target, $target ), array( $path( $leads()[ $first ] ), $path( $leads()[ $second ] ) ), 'One step, never a chain.' );
+
+		$author = $this->run_action( 'authors.create_author_profile', array( 'display_name' => 'Mira Sen ' . wp_rand() ) );
+		$this->run_action(
+			'authors.update_author_profile',
+			array(
+				'author_profile_id' => $author['id'],
+				'version'           => $author['version'],
+				'slug'              => 'mira-' . wp_rand(),
+			)
+		);
+		self::assertArrayHasKey( $path( PublicAuthors::get_url( $author['slug'] ) ), $leads() );
 	}
 
 	public function test_a_removed_article_is_gone_until_it_comes_back(): void {

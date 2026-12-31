@@ -83,7 +83,14 @@ final class UpdateCoveragePackage extends Action {
 			$this->coverage->save_articles( $row['id'], $input['article_ids'], $context->actor );
 		}
 		$context->record_change( RecordChange::create( 'coverage_package', $row['id'], $row['title'], array_intersect_key( $row, $values ) + array( 'article_ids' => $before ), $values + array( 'article_ids' => $input['article_ids'] ?? $before ) ) );
-		$context->raise_event( 'coverage_updated', array( 'coverage_id' => $row['id'] ) );
+		$context->raise_event(
+			'coverage_updated',
+			array(
+				'coverage_id' => $row['id'],
+				'old_slug'    => $row['slug'],
+				'slug'        => $values['slug'] ?? $row['slug'],
+			)
+		);
 		$this->lists->mark_as_old();
 		return $this->coverage->describe( $this->coverage->find( $row['id'] ), $context->actor );
 	}

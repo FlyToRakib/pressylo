@@ -7,6 +7,7 @@ import {
 	Switch,
 } from '@pressylo/ui';
 import { __ } from '@wordpress/i18n';
+import { EncryptionKeyCard } from './encryption-key-card';
 
 interface Security {
 	second_step_for: string;
@@ -149,6 +150,7 @@ export default function SecurityPage() {
 					</>
 				) }
 			</SettingsForm>
+			<EncryptionKeyCard />
 		</>
 	);
 }

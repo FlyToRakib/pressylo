@@ -13,8 +13,8 @@ use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Forms\PublicForms;
 use Pressylo\Theme\PublicPage;
 use Pressylo\Theme\PublicPages;
-use WP_User;
 use Pressylo\Theme\PublicPageView;
+use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

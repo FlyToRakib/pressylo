@@ -50,7 +50,7 @@ final class AutomationMessage extends NotificationType {
 	public function describe( array $payload ): NewNotification {
 		return new NewNotification(
 			'automation_message:' . sha1( "{$payload['run_key']}|{$payload['title']}" ),
-			$payload['article_id'] ? "articles/{$payload['article_id']}" : 'home',
+			$payload['article_id'] ? "articles/{$payload['article_id']}" : '',
 			array(
 				'headline' => $payload['title'],
 				'text'     => $payload['text'],

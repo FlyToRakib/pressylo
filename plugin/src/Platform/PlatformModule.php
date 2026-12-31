@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Pressylo\Core\Container;
 use Pressylo\Core\Installation;
 use Pressylo\Core\Module;
+use Pressylo\Extension\EncryptedTable;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\Permission;
@@ -33,6 +34,9 @@ use Pressylo\Platform\Audit\ListRecordHistory;
 use Pressylo\Platform\Audit\RecordExport;
 use Pressylo\Platform\Audit\WordPressChanges;
 use Pressylo\Platform\Crypto\EncryptionKey;
+use Pressylo\Platform\Crypto\GetEncryptionKey;
+use Pressylo\Platform\Crypto\RenewEncryptionJob;
+use Pressylo\Platform\Crypto\ReplaceEncryptionKey;
 use Pressylo\Platform\Data\DatabaseUpdater;
 use Pressylo\Platform\Forms\ContactForm;
 use Pressylo\Platform\Forms\SendContactMessage;
@@ -155,12 +159,15 @@ final class PlatformModule extends Module {
 			ListRecordHistory::class,
 			GetHealth::class,
 			RestartJob::class,
+			GetEncryptionKey::class,
+			ReplaceEncryptionKey::class,
 			GetSetupProgress::class,
 			SaveSetupStep::class,
 			FinishSetup::class,
 			CloseNextSteps::class
 		);
-		$registries->background_jobs->add( $container->get( RemoveOldDataJob::class ) );
+		$registries->background_jobs->add( $container->get( RemoveOldDataJob::class ), $container->get( RenewEncryptionJob::class ) );
+		$registries->encrypted_tables->add( new EncryptedTable( 'idempotency_keys', __( 'Request keys', 'pressylo' ), 'platform', array( 'result_encrypted' => IdempotencyKeyRepository::PURPOSE ) ) );
 		$this->add_recurring_tasks( $registries, $container );
 		$this->add_retention_rules( $registries, $container );
 		$this->add_health_checks( $registries, $container );
@@ -186,6 +193,19 @@ final class PlatformModule extends Module {
 			new RecurringTask( 'platform.delete_rate_limits', __( 'Remove old counters', 'pressylo' ), 'platform', 'hour', static fn() => $container->get( RateLimiter::class )->delete_old() ),
 			new RecurringTask( 'platform.delete_idempotency_keys', __( 'Remove old request keys', 'pressylo' ), 'platform', 'day', static fn() => $container->get( IdempotencyKeyRepository::class )->delete_old() ),
 			new RecurringTask( 'platform.delete_old_jobs', __( 'Remove finished jobs', 'pressylo' ), 'platform', 'day', static fn() => $container->get( JobRepository::class )->delete_old() ),
+			new RecurringTask(
+				'platform.renew_encryption',
+				__( 'Encrypt everything with the new key', 'pressylo' ),
+				'platform',
+				'hour',
+				static function () use ( $container ): void {
+					$key = $container->get( EncryptionKey::class );
+					// While work is left, and once more a day later.
+					if ( '' === $key->find_problem() && $key->get_old_names() && $key->get_renewed_at() < time() - DAY_IN_SECONDS ) {
+						$container->get( JobRunner::class )->add_once( RenewEncryptionJob::KEY );
+					}
+				}
+			),
 			new RecurringTask( 'platform.empty_audit_addresses', __( 'Remove internet addresses from the audit log', 'pressylo' ), 'platform', 'day', static fn() => self::empty_addresses( $container->get( AuditLogRepository::class ) ) ),
 			new RecurringTask( 'platform.remove_old_data', __( 'Remove old data', 'pressylo' ), 'platform', 'day', static fn() => $container->get( JobRunner::class )->add_once( RemoveOldDataJob::KEY ) ),
 		);
@@ -248,7 +268,7 @@ final class PlatformModule extends Module {
 				'platform.encryption_key_place',
 				__( 'Place of the encryption key', 'pressylo' ),
 				'platform',
-				static fn(): array => $container->get( EncryptionKey::class )->is_in_config_file() ? array() : array( __( 'The key lies in the database. It is safer as PRESSYLO_ENCRYPTION_KEY in wp-config.php.', 'pressylo' ) ),
+				static fn(): array => $container->get( EncryptionKey::class )->find_advice(),
 				true
 			),
 			new HealthCheck( 'platform.versions', __( 'Versions with security repairs', 'pressylo' ), 'platform', ServerHealth::find_old_versions( ... ) ),

@@ -75,7 +75,7 @@ final class SuspendReader extends Action {
 		AccountStatus::Suspended->save( $user->ID );
 		$this->table->set_status( $user->ID, ReaderRepository::SUSPENDED );
 		$this->sessions->end_all_with_programs( $user->ID );
-		$context->record_change( RecordChange::create( 'user', $user->ID, $user->display_name, array( 'status' => ReaderRepository::ACTIVE ), array( 'status' => ReaderRepository::SUSPENDED ) ) );
+		$context->record_change( RecordChange::create( 'user', $user->ID, __( 'A reader', 'pressylo' ), array( 'status' => ReaderRepository::ACTIVE ), array( 'status' => ReaderRepository::SUSPENDED ) ) );
 		return array( 'is_done' => true );
 	}
 }

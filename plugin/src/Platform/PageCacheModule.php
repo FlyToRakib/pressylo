@@ -11,6 +11,7 @@ namespace Pressylo\Platform;
 
 use Pressylo\Core\Container;
 use Pressylo\Core\Module;
+use Pressylo\Extension\EncryptedTable;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\Permission;
@@ -89,6 +90,7 @@ final class PageCacheModule extends Module {
 	 */
 	public function register( ExtensionRegistries $registries, Container $container ): void {
 		$registries->permissions->add( new Permission( 'manage_cache', __( 'Manage speed and caches', 'pressylo' ), 'page_cache', true ) );
+		$registries->encrypted_tables->add( new EncryptedTable( 'connected_accounts', __( 'Connected services', 'pressylo' ), 'page_cache', array( 'credentials_encrypted' => ConnectedAccountRepository::PURPOSE ) ) );
 		$registries->background_jobs->add( new ClearNetworkPagesJob( static fn(): PageCacheCleaner => $container->get( PageCacheCleaner::class ) ) );
 		$registries->health_checks->add(
 			new HealthCheck( 'platform.page_cache', __( 'Cache of pages', 'pressylo' ), 'page_cache', static fn(): array => $container->get( PageCacheStatus::class )->find_problems() ),

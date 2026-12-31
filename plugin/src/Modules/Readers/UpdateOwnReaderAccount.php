@@ -80,7 +80,7 @@ final class UpdateOwnReaderAccount extends Action {
 		if ( $result instanceof WP_Error ) {
 			throw new ActionException( 'account_not_saved', esc_html( $result->get_error_message() ), 409 );
 		}
-		$context->record_change( RecordChange::create( 'user', $user->ID, $name, array( 'display_name' => $user->display_name ), array( 'display_name' => $name ) ) );
+		$context->record_change( RecordChange::create( 'user', $user->ID, __( 'A reader', 'pressylo' ), array( 'display_name' => 'old' ), array( 'display_name' => $name === $user->display_name ? 'old' : 'new' ) ) );
 		return array( 'is_done' => true );
 	}
 }

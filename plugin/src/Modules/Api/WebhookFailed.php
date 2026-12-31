@@ -59,7 +59,7 @@ final class WebhookFailed extends NotificationType {
 	public function describe( array $payload ): NewNotification {
 		return new NewNotification(
 			"webhook_failed:{$payload['webhook_id']}:" . ( $payload['is_paused'] ? 'paused:' : '' ) . gmdate( 'Ymd' ),
-			'webhooks',
+			"api/webhooks/{$payload['webhook_id']}",
 			array(
 				'name'   => $payload['name'],
 				'reason' => $payload['reason'],

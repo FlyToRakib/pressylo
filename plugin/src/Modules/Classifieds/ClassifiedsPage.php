@@ -11,8 +11,8 @@ namespace Pressylo\Modules\Classifieds;
 
 use Pressylo\Platform\Forms\PublicForms;
 use Pressylo\Theme\PublicPage;
-use Pressylo\Theme\PublicPageView;
 use Pressylo\Theme\PublicPages;
+use Pressylo\Theme\PublicPageView;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

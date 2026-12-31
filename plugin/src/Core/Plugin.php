@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace Pressylo\Core;
 
+use LogicException;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\ModuleRegistry;
 use Pressylo\Platform\Commands\PressyloCommand;
 use Pressylo\Platform\Data\DatabaseUpdater;
 use Pressylo\Platform\Jobs\RecurringJobs;
-use LogicException;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Server;

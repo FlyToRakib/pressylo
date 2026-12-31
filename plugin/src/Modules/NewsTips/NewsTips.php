@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class NewsTips {
 
-	private const PURPOSE = 'news_tip';
+	public const PURPOSE = 'news_tip';
 
 	/**
 	 * What is needed.
@@ -97,6 +97,17 @@ final class NewsTips {
 	public function read_files( array $row ): array {
 		$files = json_decode( $this->encryptor->decrypt( $row['files_encrypted'], self::PURPOSE ), true );
 		return is_array( $files ) ? array_values( $files ) : array();
+	}
+
+	/**
+	 * Encrypts the files of a tip with the present key.
+	 *
+	 * @param array<string, mixed> $row The tip.
+	 */
+	public function renew_files( array $row ): void {
+		foreach ( $this->read_files( $row ) as $file ) {
+			$this->files->renew( $file['file'] );
+		}
 	}
 
 	/**

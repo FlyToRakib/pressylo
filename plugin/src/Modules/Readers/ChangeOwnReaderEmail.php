@@ -102,7 +102,7 @@ final class ChangeOwnReaderEmail extends Action {
 			}
 			throw $error;
 		}
-		$context->record_change( RecordChange::viewed( 'user', $user->ID, $user->display_name ) );
+		$context->record_change( RecordChange::viewed( 'user', $user->ID, __( 'A reader', 'pressylo' ) ) );
 		if ( email_exists( $input['email'] ) ) {
 			// Nobody finds out who has an account.
 			return array( 'is_done' => true );

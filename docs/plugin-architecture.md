@@ -1551,7 +1551,7 @@ event → list of addresses and marks → 1. prepare lists → 2. cache plugin �
 - `ServicePause` (§27.1) stands before Cloudflare too. While it is paused, new pages get the short time.
 
 **Cloudflare,** one adapter behind the interface `CdnProvider`, with `do_action( 'pressylo_register_cdn_providers', $registry )` for others:
-- `connect_cdn` checks key and domain, shows the two rules, and sets them after a click: (1) keep public pages as our header says, and nothing that says nothing · (2) never keep `/newsroom`, `/account`, `/wp-admin`, `wp-login.php`, `/preview`, write routes, and requests with WordPress's sign-in, password or comment cookie. The last rule that fits wins at Cloudflare, so this order matters.
+- `connect_cdn` checks key and domain, shows the two rules, and sets them after a click: (1) keep public pages as our header says, and nothing that says nothing; pictures, fonts, styles and scripts are left to Cloudflare's own rules, which keep them · (2) never keep `/newsroom`, `/account`, `/wp-admin`, `wp-login.php`, `/preview`, write routes, and requests with WordPress's sign-in, password or comment cookie. The last rule that fits wins at Cloudflare, so this order matters.
 - Key refused the right for rules: the screen shows both rules to set by hand.
 - The key is stored encrypted in `connected_accounts`. It needs only: clear cache and change cache rules, for one domain (V11).
 - The test asks for a page twice and reads `CF-Cache-Status`. Then it checks that `/newsroom` is never kept.
@@ -1607,13 +1607,14 @@ What is promised is in Plan §24.8. One interface `PageCacheProvider` with `is_a
 
 **Settings:** one option per module, `pressylo_{module}_settings`, typed, checked, not autoloaded. Only `pressylo_core` is autoloaded: version, addresses, active modules. Under 5 KB. Secrets are encrypted and answered only as "set, ends in …42".
 
-**Encryption:** PHP sodium. The key is `PRESSYLO_ENCRYPTION_KEY` in `wp-config.php`. Without it, a generated key lies in the database and Health advises moving it. If the key is lost, only secrets and tips are lost, never articles.
+**Encryption:** PHP sodium. The key is `PRESSYLO_ENCRYPTION_KEY` in `wp-config.php`: 64 characters, 0 to 9 and a to f. Without it, a generated key lies in the database and Health advises moving it. If the key is lost, only secrets and tips are lost, never articles.
 
 **Replacing the key**
 1. The new key becomes `PRESSYLO_ENCRYPTION_KEY`, the old one `PRESSYLO_ENCRYPTION_KEY_OLD`. If the key lies in the database, a button does it (Owner, with second step).
 2. Every encrypted value carries the short name of its key and of the method. So both can be read for a while.
-3. A job encrypts everything again in small batches, files of tips too. It can be stopped and repeated.
-4. Health says when nothing uses the old key any more and it can be removed.
+3. The job `platform.renew_encryption` encrypts everything again in small batches, files of tips too. It can be stopped and repeated. Each module names its tables in the registry `encrypted_tables`; columns that end with `_encrypted` are found by themselves.
+4. Fingerprints for searching (addresses that get no more emails, links in emails) use a key of their own, which stays. So they work after the change.
+5. An old key in the database is deleted one day later. For one in `wp-config.php`, Health says when it can be removed.
 
 **If the key was stolen,** a new key alone is not enough, because the old values may have been read. The Newsroom shows a list: replace AI, email and social keys at the provider, new webhook secrets, set up the second step again, and judge what was in the news tips. Passwords, API keys and tokens are not affected, because only their hashes are stored.
 

@@ -8414,6 +8414,7 @@ export interface ActionTypes {
 					| 'public_domain';
 				collection_id?: number;
 				has_credit?: boolean;
+				attachment_id?: number;
 			};
 			sort?: '-uploaded' | 'uploaded';
 			limit?: number;
@@ -10014,6 +10015,14 @@ export interface ActionTypes {
 			is_data_deleted: boolean;
 		};
 	};
+	'platform.get_encryption_key': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			is_in_config_file: boolean;
+			is_being_replaced: boolean;
+		};
+	};
 	'platform.get_health': {
 		method: 'GET';
 		input: Record< string, never >;
@@ -10260,6 +10269,7 @@ export interface ActionTypes {
 			reserve: string;
 			newsletter: string;
 			return_url: string;
+			needs_server_test: boolean;
 		};
 	};
 	'platform.list_message_templates': {
@@ -10447,6 +10457,13 @@ export interface ActionTypes {
 		};
 		output: {
 			is_on: boolean;
+		};
+	};
+	'platform.replace_encryption_key': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			is_being_replaced: boolean;
 		};
 	};
 	'platform.resend_email': {

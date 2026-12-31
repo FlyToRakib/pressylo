@@ -135,6 +135,12 @@ final class Cloudflare implements CdnProvider {
 	}
 
 	/**
+	 * Files that Cloudflare keeps without being asked. Many servers send them
+	 * without a time, and our rule for pages would then not keep them.
+	 */
+	private const FILES = array( 'css', 'js', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'svg', 'ico', 'woff', 'woff2', 'ttf', 'pdf', 'mp4', 'webm', 'mp3' );
+
+	/**
 	 * The two rules, as Cloudflare writes them. The last one wins.
 	 *
 	 * @return list<array{description: string, expression: string, action: string, action_parameters: array<string, mixed>}>
@@ -153,7 +159,7 @@ final class Cloudflare implements CdnProvider {
 		return array(
 			array(
 				'description'       => 'Pressylo: keep public pages as the website says',
-				'expression'        => "(http.host eq \"{$host}\")",
+				'expression'        => "(http.host eq \"{$host}\" and not lower(http.request.uri.path.extension) in {\"" . implode( '" "', self::FILES ) . '"})',
 				'action'            => 'set_cache_settings',
 				'action_parameters' => array(
 					'cache'       => true,

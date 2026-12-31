@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class TwoFactorMethodRepository {
 
-	private const SECRET_PURPOSE = 'two_factor_methods.secret';
+	public const SECRET_PURPOSE = 'two_factor_methods.secret';
 
 	/**
 	 * What is needed.

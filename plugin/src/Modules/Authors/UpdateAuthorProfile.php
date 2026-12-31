@@ -78,7 +78,14 @@ final class UpdateAuthorProfile extends Action {
 		list( $profile, $change ) = $this->profiles->save( $input, $context->actor->user_id, $before );
 		if ( $change->changes ) {
 			$context->record_change( $change );
-			$context->raise_event( 'author_profile_updated', array( 'author_profile_id' => $profile['id'] ) );
+			$context->raise_event(
+				'author_profile_updated',
+				array(
+					'author_profile_id' => $profile['id'],
+					'old_slug'          => $before['slug'],
+					'slug'              => $profile['slug'],
+				)
+			);
 		}
 		return $this->profiles->describe_all( array( $profile ) )[0];
 	}

@@ -30,6 +30,16 @@ final class EncryptionKey {
 	private const CHECK_OPTION = 'pressylo_encryption_key_check';
 
 	/**
+	 * The key that was in the database before the present one.
+	 */
+	private const OLD_OPTION = 'pressylo_encryption_key_old';
+
+	/**
+	 * Name of the key with which everything is encrypted now, and since when.
+	 */
+	private const RENEWED_OPTION = 'pressylo_encryption_key_renewed';
+
+	/**
 	 * Checked keys by site. In a network each site is its own newspaper.
 	 *
 	 * @var array<int, string>
@@ -67,8 +77,8 @@ final class EncryptionKey {
 	public function get(): string {
 		$site_id = get_current_blog_id();
 		if ( ! isset( $this->keys[ $site_id ] ) ) {
-			// Both with one query.
-			wp_prime_option_caches( array( self::CHECK_OPTION, self::KEY_OPTION ) );
+			// All with one query.
+			wp_prime_option_caches( array( self::CHECK_OPTION, self::KEY_OPTION, self::OLD_OPTION ) );
 			$problem = $this->find_problem();
 			if ( '' !== $problem ) {
 				throw new EncryptionException( esc_html( $problem ) );
@@ -100,8 +110,33 @@ final class EncryptionKey {
 		if ( null === $key ) {
 			return __( 'The encryption key is missing. Put the old key back into wp-config.php.', 'pressylo' );
 		}
-		$old_key = $this->read_old();
-		return hash_equals( $check, self::create_check( $key ) ) || ( null !== $old_key && hash_equals( $check, self::create_check( $old_key ) ) ) ? '' : __( 'The encryption key was changed. Put the old key back into wp-config.php.', 'pressylo' );
+		foreach ( array( $key, ...$this->read_old() ) as $known ) {
+			if ( hash_equals( $check, self::create_check( $known ) ) ) {
+				return '';
+			}
+		}
+		return __( 'The encryption key was changed. Put the old key back into wp-config.php.', 'pressylo' );
+	}
+
+	/**
+	 * What could be better.
+	 *
+	 * @return list<string>
+	 */
+	public function find_advice(): array {
+		$advice = array();
+		if ( ! $this->is_in_config_file() ) {
+			$advice[] = __( 'The key lies in the database. It is safer as PRESSYLO_ENCRYPTION_KEY in wp-config.php.', 'pressylo' ) . ' ' . __( 'Write any new key there: 64 characters, only 0 to 9 and a to f. Nothing is lost.', 'pressylo' );
+		}
+		if ( '' !== $this->find_problem() ) {
+			return $advice;
+		}
+		if ( $this->is_being_replaced() ) {
+			$advice[] = __( 'Everything is being encrypted with a new key. Keep the old key until this message is gone. Data of modules that are switched off needs the old key until they are switched on.', 'pressylo' );
+		} elseif ( defined( 'PRESSYLO_ENCRYPTION_KEY_OLD' ) ) {
+			$advice[] = __( 'Nothing needs the old key any more. Remove the line PRESSYLO_ENCRYPTION_KEY_OLD from wp-config.php.', 'pressylo' );
+		}
+		return $advice;
 	}
 
 	/**
@@ -120,19 +155,98 @@ final class EncryptionKey {
 
 	/**
 	 * The key with a name, for one purpose. While a key is being replaced, the
-	 * old one is in PRESSYLO_ENCRYPTION_KEY_OLD and still opens old values.
+	 * old one still opens old values.
 	 *
 	 * @param string $name    Name from an encrypted value.
 	 * @param string $purpose What it is for.
 	 * @return string|null Null when that key is gone.
 	 */
 	public function find_by_name( string $name, string $purpose ): ?string {
-		foreach ( array( $this->get(), $this->read_old() ) as $key ) {
-			if ( null !== $key && hash_equals( self::create_name( $key ), $name ) ) {
+		foreach ( array( $this->get(), ...$this->read_old() ) as $key ) {
+			if ( hash_equals( self::create_name( $key ), $name ) ) {
 				return self::derive( $key, $purpose );
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Names of the keys that were replaced and can still open values.
+	 *
+	 * @return list<string>
+	 */
+	public function get_old_names(): array {
+		return array_map( self::create_name( ... ), $this->read_old() );
+	}
+
+	/**
+	 * Makes a new key in the database. The old one stays until nothing needs it.
+	 * Only in a transaction.
+	 */
+	public function replace(): void {
+		$old = bin2hex( $this->get() );
+		$key = random_bytes( 32 );
+		update_option( self::OLD_OPTION, $old, false );
+		update_option( self::KEY_OPTION, bin2hex( $key ), false );
+		update_option( self::CHECK_OPTION, self::create_check( $key ), false );
+		delete_option( self::RENEWED_OPTION );
+		$this->forget();
+	}
+
+	/**
+	 * Reads the key again when a change of it was undone.
+	 */
+	public function read_again(): void {
+		foreach ( array( self::OLD_OPTION, self::KEY_OPTION, self::CHECK_OPTION, self::RENEWED_OPTION, 'notoptions' ) as $option ) {
+			wp_cache_delete( $option, 'options' );
+		}
+		$this->forget();
+	}
+
+	/**
+	 * Whether values are still being encrypted with the present key.
+	 */
+	public function is_being_replaced(): bool {
+		return array() !== $this->get_old_names() && 0 === $this->get_renewed_at();
+	}
+
+	/**
+	 * When everything was encrypted with the present key. 0 for not yet.
+	 */
+	public function get_renewed_at(): int {
+		$renewed = get_option( self::RENEWED_OPTION );
+		return is_array( $renewed ) && $this->get_name() === ( $renewed['name'] ?? '' ) ? (int) $renewed['at'] : 0;
+	}
+
+	/**
+	 * Remembers that nothing needs an old key any more.
+	 */
+	public function mark_as_renewed(): void {
+		update_option(
+			self::RENEWED_OPTION,
+			array(
+				'name' => $this->get_name(),
+				'at'   => time(),
+			),
+			false
+		);
+	}
+
+	/**
+	 * Removes old keys from the database. One in wp-config.php is removed by a person.
+	 */
+	public function delete_old(): void {
+		delete_option( self::OLD_OPTION );
+		if ( $this->is_in_config_file() ) {
+			delete_option( self::KEY_OPTION );
+		}
+	}
+
+	/**
+	 * Reads the key again the next time.
+	 */
+	private function forget(): void {
+		unset( $this->keys[ get_current_blog_id() ] );
 	}
 
 	/**
@@ -164,16 +278,20 @@ final class EncryptionKey {
 	}
 
 	/**
-	 * The key that is being replaced: from wp-config.php, or the one that was in
+	 * Keys that are being replaced: from wp-config.php, and those that were in
 	 * the database until now.
 	 *
-	 * @return string|null 32 bytes.
+	 * @return list<string> 32 bytes each.
 	 */
-	private function read_old(): ?string {
+	private function read_old(): array {
+		$keys = array( self::read_text( get_option( self::OLD_OPTION ) ) );
 		if ( defined( 'PRESSYLO_ENCRYPTION_KEY_OLD' ) ) {
-			return self::read_text( constant( 'PRESSYLO_ENCRYPTION_KEY_OLD' ) );
+			$keys[] = self::read_text( constant( 'PRESSYLO_ENCRYPTION_KEY_OLD' ) );
 		}
-		return $this->is_in_config_file() ? self::read_text( get_option( self::KEY_OPTION ) ) : null;
+		if ( $this->is_in_config_file() ) {
+			$keys[] = self::read_text( get_option( self::KEY_OPTION ) );
+		}
+		return array_values( array_diff( array_unique( array_filter( $keys ) ), array( (string) $this->read() ) ) );
 	}
 
 	/**

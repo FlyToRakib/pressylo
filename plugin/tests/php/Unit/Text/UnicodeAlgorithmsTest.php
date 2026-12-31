@@ -7,11 +7,11 @@
 
 namespace Pressylo\Tests\Unit\Text;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 use Pressylo\Text\Layout\Bidi;
 use Pressylo\Text\Layout\LineBreak;
 use Pressylo\Text\Layout\Unicode;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The fixtures are every 100th case of BidiCharacterTest.txt and every 8th

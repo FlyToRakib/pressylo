@@ -40,7 +40,7 @@ final class ImportSources {
 	public const AI_STEPS = array( 'none', 'topics', 'translation', 'summary', 'article' );
 
 	private const MOST    = 100;
-	private const PURPOSE = 'import_source';
+	public const PURPOSE = 'import_source';
 
 	/**
 	 * A change of these ends the trust: it was given to something else.

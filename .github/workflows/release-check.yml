@@ -1,6 +1,8 @@
 # The full test: once before a release, started by hand. The normal check makes
 # the two zips, and everything else tries exactly these.
 name: Release check
+# release.yml looks for exactly "Release check (all)".
+run-name: Release check (${{ inputs.part }})
 
 on:
     workflow_dispatch:

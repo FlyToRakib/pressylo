@@ -96,11 +96,48 @@ final class SiteAddresses {
 			static function ( int $id ) use ( &$paths ): void {
 				$section = get_term( $id, Terms::SECTION );
 				$path    = $paths[ $id ] ?? '';
-				if ( $section instanceof WP_Term && '' !== $path && self::get_section_path( $section ) !== $path && ! in_array( $path, (array) get_term_meta( $id, self::OLD_PATH, false ), true ) ) {
-					add_term_meta( $id, self::OLD_PATH, $path );
+				if ( $section instanceof WP_Term && '' !== $path && self::get_section_path( $section ) !== $path ) {
+					self::keep_path( $id, $path );
 				}
 			}
 		);
+		add_action( 'pre_delete_term', static fn( int $id, string $taxonomy ) => Terms::SECTION === $taxonomy ? self::keep_paths_of_deleted( $id ) : null, 10, 2 );
+	}
+
+	/**
+	 * Remembers an old path of a section.
+	 *
+	 * @param int    $id   The section.
+	 * @param string $path Its path before.
+	 */
+	private static function keep_path( int $id, string $path ): void {
+		if ( ! in_array( $path, (array) get_term_meta( $id, self::OLD_PATH, false ), true ) ) {
+			add_term_meta( $id, self::OLD_PATH, $path );
+		}
+	}
+
+	/**
+	 * Readers of a deleted section go where its articles went. The sections
+	 * below it move up and get another path as well.
+	 *
+	 * @param int $id The section.
+	 */
+	private static function keep_paths_of_deleted( int $id ): void {
+		$section = get_term( $id, Terms::SECTION );
+		$target  = Terms::find_replacement( $id, Terms::SECTION );
+		if ( ! $section instanceof WP_Term || ! $target ) {
+			return;
+		}
+		$below = get_term_children( $id, Terms::SECTION );
+		foreach ( is_array( $below ) ? $below : array() as $child_id ) {
+			$child = get_term( $child_id, Terms::SECTION );
+			if ( $child instanceof WP_Term ) {
+				self::keep_path( $child->term_id, self::get_section_path( $child ) );
+			}
+		}
+		foreach ( array( self::get_section_path( $section ), ...array_filter( (array) get_term_meta( $id, self::OLD_PATH, false ), is_string( ... ) ) ) as $path ) {
+			self::keep_path( $target, $path );
+		}
 	}
 
 	/**

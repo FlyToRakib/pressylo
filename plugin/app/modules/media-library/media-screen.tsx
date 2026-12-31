@@ -1,4 +1,4 @@
-import { ListPage, UploadButton } from '@pressylo/app';
+import { ListPage, UploadButton, useListState } from '@pressylo/app';
 import { formatDate, queryClient, runAction, useAction } from '@pressylo/data';
 import { Badge } from '@pressylo/ui';
 import { __, _x } from '@wordpress/i18n';
@@ -46,7 +46,16 @@ function Thumbnail( { file }: { file: MediaFile } ) {
 }
 
 export default function MediaScreen() {
-	const [ opened, setOpened ] = useState< MediaFile | null >( null );
+	const [ chosen, setOpened ] = useState< MediaFile | null >( null );
+	const { state, change } = useListState();
+	const item = Number( state.item ?? 0 );
+	const named = useAction(
+		listMedia,
+		{ filter: { attachment_id: item } },
+		{ isEnabled: item > 0 }
+	);
+	// A message names one file in the address.
+	const opened = chosen ?? ( item ? named.data?.items[ 0 ] : null );
 	const collections = useAction( listCollections, {} ).data?.items ?? [];
 	const licences = getLicences();
 	const types = getMediaTypes();
@@ -193,7 +202,12 @@ export default function MediaScreen() {
 				<MediaDetails
 					key={ opened.id }
 					file={ opened }
-					onClose={ () => setOpened( null ) }
+					onClose={ () => {
+						setOpened( null );
+						if ( item ) {
+							change( { item: '' } );
+						}
+					} }
 				/>
 			) }
 		</>

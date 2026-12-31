@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Jobs;
 
+use InvalidArgumentException;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Errors\ErrorReporter;
-use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 

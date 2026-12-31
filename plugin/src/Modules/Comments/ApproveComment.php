@@ -64,7 +64,7 @@ final class ApproveComment extends Action {
 	public function run( array $input, ActionContext $context ): array {
 		$old = $this->comments->find( $input['comment_id'], $context->scope );
 		$new = $this->rules->set_state( $old, 'approved' );
-		$context->record_change( RecordChange::create( 'comment', $input['comment_id'], $new->comment_author, array( 'state' => Comments::get_state( $old ) ), array( 'state' => Comments::get_state( $new ) ) ) );
+		$context->record_change( RecordChange::create( 'comment', $input['comment_id'], __( 'A comment', 'pressylo' ), array( 'state' => Comments::get_state( $old ) ), array( 'state' => Comments::get_state( $new ) ) ) );
 		return Comments::describe( $new );
 	}
 }

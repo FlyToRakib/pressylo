@@ -34,6 +34,27 @@ final class LiveUpdateRepository extends Repository {
 	}
 
 	/**
+	 * The newest key moments.
+	 *
+	 * @param int $article_id The article.
+	 * @param int $limit      Most of them.
+	 * @return list<array<string, mixed>>
+	 */
+	public function find_key_moments( int $article_id, int $limit ): array {
+		return array_map( $this->convert_row( ... ), $this->database->select_rows( 'SELECT * FROM %i WHERE article_id = %d AND deleted_at IS NULL AND is_key_moment = 1 ORDER BY published_at DESC, id DESC LIMIT %d', array( $this->get_full_table_name(), $article_id, $limit ) ) );
+	}
+
+	/**
+	 * Ids of all entries in the order of find_newest().
+	 *
+	 * @param int $article_id The article.
+	 * @return list<int>
+	 */
+	public function find_order( int $article_id ): array {
+		return array_map( intval( ... ), array_column( $this->database->select_rows( 'SELECT id FROM %i WHERE article_id = %d AND deleted_at IS NULL ORDER BY is_pinned DESC, published_at DESC, id DESC', array( $this->get_full_table_name(), $article_id ) ), 'id' ) );
+	}
+
+	/**
 	 * How many entries there are.
 	 *
 	 * @param int $article_id The article.

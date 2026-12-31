@@ -11,6 +11,7 @@ namespace Pressylo\Tests\Integration\Platform;
 
 use PHPMailer\PHPMailer\PHPMailer;
 use Pressylo\Platform\Mail\EmailMessage;
+use Pressylo\Platform\Mail\EmailSettings;
 use Pressylo\Platform\Mail\Mailer;
 use Pressylo\Tests\Integration\IntegrationTestCase;
 
@@ -23,6 +24,7 @@ final class MailTest extends IntegrationTestCase {
 		parent::setUp();
 		$this->sign_in();
 		delete_option( 'pressylo_email_settings' );
+		delete_option( 'pressylo_tested_mail_server' );
 	}
 
 	private function create_message( string $recipient = 'reader@example.org', bool $is_requested = false ): EmailMessage {
@@ -132,6 +134,7 @@ final class MailTest extends IntegrationTestCase {
 				'smtp_encryption' => 'none',
 			)
 		);
+		self::get( EmailSettings::class )->mark_server_as_tested();
 		require_once ABSPATH . WPINC . '/PHPMailer/PHPMailer.php';
 		$mailer = new PHPMailer();
 		do_action_ref_array( 'phpmailer_init', array( &$mailer ) );
@@ -142,6 +145,28 @@ final class MailTest extends IntegrationTestCase {
 		self::assertSame( array( 'smtp', 'localhost' ), array( $mailer->Mailer, $mailer->Host ) );
 		// phpcs:enable
 	}
+
+	public function test_a_mail_server_is_used_only_after_a_test(): void {
+		$server = array(
+			'sending_method'  => 'smtp',
+			'smtp_host'       => 'localhost',
+			'smtp_encryption' => 'none',
+		);
+		update_option( 'pressylo_email_settings', $server );
+		$settings = self::get( EmailSettings::class );
+		self::assertFalse( $settings->uses_own_server() );
+		self::assertTrue( $this->run_action( 'platform.list_email_providers' )['needs_server_test'] );
+		$this->refuse_with( 'Could not connect' );
+		self::assertSame( 'email_not_sent', $this->run_refused( 'platform.send_test_email' )->error_code );
+		self::assertFalse( $settings->uses_own_server() );
+
+		$settings->try_server( static fn() => self::assertTrue( $settings->uses_own_server() ) );
+		self::assertTrue( $settings->uses_own_server() );
+		// Other data need another test.
+		update_option( 'pressylo_email_settings', array( 'smtp_port' => 2525 ) + $server );
+		self::assertFalse( $settings->uses_own_server() );
+	}
+
 	public function test_every_email_can_be_seen_before(): void {
 		$answer = $this->run_action( 'platform.preview_email' );
 		$keys   = array_column( $answer['emails'], 'key' );

@@ -18,8 +18,8 @@ use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Cache\PreparedLists;
 use Pressylo\Platform\Data\Migration;
-use Pressylo\Theme\PublicPage;
 use Pressylo\Theme\NewsBlocks;
+use Pressylo\Theme\PublicPage;
 use Pressylo\Theme\PublicPages;
 
 if ( ! defined( 'ABSPATH' ) ) {

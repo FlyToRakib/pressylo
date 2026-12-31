@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Pressylo\Core\Container;
 use Pressylo\Core\Module;
+use Pressylo\Extension\EncryptedTable;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\RecordType;
@@ -25,8 +26,8 @@ use Pressylo\Platform\Access\CreateRole;
 use Pressylo\Platform\Access\DeleteRole;
 use Pressylo\Platform\Access\ListRoles;
 use Pressylo\Platform\Access\RoleAssignmentRepository;
-use Pressylo\Platform\Access\UpdateRole;
 use Pressylo\Platform\Access\StaffIds;
+use Pressylo\Platform\Access\UpdateRole;
 use Pressylo\Platform\Access\WordPressRights;
 use Pressylo\Platform\Accounts\AddPasskey;
 use Pressylo\Platform\Accounts\AddSecondStep;
@@ -42,8 +43,8 @@ use Pressylo\Platform\Accounts\GetOwnAccount;
 use Pressylo\Platform\Accounts\GetStaffAccount;
 use Pressylo\Platform\Accounts\HandOverWork;
 use Pressylo\Platform\Accounts\InviteStaff;
-use Pressylo\Platform\Accounts\ListOwnSessions;
 use Pressylo\Platform\Accounts\ListColleagues;
+use Pressylo\Platform\Accounts\ListOwnSessions;
 use Pressylo\Platform\Accounts\ListStaffAccounts;
 use Pressylo\Platform\Accounts\ReactivateStaffAccount;
 use Pressylo\Platform\Accounts\RemovePasskey;
@@ -138,6 +139,10 @@ final class AccountsModule extends Module {
 		$registries->record_types->add( new RecordType( 'user', __( 'People', 'pressylo' ), 'accounts', 'manage_people' ) );
 		$registries->search_providers->add( $container->get( StaffSearch::class ) );
 		$registries->settings_sections->add( new SettingsSection( SecuritySettings::SECTION, __( 'Security', 'pressylo' ), 'accounts', 'manage_settings', SecuritySettings::get_schema(), null, true ) );
+		$registries->encrypted_tables->add(
+			new EncryptedTable( 'access_tokens', __( 'Codes and links', 'pressylo' ), 'accounts', array( 'details_encrypted' => AccessTokenRepository::DETAILS_PURPOSE ) ),
+			new EncryptedTable( 'two_factor_methods', __( 'Second step', 'pressylo' ), 'accounts', array( 'secret_encrypted' => TwoFactorMethodRepository::SECRET_PURPOSE ) )
+		);
 		$registries->background_jobs->add( $container->get( SendAccountEmailJob::class ) );
 		$registries->recurring_tasks->add( new RecurringTask( 'accounts.delete_old_tokens', __( 'Remove old codes', 'pressylo' ), 'accounts', 'hour', static fn() => $container->get( AccessTokenRepository::class )->delete_old() ) );
 		$registries->actions->add_classes(

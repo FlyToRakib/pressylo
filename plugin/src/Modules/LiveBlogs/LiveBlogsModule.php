@@ -183,13 +183,14 @@ final class LiveBlogsModule extends Module {
 			return $content;
 		}
 		$view    = $container->get( LiveBlogView::class );
-		$address = $view->get_address( $id );
+		$page    = isset( $_GET[ LiveBlogView::PARAMETER ] ) && is_string( $_GET[ LiveBlogView::PARAMETER ] ) ? absint( wp_unslash( $_GET[ LiveBlogView::PARAMETER ] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only the number of a page.
+		$address = $page > 1 ? '' : $view->get_address( $id );
 		if ( '' !== $address ) {
 			wp_enqueue_script( self::SCRIPT );
 			// Not in the page, where the text of an article could name another one.
 			wp_add_inline_script( self::SCRIPT, 'window.pressyloLiveBlog = ' . wp_json_encode( $address, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 		}
-		return $content . $view->render( $id );
+		return $content . $view->render( $id, $page );
 	}
 
 	/**

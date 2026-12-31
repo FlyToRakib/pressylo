@@ -11,6 +11,7 @@ namespace Pressylo\Modules\NewsTips;
 
 use Pressylo\Core\Container;
 use Pressylo\Core\Module;
+use Pressylo\Extension\EncryptedTable;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\RetentionRule;
@@ -124,6 +125,20 @@ final class NewsTipsModule extends Module {
 	public function register( ExtensionRegistries $registries, Container $container ): void {
 		$registries->permissions->add( new Permission( 'view_news_tips', __( 'See confidential news tips', 'pressylo' ), 'news_tips' ) );
 		$registries->notification_types->add( $container->get( NewsTipArrived::class ) );
+		$registries->encrypted_tables->add(
+			new EncryptedTable(
+				'news_tips',
+				__( 'News tips', 'pressylo' ),
+				'news_tips',
+				array(
+					'subject_encrypted' => NewsTips::PURPOSE,
+					'body_encrypted'    => NewsTips::PURPOSE,
+					'contact_encrypted' => NewsTips::PURPOSE,
+					'files_encrypted'   => NewsTips::PURPOSE,
+				),
+				static fn( array $row ) => $container->get( NewsTips::class )->renew_files( $row )
+			)
+		);
 		$registries->retention_rules->add(
 			new RetentionRule(
 				'news_tips.tips',

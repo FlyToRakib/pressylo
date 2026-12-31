@@ -9,13 +9,13 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Platform;
 
+use PHPUnit\Framework\TestCase;
 use Pressylo\Platform\Auth\CosePublicKey;
 use Pressylo\Platform\Crypto\Base64Url;
 use Pressylo\Platform\Crypto\PublicKeyPem;
 use Pressylo\Platform\Push\PushEncryptionException;
 use Pressylo\Platform\Push\PushMessageEncryptor;
 use Pressylo\Platform\Push\VapidAuthorization;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The header has the form of RFC 8292, and its signature is right.
