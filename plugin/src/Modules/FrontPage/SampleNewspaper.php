@@ -192,7 +192,7 @@ final class SampleNewspaper {
 		/**
 		 * An article of the sample newspaper was added. Modules add what belongs to its format.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int    $id       The article.
 		 * @param string $format   Its format.

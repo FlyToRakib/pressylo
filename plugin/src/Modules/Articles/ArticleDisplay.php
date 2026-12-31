@@ -144,7 +144,7 @@ final class ArticleDisplay {
 		/**
 		 * Services where readers can share an article.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array<string, array{0: string, 1: string}> $services Name and address by key. "%1$s" is the address of the article, "%2$s" its headline.
 		 */

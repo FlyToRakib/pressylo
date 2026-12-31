@@ -108,7 +108,7 @@ final class PageChanges {
 		/**
 		 * Addresses that show an article, so caches forget them when it changes.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param list<string> $addresses Full addresses.
 		 * @param int          $id        The article.

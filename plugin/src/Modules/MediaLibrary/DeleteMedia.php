@@ -76,7 +76,7 @@ final class DeleteMedia extends Action {
 			/**
 			 * Whether something besides articles needs a file.
 			 *
-			 * @since 0.1.0
+			 * @since 1.0.0
 			 *
 			 * @param string $reason Why it cannot be deleted. Empty when it can.
 			 * @param int    $id     The file.

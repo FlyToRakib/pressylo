@@ -3,7 +3,7 @@
  * Up to three sections side by side.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, mixed> $args {
  *     @type array[] $columns Zones, each with "label", "url" and "articles".

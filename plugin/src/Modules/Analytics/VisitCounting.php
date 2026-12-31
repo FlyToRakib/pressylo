@@ -108,7 +108,7 @@ final class VisitCounting {
 		/**
 		 * Whether this page may count its readers.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param bool $may_count Yes, unless somebody says no.
 		 */

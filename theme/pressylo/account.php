@@ -3,7 +3,7 @@
  * The page of a reader: sign in, lists and own data.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

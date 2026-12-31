@@ -3,7 +3,7 @@
  * Special coverage: its picture and text, and the newest articles about it.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, mixed> $args {
  *     @type string $label        Its title.

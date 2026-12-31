@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Key of an own place for ads.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param string $key Empty when it does not exist.
  * @param int    $id  Its number.

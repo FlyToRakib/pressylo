@@ -3,7 +3,7 @@
  * Articles of a year, month or day, with a way to other days.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

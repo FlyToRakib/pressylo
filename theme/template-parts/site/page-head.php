@@ -3,7 +3,7 @@
  * Name of a list with a short text and links.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, mixed> $args {
  *     @type string  $title       Its name. May have simple HTML.

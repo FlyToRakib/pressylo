@@ -3,7 +3,7 @@
  * Where this article stands in its special coverage.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, mixed> $args {
  *     @type int $id The article.

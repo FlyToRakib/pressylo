@@ -87,7 +87,7 @@ final class SearchChecks {
 		/**
 		 * Questions about articles for search engines.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param list<SearchCheck> $checks All questions.
 		 */

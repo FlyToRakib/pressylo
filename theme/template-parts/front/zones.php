@@ -3,7 +3,7 @@
  * All zones of the front page. Only the top differs between layouts.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, mixed> $args {
  *     @type string               $layout Name of the layout.

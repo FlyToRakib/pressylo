@@ -36,7 +36,7 @@ final class Events {
 		/**
 		 * A fact, e.g. pressylo_article_published.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array<string, mixed> $payload What happened.
 		 * @param Actor                $actor   Who did it.
@@ -46,7 +46,7 @@ final class Events {
 		/**
 		 * Every event, for those who listen to many.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string               $name    Name of the event.
 		 * @param array<string, mixed> $payload What happened.

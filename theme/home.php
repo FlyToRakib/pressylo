@@ -3,7 +3,7 @@
  * The newest articles.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

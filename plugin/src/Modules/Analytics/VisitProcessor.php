@@ -52,7 +52,7 @@ final class VisitProcessor {
 			/**
 			 * Messages of visits, to add up.
 			 *
-			 * @since 0.1.0
+			 * @since 1.0.0
 			 *
 			 * @param list<array<string, mixed>> $visits Each with "received_at", "visitor_day_hash" and "payload".
 			 */

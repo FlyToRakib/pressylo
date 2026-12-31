@@ -128,7 +128,7 @@ final class ReplaceMedia extends Action {
 		/**
 		 * Whether a file must stay as it is, for example in an approved ad.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string $reason Why it cannot be replaced. Empty when it can.
 		 * @param int    $id     The file.

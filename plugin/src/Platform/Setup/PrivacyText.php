@@ -33,7 +33,7 @@ final class PrivacyText {
 		/**
 		 * Lines of the draft for the privacy page.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param list<string> $lines Sentences.
 		 */

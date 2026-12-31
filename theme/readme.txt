@@ -3,7 +3,7 @@ Contributors: degird
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 0.1.0
+Stable tag: 1.0.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -55,5 +55,5 @@ The licence of each font lies beside it in `assets/fonts`.
 
 == Changelog ==
 
-= 0.1.0 =
+= 1.0.0 =
 * First version.

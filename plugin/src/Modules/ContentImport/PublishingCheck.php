@@ -130,7 +130,7 @@ final class PublishingCheck {
 		/**
 		 * Checks a text of AI for subjects that need a person.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string|null $problem Null when nobody has checked it, empty when it is fine, else a sentence.
 		 * @param string      $text    Plain text.

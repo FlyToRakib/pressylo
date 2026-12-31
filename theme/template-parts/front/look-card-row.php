@@ -3,7 +3,7 @@
  * Equal cards in a row.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, mixed> $args {
  *     @type string $label    Name of the block.

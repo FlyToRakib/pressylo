@@ -64,7 +64,7 @@ final class AiProviders {
 			/**
 			 * Adds another service that offers AI.
 			 *
-			 * @since 0.1.0
+			 * @since 1.0.0
 			 *
 			 * @param Registry<AiProvider> $registry All services.
 			 * @param HttpClient           $client   For the constructor.

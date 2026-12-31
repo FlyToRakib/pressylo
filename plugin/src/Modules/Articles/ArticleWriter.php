@@ -157,7 +157,7 @@ final class ArticleWriter {
 			/**
 			 * Runs when a change has ended approvals.
 			 *
-			 * @since 0.1.0
+			 * @since 1.0.0
 			 *
 			 * @param int                  $id    The article.
 			 * @param array<string, mixed> $row   It before the change.

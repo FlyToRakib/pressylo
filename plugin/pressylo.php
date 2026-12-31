@@ -3,7 +3,7 @@
  * Plugin Name:       Pressylo
  * Plugin URI:        https://github.com/FlyToRakib/pressylo
  * Description:       A complete newsroom inside WordPress: articles, editorial workflow, advertising, search, AI and automation for online newspapers.
- * Version:           0.1.0
+ * Version:           1.0.0
  * Requires at least: 7.0
  * Requires PHP:      8.3
  * Author:            Degird
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PRESSYLO_VERSION', '0.1.0' );
+define( 'PRESSYLO_VERSION', '1.0.0' );
 define( 'PRESSYLO_FILE', __FILE__ );
 // Raised only when a change would break an add-on.
 define( 'PRESSYLO_EXTENSION_API', 1 );

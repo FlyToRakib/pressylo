@@ -56,7 +56,7 @@ final class PageCaches {
 			/**
 			 * Adds an adapter for another plugin that keeps pages.
 			 *
-			 * @since 0.1.0
+			 * @since 1.0.0
 			 *
 			 * @param Registry<PageCacheProvider> $registry All adapters.
 			 */
@@ -77,7 +77,7 @@ final class PageCaches {
 			/**
 			 * Adds another network.
 			 *
-			 * @since 0.1.0
+			 * @since 1.0.0
 			 *
 			 * @param Registry<CdnProvider> $registry All networks.
 			 */

@@ -31,7 +31,7 @@ final class PublishingRules {
 		/**
 		 * Reasons why an article may not be published yet.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param list<string>         $problems Sentences for the person.
 		 * @param array<string, mixed> $row      The article: "id", "stage", "main_section_id" and more.
@@ -54,7 +54,7 @@ final class PublishingRules {
 		/**
 		 * The stage of an article after a change.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string               $stage           The stage until now.
 		 * @param array<string, mixed> $row             The article before.
@@ -76,7 +76,7 @@ final class PublishingRules {
 		/**
 		 * Marks an article that skipped its approvals.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param bool                 $needs_review Whether it is marked.
 		 * @param array<string, mixed> $row          The article.
@@ -96,7 +96,7 @@ final class PublishingRules {
 		/**
 		 * Limits an article that no person has read before it was published.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string               $limits "", "ads" or "all".
 		 * @param array<string, mixed> $row    The article.

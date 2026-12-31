@@ -34,7 +34,7 @@ final class SensitiveWords {
 		/**
 		 * More words that make an imported article wait for a person.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param list<string> $words Words in small letters.
 		 */

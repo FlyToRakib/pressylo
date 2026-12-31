@@ -262,7 +262,7 @@ final class PageFiller {
 		/**
 		 * Live blogs that readers can follow now.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param list<int> $ids The newest live blogs.
 		 */

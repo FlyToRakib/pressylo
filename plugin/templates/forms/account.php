@@ -134,7 +134,7 @@ $pressylo_password = array(
 		/**
 		 * More choices about messages for a reader.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param WP_User $user The reader.
 		 */

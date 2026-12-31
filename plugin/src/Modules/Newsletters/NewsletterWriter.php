@@ -70,7 +70,7 @@ final class NewsletterWriter {
 		/**
 		 * An ad for a newsletter. The part for ads answers.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array<string, mixed> $ad       Empty without one.
 		 * @param int                  $issue_id The issue.

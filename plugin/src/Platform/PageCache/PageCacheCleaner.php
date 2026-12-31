@@ -87,7 +87,7 @@ final class PageCacheCleaner {
 		/**
 		 * Lets a host or another plugin clear its own cache of pages.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param list<string> $addresses Full addresses.
 		 * @param bool         $is_all    Whether every page has changed. Then there are no addresses.

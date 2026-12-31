@@ -3,7 +3,7 @@
  * One large story, beside it four small ones.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, mixed> $args {
  *     @type string $label    Name of the block.

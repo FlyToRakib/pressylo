@@ -3,7 +3,7 @@
  * Headline, standfirst, authors, times and tools of an article.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, mixed> $args {
  *     @type array $article From pressylo_daily_get_article().

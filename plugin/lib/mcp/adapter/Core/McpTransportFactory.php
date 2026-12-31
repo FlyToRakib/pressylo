@@ -57,7 +57,7 @@ class McpTransportFactory {
 						esc_html__( 'Transport class "%s" does not exist. Make sure the class is properly autoloaded or included.', 'pressylo' ),
 						esc_html( $mcp_transport )
 					),
-					'0.1.0'
+					'1.0.0'
 				);
 				// Log error and continue processing other transports
 				$this->mcp_server->get_error_handler()->log(
@@ -76,7 +76,7 @@ class McpTransportFactory {
 						esc_html__( 'Transport class "%s" must implement McpTransportInterface. Check your transport implementation.', 'pressylo' ),
 						esc_html( $mcp_transport )
 					),
-					'0.1.0'
+					'1.0.0'
 				);
 				// Log error and continue processing other transports
 				$this->mcp_server->get_error_handler()->log(

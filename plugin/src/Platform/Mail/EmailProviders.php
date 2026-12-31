@@ -67,7 +67,7 @@ final class EmailProviders {
 			/**
 			 * Adds another service that sends emails.
 			 *
-			 * @since 0.1.0
+			 * @since 1.0.0
 			 *
 			 * @param Registry<EmailProvider> $registry All services.
 			 * @param HttpClient              $client   For the constructor.

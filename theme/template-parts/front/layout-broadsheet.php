@@ -3,7 +3,7 @@
  * Layout "broadsheet": three columns like a printed newspaper.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, mixed> $args {
  *     @type array<string, array> $zones Each with "label", "url", "look" and "articles".

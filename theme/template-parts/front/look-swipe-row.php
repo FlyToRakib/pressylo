@@ -3,7 +3,7 @@
  * A row to swipe. It never moves by itself.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, mixed> $args {
  *     @type string $label    Name of the block.

@@ -115,7 +115,7 @@ final class SubscribeToPush extends Action {
 		 * Push services of browsers. A name stands for the domain and everything
 		 * below it.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string[] $hosts Names.
 		 */

@@ -352,7 +352,7 @@ final class SocialPosts {
 		/**
 		 * Gives the photocard for a post in a social network.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array{status: string, url: string, path: string}|null $card         "status" is "ready" or "waiting".
 		 * @param int                                                   $article_id   The article.

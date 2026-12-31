@@ -3,7 +3,7 @@
  * An article from its headline to its topics.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, mixed> $args {
  *     @type array $article From pressylo_daily_get_article(). Empty for other kinds of posts.

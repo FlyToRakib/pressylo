@@ -105,7 +105,7 @@ final class PageData {
 		/**
 		 * Data for machines on this page.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param list<array<string, mixed>> $parts Parts with the types of schema.org.
 		 * @param string                     $kind  "front", "article", "section" and so on.

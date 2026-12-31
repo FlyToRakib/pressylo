@@ -167,7 +167,7 @@ final class FrontPage {
 		/**
 		 * Lets a module fill its own zone, e.g. special coverage.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array<string, array<string, mixed>> $zones Zones by key.
 		 * @param PagePlan                            $plan  What the editors want.

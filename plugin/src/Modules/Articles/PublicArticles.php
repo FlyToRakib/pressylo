@@ -176,7 +176,7 @@ final class PublicArticles {
 		/**
 		 * What themes know about an article.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array<string, mixed> $article Everything but the text.
 		 * @param array<string, mixed> $row     What the newsroom knows about it.

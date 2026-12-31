@@ -3,7 +3,7 @@
  * The most read articles and what the newspaper offers its readers.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, mixed> $args {
  *     @type bool $has_list     Whether the most read articles are shown.

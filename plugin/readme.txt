@@ -4,7 +4,7 @@ Tags: news, newspaper, editorial workflow, newsroom, advertising
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 0.1.0
+Stable tag: 1.0.0
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -214,10 +214,10 @@ The pictures of the sample newspaper were drawn for Pressylo and have the licenc
 
 == Changelog ==
 
-= 0.1.0 =
+= 1.0.0 =
 * First version.
 
 == Upgrade Notice ==
 
-= 0.1.0 =
+= 1.0.0 =
 First version.

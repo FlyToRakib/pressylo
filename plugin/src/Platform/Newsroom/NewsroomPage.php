@@ -133,7 +133,7 @@ final class NewsroomPage {
 		/**
 		 * Where readers belong.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string $url An address of this website, or empty.
 		 */

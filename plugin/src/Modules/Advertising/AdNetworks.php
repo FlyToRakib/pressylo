@@ -42,7 +42,7 @@ final class AdNetworks {
 			/**
 			 * Adds another ad network.
 			 *
-			 * @since 0.1.0
+			 * @since 1.0.0
 			 *
 			 * @param Registry<AdNetwork> $registry All networks.
 			 */

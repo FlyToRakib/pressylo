@@ -3,7 +3,7 @@
  * The newest at the top of the front page.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, array<string, mixed>> $args Zones of the front page.
  */

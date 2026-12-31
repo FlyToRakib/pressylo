@@ -16,7 +16,7 @@ function pressylo_daily_declare_support(): void {
 	/**
 	 * Lets a child theme add layouts, zones, settings and formats.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $support What this theme can show.
 	 */

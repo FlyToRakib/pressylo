@@ -204,7 +204,7 @@ final class AdSlots {
 		/**
 		 * Places that are not on a page of the website, e.g. in a newsletter.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array<string, array<string, mixed>> $extra As a theme declares them.
 		 */

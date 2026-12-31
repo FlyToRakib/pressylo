@@ -109,7 +109,7 @@ final class ArticleData {
 		/**
 		 * Data about an article for machines.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array<string, mixed> $data    A part with a type of schema.org.
 		 * @param array<string, mixed> $article What themes know about the article.

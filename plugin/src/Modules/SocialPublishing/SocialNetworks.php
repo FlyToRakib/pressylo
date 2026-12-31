@@ -48,7 +48,7 @@ final class SocialNetworks {
 			/**
 			 * Adds another social network.
 			 *
-			 * @since 0.1.0
+			 * @since 1.0.0
 			 *
 			 * @param Registry<SocialNetwork> $registry All networks.
 			 */

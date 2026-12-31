@@ -133,7 +133,7 @@ final class PushButtons {
 		 * Whether a link to our small web app manifest is printed. Return false
 		 * when another plugin has one.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param bool $is_printed Yes or no.
 		 */

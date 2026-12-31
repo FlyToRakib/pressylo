@@ -1,6 +1,6 @@
 {
 	"name": "pressylo-tools",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"private": true,
 	"description": "Tools, checks and builds for Pressylo and Pressylo Daily. Never shipped.",
 	"license": "GPL-3.0-or-later",

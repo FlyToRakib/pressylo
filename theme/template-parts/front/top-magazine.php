@@ -3,7 +3,7 @@
  * The lead over the full width, below it three stories and the newest.
  *
  * @package Pressylo_Daily
- * @version 0.1.0
+ * @version 1.0.0
  *
  * @var array<string, array<string, mixed>> $args Zones of the front page.
  */

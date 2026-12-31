@@ -166,7 +166,7 @@ function pressylo_get_most_read( array $args = array() ): array {
 	/**
 	 * The module that counts readers answers here.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param list<int>            $ids  Articles, the most read first.
 	 * @param array<string, mixed> $args What the theme wants.
@@ -239,7 +239,7 @@ function pressylo_get_article_series( WP_Post|int $post = 0 ): array {
 	/**
 	 * The module for special coverage answers here.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed>|null $series Null for none.
 	 * @param int                       $id     The article.
@@ -280,7 +280,7 @@ function pressylo_get_author( int $id = 0 ): array {
 /**
  * All authors with a public page, by name.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param array<string, mixed> $args "limit" (100).
  * @return list<array<string, mixed>>
