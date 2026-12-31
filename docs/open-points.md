@@ -9,7 +9,7 @@ Decisions and tests for the owner. Work goes on without them. Each point says wh
 | 3 | 0 | **Traffic** was measured in a simulation. A real test needs three kinds of hosting | The numbers count as an estimate |
 | 4 | 0 | **Repository settings** on GitHub, only the owner can set them: alerts for unsafe packages, search for secrets, private reports of security problems, and the rule that `done` must be green before a merge | Our own checks run for each part |
 | 5 | 0 | **Search** looks at the newest 5,000 articles first, then at 20,000, then at all. With a million articles a page of results takes under 0.1 s, a word of medium frequency up to 0.85 s the first time. Of a frequent word people see the newest hits, not all. A separate search service would find all, but is one more thing to run | **Decided:** stays as it is: WordPress's database with cached results |
-| 6 | 1 | A background job that was given up can only be started again with a command. No screen for it is planned | **Decided:** a small button (gap H1) |
+| 6 | 1 | A background job that was given up can only be started again with a command. No screen for it was planned | **Decided and built:** the button "Start again" (gap H1) |
 | 7 | 2 | **Second step:** at first it is needed for people who publish, manage people, settings, money or keys. Should it be for all staff? | **Decided:** no. `important` stays |
 | 8 | 3 | **Bangla words:** all 5,100 texts of plugin and theme are translated and built in. A journalist should read them once in the Newsroom. The words lie in `tools/translations/`, `node tools/translations/build-words.mjs` makes the files | They are used as they are |
 | 9 | 5 | **Photo review** as an own stage: the plan names it, but no role has a permission for it. Credit and description of the picture are on the checklist | **Decided:** no own stage, the checklist is enough |
@@ -34,7 +34,7 @@ Decisions and tests for the owner. Work goes on without them. Each point says wh
 | 28 | 12 | **Web search with Google's AI** is not used, because its rules ask for a display of its own under each answer | **Decided:** stays as it is: Anthropic and OpenAI can search. With Google the person gives the sources |
 | 29 | 12 | **How much AI may do by itself:** which tasks shall start as "automatic"? | **Decided:** nothing at first. Everything starts as "suggest" |
 | 30 | 14 | **Terms and privacy pages** of Microsoft and Mailgun, and the page for Cloudflare's keys, refuse programs. A person must open these links once: `plugin/readme.txt`, "External services" | All other addresses were opened by a program and work |
-| 31 | 14 | **Caches:** LiteSpeed Cache works only on a LiteSpeed server, so it was built after its documentation. A test needs hosting with LiteSpeed | WP Super Cache, WP Fastest Cache, WP-Optimize and W3 Total Cache are tested on GitHub |
+| 31 | 14 | **Caches:** LiteSpeed Cache is now tested on the real server OpenLiteSpeed: pages come from the cache, a change is there at once, the Newsroom is never kept | **Done.** All five cache plugins are tested |
 | 32 | 14 | **By hand before the first release:** Android phone, iPhone, tablet, one screen reader, and five people who set up a newspaper without help | Tested with the engines of Chrome, Firefox and Safari |
 | 33 | 14 | **WPML** costs money and was not tested | Polylang is tested |
 | 34 | 14 | **WordPress.org:** the owner sends in both products from the own account. After that: a protected environment `wordpress-org` on GitHub with name and password, and the variable `WORDPRESS_ORG_READY` = `yes` | The release stops at GitHub |
@@ -43,5 +43,5 @@ Decisions and tests for the owner. Work goes on without them. Each point says wh
 | 37 | 14 | **Personal data:** WordPress's tools for export and deletion do not find classified notices, news tips and the log of emails. Shall they? | **Decided:** yes (gap H4) |
 | 38 | 14 | **Imported texts without an article** have no section. Everybody who may publish somewhere sees them | **Decided:** stays as it is |
 | 39 | 14 | **Pages of the e-paper as pictures** keep the name of their file, so an address can be guessed before the day. A PDF cannot be guessed | **Decided:** yes, names nobody can guess (gap H5) |
-| 40 | 14 | **Number of the first version:** 0.1.0 or 1.0.0? | **Decided:** 1.0.0, when the gaps are closed |
+| 40 | 14 | **Number of the first version:** 0.1.0 or 1.0.0? | **Decided and set:** 1.0.0 |
 | 41 | 14 | **Pictures** for WordPress.org were made from the sample newspaper: `tools/release/wordpress-org/`. Are they good as they are? Icon and banner are decided: [brand guideline](brand/README.md) | They are used as they are |

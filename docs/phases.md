@@ -264,3 +264,24 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 **Tests of the complete product:** 360 tests inside a real WordPress, 308 small tests, 410 tests of Newsroom pages, 25 pieces of work and 377 tests of the website, all green, also in Firefox and Safari: [full test 52896570913](https://github.com/FlyToRakib/pressylo/actions/runs/52896570913).
 
 **Later:** what only the owner or a person can do: [open points](open-points.md) 30 to 41.
+
+## After the phases: all gaps closed
+
+**Built:** every point of the [gap list](gap-list.md) in order of importance, with the decisions of 31 December 2026 in the [open points](open-points.md). Version 1.0.0.
+
+| New in the full test | What it measures |
+|---|---|
+| Load | 10,000 readers at once on a small, a medium and a large server, with the finished zips |
+| Very large, people | 200,000 readers, 100,000 subscribers, 100,000 devices, 500 people of the staff, 1,000 campaigns, 10 million entries of the audit log |
+| Going back | One version back and forward again, nothing is lost |
+| OpenLiteSpeed | The real server with its own cache plugin |
+| Phone | All pieces of work in the Newsroom once more on a phone |
+| Speed | Also largest content, shift and time until an answer to a tap |
+
+| Found by it | Repair |
+|---|---|
+| With 200,000 readers, finding a colleague took 2 s | `StaffIds` keeps the short list of the staff: 1 ms |
+| With a million articles, publishing in a large section took 1 s | Large sections are counted in the background: 35 ms |
+| A search between two days showed other days in the first minutes after installing | Only our own index answers such a search |
+| On a phone, light or dark could only be changed through the search | It is also in "My account" |
+| Whoever left an article very quickly could leave it locked for minutes | Taking and giving back the lock never overtake each other |
