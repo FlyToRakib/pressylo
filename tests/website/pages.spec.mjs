@@ -262,17 +262,28 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 }
 
 /**
- * Where the parts of an article stand on a computer.
+ * Where the parts of an article stand on a computer. "start" and "end" count
+ * from the side where reading begins, so they fit to Arabic too.
  *
  * @param {import('@playwright/test').Page} page Page.
  */
 const measureArticle = ( page ) =>
 	page.evaluate( () => {
+		const { clientWidth } = document.documentElement;
+		const isRtl = document.dir === 'rtl';
 		const measure = ( selector ) => {
 			const box = document
 				.querySelector( `.pressylo-daily-article-grid > ${ selector }` )
 				?.getBoundingClientRect();
-			return box && { ...box.toJSON(), top: box.top + window.scrollY };
+			return (
+				box && {
+					width: box.width,
+					top: box.top + window.scrollY,
+					bottom: box.bottom + window.scrollY,
+					start: isRtl ? clientWidth - box.right : box.left,
+					end: isRtl ? clientWidth - box.left : box.right,
+				}
+			);
 		};
 		return {
 			head: measure( '.pressylo-daily-article-head' ),
@@ -290,9 +301,9 @@ test( 'an article shows more than its picture at first', async ( { page } ) => {
 	const { head, lead, text, side, ad } = await measureArticle( page );
 	expect( lead.width ).toBe( 728 );
 	expect( lead.width ).toBe( text.width );
-	expect( lead.left ).toBe( text.left );
+	expect( lead.start ).toBe( text.start );
 	expect( side.top ).toBe( head.top );
-	expect( side.left ).toBeGreaterThanOrEqual( head.right );
+	expect( side.start ).toBeGreaterThanOrEqual( head.end );
 	// A long side column opens no gap between headline, picture and text.
 	expect( lead.top - head.bottom ).toBeLessThan( 40 );
 	if ( STATE === 'ads' ) {
@@ -306,7 +317,7 @@ test( 'pictures of a gallery are larger than the text', async ( { page } ) => {
 	await page.goto( PAGES.gallery );
 	const { lead, text, side } = await measureArticle( page );
 	expect( lead.width ).toBeGreaterThan( text.width );
-	expect( lead.right ).toBeLessThan( side.left );
+	expect( lead.end ).toBeLessThan( side.start );
 } );
 
 test.describe( 'tools of the page', () => {
