@@ -194,6 +194,18 @@ final class EncryptionKey {
 	}
 
 	/**
+	 * Lets only one person replace the key at a time. The others wait until the
+	 * transaction ends and then see the newest key, so no key gets lost.
+	 */
+	public function lock(): void {
+		$this->get();
+		foreach ( array( self::OLD_OPTION, self::KEY_OPTION, self::CHECK_OPTION ) as $option ) {
+			OptionCreator::create_if_missing( $option, '' );
+		}
+		$this->forget();
+	}
+
+	/**
 	 * Reads the key again when a change of it was undone.
 	 */
 	public function read_again(): void {

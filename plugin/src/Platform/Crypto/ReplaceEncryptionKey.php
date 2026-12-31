@@ -74,10 +74,11 @@ final class ReplaceEncryptionKey extends Action {
 		if ( $this->key->is_in_config_file() ) {
 			throw new ActionException( 'key_in_config_file', esc_html__( 'This key is in wp-config.php. Please replace it there.', 'pressylo' ), 409 );
 		}
+		$this->database->after_rollback( $this->key->read_again( ... ) );
+		$this->key->lock();
 		if ( $this->key->get_old_names() ) {
 			throw new ActionException( 'key_is_being_replaced', esc_html__( 'The key was replaced a short time ago. Please wait until tomorrow.', 'pressylo' ), 409 );
 		}
-		$this->database->after_rollback( $this->key->read_again( ... ) );
 		$this->key->replace();
 		$this->jobs->add( RenewEncryptionJob::KEY, array(), $context->actor->user_id );
 		$context->record_change( RecordChange::create( 'settings', 0, __( 'Encryption key', 'pressylo' ), array(), array( 'encryption_key' => '*** ' . __( 'new', 'pressylo' ) ) ) );

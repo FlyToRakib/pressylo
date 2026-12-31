@@ -3990,6 +3990,7 @@
 	"Another special coverage has this address.": "অন্য একটি বিশেষ আয়োজনের এই ঠিকানা আছে।",
 	"This picture does not exist.": "এই ছবিটি নেই।",
 	"One of these articles does not exist any more.": "এর মধ্যে একটি লেখা আর নেই।",
+	"This special coverage is a draft. Only a published one can end.": "এই বিশেষ আয়োজন এখনো খসড়া। শুধু প্রকাশিত আয়োজনই শেষ করা যায়।",
 	"Begin a special coverage": "বিশেষ আয়োজন শুরু করুন",
 	"Makes a package for articles about one event, e.g. an election.": "একটি ঘটনার লেখাগুলো একসঙ্গে রাখার আয়োজন তৈরি করে, যেমন নির্বাচন।",
 	"Show the special coverage of an article": "একটি নিবন্ধের বিশেষ আয়োজন দেখান",

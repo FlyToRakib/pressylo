@@ -65,7 +65,7 @@ final class MovedAddresses {
 			}
 		);
 		add_action( 'pressylo_author_profile_merged', static fn( array $payload ) => $container->get( self::class )->on_author_merged( $payload['slug'], $payload['replacement_id'] ) );
-		add_action( 'pressylo_coverage_updated', static fn( array $payload ) => $container->get( self::class )->on_coverage_changed( $payload['old_slug'] ?? '', $payload['slug'] ?? '' ) );
+		add_action( 'pressylo_coverage_updated', static fn( array $payload ) => $container->get( self::class )->on_coverage_changed( empty( $payload['url'] ) ? '' : $payload['old_slug'] ?? '', $payload['slug'] ?? '' ) );
 	}
 
 	/**
@@ -123,7 +123,7 @@ final class MovedAddresses {
 	/**
 	 * A special coverage was changed.
 	 *
-	 * @param string $old_slug Before.
+	 * @param string $old_slug Before. Empty for a draft, whose address nobody may know.
 	 * @param string $slug     Now.
 	 */
 	private function on_coverage_changed( string $old_slug, string $slug ): void {

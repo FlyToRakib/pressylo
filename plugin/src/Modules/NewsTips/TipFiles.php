@@ -153,10 +153,12 @@ final class TipFiles {
 			return;
 		}
 		// phpcs:disable WordPress.WP.AlternativeFunctions -- In the uploads folder, where WordPress writes the same way. The new file takes the place of the old one in one step.
-		$is_written = false !== file_put_contents( "{$path}.new", $this->encryptor->renew( (string) file_get_contents( $path ), self::PURPOSE ), LOCK_EX ) && rename( "{$path}.new", $path );
+		$bytes = file_get_contents( $path );
+		// A file that cannot be read now must never be replaced by an empty one.
+		$is_written = is_string( $bytes ) && Encryptor::is_encrypted( $bytes ) && false !== file_put_contents( "{$path}.new", $this->encryptor->renew( $bytes, self::PURPOSE ), LOCK_EX ) && rename( "{$path}.new", $path );
 		// phpcs:enable
 		if ( ! $is_written ) {
-			throw new ActionException( 'file_not_saved', 'A file of a news tip could not be written.', 503 );
+			throw new ActionException( 'file_not_saved', 'A file of a news tip could not be read or written.', 503 );
 		}
 	}
 

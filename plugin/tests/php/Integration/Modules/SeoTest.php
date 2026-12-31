@@ -423,16 +423,16 @@ final class SeoTest extends NewsroomTestCase {
 
 		$empty();
 		$package = $this->run_action( 'coverage.create_coverage_package', array( 'title' => 'Election' ) );
-		$change  = fn( string $action, array $more = array() ): array => $this->run_action(
+		$change  = fn( array $package, string $action, array $more = array() ): array => $this->run_action(
 			"coverage.{$action}",
 			array(
 				'coverage_id' => $package['id'],
 				'version'     => $package['version'],
 			) + $more
 		);
-		$package = $change( 'update_coverage_package', array( 'article_ids' => $ids ) );
+		$package = $change( $package, 'update_coverage_package', array( 'article_ids' => $ids ) );
 		self::assertSame( array(), $waiting() );
-		$package = $change( 'publish_coverage_package' );
+		$package = $change( $package, 'publish_coverage_package' );
 		self::assertCount( 1, $waiting() );
 		self::assertStringContainsString( $package['slug'], $waiting()[0] );
 	}

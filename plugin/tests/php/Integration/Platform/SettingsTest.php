@@ -119,6 +119,26 @@ final class SettingsTest extends IntegrationTestCase {
 		self::assertNotNull( self::get( AccessTokenRepository::class )->find( TokenPurpose::EmailChange, $token ) );
 	}
 
+	public function test_a_damaged_value_does_not_stop_a_new_key(): void {
+		$this->sign_in();
+		$this->open_session( wp_get_current_user(), true );
+		$this->change_session( array( 'confirmed_at' => time() ) );
+		$tokens = self::get( AccessTokenRepository::class );
+		$create = static fn( string $email ): string => $tokens->create( TokenPurpose::EmailChange, 'user', get_current_user_id(), array( 'email' => $email ) );
+		$create( 'first@example.com' );
+		$database = self::get( Database::class );
+		$database->execute( "UPDATE %i SET details_encrypted = CONCAT( details_encrypted, 'AAAA' )", array( $database->get_table( 'access_tokens' ) ) );
+		$create( 'second@example.com' );
+		$key  = self::get( EncryptionKey::class );
+		$name = $key->get_name();
+		$this->run_action( 'platform.replace_encryption_key', array() );
+		self::get( JobRunner::class )->run_due( 20 );
+		$values = array_column( self::read_rows( 'access_tokens' ), 'details_encrypted' );
+		self::assertCount( 1, array_filter( $values, static fn( string $value ): bool => str_starts_with( $value, 'p1.' . $key->get_name() ) ) );
+		self::assertSame( array( $name ), $key->get_old_names(), 'The damaged value still needs it.' );
+		self::assertTrue( $key->is_being_replaced() );
+	}
+
 	public function test_modules_are_switched_with_what_they_need(): void {
 		$this->sign_in();
 		$set = fn( string $module, bool $is_enabled ): array => $this->run_action(

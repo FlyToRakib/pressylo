@@ -11,7 +11,9 @@ namespace Pressylo\Platform\Crypto;
 
 use Pressylo\Extension\EncryptedTable;
 use Pressylo\Extension\ExtensionRegistries;
+use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Data\Database;
+use Pressylo\Platform\Errors\ErrorReporter;
 use Pressylo\Platform\Jobs\BackgroundJob;
 use Pressylo\Platform\Jobs\JobProgress;
 use Pressylo\Platform\Push\PushKey;
@@ -42,6 +44,7 @@ final class RenewEncryptionJob extends BackgroundJob {
 	 * @param Database            $database   The database.
 	 * @param SettingsRepository  $settings   Secrets among the settings.
 	 * @param PushKey             $push_key   Key for push messages.
+	 * @param ErrorReporter       $errors     Remembers what cannot be read.
 	 */
 	public function __construct(
 		private readonly ExtensionRegistries $registries,
@@ -50,6 +53,7 @@ final class RenewEncryptionJob extends BackgroundJob {
 		private readonly Database $database,
 		private readonly SettingsRepository $settings,
 		private readonly PushKey $push_key,
+		private readonly ErrorReporter $errors,
 	) {
 	}
 
@@ -108,7 +112,8 @@ final class RenewEncryptionJob extends BackgroundJob {
 	}
 
 	/**
-	 * Some rows of a table.
+	 * Some rows of a table. A damaged one stays as it is and does not stop the
+	 * others. The old key then stays too, because something still needs it.
 	 *
 	 * @param EncryptedTable $table The table.
 	 * @param int            $after Id of the last row that is done.
@@ -116,22 +121,41 @@ final class RenewEncryptionJob extends BackgroundJob {
 	 */
 	private function renew_rows( EncryptedTable $table, int $after ): array {
 		$rows = $this->database->select_rows( 'SELECT * FROM %i WHERE id > %d ORDER BY id LIMIT %d FOR UPDATE', array( $this->database->get_table( $table->key ), $after, $table->renew ? self::FILE_ROWS : self::ROWS ) );
+		$error = null;
 		foreach ( $rows as $row ) {
-			$changes = array();
-			foreach ( $table->purposes as $column => $purpose ) {
-				$value = $this->encryptor->renew( (string) $row[ $column ], $purpose );
-				if ( $value !== $row[ $column ] ) {
-					$changes[ $column ] = $value;
-				}
-			}
-			if ( $changes ) {
-				if ( $table->renew ) {
-					( $table->renew )( $row );
-				}
-				$this->database->update( $table->key, $changes, 'id = %d', array( (int) $row['id'] ) );
+			try {
+				$this->renew_row( $table, $row );
+			} catch ( EncryptionException | ActionException $problem ) {
+				$error = $problem;
 			}
 		}
+		if ( $error ) {
+			$this->errors->report( $error, self::KEY . ": {$table->key}" );
+		}
 		return array( $rows ? (int) end( $rows )['id'] : 0, count( $rows ) );
+	}
+
+	/**
+	 * One row of a table.
+	 *
+	 * @param EncryptedTable       $table The table.
+	 * @param array<string, mixed> $row   The row.
+	 */
+	private function renew_row( EncryptedTable $table, array $row ): void {
+		$changes = array();
+		foreach ( $table->purposes as $column => $purpose ) {
+			$value = $this->encryptor->renew( (string) $row[ $column ], $purpose );
+			if ( $value !== $row[ $column ] ) {
+				$changes[ $column ] = $value;
+			}
+		}
+		if ( ! $changes ) {
+			return;
+		}
+		if ( $table->renew ) {
+			( $table->renew )( $row );
+		}
+		$this->database->update( $table->key, $changes, 'id = %d', array( (int) $row['id'] ) );
 	}
 
 	/**

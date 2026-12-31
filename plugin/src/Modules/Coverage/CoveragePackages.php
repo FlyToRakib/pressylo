@@ -206,8 +206,12 @@ final class CoveragePackages {
 	 * @param CoverageStatus       $status  The new state.
 	 * @param ActionContext        $context Who wants it.
 	 * @return array<string, mixed> What describe() says.
+	 * @throws ActionException When a draft shall end. Readers would see it then.
 	 */
 	public function change_status( array $row, int $version, CoverageStatus $status, ActionContext $context ): array {
+		if ( CoverageStatus::Archived === $status && CoverageStatus::Draft->value === $row['status'] ) {
+			throw new ActionException( 'not_published', esc_html__( 'This special coverage is a draft. Only a published one can end.', 'pressylo' ), 409 );
+		}
 		$changes = array( 'status' => $status->value );
 		if ( CoverageStatus::Published === $status && ! $row['published_at'] ) {
 			$changes['published_at'] = gmdate( 'Y-m-d H:i:s' );

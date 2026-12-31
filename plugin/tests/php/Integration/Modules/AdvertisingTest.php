@@ -195,6 +195,15 @@ final class AdvertisingTest extends NewsroomTestCase {
 		$other   = $this->publish( $content + array( 'story_format' => 'live_blog' ) );
 		$this->open_session( $this->manager );
 		self::assertSame( array( $live ), array_column( $this->run_action( 'advertising.list_sponsor_pages', array( 'search' => 'Election night' ) )['live_blogs'], 'id' ) );
+		$hidden = (int) wp_insert_post(
+			array(
+				'post_title'  => 'Secret plan',
+				'post_status' => 'draft',
+			)
+		);
+		$this->open_session( $this->create_person( 'advertising_manager' ) );
+		self::assertSame( array( $live ), array_column( $this->run_action( 'advertising.list_sponsor_pages', array( 'live_blog_ids' => array( $hidden, $live ) ) )['live_blogs'], 'id' ) );
+		$this->open_session( $this->manager );
 		$this->run_campaign( array( 'targeting' => array( 'live_blog_ids' => array( $live ) ) ) );
 		self::assertStringContainsString( 'Everything for half the price', $this->render( $live ) );
 		self::assertSame( '', $this->render( $other ) );

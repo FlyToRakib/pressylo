@@ -362,11 +362,21 @@ final class WorkflowTest extends NewsroomTestCase {
 				),
 			)
 		);
+		// An administrator has written it. Whoever changes less may not remove it.
+		$map  = '<iframe src="https://maps.example.com/bridge"></iframe>';
+		$text = get_post( $id )->post_content . $map;
+		global $wpdb;
+		$wpdb->update( $wpdb->posts, array( 'post_content' => $text ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- As if it was there before.
+		clean_post_cache( $id );
 		$this->open_session( $this->create_person( 'audience_editor' ) );
+		kses_init_filters();
 		self::assertContains( 'edit_seo', $this->read( $id )['allowed_actions'] );
 		self::assertNotContains( 'edit', $this->read( $id )['allowed_actions'] );
 		$article = $this->act( 'articles.update_article', $id, array( 'search_settings' => array( 'title' => 'Bridge opens after ten years' ) ) );
 		self::assertSame( 'Bridge opens after ten years', ( (array) $article['search_settings'] )['title'] );
+		self::assertSame( $text, get_post( $id )->post_content );
+		self::assertNotFalse( has_filter( 'content_save_pre', 'wp_filter_post_kses' ) );
+		kses_remove_filters();
 		foreach ( array(
 			array( 'headline' => 'Mine' ),
 			array(

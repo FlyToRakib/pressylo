@@ -88,7 +88,7 @@ final class ListSponsorPages extends Action {
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
 	 */
-	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Everybody with this permission gets the same.
+	public function run( array $input, ActionContext $context ): array {
 		$search   = trim( $input['search'] ?? '' );
 		$coverage = array();
 		$live     = array();
@@ -107,9 +107,10 @@ final class ListSponsorPages extends Action {
 			);
 			$live   = array_column( $this->articles->list( Actor::for_system(), ListQuery::from_input( array( 'filter' => $filter, 'sort' => '-updated', 'limit' => self::MOST ) ) )->rows, 'id' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
 		}
-		$name = static fn( int $id ): array => array(
+		// Only headlines that readers see, or that the person may know anyway.
+		$name = fn( int $id ): array => array(
 			'id'   => $id,
-			'name' => wp_specialchars_decode( (string) get_post_field( 'post_title', $id ), ENT_QUOTES ),
+			'name' => wp_specialchars_decode( $this->articles->read_headline( $id, $context->actor ), ENT_QUOTES ),
 		);
 		return array(
 			'coverage'   => array_values(
@@ -121,7 +122,7 @@ final class ListSponsorPages extends Action {
 					$coverage
 				)
 			),
-			'live_blogs' => array_map( $name, array_values( array_unique( array( ...( $input['live_blog_ids'] ?? array() ), ...$live ) ) ) ),
+			'live_blogs' => array_values( array_filter( array_map( $name, array_unique( array( ...( $input['live_blog_ids'] ?? array() ), ...$live ) ) ), static fn( array $page ): bool => '' !== $page['name'] ) ),
 		);
 	}
 }

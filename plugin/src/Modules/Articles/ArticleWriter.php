@@ -138,6 +138,7 @@ final class ArticleWriter {
 			$this->save_image( $id, $input['main_image_id'] );
 		}
 		$write  = static fn(): mixed => wp_update_post( wp_slash( array( 'ID' => $id ) + $core ), true );
+		$write  = isset( $core['post_content'] ) ? $write : static fn(): mixed => self::with_old_text( $write );
 		$result = $keeps_version ? $write() : self::without_version( $write );
 		if ( is_wp_error( $result ) ) {
 			throw new ActionException( 'not_saved', esc_html( $result->get_error_message() ), 409 );
@@ -200,6 +201,26 @@ final class ArticleWriter {
 			$is_changed = $is_changed || ( isset( $core[ $field ] ) && $core[ $field ] !== $post->$field );
 		}
 		return PublishingRules::find_stage( $row, (int) $section_id, $is_changed, $actor );
+	}
+
+	/**
+	 * Runs something while WordPress leaves the old text as it is. It was
+	 * checked when it was written. Otherwise a person who changes only the
+	 * headline would remove what only some people may write, e.g. a map.
+	 *
+	 * @param callable(): mixed $work What to do.
+	 */
+	private static function with_old_text( callable $work ): mixed {
+		$place = has_filter( 'content_save_pre', 'wp_filter_post_kses' );
+		if ( ! is_int( $place ) ) {
+			return $work();
+		}
+		remove_filter( 'content_save_pre', 'wp_filter_post_kses', $place );
+		try {
+			return $work();
+		} finally {
+			add_filter( 'content_save_pre', 'wp_filter_post_kses', $place );
+		}
 	}
 
 	/**

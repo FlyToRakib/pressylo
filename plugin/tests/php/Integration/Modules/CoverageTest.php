@@ -33,6 +33,14 @@ final class CoverageTest extends NewsroomTestCase {
 		$package = $this->change( 'update_coverage_package', $package, array( 'article_ids' => array( $second, $first ) ) );
 		self::assertSame( array( $second, $first ), array_column( $package['articles'], 'id' ) );
 		self::assertSame( array(), pressylo_get_coverage() );
+		$input = array(
+			'coverage_id' => $package['id'],
+			'version'     => $package['version'],
+		);
+		self::assertSame( 'not_published', $this->run_refused( 'coverage.archive_coverage_package', $input )->error_code );
+		$old     = $package['slug'];
+		$package = $this->change( 'update_coverage_package', $package, array( 'slug' => 'secret-plan' ) );
+		self::assertSame( array(), array_filter( self::read_rows( 'redirects' ), static fn( array $row ): bool => str_contains( implode( ' ', $row ), $old ) ), 'Nobody learns the address of a draft.' );
 
 		$package = $this->change( 'publish_coverage_package', $package );
 		self::assertSame( 'published', $package['status'] );

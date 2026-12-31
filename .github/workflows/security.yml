@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# With "bash" a step also fails when the first program of a pipe fails.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   javascript:
     runs-on: ubuntu-latest
