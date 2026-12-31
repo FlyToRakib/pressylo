@@ -1012,7 +1012,11 @@ test( 'a new newspaper is set up', async ( { page } ) => {
 	const question = ( name ) =>
 		expect( page.getByRole( 'heading', { name, level: 2 } ) ).toBeVisible();
 	const newspaper = page.getByLabel( 'Name of the newspaper' );
-	await newspaper.fill( 'River Post' );
+	await newspaper.fill( 'River' );
+	// Whoever types keeps the place, also when the page is complete later.
+	await page.waitForTimeout( 400 );
+	await expect( newspaper ).toBeFocused();
+	await page.keyboard.type( ' Post' );
 	await expect( newspaper ).toHaveValue( 'River Post' );
 	await next.click();
 	await question( 'What kind of newspaper is it?' );

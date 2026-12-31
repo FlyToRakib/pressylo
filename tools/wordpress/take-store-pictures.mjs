@@ -39,6 +39,8 @@ for ( const [ number, path ] of [
 	await take( `screenshot-${ number + 1 }` );
 }
 
+// An empty page, because the Newsroom allows no foreign fonts.
+await page.goto( 'about:blank' );
 // The sign of the menu in WordPress, in our color.
 const color = readFileSync( 'design/tokens.css', 'utf8' ).match(
 	/--accent:\s*([^;]+);/

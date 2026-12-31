@@ -38,7 +38,7 @@ export const useSaveStep = () =>
 export function StepTitle( { title, text }: { title: string; text: string } ) {
 	const heading = useRef< HTMLHeadingElement >( null );
 	// Who listens to the screen hears the new question. Before it is painted, so
-	// nobody who types at once loses the first letters.
+	// nobody who types at once loses the place.
 	useLayoutEffect( () => heading.current?.focus(), [] );
 	return (
 		<header>

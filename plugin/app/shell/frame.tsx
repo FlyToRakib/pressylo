@@ -57,7 +57,14 @@ function useHeadlineFocus() {
 		// The screen may still be loading.
 		const timer = setTimeout( () => {
 			const headline = document.querySelector< HTMLElement >( 'main h1' );
-			headline?.focus( { preventScroll: true } );
+			// Not when somebody already types, or the screen chose a better place.
+			if (
+				! headline?.ownerDocument.activeElement?.matches(
+					'main :not(a, button)'
+				)
+			) {
+				headline?.focus( { preventScroll: true } );
+			}
 			if ( path !== '/' && headline?.textContent ) {
 				rememberPlace( { to: path, label: headline.textContent } );
 			}
