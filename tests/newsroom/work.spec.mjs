@@ -11,6 +11,38 @@ import {
 	watchProblems,
 } from './tools.mjs';
 
+const IS_PHONE = process.env.PRESSYLO_DEVICE === 'phone';
+
+/**
+ * The settings of an article stand beside it. A phone opens them over it.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ */
+async function openArticleSettings( page ) {
+	if ( IS_PHONE ) {
+		await page
+			.getByRole( 'button', { name: 'Settings of the article' } )
+			.click();
+	}
+	return page.getByRole( IS_PHONE ? 'dialog' : 'complementary', {
+		name: 'Settings of the article',
+	} );
+}
+
+/**
+ * Shows the article again.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ */
+async function closeArticleSettings( page ) {
+	if ( IS_PHONE ) {
+		await page.keyboard.press( 'Escape' );
+		await expect(
+			page.getByRole( 'dialog', { name: 'Settings of the article' } )
+		).toHaveCount( 0 );
+	}
+}
+
 /**
  * Important changes ask for the password again.
  *
@@ -243,13 +275,19 @@ test( 'a text of a message is changed and comes back', async ( { page } ) => {
 } );
 
 test( 'the look and the language are remembered', async ( { page } ) => {
-	await page.goto( NEWSROOM );
-	await page.getByRole( 'button', { name: 'Light or dark' } ).click();
-	await page
-		.getByRole( 'menuitemradio', { name: 'Dark' } )
-		.or( page.getByRole( 'menuitem', { name: 'Dark' } ) )
-		.first()
-		.click();
+	if ( IS_PHONE ) {
+		await page.goto( `${ NEWSROOM }/my-account` );
+		await page.getByRole( 'button', { name: /Light or dark/ } ).click();
+		await page.getByRole( 'option', { name: 'Dark' } ).click();
+	} else {
+		await page.goto( NEWSROOM );
+		await page.getByRole( 'button', { name: 'Light or dark' } ).click();
+		await page
+			.getByRole( 'menuitemradio', { name: 'Dark' } )
+			.or( page.getByRole( 'menuitem', { name: 'Dark' } ) )
+			.first()
+			.click();
+	}
 	await expect( page.locator( 'html' ) ).toHaveAttribute(
 		'data-color-mode',
 		'dark'
@@ -363,7 +401,8 @@ test( 'an idea becomes an article that two people have seen', async ( {
 	).toHaveValue( 'Night on a ferry' );
 	await sheet.getByRole( 'document', { name: 'Add default block' } ).click();
 	await reporter.keyboard.type( 'The horn sounds at nine.' );
-	await reporter.getByRole( 'button', { name: 'Comments' } ).click();
+	const settings = await openArticleSettings( reporter );
+	await settings.getByRole( 'button', { name: 'Comments' } ).click();
 	await reporter
 		.getByLabel( 'New comment' )
 		.fill( 'Is the captain named correctly?' );
@@ -372,6 +411,7 @@ test( 'an idea becomes an article that two people have seen', async ( {
 		reporter.getByText( 'Is the captain named correctly?' ).last()
 	).toBeVisible();
 	await takePicture( reporter, 'work-comments' );
+	await closeArticleSettings( reporter );
 	await reporter.getByRole( 'button', { name: 'Send in' } ).click();
 	await expect( reporter.getByText( 'Now at: Section edit' ) ).toBeVisible();
 
@@ -481,10 +521,13 @@ test( 'something moves in the calendar', async ( { page } ) => {
 	} );
 	await expect( entry ).toBeVisible();
 	const days = page.locator( 'main ol > li' );
-	await entry.dragTo( days.nth( 2 ) );
-	await expect(
-		days.nth( 2 ).getByText( 'Budget of the city' )
-	).toBeVisible();
+	// A phone shows one day, and things move there with the button.
+	if ( ! IS_PHONE ) {
+		await entry.dragTo( days.nth( 2 ) );
+		await expect(
+			days.nth( 2 ).getByText( 'Budget of the city' )
+		).toBeVisible();
+	}
 	// Safari does not count the first click after something was dragged.
 	await expect( async () => {
 		await entry
@@ -932,9 +975,7 @@ test( 'AI helps and a person decides', async ( { page } ) => {
 		.getByRole( 'link', { name: 'The ferry gets a rival' } )
 		.first()
 		.click();
-	const panel = page.getByRole( 'complementary', {
-		name: 'Settings of the article',
-	} );
+	const panel = await openArticleSettings( page );
 	await expect(
 		panel.getByText( 'The bridge has cost 90 million dollars.' )
 	).toBeVisible();
@@ -952,6 +993,7 @@ test( 'AI helps and a person decides', async ( { page } ) => {
 	await ideas.getByText( 'First buses cross the new bridge' ).click();
 	await takePicture( page, 'work-ai-headlines' );
 	await ideas.getByRole( 'button', { name: 'Take it' } ).click();
+	await closeArticleSettings( page );
 	const sheet = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	await expect(
 		sheet.getByRole( 'textbox', { name: 'Headline' } )
@@ -959,6 +1001,7 @@ test( 'AI helps and a person decides', async ( { page } ) => {
 
 	// One paragraph gets better words.
 	await sheet.getByText( 'Cars may cross from May.' ).first().click();
+	await openArticleSettings( page );
 	await panel.getByRole( 'button', { name: 'Paragraph' } ).click();
 	await panel.getByRole( 'button', { name: 'Show me' } ).click();
 	await expect( panel.locator( 'ins' ).first() ).toBeVisible();

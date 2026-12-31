@@ -1,4 +1,4 @@
-import { Form, Loaded } from '@pressylo/app';
+import { Form, Loaded, usePreferences } from '@pressylo/app';
 import {
 	can,
 	getStart,
@@ -42,6 +42,30 @@ function LanguageField( { name, current }: { name: string; current: string } ) {
 					{ display_name: name, locale },
 					{ onError: showError }
 				)
+			}
+		/>
+	);
+}
+
+/** On a phone the menu at the top has no room for it. */
+function LookField() {
+	const { preferences, change } = usePreferences();
+	const choices = [
+		{ value: 'light', label: __( 'Light', 'pressylo' ) },
+		{ value: 'dark', label: __( 'Dark', 'pressylo' ) },
+		{ value: 'system', label: __( 'Like the device', 'pressylo' ) },
+	] as const;
+	return (
+		<SelectField
+			label={ __( 'Light or dark', 'pressylo' ) }
+			choices={ [ ...choices ] }
+			value={ preferences.color_mode }
+			onChange={ ( chosen ) =>
+				change( {
+					color_mode: choices.find(
+						( { value } ) => value === chosen
+					)!.value,
+				} )
 			}
 		/>
 	);
@@ -160,10 +184,13 @@ export default function MyAccountScreen() {
 								</div>
 							</Card>
 							<Card>
-								<LanguageField
-									name={ own.display_name }
-									current={ own.locale }
-								/>
+								<div className="grid gap-4">
+									<LanguageField
+										name={ own.display_name }
+										current={ own.locale }
+									/>
+									<LookField />
+								</div>
 							</Card>
 						</div>
 					</div>

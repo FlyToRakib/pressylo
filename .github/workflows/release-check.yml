@@ -6,7 +6,7 @@ on:
     workflow_dispatch:
         inputs:
             part:
-                description: 'After the normal check: "all", or some of versions, directory-rules, browsers, speed, together, network, size, load, older, litespeed, preview, source'
+                description: 'After the normal check: "all", or some of versions, directory-rules, browsers, lighthouse, together, network, size, load, older, litespeed, preview, source'
                 type: string
                 default: all
 
@@ -161,7 +161,7 @@ jobs:
     speed:
         name: Lighthouse
         needs: check
-        if: ${{ ! cancelled() && ( contains( inputs.part, 'speed' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'lighthouse' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 60
         services:

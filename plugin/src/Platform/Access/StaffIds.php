@@ -41,7 +41,7 @@ final class StaffIds {
 		// A change that is not saved yet must count here, and nowhere else.
 		$kept = $this->database->is_in_transaction() ? false : get_transient( self::KEPT );
 		if ( is_array( $kept ) ) {
-			return $kept;
+			return array_values( array_map( 'intval', $kept ) );
 		}
 		global $wpdb;
 		$rows = $this->database->select_rows(
@@ -68,7 +68,11 @@ final class StaffIds {
 			$kept  = get_transient( self::KEPT );
 			// Readers come every minute and change nothing here.
 			if ( array_filter( $roles, static fn( int|string $role ): bool => 'administrator' === $role || str_starts_with( (string) $role, Role::PREFIX ) ) || ( is_array( $kept ) && in_array( $user_id, $kept, true ) ) ) {
-				$this->database->after_commit( static fn(): bool => delete_transient( self::KEPT ) );
+				$this->database->after_commit(
+					static function (): void {
+						delete_transient( self::KEPT );
+					}
+				);
 			}
 		};
 		foreach ( array( 'added_user_meta', 'updated_user_meta', 'deleted_user_meta' ) as $hook ) {

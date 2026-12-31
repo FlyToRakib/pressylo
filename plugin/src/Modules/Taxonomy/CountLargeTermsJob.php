@@ -57,6 +57,11 @@ final class CountLargeTermsJob extends BackgroundJob {
 		};
 		foreach ( array( Terms::SECTION, Terms::TOPIC ) as $taxonomy ) {
 			add_filter( "register_{$taxonomy}_taxonomy_args", static fn( array $settings ): array => array( 'update_count_callback' => $count ) + $settings );
+			// After an update of the tables the modules start later than WordPress makes these two.
+			$existing = get_taxonomy( $taxonomy );
+			if ( $existing ) {
+				$existing->update_count_callback = $count;
+			}
 		}
 	}
 
