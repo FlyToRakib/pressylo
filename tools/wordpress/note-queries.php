@@ -12,7 +12,7 @@ if ( isset( $_SERVER['HTTP_X_NOTE_QUERIES'] ) ) {
 	add_action(
 		'shutdown',
 		static function (): void {
-			file_put_contents( ABSPATH . 'queries.json', json_encode( array_map( static fn( array $query ): array => array_slice( $query, 0, 3 ), $GLOBALS['wpdb']->queries ) ) );
+			file_put_contents( ABSPATH . 'queries.json', json_encode( array( 'memory' => memory_get_peak_usage(), 'queries' => array_map( static fn( array $query ): array => array_slice( $query, 0, 3 ), $GLOBALS['wpdb']->queries ) ) ) );
 		},
 		PHP_INT_MAX
 	);
