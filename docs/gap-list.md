@@ -122,23 +122,23 @@ What [the plan](pressylo.md) promises and the code does not have yet. Found on 3
 
 | # | Order | Gap | Line | State |
 |---|---|---|---|---|
-| G1 | 1 | Every role with every action | 1834 | |
-| G2 | 1 | File sizes of Newsroom and website are measured and limited | 1745-1763 | |
-| G3 | 1 | All WordPress tests on PHP 8.4, 8.5 and 8.6 | 1834 | |
-| G4 | 2 | Slowest query, memory, queries of the front page, time of saving and publishing | 1748-1754, 1764-1767 | |
-| G5 | 2 | Limits for LCP, CLS and INP; Lighthouse in light, dark and on the sign-in page | 1759-1761, 1780 | |
-| G6 | 2 | Big data also for staff, subscribers, readers, audit log, campaigns; push to 100,000 devices | 1789, 1811 | |
-| G7 | 2 | Load test in the release | 1791, 1847 | |
-| G8 | 2 | Going back to an older version | 1827 | |
-| G9 | 2 | Whole ways of work, also on phones; search data of each kind of page; ad rules on all templates | 1836 | |
-| G10 | 3 | OpenLiteSpeed in the full test, preview for the owner, compliance report for each phase | 1846, 1861, 1999 | |
-| G11 | 3 | Packages must be seven days old | 1957 | |
+| G1 | 1 | Every role with every action | 1834 | Done |
+| G2 | 1 | File sizes of Newsroom and website are measured and limited | 1745-1763 | Done |
+| G3 | 1 | All WordPress tests on PHP 8.4, 8.5 and 8.6 | 1834 | Done |
+| G4 | 2 | Slowest query, memory, queries of the front page, time of saving and publishing | 1748-1754, 1764-1767 | Done |
+| G5 | 2 | Limits for LCP, CLS and INP; Lighthouse in light, dark and on the sign-in page | 1759-1761, 1780 | Done |
+| G6 | 2 | Big data also for staff, subscribers, readers, audit log, campaigns; push to 100,000 devices | 1789, 1811 | Done |
+| G7 | 2 | Load test in the release | 1791, 1847 | Done |
+| G8 | 2 | Going back to an older version | 1827 | Done |
+| G9 | 2 | Whole ways of work, also on phones; search data of each kind of page; ad rules on all templates | 1836 | Done |
+| G10 | 3 | OpenLiteSpeed in the full test, preview for the owner, compliance report for each phase | 1846, 1861, 1999 | Done. The report is made for each release, the phases are over |
+| G11 | 3 | Packages must be seven days old | 1957 | Done, checked by the release itself |
 
 ## H. From the decisions of the owner
 
 | # | Order | Work | Open point | State |
 |---|---|---|---|---|
-| H1 | 2 | Button that starts a failed background job again | 6 | |
+| H1 | 2 | Button that starts a failed background job again | 6 | Done |
 | H2 | 1 | A photo with an unknown licence may not go on a card | 14 | Done |
 | H3 | 2 | Posts at X without a link | 15 | Done |
 | H4 | 1 | WordPress's export and deletion of personal data finds notices, tips and the log of emails | 37 | Done |
