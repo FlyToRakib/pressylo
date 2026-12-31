@@ -24,7 +24,7 @@ final class ArticleBylineRepository extends Repository {
 	/**
 	 * Counting more than these takes too long to do it each time.
 	 */
-	private const LARGE = 10000;
+	private const LARGE = 1000;
 
 	private const LARGE_COUNTS = 'pressylo_large_author_counts';
 

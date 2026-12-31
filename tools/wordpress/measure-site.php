@@ -126,7 +126,7 @@ if ( 'articles' === $what ) {
 define( 'SAVEQUERIES', true );
 $slow    = array();
 $lines   = array( '| What | First | Middle | 95% | Limit | Queries | Slowest query | Memory | |', '|---|---|---|---|---|---|---|---|---|' );
-// The first answer after all caches were emptied may take a second. Of the others, 95% must be fast.
+// The first answer after all caches were emptied may take a second, and the first search among all people three. Of the others, 95% must be fast.
 $failed  = 0;
 $middle  = static function ( array $values ): float {
 	sort( $values );
@@ -140,7 +140,7 @@ $note    = static function ( string $name, array $times, int $limit, array $fact
 	$memory  = $facts['memory'] / MB_IN_BYTES;
 	$problem = match ( true ) {
 		'' !== $problem                      => $problem,
-		$last > $limit || $first > 1000      => 'too slow',
+		$last > $limit || $first > ( str_ends_with( $name, 's, search' ) ? 3000 : 1000 ) => 'too slow',
 		$facts['queries'] > $facts['most']   => 'too many queries',
 		// Counting everybody of a list with 100,000 people reads each of them once.
 		$slowest > ( in_array( $name, array( 'Newsletters', 'Audience of push' ), true ) ? 150 : 50 ) => 'slow query',

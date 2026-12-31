@@ -68,7 +68,7 @@ final class TaxonomyTest extends IntegrationTestCase {
 		$id = $this->run_action( 'taxonomy.create_section', array( 'name' => self::create_name() ) )['id'];
 		self::create_article( $id );
 		self::assertSame( 1, get_term( $id )->count );
-		$wpdb->update( $wpdb->term_taxonomy, array( 'count' => 20000 ), array( 'term_id' => $id ) );
+		$wpdb->update( $wpdb->term_taxonomy, array( 'count' => 20000 ), array( 'term_id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- As if there were so many articles.
 		self::create_article( $id );
 		clean_term_cache( $id );
 		self::assertSame( 20000, get_term( $id )->count );

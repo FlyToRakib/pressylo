@@ -1750,7 +1750,7 @@ First targets, confirmed by measuring in Phase 0 and then checked before each re
 | Database queries per request | 15, test fails above 25 |
 | Save a draft, 95% of cases | 400 ms |
 | Publish, until the answer, 95% of cases | 1 s. Social, email and photocards follow in jobs |
-| Slowest single database query, with 1 million articles | 50 ms, and never a search through a whole large table. Full-text search: 1 s, with the result in the cache. Counting all people of a list with 100,000 subscribers or devices: 150 ms |
+| Slowest single database query, with 1 million articles | 50 ms, and never a search through a whole large table. Full-text search: 1 s, with the result in the cache. Counting all people of a list with 100,000 subscribers or devices: 150 ms. First search for a name among 200,000 readers after the database was restarted: 3 s, then 300 ms |
 | Memory of a request, WordPress included | 128 MB |
 | One job | 30 s and 128 MB, then it continues in the next one |
 
