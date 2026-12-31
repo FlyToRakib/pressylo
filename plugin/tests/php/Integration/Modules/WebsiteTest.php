@@ -105,7 +105,7 @@ final class WebsiteTest extends NewsroomTestCase {
 		$writer = $this->create_person( 'reporter' );
 		$now    = gmdate( 'Y-m-d H:i:s' );
 		// As before Pressylo: no hook tells about it.
-		$wpdb->insert(
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- See above.
 			$wpdb->posts,
 			array(
 				'post_author'       => $writer->ID,
@@ -122,10 +122,11 @@ final class WebsiteTest extends NewsroomTestCase {
 		);
 		$id = (int) $wpdb->insert_id;
 		try {
-			self::assertSame( array(), $this->open_author_page( $writer ), 'Everything is prepared, so there is no such author.' );
 			delete_option( 'pressylo_old_articles_prepared' );
 			self::assertSame( array( $id ), $this->open_author_page( $writer ), 'WordPress answers until then.' );
 			self::assertSame( array(), $this->open_author_page( $this->create_person( 'reporter' ) ), 'An account without articles stays unknown.' );
+			AddArticleDetailsJob::remember_finished();
+			self::assertSame( array(), $this->open_author_page( $writer ), 'Everything is prepared, so there is no such author.' );
 		} finally {
 			wp_delete_post( $id, true );
 			AddArticleDetailsJob::remember_finished();

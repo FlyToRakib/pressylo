@@ -328,6 +328,7 @@ final class ArticleDetailsRepository extends Repository {
 				KEY author_updated (author_id,updated_at),
 				KEY desk_updated (desk_id,updated_at),
 				KEY updated_at (updated_at),
+				KEY published_at (published_at),
 				KEY review_published (needs_review,published_at),
 				KEY embargo_until (embargo_until),
 				KEY expires_at (expires_at)';

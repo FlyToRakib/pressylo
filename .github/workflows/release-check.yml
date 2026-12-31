@@ -262,7 +262,8 @@ jobs:
     size:
         name: One million articles, ${{ matrix.database }}
         needs: check
-        if: inputs.part == 'all' || inputs.part == 'size'
+        # Alone it also runs when the check found something else. It needs only the zips.
+        if: ${{ ! cancelled() && ( inputs.part == 'size' || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 60
         strategy:
