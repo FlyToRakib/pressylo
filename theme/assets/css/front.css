@@ -181,7 +181,7 @@
 	.pressylo-daily-live {
 		background: var(--pressylo-daily-accent-soft);
 
-		ul {
+		> ul {
 			display: grid;
 			margin-inline: auto;
 			gap: 14px 28px;
@@ -192,10 +192,37 @@
 			font-size: 1.3125rem;
 		}
 
+		/* The newest entries of the live blog. */
+		ul ul {
+			display: grid;
+			gap: 14px 28px;
+			margin-top: 12px;
+		}
+
+		li li {
+			padding-inline-start: 14px;
+			border-inline-start: 2px solid var(--pressylo-daily-accent-text);
+			font-size: 0.9375rem;
+
+			time {
+				display: block;
+				color: var(--pressylo-daily-accent-text);
+				font-weight: 700;
+			}
+
+			a:hover {
+				text-decoration: underline;
+			}
+		}
+
 		@media (min-width: 600px) {
 
-			ul {
+			> ul {
 				grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+			}
+
+			> ul > li:only-child ul {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
 			}
 		}
 	}

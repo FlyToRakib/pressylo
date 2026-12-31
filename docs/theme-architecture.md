@@ -136,7 +136,7 @@ A module that is switched off leaves no gap: its zone, menu entry and page disap
 | Key | Articles | Fill modes | Modern | Broadsheet | Magazine | Local |
 |---|---|---|---|---|---|---|
 | `topics_line` | – (5 to 10 topics) | by itself | ✓ | ✓ | – | ✓ |
-| `live_now` | 0 to 3 | live, manual | ✓ | ✓ | ✓ | ✓ |
+| `live_now` (with the three newest entries, or one each when there are several stories) | 0 to 3 | live, manual | ✓ | ✓ | ✓ | ✓ |
 | `in_depth` | 0 to 4 | newest, mixed | ✓ | ✓ | ✓ | – |
 | `audio` | 0 to 5 | newest, mixed | ✓ | – | ✓ | – |
 | `reader_service` | – (newsletter, e-paper, poll) | by itself | ✓ | ✓ | ✓ | ✓ |
@@ -311,7 +311,7 @@ A **retracted** article shows only the explanation. The **print view** has text,
 
 | Part | Detail |
 |---|---|
-| **Cards** | Six kinds (§2). One heading, one link that covers the card, no button inside a link. Time as "12 minutes ago" for today, made in the browser, with the full date in the HTML |
+| **Cards** | Six kinds (§2). A photo gallery says how many pictures it has. One heading, one link that covers the card, no button inside a link. Time as "12 minutes ago" for today, made in the browser, with the full date in the HTML |
 | **Date line** | Today's date, with the Bangla or Hijri date if chosen. The HTML contains today and tomorrow, and a tiny script shows the right one. So a cached page never shows yesterday's date after midnight |
 | **Masthead** | Logo or name in the headline font. Small and fixed after scrolling, can be switched off |
 | **Menus** | Places: main, top line, footer 1 to 3, social, legal |
