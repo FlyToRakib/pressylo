@@ -51,21 +51,29 @@ const lines = [
 ];
 const problems = [];
 
-const measure = ( name, device, run, more = [] ) => {
+const measure = ( name, device, run, more = [], tries = 3 ) => {
 	const file = `${ folder }/${ name }-${ device }-${ run }.json`;
-	execFileSync(
-		'npx',
-		[
-			'lighthouse',
-			all[ name ],
-			'--quiet',
-			'--output=json',
-			`--output-path=${ file }`,
-			`--chrome-flags=${ [ '--headless=new', '--no-sandbox', ...more ].join( ' ' ) }`,
-			...( device === 'computer' ? [ '--preset=desktop' ] : [] ),
-		],
-		{ stdio: 'inherit' }
-	);
+	try {
+		execFileSync(
+			'npx',
+			[
+				'lighthouse',
+				all[ name ],
+				'--quiet',
+				'--output=json',
+				`--output-path=${ file }`,
+				`--chrome-flags=${ [ '--headless=new', '--no-sandbox', ...more ].join( ' ' ) }`,
+				...( device === 'computer' ? [ '--preset=desktop' ] : [] ),
+			],
+			{ stdio: 'inherit' }
+		);
+	} catch ( error ) {
+		// Now and then the tool loses its browser. A bad score is no error.
+		if ( tries === 1 ) {
+			throw error;
+		}
+		return measure( name, device, run, more, tries - 1 );
+	}
 	return JSON.parse( readFileSync( file ) );
 };
 const getMiddle = ( values ) =>
