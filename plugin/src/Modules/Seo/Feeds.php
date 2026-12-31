@@ -55,7 +55,22 @@ final class Feeds {
 		$feeds = static fn(): self => $container->get( self::class );
 		add_action( 'parse_request', static fn( WP $request ) => $feeds()->open( $request ) );
 		add_filter( 'redirect_canonical', static fn( mixed $url ): mixed => $feeds()->partner ? false : $url );
-		add_filter( 'pre_option_rss_use_excerpt', static fn( mixed $value ): mixed => is_feed() ? ( $feeds()->has_full_text() ? '0' : '1' ) : $value );
+		$is_asking = false;
+		add_filter(
+			'pre_option_rss_use_excerpt',
+			static function ( mixed $value ) use ( $feeds, &$is_asking ): mixed {
+				// The default of our setting is the one of WordPress, so it asks here again.
+				if ( $is_asking || ! is_feed() ) {
+					return $value;
+				}
+				$is_asking = true;
+				try {
+					return $feeds()->has_full_text() ? '0' : '1';
+				} finally {
+					$is_asking = false;
+				}
+			}
+		);
 		add_action(
 			'rss2_ns',
 			static function (): void {
