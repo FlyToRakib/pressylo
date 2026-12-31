@@ -284,7 +284,8 @@ const measureArticle = ( page ) =>
 	} );
 
 test( 'an article shows more than its picture at first', async ( { page } ) => {
-	test.skip( ! isOurTheme || page.viewportSize().width < 1332 );
+	test.skip( ! isOurTheme || ! PAGES.article );
+	test.skip( page.viewportSize().width < 1332 );
 	await page.goto( PAGES.article );
 	const { head, lead, text, side, ad } = await measureArticle( page );
 	expect( lead.width ).toBe( 728 );

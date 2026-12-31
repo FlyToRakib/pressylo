@@ -283,21 +283,9 @@
 			margin-top: 32px;
 		}
 
-		/* Below the text it would stand next to the ad at the end. */
-		@media (max-width: 1119px) {
-
-			> .pressylo-ad {
-				display: none;
-			}
-		}
-
 		@media (min-width: 1120px) {
 			grid-row: 1 / -1;
 			grid-column: -2;
-
-			> .pressylo-ad:first-child {
-				margin-top: 0;
-			}
 		}
 
 		/* The last part stays in view, so a long text has no empty column beside it. */
@@ -846,7 +834,22 @@
 	}
 }
 
-/* WordPress loads the styles of its blocks outside of our layers, so these are outside too. */
+/* The plugin and WordPress load their styles outside of our layers, so these are outside too. */
+@media (max-width: 1119px) {
+
+	/* Below the text it would stand next to the ad at the end. */
+	.pressylo-daily-article-side > .pressylo-ad {
+		display: none;
+	}
+}
+
+@media (min-width: 1120px) {
+
+	.pressylo-daily-article-side > .pressylo-ad:first-child {
+		margin-top: 0;
+	}
+}
+
 .pressylo-daily-text .wp-block-pullquote {
 	padding: 0;
 	padding-inline-start: 22px;
