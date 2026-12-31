@@ -84,6 +84,6 @@ final class DiscardFrontPageDraft extends Action {
 		}
 		$this->versions->delete( $row['id'] );
 		$context->record_change( RecordChange::create( 'front_page', $row['id'], $page->get_label(), array( 'status' => $row['status'] ), array() ) );
-		return $this->description->describe( $page );
+		return $this->description->describe( $page, $context->actor );
 	}
 }

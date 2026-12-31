@@ -11,6 +11,7 @@ namespace Pressylo\Modules\FrontPage;
 
 use Pressylo\Core\Container;
 use Pressylo\Modules\Articles\PublicArticles;
+use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Access\Surface;
@@ -50,11 +51,11 @@ final class FrontPage {
 	private const NONCE = 'pressylo_plan_preview';
 
 	/**
-	 * Whether this request shows what is being prepared.
+	 * Pages that this request shows as they are being prepared.
 	 *
-	 * @var bool
+	 * @var AccessScope|null
 	 */
-	private bool $is_preview = false;
+	private ?AccessScope $preview_scope = null;
 
 	/**
 	 * What is needed.
@@ -101,11 +102,12 @@ final class FrontPage {
 	 * Shows what is being prepared, only to people who arrange the page.
 	 */
 	private function start_preview(): void {
-		$key = isset( $_GET[ self::PREVIEW ] ) && is_string( $_GET[ self::PREVIEW ] ) ? sanitize_key( $_GET[ self::PREVIEW ] ) : '';
-		if ( ! wp_verify_nonce( $key, self::NONCE ) || ! $this->policy->can( Actor::from_request( Surface::WordPressAdmin ), 'manage_front_page' ) ) {
+		$key   = isset( $_GET[ self::PREVIEW ] ) && is_string( $_GET[ self::PREVIEW ] ) ? sanitize_key( $_GET[ self::PREVIEW ] ) : '';
+		$actor = Actor::from_request( Surface::WordPressAdmin );
+		if ( ! wp_verify_nonce( $key, self::NONCE ) || ! $this->policy->can( $actor, 'manage_front_page' ) ) {
 			return;
 		}
-		$this->is_preview = true;
+		$this->preview_scope = $this->policy->get_scope( $actor, 'manage_front_page' );
 		add_filter( 'show_admin_bar', '__return_false' );
 		add_filter( 'wp_robots', 'wp_robots_no_robots' );
 		NewsroomPage::forbid_caching();
@@ -118,8 +120,9 @@ final class FrontPage {
 	 * @return array{layout: string, is_arranged: bool, zones: array<string, array<string, mixed>>} Each zone with "label", "url", "look", "articles", "headlines" and "coverage_id".
 	 */
 	public function get( PlannedPage $page ): array {
-		$make  = fn(): array => $this->make( $page, $this->is_preview ? $this->plans->get_prepared( $page ) : $this->plans->get_live( $page ) );
-		$found = $this->is_preview ? $make() : $this->prepared->get( "page:{$page->key}:" . get_stylesheet() . ':' . get_theme_mod( 'front_page_layout', '' ), self::SECONDS, $make );
+		$is_preview = $this->preview_scope && $page->is_inside( $this->preview_scope );
+		$make       = fn(): array => $this->make( $page, $is_preview ? $this->plans->get_prepared( $page ) : $this->plans->get_live( $page ) );
+		$found      = $is_preview ? $make() : $this->prepared->get( "page:{$page->key}:" . get_stylesheet() . ':' . get_theme_mod( 'front_page_layout', '' ), self::SECONDS, $make );
 		// The page may be some minutes old. What was taken away since then disappears here.
 		$ids    = array_values( array_unique( array_merge( array(), ...array_column( $found['zones'], 'articles' ) ) ) );
 		$listed = array_flip( $this->articles->keep_listed( array_values( array_map( intval( ... ), $ids ) ) ) );

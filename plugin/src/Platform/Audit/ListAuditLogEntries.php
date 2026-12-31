@@ -90,7 +90,8 @@ final class ListAuditLogEntries extends Action {
 	 * @return array<string, mixed>
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$allowed = array_keys( array_filter( self::GROUP_PERMISSIONS, fn( string $permission ): bool => $this->policy->can( $context->actor, $permission ) ) );
+		// The log knows no sections. Who works only for some sees the history of each article there.
+		$allowed = array_keys( array_filter( self::GROUP_PERMISSIONS, fn( string $permission ): bool => $this->policy->get_scope( $context->actor, $permission )->is_everything ) );
 		$wanted  = $input['filter']['entry_group'] ?? '';
 		if ( '' !== $wanted || count( $allowed ) < count( self::GROUP_PERMISSIONS ) ) {
 			$input['filter']['entry_group'] = '' === $wanted ? $allowed : array_intersect( $allowed, array( $wanted ) );

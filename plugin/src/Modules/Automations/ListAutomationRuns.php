@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Automations;
 
 use Pressylo\Extension\ExtensionRegistries;
+use Pressylo\Modules\Articles\Articles;
 use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
@@ -34,11 +35,13 @@ final class ListAutomationRuns extends Action {
 	 * @param AutomationRunRepository $runs       What was done.
 	 * @param AutomationRepository    $table      All automations.
 	 * @param ExtensionRegistries     $registries Names of steps.
+	 * @param Articles                $articles   Headlines.
 	 */
 	public function __construct(
 		private readonly AutomationRunRepository $runs,
 		private readonly AutomationRepository $table,
 		private readonly ExtensionRegistries $registries,
+		private readonly Articles $articles,
 	) {
 	}
 
@@ -93,17 +96,17 @@ final class ListAutomationRuns extends Action {
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
 	 */
-	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- They are the same for everybody who may see them.
+	public function run( array $input, ActionContext $context ): array {
 		$page  = $this->runs->list( AccessScope::everything(), ListQuery::from_input( $input ) );
 		$names = array_column( $this->table->find_many( array_values( array_unique( array_column( $page->rows, 'automation_id' ) ) ), AccessScope::everything() ), 'name', 'id' );
 		$steps = $this->registries->automation_steps->get_all();
 		return $page->to_output(
-			static fn( array $run ): array => array(
+			fn( array $run ): array => array(
 				'id'            => $run['id'],
 				'automation_id' => $run['automation_id'],
 				'name'          => $names[ $run['automation_id'] ] ?? '',
 				'article_id'    => $run['article_id'],
-				'headline'      => $run['article_id'] ? wp_specialchars_decode( (string) get_post_field( 'post_title', $run['article_id'] ), ENT_QUOTES ) : '',
+				'headline'      => wp_specialchars_decode( $this->articles->read_headline( $run['article_id'], $context->actor ), ENT_QUOTES ),
 				'status'        => $run['status'],
 				'created_at'    => Moment::format( $run['created_at'] ),
 				'results'       => array_map(

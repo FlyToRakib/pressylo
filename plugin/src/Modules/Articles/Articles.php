@@ -269,18 +269,34 @@ final class Articles {
 	}
 
 	/**
+	 * Whether the person may know that an article exists: readers see it, or it
+	 * lies where the person works.
+	 *
+	 * @param int   $id    The article.
+	 * @param Actor $actor Who is asking.
+	 */
+	public function may_know( int $id, Actor $actor ): bool {
+		$scope = $this->access->get_visible_scope( $actor );
+		if ( $scope->is_everything ) {
+			return true;
+		}
+		$post = get_post( $id );
+		if ( ! $post instanceof WP_Post || 'post' !== $post->post_type ) {
+			return false;
+		}
+		$row = $this->records->get( $post );
+		return ArticleVisibility::is_public( $post, $row ) || $scope->contains( ArticleAccess::get_record_scope( $row ) );
+	}
+
+	/**
 	 * Headline of another article, when the person may know it.
 	 *
 	 * @param int   $id    The other article.
 	 * @param Actor $actor Who is asking.
 	 */
-	private function read_headline( int $id, Actor $actor ): string {
+	public function read_headline( int $id, Actor $actor ): string {
 		$post = get_post( $id );
-		if ( ! $post instanceof WP_Post || 'post' !== $post->post_type ) {
-			return '';
-		}
-		$row = $this->records->get( $post );
-		return ArticleVisibility::is_public( $post, $row ) || $this->access->get_visible_scope( $actor )->contains( ArticleAccess::get_record_scope( $row ) ) ? $post->post_title : '';
+		return $post instanceof WP_Post && 'post' === $post->post_type && $this->may_know( $id, $actor ) ? $post->post_title : '';
 	}
 
 	/**

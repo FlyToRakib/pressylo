@@ -13,6 +13,7 @@ use Pressylo\Modules\EPaper\EpaperPage;
 use Pressylo\Modules\EPaper\PdfPages;
 use Pressylo\Modules\EPaper\PublicEpaper;
 use Pressylo\Platform\Data\PublicFiles;
+use WP_REST_Request;
 
 /**
  * An edition from pictures and one from a PDF.
@@ -163,5 +164,31 @@ final class EPaperTest extends NewsroomTestCase {
 	public function test_a_reporter_makes_no_edition(): void {
 		$this->open_session( $this->reporter );
 		self::assertSame( 'permission_denied', $this->run_refused( 'epaper.create_epaper_edition', array( 'edition_on' => '2026-12-30' ) )->error_code );
+	}
+
+	public function test_strangers_do_not_find_an_edition_before_its_time(): void {
+		$list  = function (): array {
+			wp_set_current_user( 0 );
+			$found = array_column( (array) rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/media' ) )->get_data(), 'id' );
+			$this->open_session( $this->editor );
+			return $found;
+		};
+		$pdf   = $this->create_pdf( 1 );
+		$image = self::create_picture( 'Page one' );
+		self::assertContains( $pdf, $list() );
+		$edition = $this->run_action(
+			'epaper.create_epaper_edition',
+			array(
+				'edition_on' => '2026-12-29',
+				'file_id'    => $pdf,
+				'pages'      => array( array( 'image_id' => $image ) ),
+			)
+		);
+		self::assertSame( array(), array_intersect( array( $pdf, $image ), $list() ) );
+		$edition = $this->change( 'publish_epaper_edition', $edition );
+		self::assertContains( $pdf, $list() );
+		$this->change( 'unpublish_epaper_edition', $edition );
+		self::assertNotContains( $pdf, $list() );
+		self::assertMatchesRegularExpression( '/^today-[a-z0-9]{16}\.pdf$/', apply_filters( 'wp_handle_upload_prefilter', array( 'name' => 'today.pdf' ) )['name'] );
 	}
 }

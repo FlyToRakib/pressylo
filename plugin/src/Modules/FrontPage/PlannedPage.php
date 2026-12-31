@@ -88,9 +88,18 @@ final readonly class PlannedPage {
 	 * @throws ActionException When it is not allowed.
 	 */
 	public function check_access( AccessScope $scope ): void {
-		if ( ! $scope->is_everything && ! in_array( $this->section_id, $scope->get_ids( 'section' ), true ) ) {
+		if ( ! $this->is_inside( $scope ) ) {
 			throw ActionException::permission_denied();
 		}
+	}
+
+	/**
+	 * Whether somebody may arrange it.
+	 *
+	 * @param AccessScope $scope What the person may arrange.
+	 */
+	public function is_inside( AccessScope $scope ): bool {
+		return $scope->is_everything || in_array( $this->section_id, $scope->get_ids( 'section' ), true );
 	}
 
 	/**

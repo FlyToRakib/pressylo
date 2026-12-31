@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\FrontPage;
 
 use Pressylo\Modules\Articles\ArticleFields;
+use Pressylo\Modules\Articles\Articles;
+use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -32,9 +34,13 @@ final class UpdateBreakingBar extends Action {
 	/**
 	 * What is needed.
 	 *
-	 * @param BreakingBar $bar The line.
+	 * @param BreakingBar $bar      The line.
+	 * @param Articles    $articles Who may know an article.
 	 */
-	public function __construct( private readonly BreakingBar $bar ) {
+	public function __construct(
+		private readonly BreakingBar $bar,
+		private readonly Articles $articles,
+	) {
 	}
 
 	/**
@@ -88,8 +94,9 @@ final class UpdateBreakingBar extends Action {
 			throw new EditConflictException( $before );
 		}
 		$items = array();
+		$known = array_column( $before['items'], 'article_id' );
 		foreach ( $input['items'] as $place => $item ) {
-			$items[] = ActionException::name_part( "items.{$place}", static fn(): array => self::read( $item ) );
+			$items[] = ActionException::name_part( "items.{$place}", fn(): array => $this->read( $item, $known, $context->actor ) );
 		}
 		$bar = array(
 			'version'       => $before['version'],
@@ -99,21 +106,23 @@ final class UpdateBreakingBar extends Action {
 		$this->bar->save( $bar );
 		$context->record_change( RecordChange::create( 'breaking_bar', 0, __( 'Breaking news bar', 'pressylo' ), $before, $bar ) );
 		$context->raise_event( 'breaking_bar_updated', array( 'item_count' => count( $items ) ) );
-		return self::describe( $this->bar );
+		return self::describe( $this->bar, $this->articles, $context->actor );
 	}
 
 	/**
 	 * Checks an item.
 	 *
-	 * @param array<string, mixed> $item What was sent.
+	 * @param array<string, mixed> $item  What was sent.
+	 * @param int[]                $known Articles that are in the line already.
+	 * @param Actor                $actor Who wants it.
 	 * @return array{text: string, url: string, article_id: int, ends_at: string|null}
 	 * @throws ActionException When something is wrong.
 	 */
-	private static function read( array $item ): array {
+	private function read( array $item, array $known, Actor $actor ): array {
 		$text = sanitize_text_field( $item['text'] );
 		$url  = esc_url_raw( $item['url'], array( 'http', 'https' ) );
 		$post = $item['article_id'] ? get_post( $item['article_id'] ) : null;
-		if ( $item['article_id'] && ( ! $post || 'post' !== $post->post_type ) ) {
+		if ( $item['article_id'] && ( ! $post || 'post' !== $post->post_type || ( ! in_array( $post->ID, $known, true ) && ! $this->articles->may_know( $post->ID, $actor ) ) ) ) {
 			throw ActionException::invalid_input( array( 'article_id' => esc_html__( 'This article does not exist.', 'pressylo' ) ) );
 		}
 		if ( ! $post && '' === $text ) {
@@ -157,13 +166,15 @@ final class UpdateBreakingBar extends Action {
 	/**
 	 * The answer.
 	 *
-	 * @param BreakingBar $bar The line.
+	 * @param BreakingBar $bar      The line.
+	 * @param Articles    $articles Headlines.
+	 * @param Actor       $actor    Who is asking.
 	 * @return array<string, mixed>
 	 */
-	public static function describe( BreakingBar $bar ): array {
+	public static function describe( BreakingBar $bar, Articles $articles, Actor $actor ): array {
 		$saved = $bar->get();
 		return array(
-			'items' => array_map( static fn( array $item ): array => $item + array( 'headline' => $item['article_id'] ? get_the_title( $item['article_id'] ) : '' ), $saved['items'] ),
+			'items' => array_map( static fn( array $item ): array => $item + array( 'headline' => $articles->read_headline( $item['article_id'], $actor ) ), $saved['items'] ),
 		) + $saved;
 	}
 }

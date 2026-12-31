@@ -12,6 +12,7 @@ namespace Pressylo\Modules\Coverage;
 use Pressylo\Modules\Articles\AddressWords;
 use Pressylo\Modules\Articles\Articles;
 use Pressylo\Platform\Access\AccessScope;
+use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
@@ -37,12 +38,14 @@ final class CoveragePackages {
 	 * @param CoverageArticleRepository $articles Their articles.
 	 * @param PublicPages               $pages    Addresses.
 	 * @param PreparedLists             $lists    What readers get.
+	 * @param Articles                  $all      Who may know an article.
 	 */
 	public function __construct(
 		private readonly CoveragePackageRepository $packages,
 		private readonly CoverageArticleRepository $articles,
 		private readonly PublicPages $pages,
 		private readonly PreparedLists $lists,
+		private readonly Articles $all,
 	) {
 	}
 
@@ -76,12 +79,14 @@ final class CoveragePackages {
 	/**
 	 * Checks what a person filled in. What was not sent is left out.
 	 *
-	 * @param array<string, mixed> $input Fields of get_input_fields().
-	 * @param int                  $id    The package, 0 for a new one.
+	 * @param array<string, mixed>      $input Fields of get_input_fields().
+	 * @param Actor                     $actor Who fills it in.
+	 * @param array<string, mixed>|null $row   The package, null for a new one.
 	 * @return array<string, mixed> Values for the table.
 	 * @throws ActionException When something is wrong.
 	 */
-	public function read( array $input, int $id = 0 ): array {
+	public function read( array $input, Actor $actor, ?array $row = null ): array {
+		$id     = $row['id'] ?? 0;
 		$values = array();
 		foreach ( array( 'title', 'introduction' ) as $field ) {
 			if ( isset( $input[ $field ] ) ) {
@@ -111,7 +116,7 @@ final class CoveragePackages {
 			$values['cover_id'] = $input['cover_id'];
 		}
 		if ( isset( $input['live_article_id'] ) ) {
-			self::check_articles( array_filter( array( $input['live_article_id'] ) ), 'live_article_id' );
+			$this->check_articles( array_filter( array( $input['live_article_id'] ) ), array( $row['live_article_id'] ?? 0 ), 'live_article_id', $actor );
 			$values['live_article_id'] = $input['live_article_id'];
 		}
 		return $values;
@@ -137,25 +142,28 @@ final class CoveragePackages {
 	 *
 	 * @param int       $id          The package.
 	 * @param list<int> $article_ids In their order.
+	 * @param Actor     $actor       Who wants it.
 	 */
-	public function save_articles( int $id, array $article_ids ): void {
+	public function save_articles( int $id, array $article_ids, Actor $actor ): void {
 		$article_ids = array_values( array_unique( $article_ids ) );
-		self::check_articles( $article_ids, 'article_ids' );
+		$this->check_articles( $article_ids, $this->articles->find_articles( $id ), 'article_ids', $actor );
 		$this->articles->replace( $id, $article_ids );
 	}
 
 	/**
-	 * Refuses what is no article.
+	 * Refuses what is no article, or none that this person may know.
 	 *
 	 * @param int[]  $ids   Articles.
+	 * @param int[]  $old   Those that are there already.
 	 * @param string $field Name of the field.
+	 * @param Actor  $actor Who wants them.
 	 * @throws ActionException When one does not exist.
 	 */
-	private static function check_articles( array $ids, string $field ): void {
+	private function check_articles( array $ids, array $old, string $field, Actor $actor ): void {
 		_prime_post_caches( $ids, false, false );
 		foreach ( $ids as $id ) {
 			$post = get_post( $id );
-			if ( ! $post || 'post' !== $post->post_type || 'trash' === $post->post_status ) {
+			if ( ! $post || 'post' !== $post->post_type || 'trash' === $post->post_status || ( ! in_array( $id, $old, true ) && ! $this->all->may_know( $id, $actor ) ) ) {
 				throw ActionException::invalid_input( array( $field => esc_html__( 'One of these articles does not exist any more.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- A name from the code.
 			}
 		}
@@ -179,7 +187,7 @@ final class CoveragePackages {
 		$context->record_change( RecordChange::create( 'coverage_package', $row['id'], $row['title'], array( 'status' => $row['status'] ), array( 'status' => $status->value ) ) );
 		$context->raise_event( CoverageStatus::Published === $status ? 'coverage_published' : 'coverage_archived', array( 'coverage_id' => $row['id'] ) );
 		$this->lists->mark_as_old();
-		return $this->describe( $this->find( $row['id'] ) );
+		return $this->describe( $this->find( $row['id'] ), $context->actor );
 	}
 
 	/**
@@ -217,10 +225,11 @@ final class CoveragePackages {
 	/**
 	 * A package with its articles.
 	 *
-	 * @param array<string, mixed> $row The package.
+	 * @param array<string, mixed> $row   The package.
+	 * @param Actor                $actor Who is asking.
 	 * @return array<string, mixed>
 	 */
-	public function describe( array $row ): array {
+	public function describe( array $row, Actor $actor ): array {
 		$ids      = $this->articles->find_articles( $row['id'] );
 		$articles = array();
 		_prime_post_caches( $ids, false, false );
@@ -229,12 +238,12 @@ final class CoveragePackages {
 			if ( $post ) {
 				$articles[] = array(
 					'id'       => $id,
-					'headline' => $post->post_title,
+					'headline' => $this->all->read_headline( $id, $actor ),
 					'status'   => $post->post_status,
 				);
 			}
 		}
-		return array( 'articles' => $articles ) + $this->describe_for_list( $row, count( $articles ) );
+		return array( 'articles' => $articles ) + $this->describe_for_list( $row, count( $articles ), $actor );
 	}
 
 	/**
@@ -242,9 +251,10 @@ final class CoveragePackages {
 	 *
 	 * @param array<string, mixed> $row   The package.
 	 * @param int                  $count How many articles it has.
+	 * @param Actor                $actor Who is asking.
 	 * @return array<string, mixed>
 	 */
-	public function describe_for_list( array $row, int $count ): array {
+	public function describe_for_list( array $row, int $count, Actor $actor ): array {
 		$cover = $row['cover_id'] ? wp_get_attachment_image_url( $row['cover_id'], 'medium' ) : '';
 		return array(
 			'id'              => $row['id'],
@@ -257,7 +267,7 @@ final class CoveragePackages {
 			'cover_url'       => $cover ? $cover : '',
 			'status'          => $row['status'],
 			'live_article_id' => $row['live_article_id'],
-			'live_headline'   => $row['live_article_id'] ? get_the_title( $row['live_article_id'] ) : '',
+			'live_headline'   => $this->all->read_headline( $row['live_article_id'], $actor ),
 			'article_count'   => $count,
 			'published_at'    => $row['published_at'],
 		);

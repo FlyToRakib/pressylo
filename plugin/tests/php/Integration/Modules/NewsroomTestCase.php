@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Modules;
 
+use Pressylo\Platform\Access\RoleAssignment;
+use Pressylo\Platform\Access\RoleAssignmentRepository;
+use Pressylo\Platform\Access\ScopeType;
 use Pressylo\Tests\Integration\IntegrationTestCase;
 use WP_User;
 
@@ -43,6 +46,22 @@ abstract class NewsroomTestCase extends IntegrationTestCase {
 		$this->reporter   = $this->create_person( 'reporter' );
 		$this->editor     = $this->create_person( 'editor_in_chief' );
 		$this->section_id = (int) wp_insert_term( 'City ' . bin2hex( random_bytes( 3 ) ), 'category' )['term_id'];
+	}
+
+	/**
+	 * Signs in somebody who may do everything of a role, but only in one section.
+	 */
+	protected function open_limited_session( int $section_id, string $role = 'editor_in_chief' ): WP_User {
+		$user = $this->create_person( $role );
+		self::get( RoleAssignmentRepository::class )->save( $user, array( new RoleAssignment( $role, ScopeType::Section, array( $section_id ) ) ) );
+		$user = get_userdata( $user->ID );
+		self::assertInstanceOf( WP_User::class, $user );
+		$this->open_session( $user );
+		return $user;
+	}
+
+	protected function create_other_section(): int {
+		return (int) wp_insert_term( 'Sport ' . bin2hex( random_bytes( 3 ) ), 'category' )['term_id'];
 	}
 
 	protected function write( array $input = array() ): array {

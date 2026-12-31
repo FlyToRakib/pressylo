@@ -72,6 +72,6 @@ final class ListCoveragePackages extends Action {
 	public function run( array $input, ActionContext $context ): array {
 		$page   = $this->packages->list( $context->scope, ListQuery::from_input( $input ) );
 		$counts = $this->articles->count_in( array_column( $page->rows, 'id' ) );
-		return $page->to_output( fn( array $row ): array => $this->coverage->describe_for_list( $row, $counts[ $row['id'] ] ?? 0 ) );
+		return $page->to_output( fn( array $row ): array => $this->coverage->describe_for_list( $row, $counts[ $row['id'] ] ?? 0, $context->actor ) );
 	}
 }

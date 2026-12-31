@@ -13,6 +13,9 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Theme\PublicPage;
 
@@ -95,6 +98,8 @@ final class EPaperModule extends Module {
 	 */
 	public function start( Container $container ): void {
 		add_filter( 'pressylo_sitemaps', static fn( array $lists ): array => $lists + array( 'epaper' => static fn(): array => $container->get( PublicEpaper::class )->list_addresses() ) );
+		add_filter( 'wp_handle_upload_prefilter', static fn( array $file ): array => self::rename_pdf( $file, $container->get( Policy::class ) ) );
+		add_filter( 'wp_handle_sideload_prefilter', static fn( array $file ): array => self::rename_pdf( $file, $container->get( Policy::class ) ) );
 		add_action(
 			'delete_attachment',
 			static function ( int $id ) use ( $container ): void {
@@ -102,6 +107,21 @@ final class EPaperModule extends Module {
 				$container->get( EpaperPageRepository::class )->forget_image( $id );
 			}
 		);
+	}
+
+	/**
+	 * Nobody guesses the address of tomorrow's newspaper from its name.
+	 *
+	 * @param array<string, mixed> $file   What is being uploaded.
+	 * @param Policy               $policy Who makes the e-paper.
+	 * @return array<string, mixed>
+	 */
+	private static function rename_pdf( array $file, Policy $policy ): array {
+		$name = (string) ( $file['name'] ?? '' );
+		if ( str_ends_with( strtolower( $name ), '.pdf' ) && $policy->can( Actor::from_request( Surface::WordPressAdmin ), 'manage_epaper' ) ) {
+			$file['name'] = substr( $name, 0, -4 ) . '-' . strtolower( wp_generate_password( 16, false ) ) . '.pdf';
+		}
+		return $file;
 	}
 
 	/**

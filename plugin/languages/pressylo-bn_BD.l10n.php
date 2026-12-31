@@ -1700,6 +1700,7 @@ If this was you, you have nothing to do. If not, choose a new password at once a
 		'The module for it is off.' => 'এর মডিউলটি বন্ধ আছে।',
 		'Something went wrong. The error was written down.' => 'কিছু একটা ভুল হয়েছে। ত্রুটিটি লিখে রাখা হয়েছে।',
 		'The person who made the automation may not do this.' => 'যিনি অটোমেশনটি বানিয়েছেন, তাঁর এ কাজের অনুমতি নেই।',
+		'The person who made the automation may not see this article.' => 'যিনি এই অটোমেশন তৈরি করেছেন, তাঁর এই লেখাটি দেখার অনুমতি নেই।',
 		'The article is older than a day.' => 'লেখাটি এক দিনের বেশি পুরোনো।',
 		'It wanted to send more than %d public messages in an hour.' => 'এটি এক ঘণ্টায় %dটির বেশি প্রকাশ্য বার্তা পাঠাতে চেয়েছিল।',
 		'Nothing has failed here.' => 'এখানে কিছু ব্যর্থ হয়নি।',

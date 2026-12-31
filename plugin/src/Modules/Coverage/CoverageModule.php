@@ -101,7 +101,7 @@ final class CoverageModule extends Module {
 	 * @param Container           $container  Services.
 	 */
 	public function register( ExtensionRegistries $registries, Container $container ): void {
-		$registries->permissions->add( new Permission( 'manage_coverage', __( 'Manage special coverage', 'pressylo' ), 'coverage' ) );
+		$registries->permissions->add( new Permission( 'manage_coverage', __( 'Manage special coverage', 'pressylo' ), 'coverage', ignores_scope: true ) );
 		$registries->actions->add_classes(
 			$container,
 			ListCoveragePackages::class,

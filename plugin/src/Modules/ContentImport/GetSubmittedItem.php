@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\ContentImport;
 
+use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Actions\Action;
@@ -65,7 +66,7 @@ final class GetSubmittedItem extends Action {
 	 * @throws ActionException When there is no such item.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$item   = $this->items->find( $input['item_id'] );
+		$item   = $this->items->find( $input['item_id'], AccessScope::everything() );
 		$source = Surface::Api === $context->actor->surface ? $this->table->find_by_key( $context->actor->surface_id ) : null;
 		if ( ( $source['id'] ?? 0 ) !== $item['source_id'] && ! $this->policy->can( $context->actor, 'manage_imports' ) ) {
 			throw ActionException::not_found();

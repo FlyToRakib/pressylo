@@ -73,12 +73,13 @@ final class ImportedItems {
 	/**
 	 * An item.
 	 *
-	 * @param int $id Its id.
+	 * @param int         $id    Its id.
+	 * @param AccessScope $scope Articles that the person may see.
 	 * @return array<string, mixed>
 	 * @throws ActionException When it does not exist.
 	 */
-	public function find( int $id ): array {
-		return $this->items->find( $id, AccessScope::everything() ) ?? throw ActionException::not_found();
+	public function find( int $id, AccessScope $scope ): array {
+		return $this->items->find( $id, $scope ) ?? throw ActionException::not_found();
 	}
 
 	/**

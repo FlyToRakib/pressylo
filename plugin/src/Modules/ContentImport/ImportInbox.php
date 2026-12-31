@@ -11,7 +11,6 @@ namespace Pressylo\Modules\ContentImport;
 
 use Pressylo\Extension\InboxItem;
 use Pressylo\Extension\InboxSource;
-use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Data\ListQuery;
@@ -57,7 +56,7 @@ final class ImportInbox implements InboxSource {
 	 * @param Actor $actor Who is asking.
 	 */
 	public function count( Actor $actor ): int {
-		return $this->policy->can( $actor, 'publish_articles' ) ? $this->items->count( AccessScope::everything(), array( 'status' => 'waiting' ) ) : 0;
+		return $this->policy->can( $actor, 'publish_articles' ) ? $this->items->count( $this->policy->get_scope( $actor, 'publish_articles' ), array( 'status' => 'waiting' ) ) : 0;
 	}
 
 	/**
@@ -68,7 +67,7 @@ final class ImportInbox implements InboxSource {
 	 * @return list<InboxItem>
 	 */
 	public function list( Actor $actor, int $limit ): array {
-		$rows = $this->policy->can( $actor, 'publish_articles' ) ? $this->items->list( AccessScope::everything(), new ListQuery( array( 'status' => 'waiting' ), 'id', false, $limit ) )->rows : array();
+		$rows = $this->policy->can( $actor, 'publish_articles' ) ? $this->items->list( $this->policy->get_scope( $actor, 'publish_articles' ), new ListQuery( array( 'status' => 'waiting' ), 'id', false, $limit ) )->rows : array();
 		return array_map(
 			static fn( array $row ): InboxItem => new InboxItem(
 				$row['id'],

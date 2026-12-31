@@ -75,4 +75,31 @@ final class CoverageTest extends NewsroomTestCase {
 		$this->open_session( $this->reporter );
 		self::assertSame( 'permission_denied', $this->run_refused( 'coverage.create_coverage_package', array( 'title' => 'Election' ) )->error_code );
 	}
+
+	public function test_a_package_shows_no_headline_of_another_section(): void {
+		$this->open_session( $this->editor );
+		$secret  = $this->write( array( 'headline' => 'A secret plan' ) )['id'];
+		$public  = $this->publish( array( 'headline' => 'Who may vote' ) );
+		$package = $this->run_action(
+			'coverage.create_coverage_package',
+			array(
+				'title'       => 'Election',
+				'article_ids' => array( $secret, $public ),
+			)
+		);
+		$this->open_limited_session( $this->create_other_section() );
+		$seen = $this->run_action( 'coverage.get_coverage_package', array( 'coverage_id' => $package['id'] ) );
+		self::assertSame( array( '', 'Who may vote' ), array_column( $seen['articles'], 'headline' ) );
+		$refused = $this->run_refused(
+			'coverage.create_coverage_package',
+			array(
+				'title'       => 'Mine',
+				'article_ids' => array( $secret ),
+			)
+		);
+		self::assertSame( array( 'article_ids' ), array_keys( $refused->details['field_errors'] ) );
+		// What was there already may stay.
+		$seen = $this->change( 'update_coverage_package', $seen, array( 'article_ids' => array( $public, $secret ) ) );
+		self::assertSame( array( $public, $secret ), array_column( $seen['articles'], 'id' ) );
+	}
 }

@@ -248,4 +248,24 @@ final class AutomationsTest extends NewsroomTestCase {
 			)
 		);
 	}
+
+	public function test_an_automation_tells_nothing_about_other_sections(): void {
+		$this->owner = $this->open_limited_session( $this->create_other_section(), 'owner' );
+		$this->create(
+			array( 'event' => 'article_created' ),
+			array(
+				'notify_people' => array(
+					'people' => (string) $this->owner->ID,
+					'title'  => 'Look: {headline}',
+				),
+			)
+		);
+		$this->open_session( $this->editor );
+		$this->write( array( 'headline' => 'A secret plan' ) );
+		$this->run_jobs();
+		$runs = $this->list_runs();
+		self::assertSame( array( 'skipped' ), array_column( $runs, 'status' ) );
+		self::assertSame( array( '' ), array_column( $runs, 'headline' ) );
+		self::assertNotContains( 'Look: A secret plan', array_column( $this->run_action( 'platform.list_notifications' )['items'], 'title' ) );
+	}
 }

@@ -59,6 +59,6 @@ final class GetFrontPage extends Action {
 	public function run( array $input, ActionContext $context ): array {
 		$page = PlannedPage::from_key( $input['page_key'] );
 		$page->check_access( $context->scope );
-		return $this->description->describe( $page );
+		return $this->description->describe( $page, $context->actor );
 	}
 }

@@ -77,6 +77,6 @@ final class RestoreFrontPageVersion extends Action {
 		$this->plans->restore( $row, $context->actor->user_id );
 		$context->raise_event( 'front_page_published', array( 'page_key' => $page->key ) );
 		$context->record_change( RecordChange::create( 'front_page', $row['id'], $page->get_label(), array(), array( 'restored_from' => $row['published_at'] ) ) );
-		return $this->description->describe( $page );
+		return $this->description->describe( $page, $context->actor );
 	}
 }

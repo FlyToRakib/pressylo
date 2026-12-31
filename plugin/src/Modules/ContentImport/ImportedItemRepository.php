@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\ContentImport;
 
 use Pressylo\Extension\Definition;
+use Pressylo\Modules\Articles\ArticleScopeFilter;
+use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Data\Moment;
 use Pressylo\Platform\Data\Repository;
@@ -201,6 +203,21 @@ final class ImportedItemRepository extends Repository {
 	 */
 	protected function get_sorts(): array {
 		return array( 'id' => 'id' );
+	}
+
+	/**
+	 * The article decides who sees it. What is no article yet has no section, so
+	 * everybody sees it who may publish somewhere.
+	 *
+	 * @param AccessScope $scope   What the person may see.
+	 * @param string[]    $choices Conditions so far.
+	 * @param list<mixed> $values  Values so far.
+	 */
+	protected function add_special_scope( AccessScope $scope, array &$choices, array &$values ): void {
+		if ( ! $scope->is_empty() ) {
+			$choices[] = 'article_id = 0';
+			ArticleScopeFilter::add( $scope, $this->database->get_table( 'article_details' ), $choices, $values );
+		}
 	}
 
 	/**

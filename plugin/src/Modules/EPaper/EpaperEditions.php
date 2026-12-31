@@ -177,6 +177,7 @@ final class EpaperEditions {
 		}
 		$this->editions->update( $row['id'], $changes, $version );
 		$context->record_change( RecordChange::create( 'epaper_edition', $row['id'], $this->public_epaper->write_title( $row ), array( 'status' => $row['status'] ), array( 'status' => $status ) ) );
+		$this->protect_files( $this->list_files( $row ) );
 		$this->report( $row, EpaperEditionRepository::PUBLISHED === $status ? 'epaper_published' : 'epaper_unpublished', $context );
 		return $this->describe( $this->find( $row['id'] ) );
 	}
@@ -205,8 +206,40 @@ final class EpaperEditions {
 	 * @param array<string, mixed> $row The edition.
 	 */
 	public function delete( array $row ): void {
+		$files = $this->list_files( $row );
 		$this->save_pages( $row['id'], array() );
 		$this->editions->delete( $row['id'] );
+		$this->protect_files( $files );
+	}
+
+	/**
+	 * Files of the media library that belong to an edition.
+	 *
+	 * @param array<string, mixed> $row The edition.
+	 * @return list<int>
+	 */
+	public function list_files( array $row ): array {
+		return array_values( array_unique( array_filter( array( $row['file_id'], ...array_column( $this->pages->find_for( $row['id'] ), 'image_id' ) ) ) ) );
+	}
+
+	/**
+	 * Strangers can list the media library through WordPress. What no public
+	 * edition shows is not in their list, so nobody reads tomorrow's newspaper today.
+	 *
+	 * @param list<int> $ids Files.
+	 */
+	public function protect_files( array $ids ): void {
+		foreach ( $ids as $id ) {
+			$status = $this->editions->is_file_public( $id ) ? 'inherit' : 'private';
+			if ( 'attachment' === get_post_type( $id ) && get_post_field( 'post_status', $id ) !== $status ) {
+				wp_update_post(
+					array(
+						'ID'          => $id,
+						'post_status' => $status,
+					)
+				);
+			}
+		}
 	}
 
 	/**

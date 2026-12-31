@@ -76,15 +76,15 @@ final class UpdateCoveragePackage extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$row    = $this->coverage->find( $input['coverage_id'] );
-		$values = $this->coverage->read( $input, $row['id'] );
+		$values = $this->coverage->read( $input, $context->actor, $row );
 		$before = $this->articles->find_articles( $row['id'] );
 		$this->packages->update( $row['id'], $values, $input['version'] );
 		if ( isset( $input['article_ids'] ) ) {
-			$this->coverage->save_articles( $row['id'], $input['article_ids'] );
+			$this->coverage->save_articles( $row['id'], $input['article_ids'], $context->actor );
 		}
 		$context->record_change( RecordChange::create( 'coverage_package', $row['id'], $row['title'], array_intersect_key( $row, $values ) + array( 'article_ids' => $before ), $values + array( 'article_ids' => $input['article_ids'] ?? $before ) ) );
 		$context->raise_event( 'coverage_updated', array( 'coverage_id' => $row['id'] ) );
 		$this->lists->mark_as_old();
-		return $this->coverage->describe( $this->coverage->find( $row['id'] ) );
+		return $this->coverage->describe( $this->coverage->find( $row['id'] ), $context->actor );
 	}
 }

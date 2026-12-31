@@ -64,7 +64,7 @@ final class CreateCoveragePackage extends Action {
 	 * @throws ActionException When something is wrong.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$values = $this->coverage->read( $input );
+		$values = $this->coverage->read( $input, $context->actor );
 		$id     = $this->packages->insert(
 			$values + array(
 				'introduction'    => '',
@@ -74,8 +74,8 @@ final class CreateCoveragePackage extends Action {
 			),
 			$context->actor->user_id
 		);
-		$this->coverage->save_articles( $id, $input['article_ids'] ?? array() );
+		$this->coverage->save_articles( $id, $input['article_ids'] ?? array(), $context->actor );
 		$context->record_change( RecordChange::create( 'coverage_package', $id, $values['title'], array(), $values ) );
-		return $this->coverage->describe( $this->coverage->find( $id ) );
+		return $this->coverage->describe( $this->coverage->find( $id ), $context->actor );
 	}
 }

@@ -286,4 +286,11 @@ final class PhotocardsTest extends NewsroomTestCase {
 		self::assertSame( $first['large'], $read( $ours )['large'] );
 		self::assertSame( '', get_post_meta( $ours, '_pressylo_watermark', true ) );
 	}
+
+	public function test_a_card_about_several_belongs_to_its_maker(): void {
+		$ids  = array( $this->publish( array( 'headline' => 'First' ) ), $this->publish( array( 'headline' => 'Second' ) ) );
+		$card = $this->run_action( 'photocards.create_top_stories_cards', array( 'article_ids' => $ids ) )['photocards'][0];
+		$this->open_limited_session( $this->create_other_section() );
+		self::assertSame( 'not_found', $this->run_refused( 'photocards.get_photocard', array( 'photocard_id' => $card['id'] ) )->error_code );
+	}
 }

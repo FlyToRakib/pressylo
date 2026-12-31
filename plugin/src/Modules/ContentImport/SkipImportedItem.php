@@ -70,7 +70,7 @@ final class SkipImportedItem extends Action {
 	 * @throws ActionException When it was used already.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$item = $this->items->find( $input['item_id'] );
+		$item = $this->items->find( $input['item_id'], $context->scope );
 		if ( ! in_array( $item['status'], array( 'idea', 'waiting', 'draft' ), true ) ) {
 			throw new ActionException( 'wrong_state', esc_html__( 'Somebody has used this already.', 'pressylo' ), 409 );
 		}
@@ -98,6 +98,6 @@ final class SkipImportedItem extends Action {
 			$item['lock_version']
 		);
 		$context->record_change( RecordChange::create( 'imported_item', $item['id'], $item['title'], array(), array( 'status' => 'skipped' ) ) );
-		return ImportedItems::describe( $this->items->find( $item['id'] ) );
+		return ImportedItems::describe( $this->items->find( $item['id'], $context->scope ) );
 	}
 }

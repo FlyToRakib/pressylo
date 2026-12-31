@@ -236,4 +236,35 @@ final class FrontPageTest extends NewsroomTestCase {
 		);
 		self::assertSame( array( $id ), array_column( pressylo_get_breaking_items(), 'article_id' ) );
 	}
+
+	public function test_nobody_reads_headlines_of_other_sections_here(): void {
+		$this->open_session( $this->editor );
+		$secret = $this->write( array( 'headline' => 'A secret plan' ) )['id'];
+		$own    = $this->create_other_section();
+		$this->open_limited_session( $own );
+		$bar = array(
+			'version' => $this->run_action( 'front_page.get_breaking_bar' )['version'],
+			'items'   => array( array( 'article_id' => $secret ) ),
+		);
+		self::assertSame( 'invalid_input', $this->run_refused( 'front_page.update_breaking_bar', $bar )->error_code );
+		$page = array(
+			'page_key' => "section_{$own}",
+			'version'  => 0,
+			'zones'    => array(
+				array(
+					'key'       => 'lead_story',
+					'fill_mode' => 'mixed',
+					'placed'    => array( array( 'article_id' => $secret ) ),
+				),
+			),
+		);
+		self::assertSame( 'invalid_input', $this->run_refused( 'front_page.save_front_page_draft', $page )->error_code );
+		$this->open_session( $this->editor );
+		$this->run_action( 'front_page.save_front_page_draft', $page );
+		$this->run_action( 'front_page.update_breaking_bar', $bar );
+		$this->open_limited_session( $own );
+		self::assertSame( array( '' ), array_column( $this->run_action( 'front_page.get_breaking_bar' )['items'], 'headline' ) );
+		$zones = array_column( $this->run_action( 'front_page.get_front_page', array( 'page_key' => "section_{$own}" ) )['zones'], null, 'key' );
+		self::assertSame( array( '' ), array_column( $zones['lead_story']['placed'], 'headline' ) );
+	}
 }

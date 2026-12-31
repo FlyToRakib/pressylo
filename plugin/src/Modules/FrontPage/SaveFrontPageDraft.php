@@ -12,6 +12,7 @@ namespace Pressylo\Modules\FrontPage;
 use Pressylo\Modules\Articles\ArticleFields;
 use Pressylo\Modules\Articles\Articles;
 use Pressylo\Modules\Taxonomy\Terms;
+use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -36,10 +37,12 @@ final class SaveFrontPageDraft extends Action {
 	 *
 	 * @param PagePlans           $plans       Saves it.
 	 * @param PagePlanDescription $description What the planner shows.
+	 * @param Articles            $articles    Who may know an article.
 	 */
 	public function __construct(
 		private readonly PagePlans $plans,
 		private readonly PagePlanDescription $description,
+		private readonly Articles $articles,
 	) {
 	}
 
@@ -119,14 +122,15 @@ final class SaveFrontPageDraft extends Action {
 		// Zones that were not sent keep their settings and follow those that were.
 		$settings = array_merge( array_values( $sent ), array_values( array_map( static fn( ZonePlan $zone ): array => $zone->to_saved(), array_diff_key( $before->zones, $sent ) ) ) );
 		$placed   = array_diff_key( $before->placements, $sent );
+		$known    = array_column( array_merge( array(), ...array_values( $before->placements ) ), 'article_id' );
 		foreach ( $sent as $key => $zone ) {
-			$placed[ $key ] = self::read_articles( (string) $key, $zone['placed'] ?? array() );
+			$placed[ $key ] = $this->read_articles( (string) $key, $zone['placed'] ?? array(), $known, $context->actor );
 			self::check_section( (string) $key, $zone['section_id'] ?? 0 );
 		}
 		$plan = PagePlan::create( $page, '' === $input['layout'] ? $before->layout : $input['layout'], $settings, array_filter( $placed ) );
 		$row  = $this->plans->save( $page, $input['version'], $plan, $context->actor->user_id );
 		$context->record_change( RecordChange::create( 'front_page', (int) $row['id'], $page->get_label(), self::list_for_log( $before ), self::list_for_log( $plan ) ) );
-		return $this->description->describe( $page );
+		return $this->description->describe( $page, $context->actor );
 	}
 
 	/**
@@ -134,14 +138,16 @@ final class SaveFrontPageDraft extends Action {
 	 *
 	 * @param string                     $key    The zone.
 	 * @param list<array<string, mixed>> $placed What was sent.
+	 * @param int[]                      $known  Articles that are on the page already.
+	 * @param Actor                      $actor  Who wants it.
 	 * @return list<array{article_id: int, headline: string, pinned_until: string|null}>
 	 * @throws ActionException When one does not exist.
 	 */
-	private static function read_articles( string $key, array $placed ): array {
+	private function read_articles( string $key, array $placed, array $known, Actor $actor ): array {
 		$articles = array();
 		foreach ( $placed as $article ) {
 			$post = get_post( $article['article_id'] );
-			if ( ! $post || 'post' !== $post->post_type || 'trash' === $post->post_status ) {
+			if ( ! $post || 'post' !== $post->post_type || 'trash' === $post->post_status || ( ! in_array( $post->ID, $known, true ) && ! $this->articles->may_know( $post->ID, $actor ) ) ) {
 				throw ActionException::invalid_input( array( "zones.{$key}" => esc_html__( 'One of these articles does not exist any more.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Only small letters and numbers.
 			}
 			$until = $article['pinned_until'] ?? null;

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Photocards;
 
+use Pressylo\Modules\Articles\ArticleAccess;
 use Pressylo\Modules\Articles\Articles;
 use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Access\Actor;
@@ -37,6 +38,7 @@ final class Photocards {
 	 * @param CardPainter         $painter   Draws them.
 	 * @param PublicFiles         $files     Keeps them.
 	 * @param Articles            $articles  Who sees an article.
+	 * @param ArticleAccess       $access    What a person sees.
 	 */
 	public function __construct(
 		private readonly PhotocardRepository $cards,
@@ -45,6 +47,7 @@ final class Photocards {
 		private readonly CardPainter $painter,
 		private readonly PublicFiles $files,
 		private readonly Articles $articles,
+		private readonly ArticleAccess $access,
 	) {
 	}
 
@@ -57,7 +60,7 @@ final class Photocards {
 	 * @throws ActionException When there is none.
 	 */
 	public function find( int $id, Actor $actor ): array {
-		$card = $this->cards->find( $id, AccessScope::everything() ) ?? throw ActionException::not_found();
+		$card = $this->cards->find( $id, $this->access->get_visible_scope( $actor ) ) ?? throw ActionException::not_found();
 		if ( $card['article_id'] ) {
 			$this->articles->find( $card['article_id'], $actor );
 		}

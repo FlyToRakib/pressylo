@@ -76,6 +76,15 @@ final class EpaperEditionRepository extends Repository {
 	}
 
 	/**
+	 * Whether readers see a file in one of the editions.
+	 *
+	 * @param int $file_id A PDF or a picture of a page.
+	 */
+	public function is_file_public( int $file_id ): bool {
+		return array() !== $this->database->select_rows( 'SELECT e.id FROM %i e LEFT JOIN %i p ON p.edition_id = e.id AND p.image_id = %d WHERE e.status = %s AND ( e.file_id = %d OR p.id IS NOT NULL ) LIMIT 1', array( $this->get_full_table_name(), $this->database->get_table( 'epaper_pages' ), $file_id, self::PUBLISHED, $file_id ) );
+	}
+
+	/**
 	 * What the list can be filtered by.
 	 *
 	 * @return array<string, string>

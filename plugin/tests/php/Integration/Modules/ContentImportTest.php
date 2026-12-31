@@ -256,4 +256,16 @@ final class ContentImportTest extends NewsroomTestCase {
 		self::assertSame( '', SensitiveWords::find( self::TEXT ) );
 		self::assertSame( 'murder', SensitiveWords::find( 'A Murder in the city' ) );
 	}
+
+	public function test_an_editor_of_another_section_sees_no_imported_article(): void {
+		$source = $this->create_source();
+		$item   = $this->submit( $source );
+		self::assertGreaterThan( 0, $item['article_id'] );
+		$this->open_limited_session( $this->create_other_section() );
+		self::assertSame( array(), $this->run_action( 'content_import.list_imported_items' )['items'] );
+		self::assertSame( 'not_found', $this->run_refused( 'content_import.skip_imported_item', array( 'item_id' => $item['id'] ) )->error_code );
+		self::assertSame( 'not_found', $this->run_refused( 'content_import.accept_imported_item', array( 'item_id' => $item['id'] ) )->error_code );
+		$this->open_limited_session( $this->section_id );
+		self::assertSame( array( $item['id'] ), array_column( $this->run_action( 'content_import.list_imported_items' )['items'], 'id' ) );
+	}
 }

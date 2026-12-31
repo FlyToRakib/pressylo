@@ -13,6 +13,7 @@ use DateTimeImmutable;
 use Pressylo\Extension\AutomationStep;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Modules\Articles\ArticleRecords;
+use Pressylo\Modules\Articles\Articles;
 use Pressylo\Modules\Articles\ArticleVisibility;
 use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Access\Actor;
@@ -57,6 +58,7 @@ final class AutomationRunner {
 	 * @param ExtensionRegistries     $registries  Events and steps.
 	 * @param ActionRunner            $actions     Does things with the rights of a person.
 	 * @param ArticleRecords          $records     Fields of articles.
+	 * @param Articles                $articles    Who may know an article.
 	 * @param Policy                  $policy      Who may do what.
 	 * @param RateLimiter             $limiter     Counts public messages.
 	 * @param JobRunner               $jobs        The background.
@@ -70,6 +72,7 @@ final class AutomationRunner {
 		private readonly ExtensionRegistries $registries,
 		private readonly ActionRunner $actions,
 		private readonly ArticleRecords $records,
+		private readonly Articles $articles,
 		private readonly Policy $policy,
 		private readonly RateLimiter $limiter,
 		private readonly JobRunner $jobs,
@@ -235,6 +238,9 @@ final class AutomationRunner {
 	private function check_step( AutomationStep $step, array $automation, array $run, Actor $actor ): void {
 		if ( ! $this->policy->can( $actor, $step->get_permission() ) ) {
 			throw new StepSkipped( esc_html__( 'The person who made the automation may not do this.', 'pressylo' ) );
+		}
+		if ( $run['article_id'] && ! $this->articles->may_know( $run['article_id'], $actor ) ) {
+			throw new StepSkipped( esc_html__( 'The person who made the automation may not see this article.', 'pressylo' ) );
 		}
 		if ( ! $step->is_public() ) {
 			return;

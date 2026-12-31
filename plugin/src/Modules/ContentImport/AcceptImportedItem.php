@@ -64,7 +64,7 @@ final class AcceptImportedItem extends Action {
 	 * @throws ActionException When it was used already.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$item = $this->items->find( $input['item_id'] );
+		$item = $this->items->find( $input['item_id'], $context->scope );
 		if ( ! in_array( $item['status'], array( 'idea', 'waiting', 'skipped' ), true ) ) {
 			throw new ActionException( 'wrong_state', esc_html__( 'Somebody has used this already.', 'pressylo' ), 409 );
 		}

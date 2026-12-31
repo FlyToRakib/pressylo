@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\FrontPage;
 
+use Pressylo\Modules\Articles\Articles;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -27,9 +28,13 @@ final class GetBreakingBar extends Action {
 	/**
 	 * What is needed.
 	 *
-	 * @param BreakingBar $bar The line.
+	 * @param BreakingBar $bar      The line.
+	 * @param Articles    $articles Who may know an article.
 	 */
-	public function __construct( private readonly BreakingBar $bar ) {
+	public function __construct(
+		private readonly BreakingBar $bar,
+		private readonly Articles $articles,
+	) {
 	}
 
 	/**
@@ -54,7 +59,7 @@ final class GetBreakingBar extends Action {
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
 	 */
-	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- It is the same for everybody who may see it.
-		return UpdateBreakingBar::describe( $this->bar );
+	public function run( array $input, ActionContext $context ): array {
+		return UpdateBreakingBar::describe( $this->bar, $this->articles, $context->actor );
 	}
 }

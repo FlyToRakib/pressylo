@@ -57,6 +57,6 @@ final class GetCoveragePackage extends Action {
 	 * @throws ActionException When it does not exist.
 	 */
 	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Everybody with the permission sees the same.
-		return $this->coverage->describe( $this->coverage->find( $input['coverage_id'] ) );
+		return $this->coverage->describe( $this->coverage->find( $input['coverage_id'] ), $context->actor );
 	}
 }

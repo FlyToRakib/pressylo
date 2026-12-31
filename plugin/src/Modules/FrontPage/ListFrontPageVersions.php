@@ -31,10 +31,12 @@ final class ListFrontPageVersions extends Action {
 	 *
 	 * @param FrontPageVersionRepository   $versions   Versions of pages.
 	 * @param FrontPagePlacementRepository $placements Articles in zones.
+	 * @param Articles                     $articles   Headlines.
 	 */
 	public function __construct(
 		private readonly FrontPageVersionRepository $versions,
 		private readonly FrontPagePlacementRepository $placements,
+		private readonly Articles $articles,
 	) {
 	}
 
@@ -87,7 +89,7 @@ final class ListFrontPageVersions extends Action {
 				'is_live'       => FrontPageStatus::Live->value === $row['status'],
 				'published_at'  => $row['published_at'],
 				'published_by'  => $editor ? $editor->display_name : '',
-				'lead_headline' => $lead ? get_the_title( $lead ) : '',
+				'lead_headline' => $this->articles->read_headline( $lead, $context->actor ),
 				'article_count' => count( array_merge( array(), ...array_values( $zones ) ) ),
 			);
 		}

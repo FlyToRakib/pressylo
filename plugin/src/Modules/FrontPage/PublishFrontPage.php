@@ -99,6 +99,6 @@ final class PublishFrontPage extends Action {
 			$context->raise_event( 'front_page_published', array( 'page_key' => $page->key ) );
 		}
 		$context->record_change( RecordChange::create( 'front_page', $row['id'], $page->get_label(), array( 'status' => $row['status'] ), array( 'status' => $moment ? FrontPageStatus::Scheduled->value : FrontPageStatus::Live->value ) ) );
-		return $this->description->describe( $page );
+		return $this->description->describe( $page, $context->actor );
 	}
 }

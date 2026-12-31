@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\ContentImport;
 
-use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -64,7 +63,7 @@ final class ListImportedItems extends Action {
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
 	 */
-	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- It is the same for everybody who may see it.
-		return $this->table->list( AccessScope::everything(), ListQuery::from_input( $input ) )->to_output( ImportedItems::describe( ... ) );
+	public function run( array $input, ActionContext $context ): array {
+		return $this->table->list( $context->scope, ListQuery::from_input( $input ) )->to_output( ImportedItems::describe( ... ) );
 	}
 }

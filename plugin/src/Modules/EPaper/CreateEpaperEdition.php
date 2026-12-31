@@ -78,6 +78,8 @@ final class CreateEpaperEdition extends Action {
 		$this->epaper->save_pages( $id, $input['pages'] ?? array() );
 		$this->epaper->read_pdf( $id, $values['file_id'] ?? 0, $context->actor->user_id );
 		$context->record_change( RecordChange::create( 'epaper_edition', $id, $values['edition_on'], array(), $values ) );
-		return $this->epaper->describe( $this->epaper->find( $id ) );
+		$row = $this->epaper->find( $id );
+		$this->epaper->protect_files( $this->epaper->list_files( $row ) );
+		return $this->epaper->describe( $row );
 	}
 }

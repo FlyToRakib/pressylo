@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\FrontPage;
 
+use Pressylo\Modules\Articles\Articles;
 use Pressylo\Modules\Articles\PublicArticles;
+use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Actions\InputFields;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -33,12 +35,14 @@ final class PagePlanDescription {
 	 * @param PageFiller                 $filler   Chooses the articles.
 	 * @param PublicArticles             $articles Loads articles.
 	 * @param FrontPageVersionRepository $versions Versions of pages.
+	 * @param Articles                   $all      Who may know an article.
 	 */
 	public function __construct(
 		private readonly PagePlans $plans,
 		private readonly PageFiller $filler,
 		private readonly PublicArticles $articles,
 		private readonly FrontPageVersionRepository $versions,
+		private readonly Articles $all,
 	) {
 	}
 
@@ -134,10 +138,11 @@ final class PagePlanDescription {
 	/**
 	 * The answer.
 	 *
-	 * @param PlannedPage $page The page.
+	 * @param PlannedPage $page  The page.
+	 * @param Actor       $actor Who is asking.
 	 * @return array<string, mixed>
 	 */
-	public function describe( PlannedPage $page ): array {
+	public function describe( PlannedPage $page, Actor $actor ): array {
 		$prepared = $this->versions->find_prepared( $page->key );
 		$live     = $this->versions->find_live( $page->key );
 		$plan     = $this->plans->get_prepared( $page );
@@ -165,7 +170,7 @@ final class PagePlanDescription {
 				array_values( $page->get_layouts() )
 			),
 			'warnings'     => self::find_warnings( $plan, $filled ),
-			'zones'        => array_map( fn( ZonePlan $zone ): array => $this->describe_zone( $zone, $plan->placements[ $zone->key ] ?? array(), $filled[ $zone->key ] ?? array() ), array_values( $plan->zones ) ),
+			'zones'        => array_map( fn( ZonePlan $zone ): array => $this->describe_zone( $zone, $plan->placements[ $zone->key ] ?? array(), $filled[ $zone->key ] ?? array(), $actor ), array_values( $plan->zones ) ),
 		);
 	}
 
@@ -175,9 +180,10 @@ final class PagePlanDescription {
 	 * @param ZonePlan                                                                  $zone   The zone.
 	 * @param list<array{article_id: int, headline: string, pinned_until: string|null}> $placed What editors put there.
 	 * @param array<string, mixed>                                                      $filled What readers would see.
+	 * @param Actor                                                                     $actor  Who is asking.
 	 * @return array<string, mixed>
 	 */
-	private function describe_zone( ZonePlan $zone, array $placed, array $filled ): array {
+	private function describe_zone( ZonePlan $zone, array $placed, array $filled, Actor $actor ): array {
 		$own       = array_column( $placed, 'article_id' );
 		$automatic = array_values( array_diff( $filled['articles'] ?? array(), $own ) );
 		return array(
@@ -195,26 +201,27 @@ final class PagePlanDescription {
 				fn( array $article ): array => array(
 					'own_headline' => $article['headline'],
 					'pinned_until' => $article['pinned_until'],
-				) + $this->describe_article( $article['article_id'] ),
+				) + $this->describe_article( $article['article_id'], $actor ),
 				$placed
 			),
-			'automatic'      => array_map( $this->describe_article( ... ), $automatic ),
+			'automatic'      => array_map( fn( int $id ): array => $this->describe_article( $id, $actor ), $automatic ),
 		) + $zone->to_saved();
 	}
 
 	/**
 	 * One article.
 	 *
-	 * @param int $id The article.
+	 * @param int   $id    The article.
+	 * @param Actor $actor Who is asking.
 	 * @return array<string, mixed>
 	 */
-	private function describe_article( int $id ): array {
+	private function describe_article( int $id, Actor $actor ): array {
 		$article = $this->articles->describe( $id );
 		$post    = get_post( $id );
-		$picture = get_the_post_thumbnail_url( $id, 'thumbnail' );
+		$picture = $article || $this->all->may_know( $id, $actor ) ? get_the_post_thumbnail_url( $id, 'thumbnail' ) : '';
 		return array(
 			'id'           => $id,
-			'headline'     => $article['front_headline'] ?? ( $post ? $post->post_title : __( 'Deleted article', 'pressylo' ) ),
+			'headline'     => $article['front_headline'] ?? ( $post ? $this->all->read_headline( $id, $actor ) : __( 'Deleted article', 'pressylo' ) ),
 			'section_name' => $article['section']['name'] ?? '',
 			'image_url'    => $picture ? $picture : '',
 			'published_at' => $article && $post ? $post->post_date_gmt : null,

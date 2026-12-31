@@ -71,6 +71,7 @@ final class UpdateEpaperEdition extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$row    = $this->epaper->find( $input['edition_id'] );
+		$files  = $this->epaper->list_files( $row );
 		$values = $this->epaper->read( $input, $row );
 		if ( isset( $values['file_id'] ) && $values['file_id'] !== $row['file_id'] ) {
 			$values['pdf_state'] = $this->epaper->read_pdf( $row['id'], $values['file_id'], $context->actor->user_id );
@@ -82,6 +83,8 @@ final class UpdateEpaperEdition extends Action {
 		}
 		$context->record_change( RecordChange::create( 'epaper_edition', $row['id'], $row['edition_on'], array_intersect_key( $row, $values ), $values ) );
 		$this->epaper->report( $row, 'epaper_updated', $context );
-		return $this->epaper->describe( $this->epaper->find( $row['id'] ) );
+		$row = $this->epaper->find( $row['id'] );
+		$this->epaper->protect_files( array_values( array_unique( array( ...$files, ...$this->epaper->list_files( $row ) ) ) ) );
+		return $this->epaper->describe( $row );
 	}
 }
