@@ -56,12 +56,20 @@ for page in "$address" "$site/"; do
 	grep -q 'Changed headline' page.html || { echo "FAILED $page shows the old headline"; cat headers.txt; exit 1; }
 	echo "OK $page shows the change at once"
 done
-ask "$address"
-from_cache
-curl -s -o /dev/null -D headers.txt "$site/newsroom/login"
-! from_cache
-curl -s -o /dev/null -D headers.txt "$site/newsroom/login"
-! from_cache
+# Jobs that follow a change may clear the page once more.
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+	ask "$address"
+	from_cache && break
+	sleep 1
+done
+from_cache || { echo 'FAILED a changed page is not kept again'; cat headers.txt; exit 1; }
+for attempt in 1 2 3; do
+	curl -s -o /dev/null -D headers.txt "$site/newsroom/login"
+	if from_cache; then
+		echo 'FAILED the Newsroom comes from the cache'
+		exit 1
+	fi
+done
 echo 'OK the Newsroom is never kept'
 rm -f page.html headers.txt
 if grep -iE 'fatal|plugins/pressylo/|themes/pressylo-daily/' wp-content/debug.log 2>/dev/null; then
