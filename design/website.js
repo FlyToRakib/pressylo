@@ -364,12 +364,12 @@
 			.join( '' );
 		const related = pick( article.section, 4, [ article.id ] );
 		return `${ header( article.section ) }<main id="content"><article>
-		<div class="wide article-grid"><header class="article-head"><nav class="crumbs" aria-label="Breadcrumbs"><a href="#/">${ t( 'home' ) }</a> › <a href="#/section/${ article.section }">${ name( section ) }</a></nav>
+		<header class="wide"><div class="article-head"><nav class="crumbs" aria-label="Breadcrumbs"><a href="#/">${ t( 'home' ) }</a> › <a href="#/section/${ article.section }">${ name( section ) }</a></nav>
 		${ FORMATS[ article.format ] ? `<span class="label">${ name( FORMATS[ article.format ] ) }</span>` : '' }
 		<h1>${ article.headline[ language ] }</h1><p class="intro">${ article.intro[ language ] || ARTICLES[ 0 ].intro[ language ] }</p>
-		<div class="byline"><img src="${ getPortrait( article.author ) }" alt="" width="48" height="48"><div><strong>${ name( AUTHORS[ article.author ] ) }</strong>${ t( 'published' ) } · ${ t( 'reading' ) }</div><div class="tools"><button>${ t( 'share' ) }</button><button data-do="save" aria-pressed="false">${ t( 'save' ) }</button><button data-do="size" aria-label="${ t( 'size' ) }">Aa</button></div></div></header>
-		<figure class="article-picture">${ picture( article, true ) }<figcaption>${ t( 'caption' ) }</figcaption></figure>
-		<nav class="contents sticky phone-hides" aria-label="${ t( 'contents' ) }"><h2>${ t( 'contents' ) }</h2>${ heads.map( ( h, i ) => `<a href="#part-${ i }" data-part="${ i }">${ h[ 1 ] }</a>` ).join( '' ) }</nav>
+		<div class="byline"><img src="${ getPortrait( article.author ) }" alt="" width="48" height="48"><div><strong>${ name( AUTHORS[ article.author ] ) }</strong>${ t( 'published' ) } · ${ t( 'reading' ) }</div><div class="tools"><button>${ t( 'share' ) }</button><button data-do="save" aria-pressed="false">${ t( 'save' ) }</button><button data-do="size" aria-label="${ t( 'size' ) }">Aa</button></div></div></div></header>
+		<figure class="wide article-picture">${ picture( article, true ) }<figcaption>${ t( 'caption' ) }</figcaption></figure>
+		<div class="wide article-grid"><nav class="contents sticky phone-hides" aria-label="${ t( 'contents' ) }"><h2>${ t( 'contents' ) }</h2>${ heads.map( ( h, i ) => `<a href="#part-${ i }" data-part="${ i }">${ h[ 1 ] }</a>` ).join( '' ) }</nav>
 		<div class="text"><div class="key-points"><h2>${ t( 'points' ) }</h2><ul>${ POINTS.map( ( p ) => `<li>${ name( p ) }</li>` ).join( '' ) }</ul></div>${ text }<div class="topics-end">${ [
 			[ 'New bridge', 'নতুন সেতু' ],
 			[ 'Villages', 'গ্রাম' ],
@@ -380,7 +380,7 @@
 					`<a href="#/section/national">${ name( topic ) }</a>`
 			)
 			.join( '' ) }</div></div>
-		<aside>${ ad( 300, 600, 'phone-hides' ) }<section class="sticky"><div class="block-title"><h2>${ t( 'mostRead' ) }</h2></div>${ mostRead() }</section></aside></div></article>
+		<aside class="sticky">${ ad( 300, 600, 'phone-hides' ) }</aside></div></article>
 		<section class="block wide"><div class="block-title"><h2>${ t( 'related' ) }</h2></div><div class="grid-4">${ related.map( ( a ) => card( a ) ).join( '' ) }</div></section>
 		${ wideAd() }
 		<div class="block wide most-read-grid"><section><div class="block-title"><h2>${ t( 'mostRead' ) }</h2></div>${ mostRead() }</section>${ letter() }<section>${ `<div class="block-title"><h2>${ t( 'next' ) }</h2></div>` }${ card( related[ 0 ] ?? ARTICLES[ 1 ] ) }</section></div>
