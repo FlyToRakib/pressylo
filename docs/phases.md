@@ -247,4 +247,4 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | **Tables** | `epaper_editions`, `epaper_pages`, `classifieds` |
 | **Permissions** | `manage_epaper`, `manage_classifieds` |
 
-**Tests of Phases 12 and 13:** NUMBERS13
+**Tests of Phases 12 and 13:** 357 tests inside a real WordPress, 308 small tests, 410 tests of Newsroom pages, 25 pieces of work and 377 tests of the website, all green.

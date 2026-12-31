@@ -38,3 +38,8 @@ Decisions and gaps for the owner. Work goes on without them. Each point says wha
 | 32 | 14 | **By hand before the first release:** Android phone, iPhone, tablet, one screen reader, and five people who set up a newspaper without help | Tested with the engines of Chrome, Firefox and Safari |
 | 33 | 14 | **WPML** costs money and was not tested | Polylang is tested |
 | 34 | 14 | **WordPress.org:** the owner sends in both products from the own account. After that: a protected environment `wordpress-org` on GitHub with name and password, and the variable `WORDPRESS_ORG_READY` = `yes` | The release stops at GitHub |
+| 35 | 14 | **Name:** "Pressylo" begins with "Press". Our rules (`wp_extra_compliance.md`, 1.2) also forbid words blended from "WordPress", such as "PricesPress". Somebody at WordPress.org may see it so. Ask plugins@wordpress.org together with point 11 | The name stays |
+| 36 | 14 | **Order at WordPress.org:** the plugin must be there before the theme is sent in, because the theme recommends it. The owner checks that the account `degird` in the readme is the own one | Nothing is sent in |
+| 37 | 14 | **Personal data:** WordPress's tools for export and deletion do not find classified notices, news tips and the log of emails. Shall they? | People delete them by hand |
+| 38 | 14 | **Imported texts without an article** have no section. Everybody who may publish somewhere sees them | As it is |
+| 39 | 14 | **Pages of the e-paper as pictures** keep the name of their file, so an address can be guessed before the day. A PDF cannot be guessed | Upload pictures with names nobody guesses, or a PDF |
