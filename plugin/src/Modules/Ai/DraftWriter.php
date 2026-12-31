@@ -265,8 +265,8 @@ final class DraftWriter {
 		if ( '' !== trim( $post->post_content ) ) {
 			throw new ActionException( 'ai_not_empty', esc_html__( 'Somebody has already written here. Nothing was replaced.', 'pressylo' ), 409 );
 		}
-		$facts  = self::write_facts( $draft['work']['facts'] );
-		$answer = $this->calls->ask(
+		$facts   = self::write_facts( $draft['work']['facts'] );
+		$answer  = $this->calls->ask(
 			AiTask::WholeArticle,
 			new AiRequest(
 				$this->instructions->write( 'You are a reporter and write a complete article.' ),

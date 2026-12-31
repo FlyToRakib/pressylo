@@ -260,7 +260,7 @@ final class ItemProcessor {
 			throw new ActionException( 'ai_failed', esc_html__( 'AI could not finish this article. Open it to see why.', 'pressylo' ), 409 );
 		}
 		$version = (int) $this->records->get( $post )['lock_version'];
-		if ( 'draft' !== $source['result_mode'] && $version !== ( $item['payload']['ai_version'] ?? 0 ) ) {
+		if ( 'draft' !== $source['result_mode'] && ( $item['payload']['ai_version'] ?? 0 ) !== $version ) {
 			// The trust is for texts of this source, not for words that somebody else has put there.
 			throw new ActionException( 'wrong_state', esc_html__( 'Somebody has already worked on this article.', 'pressylo' ), 409 );
 		}

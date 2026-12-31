@@ -41,8 +41,9 @@ const open = async ( address ) => {
 				return status;
 			}
 		} catch {
-			// Once more.
+			// Once more, a little later.
 		}
+		await new Promise( ( done ) => setTimeout( done, 20_000 ) );
 	}
 	return 0;
 };
@@ -50,7 +51,12 @@ const open = async ( address ) => {
 let isGood = true;
 for ( const [ address, file ] of found ) {
 	const status = await open( address );
-	if ( [ 401, 403, 405, 429, 999 ].includes( status ) ) {
+	// The address of the licence never changes, but its server often gives programs no answer.
+	const isLicence = address.startsWith( 'https://www.gnu.org/licenses/' );
+	if (
+		[ 401, 403, 405, 429, 999 ].includes( status ) ||
+		( isLicence && status === 0 )
+	) {
 		process.stdout.write( `BY HAND ${ address } (${ status })\n` );
 	} else if ( status !== 200 ) {
 		isGood = false;

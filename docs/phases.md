@@ -271,7 +271,7 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 
 | New in the full test | What it measures |
 |---|---|
-| Load | 10,000 readers at once on a small, a medium and a large server, with the finished zips |
+| Load | 10,000 readers at once on servers with one, two and three processor cores, with the finished zips. Three cores carry them on every machine of GitHub, also at a peak. Two cores answer in time for 6,000 to 10,000 readers, depending on the machine, one core for about 6,000. Kept pages are never the limit, counting the visits is |
 | Very large, people | 200,000 readers, 100,000 subscribers, 100,000 devices, 500 people of the staff, 1,000 campaigns, 10 million entries of the audit log |
 | Going back | One version back and forward again, nothing is lost |
 | OpenLiteSpeed | The real server with its own cache plugin |
@@ -284,4 +284,6 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | With a million articles, publishing in a large section took 1 s | Large sections are counted in the background: 35 ms |
 | A search between two days showed other days in the first minutes after installing | Only our own index answers such a search |
 | On a phone, light or dark could only be changed through the search | It is also in "My account" |
+| The history of photocards and live blogs showed headlines of other sections | Only who sees the article sees it. Found by reading all new code again |
+| A person could change an imported article while AI worked on it, and it went online under the trust of the source | It waits for a person then |
 | Whoever left an article very quickly could leave it locked for minutes | Taking and giving back the lock never overtake each other |
