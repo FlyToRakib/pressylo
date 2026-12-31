@@ -123,10 +123,10 @@ final class SettingsTest extends IntegrationTestCase {
 		$this->sign_in();
 		$this->open_session( wp_get_current_user(), true );
 		$this->change_session( array( 'confirmed_at' => time() ) );
-		$tokens = self::get( AccessTokenRepository::class );
-		$create = static fn( string $email ): string => $tokens->create( TokenPurpose::EmailChange, 'user', get_current_user_id(), array( 'email' => $email ) );
-		$create( 'first@example.com' );
+		$tokens   = self::get( AccessTokenRepository::class );
+		$create   = static fn( string $email ): string => $tokens->create( TokenPurpose::EmailChange, 'user', get_current_user_id(), array( 'email' => $email ) );
 		$database = self::get( Database::class );
+		$create( 'first@example.com' );
 		$database->execute( "UPDATE %i SET details_encrypted = CONCAT( details_encrypted, 'AAAA' )", array( $database->get_table( 'access_tokens' ) ) );
 		$create( 'second@example.com' );
 		$key  = self::get( EncryptionKey::class );
@@ -137,6 +137,7 @@ final class SettingsTest extends IntegrationTestCase {
 		self::assertCount( 1, array_filter( $values, static fn( string $value ): bool => str_starts_with( $value, 'p1.' . $key->get_name() ) ) );
 		self::assertSame( array( $name ), $key->get_old_names(), 'The damaged value still needs it.' );
 		self::assertTrue( $key->is_being_replaced() );
+		$key->delete_old();
 	}
 
 	public function test_modules_are_switched_with_what_they_need(): void {

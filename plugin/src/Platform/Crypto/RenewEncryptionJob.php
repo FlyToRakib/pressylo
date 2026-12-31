@@ -120,7 +120,7 @@ final class RenewEncryptionJob extends BackgroundJob {
 	 * @return array{0: int, 1: int} Id of the last row, 0 when none is left, and how many were looked at.
 	 */
 	private function renew_rows( EncryptedTable $table, int $after ): array {
-		$rows = $this->database->select_rows( 'SELECT * FROM %i WHERE id > %d ORDER BY id LIMIT %d FOR UPDATE', array( $this->database->get_table( $table->key ), $after, $table->renew ? self::FILE_ROWS : self::ROWS ) );
+		$rows  = $this->database->select_rows( 'SELECT * FROM %i WHERE id > %d ORDER BY id LIMIT %d FOR UPDATE', array( $this->database->get_table( $table->key ), $after, $table->renew ? self::FILE_ROWS : self::ROWS ) );
 		$error = null;
 		foreach ( $rows as $row ) {
 			try {

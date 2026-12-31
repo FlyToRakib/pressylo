@@ -226,7 +226,11 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 				...document.querySelectorAll(
 					'main button, main video, main audio, main .pagination a'
 				),
-			].filter( ( one ) => ! one.closest( '.pressylo-ad' ) );
+			].filter(
+				// Buttons in a closed menu have a place, but nobody sees them.
+				( one ) =>
+					! one.closest( '.pressylo-ad' ) && one.checkVisibility()
+			);
 			return [ ...document.querySelectorAll( 'main .pressylo-ad' ) ]
 				.filter( ( ad ) => {
 					const box = ad.getBoundingClientRect();
