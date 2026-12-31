@@ -6,7 +6,7 @@ import { formatMoney } from './ai-names';
 import { Dialog } from '@pressylo/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
-import { getLanguages, getStoryFormats } from '../articles/article-names';
+import { getLanguages, getUsedFormats } from '../articles/article-names';
 import { writeArticle } from './ai-actions';
 import { getFileIds, SourceFiles } from './source-files';
 import { useAi } from './use-ai';
@@ -134,7 +134,7 @@ export function WriteDialog( {
 						kind: 'choice',
 						isExtra: true,
 						isHalf: true,
-						choices: getStoryFormats().filter(
+						choices: getUsedFormats().filter(
 							( { value } ) => ! NOT_BY_AI.includes( value )
 						),
 					},

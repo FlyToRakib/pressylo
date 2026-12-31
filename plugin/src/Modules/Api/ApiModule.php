@@ -16,6 +16,8 @@ use Pressylo\Extension\Permission;
 use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
+use Pressylo\Platform\Access\AccessScope;
+use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Events\Events;
 
@@ -91,6 +93,7 @@ final class ApiModule extends Module {
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
+		add_filter( 'pressylo_audit_surface_name', static fn( string $name, string $surface, int $id ): string => Surface::Api->value === $surface ? (string) ( $container->get( ApiKeyRepository::class )->find( $id, AccessScope::everything() )['name'] ?? '' ) : $name, 10, 3 );
 		add_action(
 			'rest_api_init',
 			static function () use ( $container ): void {

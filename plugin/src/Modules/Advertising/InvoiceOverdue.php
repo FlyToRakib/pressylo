@@ -87,6 +87,22 @@ final class InvoiceOverdue extends NotificationType {
 	}
 
 	/**
+	 * Others may have done it.
+	 */
+	public function get_watched_record(): string {
+		return 'ad_invoice';
+	}
+
+	/**
+	 * Whether nothing waits any more.
+	 *
+	 * @param int $record_id The record.
+	 */
+	public function is_done( int $record_id ): bool {
+		return InvoiceStatus::Issued->value !== ( $this->invoices->find( $record_id, AccessScope::everything() )['status'] ?? '' );
+	}
+
+	/**
 	 * The words.
 	 *
 	 * @param array<string, mixed> $content What was remembered.

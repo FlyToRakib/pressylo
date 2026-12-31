@@ -139,6 +139,17 @@ final class NotificationRepository {
 	}
 
 	/**
+	 * Records that people still have unread messages about.
+	 *
+	 * @param string $type        Type of the messages.
+	 * @param string $record_type Kind of record.
+	 * @return list<int>
+	 */
+	public function find_open_records( string $type, string $record_type ): array {
+		return array_map( 'intval', array_column( $this->database->select_rows( 'SELECT DISTINCT record_id FROM %i WHERE record_type = %s AND type = %s AND closed_at IS NULL AND read_at IS NULL LIMIT 200', array( $this->get_table(), $record_type, $type ) ), 'record_id' ) );
+	}
+
+	/**
 	 * Takes one message back, e.g. because the person lost the right.
 	 *
 	 * @param int $id Message.

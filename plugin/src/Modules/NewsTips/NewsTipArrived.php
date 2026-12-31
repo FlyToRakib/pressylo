@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\NewsTips;
 
 use Pressylo\Extension\NotificationType;
+use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Notifications\NewNotification;
 use Pressylo\Platform\Notifications\Recipients;
 
@@ -25,9 +26,10 @@ final class NewsTipArrived extends NotificationType {
 	/**
 	 * What is needed.
 	 *
-	 * @param Recipients $recipients Finds people.
+	 * @param Recipients        $recipients Finds people.
+	 * @param NewsTipRepository $tips       The tips.
 	 */
-	public function __construct( private readonly Recipients $recipients ) {
+	public function __construct( private readonly Recipients $recipients, private readonly NewsTipRepository $tips ) {
 	}
 
 	/**
@@ -68,6 +70,22 @@ final class NewsTipArrived extends NotificationType {
 	 */
 	public function get_recipients( array $payload ): array {
 		return $this->recipients->find_with_permission( 'view_news_tips' );
+	}
+
+	/**
+	 * Others may have done it.
+	 */
+	public function get_watched_record(): string {
+		return 'news_tip';
+	}
+
+	/**
+	 * Whether nothing waits any more.
+	 *
+	 * @param int $record_id The record.
+	 */
+	public function is_done( int $record_id ): bool {
+		return 0 === $this->tips->count( AccessScope::everything(), array( 'status' => 'new' ) );
 	}
 
 	/**

@@ -15,6 +15,7 @@ use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Audit\AuditGroup;
+use Pressylo\Platform\Audit\ExportWatch;
 use Pressylo\Platform\Audit\RecordChange;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -32,8 +33,9 @@ final class ExportSubscribers extends Action {
 	 * What is needed.
 	 *
 	 * @param SubscriberRepository $people All of them.
+	 * @param ExportWatch          $watch  Notices many files.
 	 */
-	public function __construct( private readonly SubscriberRepository $people ) {
+	public function __construct( private readonly SubscriberRepository $people, private readonly ExportWatch $watch ) {
 	}
 
 	/**
@@ -90,6 +92,9 @@ final class ExportSubscribers extends Action {
 		$shown = array_slice( $rows, 0, self::PAGE_SIZE );
 		$last  = end( $shown );
 		$next  = $last && count( $rows ) > self::PAGE_SIZE ? (string) $last['id'] : null;
+		if ( 0 === (int) $input['cursor'] ) {
+			$this->watch->note( $context->actor );
+		}
 		$context->record_change( RecordChange::create( 'subscriber', 0, __( 'Subscribers', 'pressylo' ), array(), array( 'exported_count' => count( $shown ) ) ) );
 		return array(
 			'items'       => $shown,

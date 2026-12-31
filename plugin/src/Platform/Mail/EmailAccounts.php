@@ -45,11 +45,13 @@ final class EmailAccounts {
 	 * @param ConnectedAccountRepository $accounts  Keeps them.
 	 * @param EmailProviders             $providers All services.
 	 * @param NewsroomAddress            $newsroom  Where a person comes back to.
+	 * @param EmailSettings              $settings  The mail server of the website.
 	 */
 	public function __construct(
 		private readonly ConnectedAccountRepository $accounts,
 		private readonly EmailProviders $providers,
 		private readonly NewsroomAddress $newsroom,
+		private readonly EmailSettings $settings,
 	) {
 	}
 
@@ -63,6 +65,15 @@ final class EmailAccounts {
 		$ways = get_option( self::OPTION, array() );
 		$way  = is_array( $ways ) && is_string( $ways[ $role ] ?? null ) ? $ways[ $role ] : '';
 		return in_array( $way, array( '', self::WEBSITE ), true ) || $this->find( $way ) ? $way : '';
+	}
+
+	/**
+	 * Whether newsletters would leave through the website itself, without a service and without a mail server.
+	 */
+	public function needs_service_for_newsletters(): bool {
+		$way = $this->get_way( self::NEWSLETTER );
+		$way = '' === $way ? $this->get_way( self::MAIN ) : $way;
+		return in_array( $way, array( '', self::WEBSITE ), true ) && ! $this->settings->uses_own_server();
 	}
 
 	/**

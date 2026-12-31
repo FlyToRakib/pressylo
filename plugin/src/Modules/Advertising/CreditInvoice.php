@@ -30,12 +30,14 @@ final class CreditInvoice extends Action {
 	/**
 	 * What is needed.
 	 *
-	 * @param AdInvoices $invoices The work.
-	 * @param AdOrders   $orders   The work.
+	 * @param AdInvoices   $invoices The work.
+	 * @param AdOrders     $orders   The work.
+	 * @param InvoiceEmail $email    Sends it if wanted.
 	 */
 	public function __construct(
 		private readonly AdInvoices $invoices,
 		private readonly AdOrders $orders,
+		private readonly InvoiceEmail $email,
 	) {
 	}
 
@@ -100,7 +102,9 @@ final class CreditInvoice extends Action {
 			),
 		) : array_map( static fn( array $line ): array => array( 'amount' => - (int) $line['amount'] ) + $line, array_values( $row['invoice_lines'] ) );
 		$id    = $this->invoices->issue( $order, $lines, $partial ? 0 : - (int) $row['discount_amount'], $reason, $context, $row );
-		$total = $this->invoices->find( $id, AccessScope::everything() )['total_amount'];
+		$note  = $this->invoices->find( $id, AccessScope::everything() );
+		$total = $note['total_amount'];
+		$this->email->send_new( $note, $context );
 		return $this->invoices->change( $row, $input['version'], array( 'credited_amount' => $row['credited_amount'] - $total ), $context );
 	}
 }

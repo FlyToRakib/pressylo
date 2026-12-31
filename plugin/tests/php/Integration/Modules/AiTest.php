@@ -628,6 +628,7 @@ final class AiTest extends NewsroomTestCase {
 			array(
 				'search_title'       => '',
 				'search_description' => 'The bridge is open again for cars and buses. These are the stops.',
+				'topic_ids'          => array(),
 				'new_topics'         => array(),
 				'photo_words'        => '',
 				'sensitive_reason'   => '',

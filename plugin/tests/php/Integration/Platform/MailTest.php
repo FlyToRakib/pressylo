@@ -142,4 +142,16 @@ final class MailTest extends IntegrationTestCase {
 		self::assertSame( array( 'smtp', 'localhost' ), array( $mailer->Mailer, $mailer->Host ) );
 		// phpcs:enable
 	}
+	public function test_every_email_can_be_seen_before(): void {
+		$answer = $this->run_action( 'platform.preview_email' );
+		$keys   = array_column( $answer['emails'], 'key' );
+		self::assertContains( 'invoice', $keys );
+		self::assertContains( 'newsletters.confirm_subscription', $keys );
+		foreach ( $keys as $key ) {
+			$page = $this->run_action( 'platform.preview_email', array( 'email' => $key ) )['page'];
+			self::assertStringContainsString( 'prefers-color-scheme: dark', $page );
+		}
+		self::assertCount( 0, $this->emails );
+		self::assertSame( 404, $this->run_refused( 'platform.preview_email', array( 'email' => 'unknown' ) )->http_status );
+	}
 }

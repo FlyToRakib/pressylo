@@ -161,4 +161,40 @@ final class AuditLogTest extends IntegrationTestCase {
 		self::assertSame( array( '', '192.0.2.7' ), array_column( $rows, 'address' ) );
 		self::assertSame( (int) $rows[0]['id'], $last_id );
 	}
+	public function test_one_action_on_many_records_is_one_line(): void {
+		$this->sign_in();
+		self::get( Database::class )->run_transaction(
+			static fn() => self::get( AuditLog::class )->add_entries(
+				Actor::for_system(),
+				AuditGroup::Security,
+				'sample.many',
+				array( RecordChange::viewed( 'note', 1, 'One' ), RecordChange::viewed( 'note', 2, 'Two' ), RecordChange::viewed( 'note', 3, 'Three' ) )
+			)
+		);
+		$list = $this->run_action( 'platform.list_audit_log_entries', array( 'filter' => array( 'action' => 'sample.many' ) ) )['items'];
+		self::assertSame( array( 3 ), array_column( $list, 'line_count' ) );
+		self::assertCount( 3, $this->run_action( 'platform.list_audit_log_entries', array( 'filter' => array( 'request_id' => $list[0]['request_id'] ) ) )['items'] );
+		$one = $this->run_action(
+			'platform.list_audit_log_entries',
+			array(
+				'filter' => array(
+					'record_type' => 'note',
+					'record_id'   => 2,
+				),
+			)
+		)['items'];
+		self::assertSame( array( 'Two' ), array_column( $one, 'record_label' ) );
+	}
+
+	public function test_the_log_can_be_saved_and_that_is_written_down(): void {
+		$this->open_session( $this->create_person( 'newsroom_admin' ), true );
+		$this->change_session( array( 'confirmed_at' => 0 ) );
+		self::assertSame( 'step_up_required', $this->run_refused( 'platform.export_audit_log' )->error_code );
+		$this->change_session( array( 'confirmed_at' => time() ) );
+		$this->add_old_entry( AuditGroup::Security, 3 );
+		$answer = $this->run_action( 'platform.export_audit_log' );
+		self::assertContains( 'sample.old', array_column( $answer['items'], 'action' ) );
+		self::assertSame( 0, $answer['next_before_id'] );
+		self::assertContains( 'platform.export_audit_log', self::read_actions() );
+	}
 }

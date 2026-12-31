@@ -1,4 +1,5 @@
-import { defineAction, runAction, useChange } from '@pressylo/data';
+import { getLinkTo } from '@pressylo/app';
+import { can, defineAction, runAction, useChange } from '@pressylo/data';
 import {
 	ActionRow,
 	Badge,
@@ -47,7 +48,11 @@ export function ReadyStep() {
 			}
 			await finish.mutateAsync( { has_pages: hasPages } );
 			showMessage( __( 'Your newspaper is ready.', 'pressylo' ) );
-			void navigate( { to: '/' } );
+			void navigate(
+				isNew && can( 'create_articles' )
+					? getLinkTo( 'articles?new=1' )
+					: { to: '/' }
+			);
 		} catch ( error ) {
 			showError( error as Error );
 			setWorking( false );
@@ -129,7 +134,9 @@ export function ReadyStep() {
 					isPending={ isWorking }
 					onPress={ () => void end() }
 				>
-					{ __( 'Finish', 'pressylo' ) }
+					{ isNew && can( 'create_articles' )
+						? __( 'Finish and write the first article', 'pressylo' )
+						: __( 'Finish', 'pressylo' ) }
 				</Button>
 			</ActionRow>
 		</div>

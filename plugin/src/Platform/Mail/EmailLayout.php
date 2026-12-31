@@ -43,6 +43,7 @@ final class EmailLayout {
 			// Many mail programs cannot show WebP.
 			'logo_url'  => 1 === preg_match( '/\.(png|jpe?g)$/i', $logo ) ? $logo : '',
 			'color'     => $this->brand->get_accent_color(),
+			'dark'      => $this->brand->get_accent_color_dark(),
 			'direction' => 1 === preg_match( self::RIGHT_TO_LEFT, $message->locale ) ? 'rtl' : 'ltr',
 			'language'  => str_replace( '_', '-', $message->locale ),
 		);

@@ -99,6 +99,15 @@ final class AdvertisingModule extends Module {
 	 */
 	public function start( Container $container ): void {
 		add_filter( 'pressylo_next_steps', static fn( array $steps ): array => array( ...$steps, NextSteps::describe( 'ads', __( 'Show the first ad, or connect Google AdSense', 'pressylo' ), 'ads', $container->get( AdNetworks::class )->has_account() || $container->get( CampaignRepository::class )->has_any() ) ) );
+		add_filter(
+			'pressylo_email_samples',
+			static fn( array $samples ): array => $samples + array(
+				'invoice' => array(
+					'label'   => __( 'Invoice', 'pressylo' ),
+					'message' => $container->get( InvoiceEmail::class )->get_sample(),
+				),
+			)
+		);
 		add_action(
 			'pressylo_ad_slot',
 			static function ( mixed $slot ) use ( $container ): void {

@@ -1,4 +1,4 @@
-import { SettingsForm } from '@pressylo/app';
+import { Loaded, SettingsForm } from '@pressylo/app';
 import { defineAction, useAction, useChange } from '@pressylo/data';
 import {
 	Badge,
@@ -20,8 +20,10 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Send } from 'lucide-react';
 import { useState } from 'react';
 import { sendTest } from './email-actions';
+import { EmailFrame } from './email-frame';
 import { EmailServicesCard } from './email-services-card';
 
+const previewEmail = defineAction( 'platform.preview_email', 'GET' );
 const checkDomain = defineAction( 'platform.check_email_domain', 'GET' );
 
 interface Email {
@@ -43,6 +45,47 @@ const TONES: Record< string, Tone > = {
 	missing: 'danger',
 	wrong: 'danger',
 };
+
+/** Data of well-known mail servers. Name and password stay with the person. */
+const SERVERS: Array< [ string, string, number, string ] > = [
+	[ 'Gmail', 'smtp.gmail.com', 587, 'starttls' ],
+	[ 'Zoho Mail', 'smtp.zoho.com', 465, 'ssl' ],
+	[ 'Yahoo Mail', 'smtp.mail.yahoo.com', 465, 'ssl' ],
+	[ 'iCloud Mail', 'smtp.mail.me.com', 587, 'starttls' ],
+	[ 'Fastmail', 'smtp.fastmail.com', 465, 'ssl' ],
+	[ 'GMX', 'mail.gmx.net', 587, 'starttls' ],
+	[ 'Hostinger', 'smtp.hostinger.com', 465, 'ssl' ],
+	[ 'Namecheap Private Email', 'mail.privateemail.com', 465, 'ssl' ],
+	[ 'Mailjet', 'in-v3.mailjet.com', 587, 'starttls' ],
+	[ 'MailerSend', 'smtp.mailersend.net', 587, 'starttls' ],
+	[ 'SMTP2GO', 'mail.smtp2go.com', 587, 'starttls' ],
+];
+
+/** Emails of accounts, newsletters and invoices, each with an example. */
+function PreviewCard() {
+	const [ email, setEmail ] = useState( 'account_invitation' );
+	const preview = useAction( previewEmail, { email } );
+	return (
+		<Card title={ __( 'How your emails look', 'pressylo' ) }>
+			<Loaded questions={ [ preview ] }>
+				{ () => (
+					<div className="grid gap-3">
+						<SelectField
+							label={ __( 'Email', 'pressylo' ) }
+							choices={ preview.data!.emails.map(
+								( { key, label } ) => ( { value: key, label } )
+							) }
+							value={ email }
+							onChange={ setEmail }
+							className="max-w-80"
+						/>
+						<EmailFrame page={ preview.data!.page } />
+					</div>
+				) }
+			</Loaded>
+		</Card>
+	);
+}
 
 /** Whether other mail servers trust the domain of the sender. */
 function DomainCard() {
@@ -209,6 +252,62 @@ export default function EmailPage() {
 									/>
 									{ values.sending_method === 'smtp' && (
 										<div className="grid gap-4 sm:grid-cols-2">
+											<div className="sm:col-span-2">
+												<SelectField
+													label={ __(
+														'Your email service',
+														'pressylo'
+													) }
+													help={ __(
+														'Fills in server, port and encryption. Some services want a password made for apps.',
+														'pressylo'
+													) }
+													choices={ [
+														{
+															value: '',
+															label: __(
+																'Another one',
+																'pressylo'
+															),
+														},
+														...SERVERS.map(
+															( [
+																label,
+																value,
+															] ) => ( {
+																value,
+																label,
+															} )
+														),
+													] }
+													value={
+														SERVERS.find(
+															( [ , host ] ) =>
+																host ===
+																values.smtp_host
+														)?.[ 1 ] ?? ''
+													}
+													onChange={ ( chosen ) => {
+														const [
+															,
+															host = '',
+															port = 587,
+															encryption = 'starttls',
+														] =
+															SERVERS.find(
+																( [ , one ] ) =>
+																	one ===
+																	chosen
+															) ?? [];
+														change( {
+															smtp_host: host,
+															smtp_port: port,
+															smtp_encryption:
+																encryption,
+														} );
+													} }
+												/>
+											</div>
 											<TextField
 												label={ __(
 													'Server',
@@ -359,6 +458,7 @@ export default function EmailPage() {
 					) }
 				</SettingsForm>
 				<DomainCard />
+				<PreviewCard />
 			</div>
 		</>
 	);

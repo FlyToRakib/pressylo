@@ -2,7 +2,13 @@
  * What kind of newspaper it is, its sections and its team.
  */
 import { Loaded } from '@pressylo/app';
-import { defineAction, runAction, useAction } from '@pressylo/data';
+import {
+	defineAction,
+	getStart,
+	isModuleOn,
+	runAction,
+	useAction,
+} from '@pressylo/data';
 import {
 	Button,
 	Checkbox,
@@ -19,7 +25,12 @@ import {
 	type Term,
 	updateSection,
 } from '../taxonomy/taxonomy-actions';
-import type { Kind, Setup, StepKey } from './setup-actions';
+import {
+	type Kind,
+	type Setup,
+	type StepKey,
+	updateSettings,
+} from './setup-actions';
 import { StepFrame, useSaveStep, useStep } from './step-frame';
 
 const listWorkflows = defineAction( 'workflow.list_workflows', 'GET' );
@@ -55,6 +66,18 @@ async function saveSections( names: string[], nameless: Term | undefined ) {
 	}
 }
 
+/** Kinds of articles that fit. An existing newspaper keeps all. */
+async function saveFormats( setup: Setup, kind: string ) {
+	const formats = setup.kinds.find( ( { key } ) => key === kind )?.formats;
+	if ( formats && ! setup.has_articles && isModuleOn( 'articles' ) ) {
+		await runAction( updateSettings, {
+			section: 'editorial',
+			values: { used_formats: formats },
+		} );
+		getStart().used_formats = formats;
+	}
+}
+
 function KindQuestion( { sections }: { sections: Term[] } ) {
 	const { setup, goOn } = useStep();
 	const [ kind, setKind ] = useState( setup.kind || 'daily' );
@@ -70,6 +93,7 @@ function KindQuestion( { sections }: { sections: Term[] } ) {
 				),
 				findNameless( sections )
 			);
+			await saveFormats( setup, kind );
 			const { mutateAsync } = save;
 			await mutateAsync( { step: 'kind', kind: kind as Kind } );
 			await mutateAsync( { step: 'sections' } );
@@ -90,10 +114,13 @@ function KindQuestion( { sections }: { sections: Term[] } ) {
 			step="kind"
 			title={ __( 'What kind of newspaper is it?', 'pressylo' ) }
 			text={ __(
-				'Pressylo proposes sections and a look that fit.',
+				'Pressylo proposes sections, a look and kinds of articles that fit.',
 				'pressylo'
 			) }
-			onSave={ async () => ( { kind: kind as Kind } ) }
+			onSave={ async () => {
+				await saveFormats( setup, kind );
+				return { kind: kind as Kind };
+			} }
 			extra={
 				! setup.has_articles && (
 					<Button

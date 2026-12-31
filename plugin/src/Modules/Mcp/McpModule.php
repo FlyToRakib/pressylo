@@ -14,6 +14,8 @@ use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\RetentionRule;
+use Pressylo\Platform\Access\AccessScope;
+use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Data\Migration;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -80,6 +82,7 @@ final class McpModule extends Module {
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
+		add_filter( 'pressylo_audit_surface_name', static fn( string $name, string $surface, int $id ): string => Surface::Mcp->value === $surface ? (string) ( $container->get( McpConnectionRepository::class )->find( $id, AccessScope::everything() )['client_name'] ?? '' ) : $name, 10, 3 );
 		add_action(
 			'rest_api_init',
 			static function () use ( $container ): void {

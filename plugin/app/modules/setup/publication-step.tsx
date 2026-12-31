@@ -11,6 +11,7 @@ import {
 import { Button, reloadPage, SelectField, TextField } from '@pressylo/ui';
 import { __ } from '@wordpress/i18n';
 import { useState } from 'react';
+import { BrandPreview } from '../settings/brand-preview';
 import { findLogoColor } from './logo-color';
 import { type Setup, updateSettings } from './setup-actions';
 import { StepFrame, useStep } from './step-frame';
@@ -91,6 +92,13 @@ function Questions( { brand }: { brand: Brand } ) {
 				} }
 			/>
 		);
+	};
+
+	const urlOf = ( key: PictureKey ) => {
+		const chosen = pictures[ key ];
+		return chosen === undefined
+			? brand.pictures[ key ].url
+			: ( chosen?.url ?? '' );
 	};
 
 	const save = async () => {
@@ -218,6 +226,27 @@ function Questions( { brand }: { brand: Brand } ) {
 					</Button>
 				</div>
 			) }
+			<details>
+				<summary className="cursor-pointer font-semibold">
+					{ __( 'So it looks, light and dark', 'pressylo' ) }
+				</summary>
+				<div className="mt-3">
+					<BrandPreview
+						look={ {
+							name,
+							accent: color || brand.accent_color,
+							accentText: color
+								? `color-mix(in srgb, ${ color } 45%, white)`
+								: brand.palette.dark[ 'accent-text' ],
+							logo: urlOf( 'logo' ),
+							logoDark: urlOf( 'logo_dark' ),
+							mark: brand.pictures.mark.url,
+							icon: urlOf( 'site_icon' ),
+							iconDark: brand.pictures.site_icon_dark.url,
+						} }
+					/>
+				</div>
+			</details>
 		</StepFrame>
 	);
 }

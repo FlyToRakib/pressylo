@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Newsletters;
 
 use Pressylo\Extension\NotificationType;
+use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Notifications\NewNotification;
 use Pressylo\Platform\Notifications\Recipients;
 
@@ -25,9 +26,10 @@ final class IssueWaits extends NotificationType {
 	/**
 	 * What is needed.
 	 *
-	 * @param Recipients $recipients Finds people.
+	 * @param Recipients                $recipients Finds people.
+	 * @param NewsletterIssueRepository $issues     The issues.
 	 */
-	public function __construct( private readonly Recipients $recipients ) {
+	public function __construct( private readonly Recipients $recipients, private readonly NewsletterIssueRepository $issues ) {
 	}
 
 	/**
@@ -77,6 +79,22 @@ final class IssueWaits extends NotificationType {
 	 */
 	public function get_recipients( array $payload ): array {
 		return $this->recipients->find_with_permission( 'send_newsletters' );
+	}
+
+	/**
+	 * Others may have done it.
+	 */
+	public function get_watched_record(): string {
+		return 'newsletter_issue';
+	}
+
+	/**
+	 * Whether nothing waits any more.
+	 *
+	 * @param int $record_id The record.
+	 */
+	public function is_done( int $record_id ): bool {
+		return 'draft' !== ( $this->issues->find( $record_id, AccessScope::everything() )['status'] ?? '' );
 	}
 
 	/**

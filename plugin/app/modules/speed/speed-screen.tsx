@@ -49,6 +49,25 @@ export default function SpeedScreen() {
 							</Notice>
 						) ) }
 						<InUse status={ status.data! } />
+						<Card title={ __( 'Pictures', 'pressylo' ) }>
+							{ status.data!.pictures.map( ( { work, by } ) => (
+								<Row
+									key={ work }
+									title={
+										work === 'late'
+											? __(
+													'Loads pictures only when readers come near',
+													'pressylo'
+												)
+											: __(
+													'Makes pictures smaller',
+													'pressylo'
+												)
+									}
+									end={ <Badge>{ by.join( ', ' ) }</Badge> }
+								/>
+							) ) }
+						</Card>
 						<CloudflareCard status={ status.data! } />
 						<ClearCard />
 						<Cleared status={ status.data! } />
@@ -231,6 +250,7 @@ function CloudflareCard( { status }: { status: Status } ) {
 						'pressylo'
 					) }
 				</p>
+				<KeyPicture />
 				<a
 					href={ KEYS_PAGE }
 					target="_blank"
@@ -267,6 +287,41 @@ function CloudflareCard( { status }: { status: Status } ) {
 				</Button>
 			</div>
 		</Card>
+	);
+}
+
+/** The form at Cloudflare as it must look, so nobody has to guess. */
+function KeyPicture() {
+	const rights = [
+		[ 'Zone', 'Zone', 'Read' ],
+		[ 'Zone', 'Cache Purge', 'Purge' ],
+		[ 'Zone', 'Cache Rules', 'Edit' ],
+	];
+	const field = 'rounded-sm border border-line bg-card px-2 py-1 text-[13px]';
+	const line = ( words: string[] ) => (
+		<div key={ words.join() } className="grid grid-cols-3 gap-2">
+			{ words.map( ( word, index ) => (
+				<span key={ index } className={ field }>
+					{ word }
+				</span>
+			) ) }
+		</div>
+	);
+	return (
+		<figure
+			lang="en"
+			dir="ltr"
+			className="grid max-w-120 gap-2 rounded-md border border-line bg-sunken p-4"
+		>
+			<strong>Create Custom Token</strong>
+			<span className="text-[13px]">Permissions</span>
+			{ rights.map( line ) }
+			<span className="text-[13px]">Zone Resources</span>
+			{ line( [ 'Include', 'Specific zone', window.location.hostname ] ) }
+			<span className="justify-self-end rounded-sm bg-card px-3 py-1 text-[13px] font-semibold">
+				Continue to summary
+			</span>
+		</figure>
 	);
 }
 

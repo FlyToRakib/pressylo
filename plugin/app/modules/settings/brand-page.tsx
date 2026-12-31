@@ -24,6 +24,7 @@ import {
 import { __ } from '@wordpress/i18n';
 import { ImageUp } from 'lucide-react';
 import { useState } from 'react';
+import { BrandPreview } from './brand-preview';
 
 const getBrand = defineAction( 'platform.get_brand', 'GET' );
 const updateBrand = defineAction( 'platform.update_brand', 'POST' );
@@ -72,7 +73,7 @@ const getPictures = (): Array< {
 		name: 'share_image',
 		label: __( 'Sharing picture', 'pressylo' ),
 		help: __(
-			'1200 × 630 pixels. When a page without a picture is shared.',
+			'1200 × 630 pixels. When a page without a picture is shared. Without it we make one from logo and color.',
 			'pressylo'
 		),
 	},
@@ -150,40 +151,6 @@ function PictureField( {
 	);
 }
 
-/** The colors as readers see them, on light and on dark. */
-function ColorPreview( { accent, text }: { accent: string; text: string } ) {
-	return (
-		<div aria-hidden className="grid gap-3 sm:grid-cols-2">
-			{ [
-				{ page: '#ffffff', ink: '#0f172a', link: accent },
-				{ page: '#1e2128', ink: '#f1f5f9', link: text },
-			].map( ( { page, ink, link } ) => (
-				<div
-					key={ page }
-					style={ { background: page, color: ink } }
-					className="grid justify-items-start gap-2 rounded-md border border-line p-4"
-				>
-					<span
-						style={ { color: link } }
-						className="text-xs font-bold"
-					>
-						{ __( 'Politics', 'pressylo' ) }
-					</span>
-					<span className="text-base font-semibold">
-						{ __( 'A headline of your newspaper', 'pressylo' ) }
-					</span>
-					<span
-						style={ { background: accent } }
-						className="rounded-md px-3 py-1.5 font-semibold text-white"
-					>
-						{ __( 'Subscribe', 'pressylo' ) }
-					</span>
-				</div>
-			) ) }
-		</div>
-	);
-}
-
 function BrandForm( { brand }: { brand: Brand } ) {
 	const [ changes, setChanges ] = useState< Changes >( {} );
 	/** Addresses of pictures that are chosen and not saved. */
@@ -211,6 +178,8 @@ function BrandForm( { brand }: { brand: Brand } ) {
 	const { watermark } = values;
 	const errors =
 		update.error instanceof ActionError ? update.error.fields : {};
+	const urlOf = ( name: PictureName ) =>
+		urls[ name ] ?? brand.pictures[ name ].url;
 	const change = ( added: Changes ) => setChanges( { ...changes, ...added } );
 	const changeWatermark = ( added: Partial< Brand[ 'watermark' ] > ) =>
 		change( { watermark: { ...watermark, ...added } } );
@@ -242,7 +211,7 @@ function BrandForm( { brand }: { brand: Brand } ) {
 							key={ name }
 							{ ...picture }
 							isDark={ picture.isDark ?? false }
-							url={ urls[ name ] ?? brand.pictures[ name ].url }
+							url={ urlOf( name ) }
 							error={ errors[ `${ name }_id` ] }
 							onChange={ ( { id, url } ) => {
 								setUrls( { ...urls, [ name ]: url } );
@@ -283,14 +252,23 @@ function BrandForm( { brand }: { brand: Brand } ) {
 							}
 						/>
 					</div>
-					<ColorPreview
-						accent={ values.accent_color }
-						text={
-							values.accent_color_dark ||
-							brand.palette.dark[ 'accent-text' ]
-						}
-					/>
 				</div>
+			</Card>
+			<Card title={ __( 'So it looks', 'pressylo' ) }>
+				<BrandPreview
+					look={ {
+						name: values.name,
+						accent: values.accent_color,
+						accentText:
+							values.accent_color_dark ||
+							brand.palette.dark[ 'accent-text' ],
+						logo: urlOf( 'logo' ),
+						logoDark: urlOf( 'logo_dark' ),
+						mark: urlOf( 'mark' ),
+						icon: urlOf( 'site_icon' ),
+						iconDark: urlOf( 'site_icon_dark' ),
+					} }
+				/>
 			</Card>
 			<Card title={ __( 'Watermark on pictures', 'pressylo' ) }>
 				<div className="grid gap-4 sm:grid-cols-2">

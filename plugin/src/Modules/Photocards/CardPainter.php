@@ -114,9 +114,9 @@ final class CardPainter {
 		$canvas->fill( 0, 0, $canvas->width, $canvas->height, $ground );
 		// A wide card has its words beside the photo.
 		$is_above = $look->has_text_above && ! $is_wide;
-		$width  = $is_wide ? $canvas->width * 0.5 : (float) $canvas->width;
-		$height = $is_wide ? (float) $canvas->height : $canvas->height * 0.55;
-		$x      = $is_wide ? $canvas->width * 0.5 : 0.0;
+		$width    = $is_wide ? $canvas->width * 0.5 : (float) $canvas->width;
+		$height   = $is_wide ? (float) $canvas->height : $canvas->height * 0.55;
+		$x        = $is_wide ? $canvas->width * 0.5 : 0.0;
 		// Below the photo stays room for the name of the newspaper.
 		$y      = $is_above ? $canvas->height - $height - 2 * $margin - 34 * $unit : 0.0;
 		$half   = $width / 2 - 4 * $unit;

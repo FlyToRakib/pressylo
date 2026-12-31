@@ -574,4 +574,41 @@ final class AdvertisingTest extends NewsroomTestCase {
 		self::assertSame( 'invalid_input', $this->run_refused( 'advertising.submit_creative', $ad )->error_code );
 		self::assertSame( 'waiting', $this->run_action( 'advertising.submit_creative', $ad + array( 'paid_by' => 'The party' ) )['review_status'] );
 	}
+	public function test_a_new_invoice_leaves_by_itself_only_when_wanted(): void {
+		$advertiser = $this->add_advertiser();
+		$issue      = fn(): array => $this->run_action(
+			'advertising.issue_invoice',
+			array(
+				'order_id' => $this->run_action(
+					'advertising.create_ad_order',
+					array(
+						'advertiser_id' => $advertiser['id'],
+						'is_confirmed'  => true,
+						'lines'         => array(
+							array(
+								'line_type'   => 'other',
+								'label'       => 'Printed ad',
+								'quantity'    => 1,
+								'unit_amount' => 50000,
+							),
+						),
+					)
+				)['id'],
+			)
+		);
+		update_option( 'pressylo_advertising_settings', array( 'is_active' => true ) );
+		self::assertSame( '', (string) $issue()['sent_at'] );
+		update_option(
+			'pressylo_advertising_settings',
+			array(
+				'is_active'      => true,
+				'sends_invoices' => true,
+			)
+		);
+		$invoice = $issue();
+		self::assertNotEmpty( $invoice['sent_at'] );
+		$this->run_jobs();
+		self::assertCount( 1, $this->emails );
+		self::assertStringContainsString( $invoice['invoice_number'], $this->emails[0]['subject'] );
+	}
 }

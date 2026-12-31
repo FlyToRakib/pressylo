@@ -12,6 +12,7 @@ namespace Pressylo\Modules\Ai;
 use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
+use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
@@ -156,6 +157,7 @@ final class AiModule extends Module {
 		$registries->permissions->add( new Permission( 'use_ai', __( 'Use AI', 'pressylo' ), 'ai' ) );
 		$registries->permissions->add( new Permission( 'manage_ai', __( 'Connect AI and decide what it may do', 'pressylo' ), 'ai' ) );
 		$registries->settings_sections->add( AiSettings::describe_section() );
+		$registries->health_checks->add( new HealthCheck( 'ai.service', __( 'AI service', 'pressylo' ), 'ai', static fn(): array => $container->get( AiAccount::class )->find_problems() ) );
 		$registries->background_jobs->add( $container->get( WriteDraftJob::class ) );
 		$registries->background_jobs->add( $container->get( PrepareArticleJob::class ) );
 		$registries->background_jobs->add( $container->get( RepairArticlesJob::class ) );

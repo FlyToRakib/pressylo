@@ -66,6 +66,7 @@ final class SetupView {
 				'kinds'                 => InputFields::describe_list(
 					array(
 						'key'      => $text,
+						'formats'  => $texts,
 						'sections' => $texts,
 						'look'     => array(
 							'type'                 => 'object',

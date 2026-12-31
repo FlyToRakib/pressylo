@@ -12,6 +12,7 @@ namespace Pressylo\Modules\Ai;
 use Pressylo\Extension\AiProvider;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Http\ConnectedAccountRepository;
+use Pressylo\Platform\Http\ServicePause;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -31,10 +32,12 @@ final class AiAccount {
 	 *
 	 * @param ConnectedAccountRepository $accounts  Keeps the key.
 	 * @param AiProviders                $providers All services.
+	 * @param ServicePause               $pauses    Knows which service does not answer.
 	 */
 	public function __construct(
 		private readonly ConnectedAccountRepository $accounts,
 		private readonly AiProviders $providers,
+		private readonly ServicePause $pauses,
 	) {
 	}
 
@@ -55,6 +58,26 @@ final class AiAccount {
 	 */
 	public function is_connected(): bool {
 		return null !== $this->accounts->find_for_service( self::SERVICE );
+	}
+
+	/**
+	 * What is wrong with the service.
+	 *
+	 * @return list<string>
+	 */
+	public function find_problems(): array {
+		$row      = $this->accounts->find_for_service( self::SERVICE );
+		$provider = $row ? $this->get()[0] ?? null : null;
+		if ( ! $provider ) {
+			return array();
+		}
+		if ( self::BROKEN === $row['status'] ) {
+			/* translators: %s: name of a service. */
+			return array( sprintf( __( '%s does not accept the key any more. Connect it again in the settings.', 'pressylo' ), $provider->get_label() ) );
+		}
+		$seconds = $this->pauses->get_pause( 'ai_' . $provider->get_key() );
+		/* translators: 1: name of a service, 2: for example "5 minutes". */
+		return $seconds > 0 ? array( sprintf( __( '%1$s does not answer. We ask again in %2$s. Writing and publishing go on without it.', 'pressylo' ), $provider->get_label(), human_time_diff( time(), time() + $seconds ) ) ) : array();
 	}
 
 	/**

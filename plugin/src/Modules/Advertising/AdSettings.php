@@ -123,6 +123,8 @@ final class AdSettings {
 						'default' => 'INV-',
 					) + InputFields::text( 12 ),
 					'days_to_pay'          => $number( 0, 120, 30 ),
+					// Each new invoice goes to the advertiser at once.
+					'sends_invoices'       => InputFields::flag(),
 					'invoice_note'         => InputFields::text( 1000 ),
 					'prices'               => array(
 						'type'     => 'array',

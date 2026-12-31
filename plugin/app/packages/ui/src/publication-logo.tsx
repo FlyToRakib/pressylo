@@ -35,7 +35,9 @@ export function PublicationLogo( {
 				className={ joinClasses(
 					size,
 					'shrink-0 object-contain',
-					darkUrl && 'dark:hidden'
+					darkUrl
+						? 'dark:hidden'
+						: 'dark:rounded-sm dark:bg-white dark:p-0.5'
 				) }
 			/>
 			{ darkUrl && (

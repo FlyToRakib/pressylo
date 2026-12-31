@@ -39,7 +39,7 @@ import {
 import {
 	getCreditRoles,
 	getLanguages,
-	getStoryFormats,
+	getUsedFormats,
 	getVerdicts,
 	nameArticle,
 } from './article-names';
@@ -191,7 +191,7 @@ function PlaceGroup( props: GroupProps ) {
 			<Topics { ...props } />
 			<SelectField
 				label={ __( 'Kind of article', 'pressylo' ) }
-				choices={ getStoryFormats() }
+				choices={ getUsedFormats( fields.story_format ) }
 				value={ fields.story_format }
 				onChange={ ( value ) =>
 					set( { story_format: value }, {

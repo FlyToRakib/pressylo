@@ -1,13 +1,8 @@
 /**
  * What the newsroom has made.
  */
-import { Loaded } from '@pressylo/app';
-import {
-	formatDayPart,
-	formatNumber,
-	saveTable,
-	useAction,
-} from '@pressylo/data';
+import { Loaded, saveReport } from '@pressylo/app';
+import { formatDayPart, formatNumber, useAction } from '@pressylo/data';
 import { Button, Card, DayChart, Facts, PageHeader, Table } from '@pressylo/ui';
 import { __, sprintf } from '@wordpress/i18n';
 import { Download } from 'lucide-react';
@@ -91,7 +86,7 @@ function Report( { from, until }: { from: string; until: string } ) {
 								<Button
 									icon={ Download }
 									onPress={ () =>
-										saveTable(
+										void saveReport(
 											`newsroom ${ from } ${ until }`,
 											[
 												[

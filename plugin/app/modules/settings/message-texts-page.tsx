@@ -22,6 +22,7 @@ import {
 } from '@pressylo/ui';
 import { __ } from '@wordpress/i18n';
 import { useEffect, useState } from 'react';
+import { EmailFrame } from './email-frame';
 
 const listTemplates = defineAction( 'platform.list_message_templates', 'GET' );
 const updateTemplate = defineAction(
@@ -162,12 +163,7 @@ function TemplateDialog( {
 					{ __( 'Preview', 'pressylo' ) }
 				</h3>
 				{ preview.data?.page ? (
-					<iframe
-						title={ __( 'Preview', 'pressylo' ) }
-						sandbox=""
-						srcDoc={ preview.data.page }
-						className="h-96 w-full rounded-md border border-line bg-white"
-					/>
+					<EmailFrame page={ preview.data.page } />
 				) : (
 					<div className="rounded-md border border-line p-4">
 						<p className="font-semibold">{ preview.data?.title }</p>

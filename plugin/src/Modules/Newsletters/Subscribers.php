@@ -109,22 +109,33 @@ final class Subscribers {
 					sprintf( __( 'Somebody has just entered your address for: %s. You get this already, so there is nothing to do.', 'pressylo' ), $list ),
 				),
 				is_requested: true
-			) : new EmailMessage(
-				$person['email'],
-				'newsletters.confirm_subscription',
-				get_locale(),
-				/* translators: %s: name of the newspaper. */
-				sprintf( __( 'Please confirm: newsletters of %s', 'pressylo' ), $name ),
-				array(
-					/* translators: %s: names of newsletters. */
-					sprintf( __( 'You want to get: %s.', 'pressylo' ), $list ),
-					__( 'Please press the button, so that we know it was really you. If it was not you, do nothing. Then you get nothing.', 'pressylo' ),
-				),
-				__( 'Yes, send them to me', 'pressylo' ),
-				$this->links->get_confirm_url( $person['id'] ),
-				is_requested: true,
-				priority: JobRunner::PRIORITY_URGENT
-			)
+			) : $this->write_question( $person['email'], $list, $this->links->get_confirm_url( $person['id'] ) )
+		);
+	}
+
+	/**
+	 * The email that asks whether the address is right.
+	 *
+	 * @param string $email Address.
+	 * @param string $list  Names of newsletters.
+	 * @param string $url   Address of the button.
+	 */
+	public function write_question( string $email, string $list, string $url ): EmailMessage {
+		return new EmailMessage(
+			$email,
+			'newsletters.confirm_subscription',
+			get_locale(),
+			/* translators: %s: name of the newspaper. */
+			sprintf( __( 'Please confirm: newsletters of %s', 'pressylo' ), $this->brand->get_name() ),
+			array(
+				/* translators: %s: names of newsletters. */
+				sprintf( __( 'You want to get: %s.', 'pressylo' ), $list ),
+				__( 'Please press the button, so that we know it was really you. If it was not you, do nothing. Then you get nothing.', 'pressylo' ),
+			),
+			__( 'Yes, send them to me', 'pressylo' ),
+			$url,
+			is_requested: true,
+			priority: JobRunner::PRIORITY_URGENT
 		);
 	}
 

@@ -301,7 +301,7 @@
 
 	:root[data-color-mode="dark"] .pressylo-daily-brand {
 
-		.pressylo-daily-brand__light:not(:only-child) {
+		.pressylo-daily-brand__light:has(~ .pressylo-daily-brand__dark) {
 			display: none;
 		}
 
@@ -309,7 +309,7 @@
 			display: block;
 		}
 
-		.pressylo-daily-brand__light:only-child {
+		.pressylo-daily-brand__light:not(:has(~ .pressylo-daily-brand__dark)) {
 			padding: 4px;
 			border-radius: 6px;
 			background: var(--pressylo-daily-light-area);
@@ -320,7 +320,7 @@
 
 		:root:not([data-color-mode]) .pressylo-daily-brand {
 
-			.pressylo-daily-brand__light:not(:only-child) {
+			.pressylo-daily-brand__light:has(~ .pressylo-daily-brand__dark) {
 				display: none;
 			}
 
@@ -328,11 +328,28 @@
 				display: block;
 			}
 
-			.pressylo-daily-brand__light:only-child {
+			.pressylo-daily-brand__light:not(:has(~ .pressylo-daily-brand__dark)) {
 				padding: 4px;
 				border-radius: 6px;
 				background: var(--pressylo-daily-light-area);
 			}
+		}
+	}
+
+	.pressylo-daily-brand__mark {
+		display: none;
+	}
+
+	@media (max-width: 480px) {
+
+		:root .pressylo-daily-brand--has-mark img:not(.pressylo-daily-brand__mark) {
+			display: none;
+		}
+
+		.pressylo-daily-brand--has-mark .pressylo-daily-brand__mark {
+			display: block;
+			width: 40px;
+			height: 40px;
 		}
 	}
 

@@ -152,8 +152,25 @@ function pressylo_daily_show_brand( bool $is_main = false ): void {
 			);
 		}
 	}
+	// On phones the square one leaves more room for the news.
+	$has_mark = $is_main && '' !== $images && $brand['mark_id'];
+	if ( $has_mark ) {
+		$images .= wp_get_attachment_image(
+			(int) $brand['mark_id'],
+			'thumbnail',
+			false,
+			array(
+				'class'         => 'pressylo-daily-brand__mark',
+				'alt'           => $name,
+				'loading'       => 'lazy',
+				'fetchpriority' => 'auto',
+				'sizes'         => '40px',
+			)
+		);
+	}
 	printf(
-		'<a class="pressylo-daily-brand" href="%s" rel="home"%s>%s</a>',
+		'<a class="pressylo-daily-brand%s" href="%s" rel="home"%s>%s</a>',
+		$has_mark ? ' pressylo-daily-brand--has-mark' : '',
 		esc_url( home_url( '/' ) ),
 		$is_main && pressylo_daily_is_front_page() ? ' aria-current="page"' : '',
 		'' === $images ? esc_html( $name ) : $images // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Finished HTML of WordPress.

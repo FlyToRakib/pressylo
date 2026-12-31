@@ -14,6 +14,7 @@ use Pressylo\Platform\Crypto\EncryptionException;
 use Pressylo\Platform\Crypto\EncryptionKey;
 use Pressylo\Platform\Crypto\Encryptor;
 use Pressylo\Platform\Data\Database;
+use Pressylo\Platform\Health\ServerHealth;
 use Pressylo\Platform\Settings\SettingsRepository;
 use Pressylo\Tests\Integration\IntegrationTestCase;
 
@@ -111,5 +112,36 @@ final class SettingsTest extends IntegrationTestCase {
 		self::assertSame( array(), $checks['platform.encryption_key'] );
 		self::assertCount( 1, $checks['platform.jobs'] );
 		self::assertCount( 1, $checks['platform.encryption_key_place'] );
+	}
+	public function test_old_programs_are_named(): void {
+		self::assertSame( '', ServerHealth::check_version( 'PHP', '8.3', '2027-12-31' ) );
+		self::assertStringContainsString( 'PHP 8.3', ServerHealth::check_version( 'PHP', '8.3', '2028-01-01' ) );
+		self::assertStringContainsString( 'MySQL 5.7', ServerHealth::check_version( 'MySQL', '5.7', '2026-01-01' ) );
+		self::assertSame( '', ServerHealth::check_version( 'MariaDB', '12.1', '2026-01-01' ), 'We do not know it, so we say nothing.' );
+		self::assertSame( '', ServerHealth::check_version( 'MySQL', '', '2026-01-01' ) );
+	}
+
+	public function test_language_and_time_are_checked_and_saved(): void {
+		$this->sign_in();
+		$before = $this->run_action( 'platform.get_regional_settings' );
+		self::assertContains( 'Asia/Dhaka', $before['time_zones'] );
+		self::assertArrayHasKey( 'time_zone', $this->run_refused( 'platform.update_regional_settings', array( 'time_zone' => 'Moon/Crater' ) )->details['field_errors'] );
+		$after = $this->run_action(
+			'platform.update_regional_settings',
+			array(
+				'time_zone'         => 'Asia/Dhaka',
+				'date_format'       => 'Y-m-d',
+				'first_day_of_week' => 6,
+			)
+		);
+		self::assertSame( array( 'Asia/Dhaka', 'Y-m-d', 6 ), array( wp_timezone_string(), get_option( 'date_format' ), $after['first_day_of_week'] ) );
+		self::assertSame( $before['language'], $after['language'] );
+		foreach ( array(
+			'timezone_string' => '',
+			'date_format'     => $before['date_format'],
+			'start_of_week'   => $before['first_day_of_week'],
+		) as $option => $value ) {
+			update_option( $option, $value );
+		}
 	}
 }

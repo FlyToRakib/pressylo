@@ -15,6 +15,7 @@ use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Mail\EmailAccounts;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,10 +31,12 @@ final class GetNewsletterIssue extends Action {
 	 *
 	 * @param NewsletterIssues     $issues Their rules.
 	 * @param SubscriberRepository $people Who gets them.
+	 * @param EmailAccounts        $accounts What sends the emails.
 	 */
 	public function __construct(
 		private readonly NewsletterIssues $issues,
 		private readonly SubscriberRepository $people,
+		private readonly EmailAccounts $accounts,
 	) {
 	}
 
@@ -52,6 +55,8 @@ final class GetNewsletterIssue extends Action {
 				NewsletterIssues::get_fields() + array(
 					'html'             => array( 'type' => 'string' ),
 					'subscriber_count' => array( 'type' => 'integer' ),
+					// The website itself sends. Many of these emails land in spam.
+					'needs_service'    => array( 'type' => 'boolean' ),
 				)
 			)
 		);
@@ -70,6 +75,7 @@ final class GetNewsletterIssue extends Action {
 		return $this->issues->describe( $issue ) + array(
 			'html'             => str_replace( NewsletterWriter::LEAVE_MARK, '#', $this->issues->read_email( $issue )['html'] ),
 			'subscriber_count' => $this->people->count_by_newsletter()[ $issue['newsletter_id'] ] ?? 0,
+			'needs_service'    => $this->accounts->needs_service_for_newsletters(),
 		);
 	}
 }

@@ -26,6 +26,19 @@ export const getStoryFormats = () => [
 	),
 ];
 
+/**
+ * Kinds that this newspaper uses, for a choice.
+ *
+ * @param present The kind that the article has already.
+ */
+export const getUsedFormats = ( present = '' ) => {
+	const { used_formats: used } = getStart();
+	return getStoryFormats().filter(
+		( { value } ) =>
+			! used.length || value === present || used.includes( value )
+	);
+};
+
 export const getStages = (): Array< {
 	value: string;
 	label: string;

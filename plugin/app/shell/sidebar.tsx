@@ -29,10 +29,15 @@ export const PublicationName = ( { isSmall }: { isSmall: boolean } ) => {
 		publication_name: name,
 		logo_url: url,
 		logo_dark_url: darkUrl,
+		mark_url: mark,
 	} = getStart();
 	return (
 		<>
-			<PublicationLogo name={ name } url={ url } darkUrl={ darkUrl } />
+			<PublicationLogo
+				name={ name }
+				url={ mark || url }
+				darkUrl={ mark ? '' : darkUrl }
+			/>
 			<span
 				title={ name }
 				className={

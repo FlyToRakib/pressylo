@@ -18,6 +18,7 @@ interface Message {
 	text: string;
 	tone: Tone;
 	undo?: () => void;
+	open?: () => void;
 }
 export const messages = new ToastQueue< Message >( { maxVisibleToasts: 3 } );
 
@@ -30,7 +31,8 @@ export function MessageRegion() {
 			className="fixed inset-x-4 bottom-20 z-50 grid gap-2 outline-none sm:inset-x-auto sm:end-6 sm:w-96 md:bottom-6 [body:has([data-bottom-bar])_&]:bottom-52 md:[body:has([data-bottom-bar])_&]:bottom-28 max-md:[body:has([data-dialog])_&]:top-4 max-md:[body:has([data-dialog])_&]:bottom-auto"
 		>
 			{ ( { toast } ) => {
-				const { text, tone, undo } = toast.content;
+				const { text, tone, undo, open } = toast.content;
+				const act = undo ?? open;
 				const Icon = TONE_ICONS[ tone ];
 				return (
 					<AriaToast
@@ -49,15 +51,17 @@ export function MessageRegion() {
 						<ToastContent className="min-w-0 flex-1">
 							<Text slot="title">{ text }</Text>
 						</ToastContent>
-						{ undo && (
+						{ act && (
 							<AriaButton
 								onPress={ () => {
-									undo();
+									act();
 									messages.close( toast.key );
 								} }
 								className="font-semibold text-accent-text"
 							>
-								{ __( 'Undo', 'pressylo' ) }
+								{ undo
+									? __( 'Undo', 'pressylo' )
+									: __( 'Open', 'pressylo' ) }
 							</AriaButton>
 						) }
 						<AriaButton

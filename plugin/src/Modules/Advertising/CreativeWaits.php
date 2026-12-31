@@ -27,10 +27,12 @@ final class CreativeWaits extends NotificationType {
 	 * What is needed.
 	 *
 	 * @param CampaignRepository $campaigns  The campaigns.
+	 * @param CreativeRepository $creatives  The creatives.
 	 * @param Recipients         $recipients Finds people by their rights.
 	 */
 	public function __construct(
 		private readonly CampaignRepository $campaigns,
+		private readonly CreativeRepository $creatives,
 		private readonly Recipients $recipients,
 	) {
 	}
@@ -63,7 +65,7 @@ final class CreativeWaits extends NotificationType {
 	 */
 	public function describe( array $payload ): ?NewNotification {
 		$row = $this->campaigns->find( $payload['campaign_id'], AccessScope::everything() );
-		return $row ? new NewNotification( "creative_waits:{$payload['creative_id']}", 'ads/creatives', array( 'campaign' => $row['name'] ), 'ad_campaign', $row['id'] ) : null;
+		return $row ? new NewNotification( "creative_waits:{$payload['creative_id']}", 'ads/creatives', array( 'campaign' => $row['name'] ), 'ad_creative', $payload['creative_id'] ) : null;
 	}
 
 	/**
@@ -81,6 +83,22 @@ final class CreativeWaits extends NotificationType {
 				'advertiser' => $row['advertiser_id'],
 			)
 		) : array();
+	}
+
+	/**
+	 * Others may have done it.
+	 */
+	public function get_watched_record(): string {
+		return 'ad_creative';
+	}
+
+	/**
+	 * Whether nothing waits any more.
+	 *
+	 * @param int $record_id The record.
+	 */
+	public function is_done( int $record_id ): bool {
+		return CreativeStatus::Waiting->value !== ( $this->creatives->find( $record_id, AccessScope::everything() )['review_status'] ?? '' );
 	}
 
 	/**

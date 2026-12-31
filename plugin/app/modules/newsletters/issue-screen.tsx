@@ -84,6 +84,14 @@ function SendDialog( {
 					formatNumber( count )
 				) }
 			</p>
+			{ issue.needs_service && (
+				<Notice tone="warning">
+					{ __(
+						'The website itself sends these emails. Many can land in spam, and your hosting company may allow only a few an hour. Before the first newsletter, connect an email service or a mail server in the settings, under “Email”.',
+						'pressylo'
+					) }
+				</Notice>
+			) }
 			{ send.error && (
 				<Notice tone="danger">
 					{ Object.values( errors ).join( ' ' ) ||

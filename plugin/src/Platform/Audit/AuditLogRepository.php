@@ -49,6 +49,7 @@ final class AuditLogRepository extends Repository {
 			'revision_id'  => 'int',
 			'reason'       => 'text',
 			'request_id'   => 'text',
+			'line_count'   => 'int',
 			'created_at'   => 'text',
 		);
 	}
@@ -79,6 +80,10 @@ final class AuditLogRepository extends Repository {
 	 * @param list<mixed> $values     Values so far.
 	 */
 	protected function add_special_filter( string $filter, mixed $wanted, array &$conditions, array &$values ): bool {
+		if ( 'is_first_line' === $filter ) {
+			$conditions[] = 'line_count > 0';
+			return true;
+		}
 		if ( 'from' !== $filter && 'to' !== $filter ) {
 			return false;
 		}
@@ -86,6 +91,21 @@ final class AuditLogRepository extends Repository {
 		$conditions[] = 'from' === $filter ? 'created_at >= %s' : 'created_at < %s';
 		$values[]     = gmdate( 'Y-m-d H:i:s', $midnight ? $midnight->getTimestamp() : 0 );
 		return true;
+	}
+
+	/**
+	 * A large part of the log, the newest first.
+	 *
+	 * @param array<string, mixed> $filters   What is wanted.
+	 * @param int                  $before_id Entries before this one. 0 for the newest.
+	 * @param int                  $limit     Most of them.
+	 * @return list<array<string, mixed>>
+	 */
+	public function find_page( array $filters, int $before_id, int $limit ): array {
+		$conditions = array( 'id < %d' );
+		$values     = array( $before_id > 0 ? $before_id : PHP_INT_MAX );
+		$this->add_filters( $filters, $conditions, $values );
+		return array_map( $this->convert_row( ... ), $this->database->select_rows( 'SELECT * FROM %i WHERE ' . implode( ' AND ', $conditions ) . ' ORDER BY id DESC LIMIT %d', array( $this->get_full_table_name(), ...$values, $limit ) ) );
 	}
 
 	/**

@@ -89,8 +89,8 @@ final class PrepareArticle extends Action {
 		if ( ArticlePreparer::has_weak_title( $post, $row ) ) {
 			$wanted[] = 'search_title';
 		}
-		$result             = $this->preparer->suggest( $post, $row, AiTask::SeoRepair === $task ? array_values( array_intersect( $wanted, ArticlePreparer::FOR_SEARCH ) ) : $wanted, $context->actor->user_id, $task );
-		$get_name           = static function ( int $id ): string {
+		$result   = $this->preparer->suggest( $post, $row, AiTask::SeoRepair === $task ? array_values( array_intersect( $wanted, ArticlePreparer::FOR_SEARCH ) ) : $wanted, $context->actor->user_id, $task );
+		$get_name = static function ( int $id ): string {
 			$term = get_term( $id );
 			return $term instanceof WP_Term ? Terms::get_name( $term ) : '';
 		};

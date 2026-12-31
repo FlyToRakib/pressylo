@@ -50,16 +50,7 @@ final class AccountMailer {
 		return $this->send(
 			$user,
 			'sign_in_code',
-			fn(): array => array(
-				/* translators: 1: code, 2: name of the publication. */
-				'subject'     => sprintf( __( '%1$s is your code for %2$s', 'pressylo' ), $code, $this->brand->get_name() ),
-				'log_subject' => __( 'Code for signing in', 'pressylo' ),
-				'lines'       => array(
-					/* translators: %s: code. */
-					sprintf( __( 'Your code for signing in: %s', 'pressylo' ), $code ),
-					__( 'It works for ten minutes. Never give it to anybody. If you did not try to sign in, change your password.', 'pressylo' ),
-				),
-			)
+			fn(): array => $this->write( 'sign_in_code', $user, $code )
 		);
 	}
 
@@ -74,17 +65,7 @@ final class AccountMailer {
 		return '' !== $url && $this->send(
 			$user,
 			'account_invitation',
-			fn(): array => array(
-				/* translators: %s: name of the publication. */
-				'subject'      => sprintf( __( 'Your account at %s', 'pressylo' ), $this->brand->get_name() ),
-				'lines'        => array(
-					/* translators: 1: name of the publication, 2: username. */
-					sprintf( __( 'You have an account at %1$s now. Your username is %2$s.', 'pressylo' ), $this->brand->get_name(), $user->user_login ),
-					__( 'Please choose a password. The link works for one day. Afterwards, ask for a new invitation, or use "Forgot your password?" on the sign-in page.', 'pressylo' ),
-				),
-				'button_label' => __( 'Choose a password', 'pressylo' ),
-				'button_url'   => $url,
-			)
+			fn(): array => $this->write( 'account_invitation', $user, $url )
 		);
 	}
 
@@ -99,16 +80,7 @@ final class AccountMailer {
 		return '' !== $url && $this->send(
 			$user,
 			'reader_registration',
-			fn(): array => array(
-				/* translators: %s: name of the publication. */
-				'subject'      => sprintf( __( 'Your account at %s', 'pressylo' ), $this->brand->get_name() ),
-				'lines'        => array(
-					__( 'One step is missing: please choose a password. This also confirms your email address. Afterwards, sign in with your email address.', 'pressylo' ),
-					__( 'The link works for one day. If you did not ask for an account, do nothing. It is deleted after seven days.', 'pressylo' ),
-				),
-				'button_label' => __( 'Choose a password', 'pressylo' ),
-				'button_url'   => $url,
-			)
+			fn(): array => $this->write( 'reader_registration', $user, $url )
 		);
 	}
 
@@ -123,7 +95,74 @@ final class AccountMailer {
 		return '' !== $url && $this->send(
 			$user,
 			'password_reset',
-			fn(): array => array(
+			fn(): array => $this->write( 'password_reset', $user, $url )
+		);
+	}
+
+	/**
+	 * Every kind with an example, for a look before one is sent.
+	 *
+	 * @param WP_User $user Who looks.
+	 * @return array<string, array{label: string, message: EmailMessage}> By kind.
+	 */
+	public function get_samples( WP_User $user ): array {
+		$samples = array();
+		foreach ( array(
+			'sign_in_code'        => __( 'Code for signing in', 'pressylo' ),
+			'account_invitation'  => __( 'Invitation to the team', 'pressylo' ),
+			'reader_registration' => __( 'New reader', 'pressylo' ),
+			'password_reset'      => __( 'Forgotten password', 'pressylo' ),
+		) as $type => $label ) {
+			$samples[ $type ] = array(
+				'label'   => $label,
+				'message' => new EmailMessage( '', $type, determine_locale(), ...$this->write( $type, $user, 'sign_in_code' === $type ? '123456' : $this->address->get_url( 'login' ) ) ),
+			);
+		}
+		return $samples;
+	}
+
+	/**
+	 * The words of one kind.
+	 *
+	 * @param string  $type   Kind of email.
+	 * @param WP_User $user   Who gets it.
+	 * @param string  $detail The code or the link.
+	 * @return array{subject: string, lines: list<string>, log_subject?: string, button_label?: string, button_url?: string}
+	 */
+	private function write( string $type, WP_User $user, string $detail ): array {
+		return match ( $type ) {
+			'sign_in_code' => array(
+				/* translators: 1: code, 2: name of the publication. */
+				'subject'     => sprintf( __( '%1$s is your code for %2$s', 'pressylo' ), $detail, $this->brand->get_name() ),
+				'log_subject' => __( 'Code for signing in', 'pressylo' ),
+				'lines'       => array(
+					/* translators: %s: code. */
+					sprintf( __( 'Your code for signing in: %s', 'pressylo' ), $detail ),
+					__( 'It works for ten minutes. Never give it to anybody. If you did not try to sign in, change your password.', 'pressylo' ),
+				),
+			),
+			'account_invitation' => array(
+				/* translators: %s: name of the publication. */
+				'subject'      => sprintf( __( 'Your account at %s', 'pressylo' ), $this->brand->get_name() ),
+				'lines'        => array(
+					/* translators: 1: name of the publication, 2: username. */
+					sprintf( __( 'You have an account at %1$s now. Your username is %2$s.', 'pressylo' ), $this->brand->get_name(), $user->user_login ),
+					__( 'Please choose a password. The link works for one day. Afterwards, ask for a new invitation, or use "Forgot your password?" on the sign-in page.', 'pressylo' ),
+				),
+				'button_label' => __( 'Choose a password', 'pressylo' ),
+				'button_url'   => $detail,
+			),
+			'reader_registration' => array(
+				/* translators: %s: name of the publication. */
+				'subject'      => sprintf( __( 'Your account at %s', 'pressylo' ), $this->brand->get_name() ),
+				'lines'        => array(
+					__( 'One step is missing: please choose a password. This also confirms your email address. Afterwards, sign in with your email address.', 'pressylo' ),
+					__( 'The link works for one day. If you did not ask for an account, do nothing. It is deleted after seven days.', 'pressylo' ),
+				),
+				'button_label' => __( 'Choose a password', 'pressylo' ),
+				'button_url'   => $detail,
+			),
+			default => array(
 				/* translators: %s: name of the publication. */
 				'subject'      => sprintf( __( 'New password for %s', 'pressylo' ), $this->brand->get_name() ),
 				'lines'        => array(
@@ -132,9 +171,9 @@ final class AccountMailer {
 					__( 'The link works for one day. If it was not you, do nothing: your password stays as it is.', 'pressylo' ),
 				),
 				'button_label' => __( 'Choose a new password', 'pressylo' ),
-				'button_url'   => $url,
-			)
-		);
+				'button_url'   => $detail,
+			),
+		};
 	}
 
 	/**

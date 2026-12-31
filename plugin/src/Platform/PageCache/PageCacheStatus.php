@@ -68,6 +68,7 @@ final class PageCacheStatus {
 				),
 				$this->cloudflare->get_rules()
 			),
+			'pictures'             => PictureWork::find(),
 			'problems'             => $this->find_problems(),
 			'cleared'              => $this->cleaner->get_log(),
 		);
@@ -111,6 +112,15 @@ final class PageCacheStatus {
 					'expression'  => $text,
 				)
 			),
+			'pictures'             => InputFields::describe_list(
+				array(
+					'work' => InputFields::choice( array( 'smaller', 'late' ) ),
+					'by'   => array(
+						'type'  => 'array',
+						'items' => $text,
+					),
+				)
+			),
 			'problems'             => array(
 				'type'  => 'array',
 				'items' => $text,
@@ -145,7 +155,7 @@ final class PageCacheStatus {
 		if ( 'failed' === ( $this->cleaner->get_log()[0]['network'] ?? '' ) ) {
 			$problems[] = __( 'Changed pages could not be cleared from the network. Readers may still see old pages. Open "Speed" and clear everything.', 'pressylo' );
 		}
-		return $problems;
+		return array( ...$problems, ...PictureWork::find_problems() );
 	}
 
 	/**

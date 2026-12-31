@@ -3,10 +3,11 @@ import {
 	registerHelpTopics,
 	registerNavItems,
 	registerRoutes,
+	registerSettingsPages,
 	registerWidgets,
 } from '@pressylo/app';
 import { __ } from '@wordpress/i18n';
-import { FilePenLine, Newspaper, PenLine, Zap } from 'lucide-react';
+import { FilePenLine, Newspaper, PenLine, Shapes, Zap } from 'lucide-react';
 import { lazy } from 'react';
 
 const loadDeadlines = () =>
@@ -65,6 +66,17 @@ export function registerArticles() {
 			order: 40,
 		}
 	);
+	registerSettingsPages( {
+		key: 'kinds',
+		label: __( 'Kinds of articles', 'pressylo' ),
+		group: 'content',
+		icon: Shapes,
+		order: 5,
+		permission: 'manage_settings',
+		keywords: __( 'format label breaking video opinion style', 'pressylo' ),
+		load: () =>
+			import( /* webpackChunkName: "publication" */ './kinds-page' ),
+	} );
 	registerCommands(
 		{
 			key: 'new-article',

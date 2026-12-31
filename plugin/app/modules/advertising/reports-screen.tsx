@@ -1,14 +1,13 @@
 /**
  * What campaigns delivered, and what the newspaper earned with them.
  */
-import { Loaded, useListState } from '@pressylo/app';
+import { Loaded, useListState, saveReport } from '@pressylo/app';
 import {
 	can,
 	formatDate,
 	formatDayPart,
 	formatNumber,
 	getToday,
-	saveTable,
 	useAction,
 } from '@pressylo/data';
 import {
@@ -162,7 +161,7 @@ function CampaignReport( {
 								<Button
 									icon={ Download }
 									onPress={ () =>
-										saveTable(
+										void saveReport(
 											`${ campaign.name } ${ from } ${ until }`,
 											[
 												[
@@ -300,7 +299,7 @@ function Income( { from, until }: { from: string; until: string } ) {
 								<Button
 									icon={ Download }
 									onPress={ () =>
-										saveTable(
+										void saveReport(
 											`income ${ from } ${ until }`,
 											[
 												[

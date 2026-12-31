@@ -19,6 +19,7 @@ use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Jobs\JobRunner;
+use Pressylo\Platform\Settings\SettingsRepository;
 use Pressylo\Theme\PublicPage;
 use WP_Post;
 use WP_Term;
@@ -89,7 +90,10 @@ final class ArticlesModule extends Module {
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
-		add_filter( 'pressylo_newsroom_start', static fn( array $values ): array => $values + array( 'story_formats' => (object) StoryFormat::get_own() ) );
+		add_filter( 'pressylo_newsroom_start', static fn( array $values ): array => $values + array(
+			'story_formats' => (object) StoryFormat::get_own(),
+			'used_formats'  => $container->get( SettingsRepository::class )->get( EditorialSettings::SECTION )['used_formats'],
+		) );
 		PublicationGuard::register( $container );
 		PreviewPage::register( $container );
 		ReaderLists::register( $container );
@@ -177,6 +181,7 @@ final class ArticlesModule extends Module {
 			new Permission( 'manage_corrections', __( 'Correct and retract articles', 'pressylo' ), 'articles' ),
 			new Permission( 'set_embargo', __( 'Set an embargo', 'pressylo' ), 'articles' ),
 		);
+		$registries->settings_sections->add( EditorialSettings::describe_section() );
 		$registries->record_types->add(
 			new RecordType(
 				'post',

@@ -49,6 +49,8 @@ export interface AppStart extends Place {
 	settings_sections: Array< { key: string; label: string } >;
 	/** Kinds of stories that add-ons have added, name by key. */
 	story_formats: Record< string, string >;
+	/** Kinds of articles that can be chosen. Empty for all. */
+	used_formats: string[];
 	/** Modules that are switched on. */
 	modules: string[];
 	/** Empty without access to wp-admin. */

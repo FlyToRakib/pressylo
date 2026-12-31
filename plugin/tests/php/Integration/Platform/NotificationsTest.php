@@ -17,6 +17,7 @@ use Pressylo\Platform\Crypto\Base64Url;
 use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Http\ServicePause;
 use Pressylo\Platform\Notifications\DeliverySchedule;
+use Pressylo\Platform\Notifications\DoneWork;
 use Pressylo\Platform\Notifications\NotificationDeliverer;
 use Pressylo\Platform\Push\PushMessageEncryptor;
 use Pressylo\Tests\Integration\IntegrationTestCase;
@@ -278,5 +279,41 @@ final class NotificationsTest extends IntegrationTestCase {
 		self::assertSame( 'Thu 08:00', $write( $summary->find_email_time( new DateTimeImmutable( '2026-01-01 05:00', $zone ) ) ) );
 		$off = new DeliverySchedule( 22, 7, array( 5 ), false, 8 );
 		self::assertSame( 'Sat 07:00', $write( $off->find_push_time( new DateTimeImmutable( '2026-01-02 10:00', $zone ) ) ) );
+	}
+	public function test_work_that_one_has_done_is_done_for_all(): void {
+		$comment_id = (int) wp_insert_comment(
+			array(
+				'comment_post_ID'  => wp_insert_post(
+					array(
+						'post_title'  => 'New bridge opens',
+						'post_status' => 'publish',
+					)
+				),
+				'comment_content'  => 'Well done.',
+				'comment_approved' => '0',
+			)
+		);
+		Events::send(
+			'comment_received',
+			array(
+				'comment_id' => $comment_id,
+				'article_id' => 0,
+			),
+			Actor::for_system()
+		);
+		$count = fn(): int => count( array_filter( self::read_rows( 'notifications' ), fn( array $row ): bool => (int) $row['user_id'] === $this->user->ID && null === $row['read_at'] && null === $row['closed_at'] ) );
+		self::get( DoneWork::class )->close();
+		self::assertSame( 1, $count() );
+		wp_set_comment_status( $comment_id, 'approve' );
+		self::get( DoneWork::class )->close();
+		self::assertSame( 0, $count() );
+	}
+
+	public function test_all_kinds_can_be_shown_by_role(): void {
+		$answer = $this->run_action( 'platform.list_notification_types' );
+		$types  = array_column( $answer['types'], null, 'type' );
+		self::assertTrue( $types['accounts.security_changed']['is_required'] );
+		self::assertNotContains( 'reporter', $types['comments.comments_wait']['roles'] );
+		self::assertContains( 'reporter', array_column( $answer['roles'], 'key' ) );
 	}
 }

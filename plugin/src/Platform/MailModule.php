@@ -34,6 +34,7 @@ use Pressylo\Platform\Mail\Mailer;
 use Pressylo\Platform\Mail\MailServer;
 use Pressylo\Platform\Mail\ResendEmail;
 use Pressylo\Platform\Mail\SendEmailsJob;
+use Pressylo\Platform\Mail\PreviewEmail;
 use Pressylo\Platform\Mail\SendTestEmail;
 use Pressylo\Platform\Mail\WebsiteEmails;
 use Pressylo\Platform\Privacy\PersonalData;
@@ -150,7 +151,7 @@ final class MailModule extends Module {
 				}
 			)
 		);
-		$registries->actions->add_classes( $container, ListEmailProviders::class, ConnectEmailProvider::class, FinishEmailSignIn::class, ActivateEmailProvider::class, DisconnectEmailProvider::class, SendTestEmail::class, CheckEmailDomain::class, ListEmailLogEntries::class, ResendEmail::class );
+		$registries->actions->add_classes( $container, ListEmailProviders::class, ConnectEmailProvider::class, FinishEmailSignIn::class, ActivateEmailProvider::class, DisconnectEmailProvider::class, SendTestEmail::class, PreviewEmail::class, CheckEmailDomain::class, ListEmailLogEntries::class, ResendEmail::class );
 	}
 
 	/**

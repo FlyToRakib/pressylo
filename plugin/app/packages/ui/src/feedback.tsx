@@ -74,10 +74,11 @@ export const showKeptMessage = () => {
  * @param options      More.
  * @param options.tone Kind of message.
  * @param options.undo Takes it back.
+ * @param options.open Opens what it is about.
  */
 export const showMessage = (
 	text: string,
-	options: { tone?: Tone; undo?: () => void } = {}
+	options: { tone?: Tone; undo?: () => void; open?: () => void } = {}
 ) => {
 	lastMessage = {
 		text,
@@ -87,7 +88,7 @@ export const showMessage = (
 	void loadMessages().then( ( { messages } ) =>
 		messages.add(
 			{ tone: 'success', ...options, text },
-			{ timeout: options.undo ? 10_000 : 6_000 }
+			{ timeout: options.undo || options.open ? 10_000 : 6_000 }
 		)
 	);
 };

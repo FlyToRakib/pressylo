@@ -34,6 +34,7 @@ interface AdRules {
 	tax_rate: number;
 	invoice_prefix: string;
 	days_to_pay: number;
+	sends_invoices: boolean;
 	invoice_note: string;
 }
 
@@ -365,6 +366,19 @@ export default function RulesPage() {
 										change( { days_to_pay: days } )
 									}
 								/>
+								<div className="sm:col-span-2">
+									<Switch
+										isSelected={ values.sends_invoices }
+										onChange={ ( isOn ) =>
+											change( { sends_invoices: isOn } )
+										}
+									>
+										{ __(
+											'Send each new invoice to the advertiser by email',
+											'pressylo'
+										) }
+									</Switch>
+								</div>
 								<div className="sm:col-span-2">
 									<TextField
 										label={ __(

@@ -9,13 +9,10 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Audit;
 
-use Pressylo\Platform\Access\Policy;
-use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
-use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Data\ListPage;
 use Pressylo\Platform\Data\ListQuery;
 
@@ -29,26 +26,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ListAuditLogEntries extends Action {
 
 	/**
-	 * Permission that is needed besides "view_audit_log", by group.
-	 */
-	private const GROUP_PERMISSIONS = array(
-		'editorial'      => 'edit_published_articles',
-		'administration' => 'manage_people',
-		'money'          => 'manage_ad_money',
-		'security'       => 'manage_people',
-	);
-
-	/**
 	 * What is needed.
 	 *
 	 * @param AuditLogRepository $audit_log The entries.
 	 * @param AuditEntries       $entries   Describes them.
-	 * @param Policy             $policy    Decides which groups the person sees.
+	 * @param AuditLogReader     $reader    What the person may see.
 	 */
 	public function __construct(
 		private readonly AuditLogRepository $audit_log,
 		private readonly AuditEntries $entries,
-		private readonly Policy $policy,
+		private readonly AuditLogReader $reader,
 	) {
 	}
 
@@ -64,19 +51,7 @@ final class ListAuditLogEntries extends Action {
 			'view_audit_log',
 			array(
 				'type'       => 'object',
-				'properties' => ListQuery::get_schema_fields(
-					array(
-						'entry_group' => InputFields::choice( array_column( AuditGroup::cases(), 'value' ) ),
-						'actor_id'    => InputFields::id( 0 ),
-						'action'      => InputFields::text( 100 ),
-						'record_type' => InputFields::text( 60 ),
-						'record_id'   => InputFields::id(),
-						'surface'     => InputFields::choice( array_column( Surface::cases(), 'value' ) ),
-						'request_id'  => InputFields::text( 16 ),
-						'from'        => InputFields::day(),
-						'to'          => InputFields::day(),
-					)
-				),
+				'properties' => ListQuery::get_schema_fields( AuditLogReader::get_filters() ),
 			),
 			ListPage::get_schema( AuditEntries::get_schema() )
 		);
@@ -90,12 +65,12 @@ final class ListAuditLogEntries extends Action {
 	 * @return array<string, mixed>
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		// The log knows no sections. Who works only for some sees the history of each article there.
-		$allowed = array_keys( array_filter( self::GROUP_PERMISSIONS, fn( string $permission ): bool => $this->policy->get_scope( $context->actor, $permission )->is_everything ) );
-		$wanted  = $input['filter']['entry_group'] ?? '';
-		if ( '' !== $wanted || count( $allowed ) < count( self::GROUP_PERMISSIONS ) ) {
-			$input['filter']['entry_group'] = '' === $wanted ? $allowed : array_intersect( $allowed, array( $wanted ) );
+		$filter = $this->reader->limit( $input['filter'] ?? array(), $context->actor );
+		// One action on many records is one line that can be opened. Whoever looks for a record sees its own line.
+		if ( empty( $filter['request_id'] ) && empty( $filter['record_id'] ) ) {
+			$filter['is_first_line'] = true;
 		}
+		$input['filter'] = $filter;
 		return $this->audit_log->list( $context->scope, ListQuery::from_input( $input ) )->to_output( $this->entries->describe( ... ) );
 	}
 }

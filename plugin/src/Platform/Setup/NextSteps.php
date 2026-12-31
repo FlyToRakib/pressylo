@@ -12,6 +12,7 @@ namespace Pressylo\Platform\Setup;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Accounts\StaffAccounts;
 use Pressylo\Platform\Auth\TwoFactorMethodRepository;
+use Pressylo\Platform\Health\ServerHealth;
 use Pressylo\Platform\Mail\EmailLogEntryRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,11 +23,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Reads what is really there. Nobody has to tick anything.
  */
 final class NextSteps {
-
-	/**
-	 * Plugins that keep copies of the website. Copies of the host are not seen.
-	 */
-	private const BACKUP_PLUGINS = array( 'updraftplus', 'backwpup', 'duplicator', 'jetpack', 'jetpack-backup', 'blogvault-real-time-backup', 'wpvivid-backuprestore', 'all-in-one-wp-migration', 'backup-backup', 'solid-backups' );
 
 	/**
 	 * What is needed.
@@ -63,7 +59,7 @@ final class NextSteps {
 		 * @param list<array{key: string, label: string, path: string, is_done: bool}> $steps Steps so far.
 		 */
 		$steps   = array_values( (array) apply_filters( 'pressylo_next_steps', $steps ) );
-		$steps[] = self::describe( 'backup', __( 'Keep copies of the website, at your host or with a plugin', 'pressylo' ), '', self::has_backup_plugin() );
+		$steps[] = self::describe( 'backup', __( 'Keep copies of the website, at your host or with a plugin', 'pressylo' ), '', ServerHealth::has_backup_plugin() );
 		return $steps;
 	}
 
@@ -106,13 +102,5 @@ final class NextSteps {
 				'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- Languages do not matter here.
 			)
 		);
-	}
-
-	/**
-	 * Whether a known plugin for copies is on.
-	 */
-	private static function has_backup_plugin(): bool {
-		$plugins = array_map( static fn( mixed $file ): string => explode( '/', (string) $file )[0], (array) get_option( 'active_plugins', array() ) );
-		return array() !== array_intersect( self::BACKUP_PLUGINS, $plugins );
 	}
 }

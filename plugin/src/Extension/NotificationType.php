@@ -118,6 +118,22 @@ abstract class NotificationType implements Registrable {
 	}
 
 	/**
+	 * Kind of the record whose work can be done by somebody else, e.g. "comment". Then is_done() is asked every minute.
+	 */
+	public function get_watched_record(): string {
+		return '';
+	}
+
+	/**
+	 * Whether nothing is left to do. Then the message disappears for everybody who has not read it.
+	 *
+	 * @param int $record_id The record of the message.
+	 */
+	public function is_done( int $record_id ): bool {
+		return false;
+	}
+
+	/**
 	 * Whether the person may still know about it. Asked again before it is
 	 * sent and shown.
 	 *

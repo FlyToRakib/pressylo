@@ -16,6 +16,7 @@ use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RecordType;
+use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Modules\MediaLibrary\MediaDetailsRepository;
 use Pressylo\Platform\Data\Migration;
@@ -120,6 +121,7 @@ final class PhotocardsModule extends Module {
 		);
 		self::mark_own_photos( $container );
 		add_filter( 'pressylo_social_card', static fn( ?array $card, int $id, int $card_id ): ?array => $card ?? self::find_social_card( $id, $card_id, $container ), 10, 3 );
+		add_filter( 'pressylo_brand_share_image', static fn( ?array $image ): ?array => $image ?? $container->get( BrandShareImage::class )->find() );
 		add_filter( 'pressylo_share_image', static fn( ?array $image, int $id ): ?array => self::find_share_image( $id, $container ) ?? $image, 10, 2 );
 	}
 
@@ -267,6 +269,7 @@ final class PhotocardsModule extends Module {
 				}
 			)
 		);
+		$registries->recurring_tasks->add( new RecurringTask( 'photocards.brand_share_image', __( 'Picture for shared links', 'pressylo' ), 'photocards', 'minute', static fn() => $container->get( BrandShareImage::class )->renew() ) );
 		$registries->health_checks->add( new HealthCheck( 'photocards.library', __( 'Library for pictures', 'pressylo' ), 'photocards', static fn(): array => CardPainter::can_draw() ? array() : array( CardException::describe( 'no_library' ) ) ) );
 		$registries->public_events->add(
 			new PublicEvent( 'photocard_created', __( 'A photocard was made', 'pressylo' ), 'photocards', has_article: true )

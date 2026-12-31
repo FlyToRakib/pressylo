@@ -25,8 +25,12 @@ use Pressylo\Platform\Actions\AbilityRegistrar;
 use Pressylo\Platform\Actions\IdempotencyKeyRepository;
 use Pressylo\Platform\Audit\AuditGroup;
 use Pressylo\Platform\Audit\AuditLogRepository;
+use Pressylo\Platform\Audit\AuditPrivacy;
+use Pressylo\Platform\Audit\ExportAuditLog;
+use Pressylo\Platform\Audit\ListAuditedActions;
 use Pressylo\Platform\Audit\ListAuditLogEntries;
 use Pressylo\Platform\Audit\ListRecordHistory;
+use Pressylo\Platform\Audit\RecordExport;
 use Pressylo\Platform\Audit\WordPressChanges;
 use Pressylo\Platform\Crypto\EncryptionKey;
 use Pressylo\Platform\Data\DatabaseUpdater;
@@ -34,6 +38,7 @@ use Pressylo\Platform\Forms\ContactForm;
 use Pressylo\Platform\Forms\SendContactMessage;
 use Pressylo\Platform\Forms\StartPublicForm;
 use Pressylo\Platform\Health\GetHealth;
+use Pressylo\Platform\Health\ServerHealth;
 use Pressylo\Platform\Jobs\JobRepository;
 use Pressylo\Platform\Jobs\JobRunner;
 use Pressylo\Platform\Jobs\RecurringJobs;
@@ -46,7 +51,9 @@ use Pressylo\Platform\Retention\GetDataRetention;
 use Pressylo\Platform\Retention\RemoveOldDataJob;
 use Pressylo\Platform\Retention\SetUninstallChoice;
 use Pressylo\Platform\Retention\UpdateDataRetention;
+use Pressylo\Platform\Settings\GetRegionalSettings;
 use Pressylo\Platform\Settings\GetSettings;
+use Pressylo\Platform\Settings\UpdateRegionalSettings;
 use Pressylo\Platform\Settings\UpdateSettings;
 use Pressylo\Platform\Setup\CloseNextSteps;
 use Pressylo\Platform\Setup\FinishSetup;
@@ -99,6 +106,7 @@ final class PlatformModule extends Module {
 	 */
 	public function start( Container $container ): void {
 		add_action( 'admin_init', array( PrivacyText::class, 'add' ) );
+		add_action( 'in_plugin_update_message-' . plugin_basename( PRESSYLO_FILE ), ServerHealth::show_update_reminder( ... ) );
 		add_action( 'rest_api_init', static fn() => $container->get( ActionRoutes::class )->register() );
 		add_action( 'wp_abilities_api_categories_init', static fn() => $container->get( AbilityRegistrar::class )->register_category() );
 		add_action( 'wp_abilities_api_init', static fn() => $container->get( AbilityRegistrar::class )->register_abilities() );
@@ -110,6 +118,7 @@ final class PlatformModule extends Module {
 			add_action( $hook, static fn() => $container->get( RecurringJobs::class )->run( $interval ) );
 		}
 		WordPressChanges::register( $container );
+		AuditPrivacy::register( $container );
 		ContactForm::start();
 	}
 
@@ -130,6 +139,8 @@ final class PlatformModule extends Module {
 			StartPublicForm::class,
 			SendContactMessage::class,
 			GetSettings::class,
+			GetRegionalSettings::class,
+			UpdateRegionalSettings::class,
 			UpdateSettings::class,
 			ListModules::class,
 			SetModuleState::class,
@@ -137,6 +148,9 @@ final class PlatformModule extends Module {
 			UpdateDataRetention::class,
 			SetUninstallChoice::class,
 			ListAuditLogEntries::class,
+			ListAuditedActions::class,
+			ExportAuditLog::class,
+			RecordExport::class,
 			ListRecordHistory::class,
 			GetHealth::class,
 			GetSetupProgress::class,
@@ -235,6 +249,12 @@ final class PlatformModule extends Module {
 				static fn(): array => $container->get( EncryptionKey::class )->is_in_config_file() ? array() : array( __( 'The key lies in the database. It is safer as PRESSYLO_ENCRYPTION_KEY in wp-config.php.', 'pressylo' ) ),
 				true
 			),
+			new HealthCheck( 'platform.versions', __( 'Versions with security repairs', 'pressylo' ), 'platform', ServerHealth::find_old_versions( ... ) ),
+			new HealthCheck( 'platform.wordpress_update', __( 'Newest WordPress', 'pressylo' ), 'platform', ServerHealth::find_core_update( ... ), true ),
+			new HealthCheck( 'platform.disk_space', __( 'Space on the server', 'pressylo' ), 'platform', ServerHealth::find_space_problem( ... ) ),
+			new HealthCheck( 'platform.addresses', __( 'Readable addresses', 'pressylo' ), 'platform', ServerHealth::find_address_problem( ... ) ),
+			new HealthCheck( 'platform.conflicts', __( 'Conflicts with other plugins', 'pressylo' ), 'platform', ServerHealth::find_conflicts( ... ) ),
+			new HealthCheck( 'platform.backup', __( 'Copies of the website', 'pressylo' ), 'platform', ServerHealth::find_backup_advice( ... ), true ),
 			new HealthCheck(
 				'platform.site_address',
 				__( 'Address of the website', 'pressylo' ),

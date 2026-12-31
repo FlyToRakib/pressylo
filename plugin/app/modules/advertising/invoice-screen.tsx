@@ -12,6 +12,7 @@ import {
 	can,
 	formatDate,
 	formatNumber,
+	getStart,
 	getToday,
 	useAction,
 	useChange,
@@ -81,10 +82,18 @@ function Paper( { invoice }: { invoice: Invoice } ) {
 			: [] ),
 	];
 	const { from, to } = invoice;
+	const { logo_url: logo } = getStart();
 	return (
 		<article className="rounded-lg border border-line bg-white p-6 text-black sm:p-10 print:border-0 print:p-0">
 			<header className="flex flex-wrap justify-between gap-6">
 				<div>
+					{ logo && (
+						<img
+							src={ logo }
+							alt=""
+							className="mb-3 h-12 max-w-60 object-contain object-left rtl:object-right"
+						/>
+					) }
 					<strong className="text-lg">{ from.name }</strong>
 					<p className="whitespace-pre-line">{ from.address }</p>
 				</div>

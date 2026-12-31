@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Modules;
 
+use Pressylo\Modules\Photocards\BrandShareImage;
 use Pressylo\Modules\Photocards\CardDesign;
 use Pressylo\Modules\Photocards\CardSize;
 use Pressylo\Platform\Brand\Brand;
@@ -315,7 +316,14 @@ final class PhotocardsTest extends NewsroomTestCase {
 	public function test_a_template_has_own_places_and_colors(): void {
 		$this->sign_in();
 		$picture = self::create_picture( 'River' );
-		$draw    = fn( array $settings ): string => $this->run_action(
+		$this->run_action(
+			'media_library.update_media',
+			array(
+				'attachment_ids' => array( $picture ),
+				'licence'        => 'own',
+			)
+		);
+		$draw = fn( array $settings ): string => $this->run_action(
 			'photocards.preview_photocard',
 			array(
 				'template_key' => $this->run_action(
@@ -347,5 +355,22 @@ final class PhotocardsTest extends NewsroomTestCase {
 			)
 		);
 		self::assertCount( 5, array_unique( $images ) );
+	}
+	public function test_shared_pages_without_a_photo_get_a_picture_of_the_brand(): void {
+		$this->sign_in();
+		$name  = get_option( 'blogname' );
+		$maker = self::get( BrandShareImage::class );
+		$maker->renew();
+		$first = $maker->find();
+		self::assertIsArray( $first );
+		$maker->renew();
+		self::assertSame( $first, $maker->find(), 'Nothing has changed.' );
+		update_option( 'blogname', 'The Other Paper' );
+		$maker->renew();
+		$second = $maker->find();
+		self::assertNotSame( $first['url'], $second['url'] ?? '' );
+		$path = str_replace( wp_upload_dir()['baseurl'], wp_upload_dir()['basedir'], $second['url'] ?? '' );
+		self::assertSame( array( 1200, 630 ), array_slice( (array) getimagesize( $path ), 0, 2 ) );
+		update_option( 'blogname', $name );
 	}
 }

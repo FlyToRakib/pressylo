@@ -121,9 +121,15 @@ final class HeadTags {
 	private function print_card( PageDescription $page ): void {
 		$pictures = $this->brand->get_picture_ids();
 		$image    = null;
-		foreach ( array( $page->image_id, $pictures['share_image'], $pictures['logo'] ) as $id ) {
+		foreach ( array( $page->image_id, $pictures['share_image'] ) as $id ) {
 			$image ??= ShareImages::get_card( $id );
 		}
+		/**
+		 * Gives a picture for pages without a photo, made from the brand.
+		 *
+		 * @param array{url: string, width: int, height: int, alt: string}|null $image The picture.
+		 */
+		$image ??= apply_filters( 'pressylo_brand_share_image', null ) ?? ShareImages::get_card( $pictures['logo'] );
 		self::print_meta( 'property', 'og:type', 'article' === $page->kind ? 'article' : ( 'author' === $page->kind ? 'profile' : 'website' ) );
 		self::print_meta( 'property', 'og:site_name', $this->publication->get()['name'] );
 		self::print_meta( 'property', 'og:locale', str_replace( '-', '_', get_bloginfo( 'language' ) ) );

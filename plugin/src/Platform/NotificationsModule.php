@@ -21,13 +21,17 @@ use Pressylo\Platform\Accounts\NewDeviceUsed;
 use Pressylo\Platform\Accounts\RoleChanged;
 use Pressylo\Platform\Accounts\SecurityChanged;
 use Pressylo\Platform\Accounts\WorkHandedOver;
+use Pressylo\Platform\Audit\ManyExports;
+use Pressylo\Platform\Audit\RetentionShortened;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Health\ProblemWatch;
 use Pressylo\Platform\Health\ServiceNeedsHelp;
 use Pressylo\Platform\Notifications\DeliverNotificationsJob;
+use Pressylo\Platform\Notifications\DoneWork;
 use Pressylo\Platform\Notifications\GetNotificationPreferences;
 use Pressylo\Platform\Notifications\ListMessageTemplates;
+use Pressylo\Platform\Notifications\ListNotificationTypes;
 use Pressylo\Platform\Notifications\ListNotifications;
 use Pressylo\Platform\Notifications\MarkNotificationsRead;
 use Pressylo\Platform\Notifications\NotificationDeliverer;
@@ -114,7 +118,7 @@ final class NotificationsModule extends Module {
 	public function register( ExtensionRegistries $registries, Container $container ): void {
 		$registries->settings_sections->add( new SettingsSection( NotificationSettings::SECTION, __( 'Notifications', 'pressylo' ), 'notifications', 'manage_settings', NotificationSettings::get_schema() ) );
 		$registries->notification_types->add( new SecurityChanged(), new NewDeviceUsed(), new RoleChanged(), new WorkHandedOver() );
-		$registries->notification_types->add( $container->get( AccountLocked::class ), $container->get( ServiceNeedsHelp::class ) );
+		$registries->notification_types->add( $container->get( AccountLocked::class ), $container->get( ServiceNeedsHelp::class ), $container->get( ManyExports::class ), $container->get( RetentionShortened::class ) );
 		$registries->background_jobs->add( $container->get( DeliverNotificationsJob::class ) );
 		$registries->recurring_tasks->add(
 			new RecurringTask(
@@ -123,6 +127,7 @@ final class NotificationsModule extends Module {
 				'notifications',
 				'minute',
 				static function () use ( $container ): void {
+					$container->get( DoneWork::class )->close();
 					$ends_at = microtime( true ) + 15;
 					$container->get( NotificationDeliverer::class )->deliver_due( static fn(): bool => microtime( true ) >= $ends_at );
 				}
@@ -149,6 +154,7 @@ final class NotificationsModule extends Module {
 			AddStaffDevice::class,
 			RemoveStaffDevice::class,
 			ListMessageTemplates::class,
+			ListNotificationTypes::class,
 			UpdateMessageTemplate::class,
 			PreviewMessageTemplate::class
 		);

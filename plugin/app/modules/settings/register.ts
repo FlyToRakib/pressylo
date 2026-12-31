@@ -9,6 +9,7 @@ import {
 	Blocks,
 	Building2,
 	DatabaseZap,
+	Languages,
 	Link2,
 	Mail,
 	MailCheck,
@@ -72,6 +73,19 @@ export function registerSettings() {
 			),
 			load: () =>
 				import( /* webpackChunkName: "brand" */ './brand-page' ),
+		},
+		{
+			key: 'region',
+			label: __( 'Language and time', 'pressylo' ),
+			group: 'publication',
+			icon: Languages,
+			order: 20,
+			permission: PERMISSION,
+			keywords: __( 'time zone date format week', 'pressylo' ),
+			load: () =>
+				import(
+					/* webpackChunkName: "publication" */ './regional-page'
+				),
 		},
 		{
 			key: 'publication',

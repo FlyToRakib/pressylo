@@ -101,6 +101,15 @@ final class NewslettersModule extends Module {
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
+		add_filter(
+			'pressylo_email_samples',
+			static fn( array $samples ): array => $samples + array(
+				'newsletters.confirm_subscription' => array(
+					'label'   => __( 'New subscriber of a newsletter', 'pressylo' ),
+					'message' => $container->get( Subscribers::class )->write_question( '', __( 'News of the day', 'pressylo' ), home_url( '/' ) ),
+				),
+			)
+		);
 		add_filter( 'pressylo_next_steps', static fn( array $steps ): array => array( ...$steps, NextSteps::describe( 'newsletter', __( 'Start a newsletter', 'pressylo' ), 'newsletters', array() !== $container->get( NewsletterRepository::class )->find_all() ) ) );
 		add_action( 'rest_api_init', static fn() => $container->get( NewsletterRoutes::class )->register() );
 		add_action( 'template_redirect', static fn() => $container->get( NewslettersPage::class )->show_issue(), 20 );

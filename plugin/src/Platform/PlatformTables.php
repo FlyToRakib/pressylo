@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform;
 
+use Pressylo\Platform\Audit\AuditLog;
 use Pressylo\Platform\Data\Migration;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,30 +52,7 @@ final class PlatformTables {
 				resets_at datetime NOT NULL,
 				PRIMARY KEY  (bucket_hash),
 				KEY resets_at (resets_at)',
-					'audit_log_entries'   => '
-				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-				entry_group varchar(20) NOT NULL,
-				actor_id bigint(20) unsigned NOT NULL,
-				actor_name varchar(190) NOT NULL,
-				surface varchar(20) NOT NULL,
-				surface_id bigint(20) unsigned NOT NULL,
-				address varchar(45) NOT NULL,
-				action varchar(100) NOT NULL,
-				record_type varchar(60) NOT NULL,
-				record_id bigint(20) unsigned NOT NULL,
-				record_label varchar(190) NOT NULL,
-				changes longtext NOT NULL,
-				revision_id bigint(20) unsigned NOT NULL,
-				reason varchar(500) NOT NULL,
-				request_id char(16) NOT NULL,
-				created_at datetime NOT NULL,
-				PRIMARY KEY  (id),
-				KEY record (record_type,record_id,id),
-				KEY actor (actor_id,id),
-				KEY action (action,id),
-				KEY group_created (entry_group,created_at),
-				KEY created_at (created_at),
-				KEY request_id (request_id)',
+					'audit_log_entries'   => AuditLog::get_table_definition(),
 					'background_jobs'     => "
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				job_type varchar(100) NOT NULL,
@@ -98,6 +76,7 @@ final class PlatformTables {
 				KEY job_type_status (job_type,status)",
 				)
 			),
+			new Migration( 'platform_0002', array( AuditLog::TABLE => AuditLog::get_table_definition() ) ),
 		);
 	}
 }

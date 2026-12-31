@@ -77,6 +77,18 @@ final class UpdateDataRetention extends Action {
 		$before = $this->retention->get( $rule );
 		$this->retention->update( $rule, $days );
 		$change = RecordChange::create( 'retention_rule', 0, $rule->label, $before, $this->retention->get( $rule ) );
+		if ( null !== $this->retention->get( $rule )['next_days'] ) {
+			$context->raise_event(
+				'data_retention_shortened',
+				array(
+					'key'       => $rule->key,
+					'label'     => $rule->label,
+					'days'      => $days,
+					'due_count' => ( $rule->count_due )( DataRetention::get_moment( $days ) ),
+					'user_id'   => $context->actor->user_id,
+				)
+			);
+		}
 		if ( $change->changes ) {
 			$context->record_change( $change );
 		}

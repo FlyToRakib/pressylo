@@ -19,6 +19,7 @@ import { useShortcuts } from './shortcuts';
 import { Sidebar } from './sidebar';
 import { StateNotices } from './state-notices';
 import { PageTop } from './page-top';
+import { useNewMessages } from './use-new-messages';
 
 const CommandPalette = lazy(
 	() =>
@@ -110,6 +111,7 @@ export function Frame() {
 		{},
 		{ interval: POLL_SECONDS * 1000 }
 	).data;
+	useNewMessages( updates?.counters.notifications );
 	useHeadlineFocus();
 	useShortcuts( setLayer );
 

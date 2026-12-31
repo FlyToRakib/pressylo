@@ -1,8 +1,8 @@
 /**
  * How the newspaper is read.
  */
-import { Loaded } from '@pressylo/app';
-import { formatNumber, saveTable, useAction } from '@pressylo/data';
+import { Loaded, saveReport } from '@pressylo/app';
+import { formatNumber, useAction } from '@pressylo/data';
 import {
 	Button,
 	Card,
@@ -67,7 +67,7 @@ function Overview( { from, until }: { from: string; until: string } ) {
 								<Button
 									icon={ Download }
 									onPress={ () =>
-										saveTable(
+										void saveReport(
 											`readers ${ from } ${ until }`,
 											[
 												[

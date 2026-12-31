@@ -10,10 +10,12 @@ declare( strict_types=1 );
 namespace Pressylo\Platform\Notifications;
 
 use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Access\DefaultRoles;
 use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Access\RoleAssignmentRepository;
 use Pressylo\Platform\Access\RoleRepository;
 use Pressylo\Platform\Access\Surface;
+use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -41,6 +43,25 @@ final class Recipients {
 		private readonly RoleAssignmentRepository $assignments,
 		private readonly Policy $policy,
 	) {
+	}
+
+	/**
+	 * The owners of the newspaper.
+	 *
+	 * @return list<int>
+	 */
+	public function find_owners(): array {
+		$users = array(
+			...get_users(
+				array(
+					'role'        => 'administrator',
+					'number'      => self::MOST,
+					'count_total' => false,
+				)
+			),
+			...$this->assignments->find_users( DefaultRoles::OWNER ),
+		);
+		return array_values( array_unique( array_map( static fn( WP_User $user ): int => $user->ID, $users ) ) );
 	}
 
 	/**

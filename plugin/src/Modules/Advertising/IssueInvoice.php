@@ -30,12 +30,14 @@ final class IssueInvoice extends Action {
 	/**
 	 * What is needed.
 	 *
-	 * @param AdOrders   $orders   The work.
-	 * @param AdInvoices $invoices The work.
+	 * @param AdOrders     $orders   The work.
+	 * @param AdInvoices   $invoices The work.
+	 * @param InvoiceEmail $email    Sends it if wanted.
 	 */
 	public function __construct(
 		private readonly AdOrders $orders,
 		private readonly AdInvoices $invoices,
+		private readonly InvoiceEmail $email,
 	) {
 	}
 
@@ -82,6 +84,6 @@ final class IssueInvoice extends Action {
 		$net      = array_sum( array_column( $lines, 'amount' ) );
 		$discount = $order['net_amount'] > 0 ? (int) round( $order['discount_amount'] * $net / $order['net_amount'] ) : 0;
 		$id       = $this->invoices->issue( $order, $lines, $discount, sanitize_textarea_field( $input['note'] ?? '' ), $context );
-		return $this->invoices->describe( $this->invoices->find( $id, AccessScope::everything() ) );
+		return $this->email->send_new( $this->invoices->find( $id, AccessScope::everything() ), $context );
 	}
 }
