@@ -1273,6 +1273,12 @@ test( 'a reader saves, follows and leaves', async ( { page, browser } ) => {
 	).toBeVisible();
 	await reader.goto( '/account/profile/' );
 	await expect( form ).toHaveCount( 0 );
+	// The browser forgets that somebody was signed in.
+	await expect
+		.poll( async () =>
+			( await reader.context().cookies() ).map( ( { name } ) => name )
+		)
+		.not.toContain( 'pressylo_reader' );
 	expect( problems ).toEqual( [] );
 } );
 
