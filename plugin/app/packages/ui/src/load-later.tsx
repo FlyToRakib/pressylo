@@ -31,7 +31,11 @@ export function loadLater< Component, Props = never >(
 ): Component {
 	waiting.push( load );
 	const Part = lazy( async () => ( {
-		default: ( await load() ) as ComponentType< object >,
+		default: ( await load().catch( async () => {
+			// A weak connection gets a second chance. React remembers a failure for good.
+			await new Promise( ( done ) => setTimeout( done, 1000 ) );
+			return load();
+		} ) ) as ComponentType< object >,
 	} ) );
 	const Placed = ( props: ComponentProps< typeof Part > ) =>
 		createElement(

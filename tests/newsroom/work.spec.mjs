@@ -655,6 +655,8 @@ test( 'breaking news is public in one step, and several articles change at once'
 	await expect(
 		page.getByText( 'The article is on the website.' )
 	).toBeVisible();
+	// Safari reports parts that were still on their way when the page is left.
+	await waitUntilQuiet( page );
 
 	await page.goto( `${ NEWSROOM }/articles?search=harbour` );
 	await page.getByRole( 'button', { name: 'Mine' } ).click();
