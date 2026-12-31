@@ -89,7 +89,7 @@ final class ServerHealth {
 	 * @return string Empty when it still gets repairs, or when we do not know it.
 	 */
 	public static function check_version( string $program, string $version, string $today ): string {
-		$known = self::LAST_DAYS[ $program ];
+		$known  = self::LAST_DAYS[ $program ];
 		$is_old = isset( $known[ $version ] ) ? $known[ $version ] < $today : version_compare( $version, (string) array_key_first( $known ), '<' );
 		if ( '' === $version || ! $is_old ) {
 			return '';

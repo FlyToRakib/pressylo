@@ -323,7 +323,7 @@ final class PhotocardsTest extends NewsroomTestCase {
 				'licence'        => 'own',
 			)
 		);
-		$draw = fn( array $settings ): string => $this->run_action(
+		$draw   = fn( array $settings ): string => $this->run_action(
 			'photocards.preview_photocard',
 			array(
 				'template_key' => $this->run_action(
@@ -341,7 +341,7 @@ final class PhotocardsTest extends NewsroomTestCase {
 				),
 			)
 		)['image'];
-		$images  = array_map(
+		$images = array_map(
 			$draw,
 			array(
 				array(),

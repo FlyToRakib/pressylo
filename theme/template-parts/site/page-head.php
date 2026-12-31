@@ -11,6 +11,7 @@
  *     @type array[] $links       Each with "name", "url" and perhaps "is_current".
  *     @type string  $can_follow  "section" or "topic", when readers may follow it.
  *     @type bool    $has_sponsor Whether a sponsor may stand beside the name.
+ *     @type string  $feed_url    Address of the feed of this list.
  * }
  */
 
@@ -38,6 +39,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		do_action( 'pressylo_follow_button', $args['can_follow'], get_queried_object_id() );
 	}
 	?>
+	<?php pressylo_daily_show_feed_link( $args['feed_url'] ?? '' ); ?>
 	<?php if ( ! empty( $args['links'] ) ) : ?>
 		<nav aria-label="<?php echo esc_attr( wp_strip_all_tags( $args['title'] ) ); ?>">
 			<ul class="pressylo-daily-plain-list">

@@ -124,4 +124,11 @@ final class CreativeWaits extends NotificationType {
 			'campaign' => __( 'Name of the campaign', 'pressylo' ),
 		);
 	}
+
+	/**
+	 * Others never get it.
+	 */
+	public function get_permission(): string {
+		return 'approve_creatives';
+	}
 }

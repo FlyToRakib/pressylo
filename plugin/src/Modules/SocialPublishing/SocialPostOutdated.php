@@ -115,4 +115,11 @@ final class SocialPostOutdated extends NotificationType {
 			'headline' => __( 'Headline of the article', 'pressylo' ),
 		);
 	}
+
+	/**
+	 * Others never get it.
+	 */
+	public function get_permission(): string {
+		return 'publish_social';
+	}
 }

@@ -90,14 +90,18 @@ final class ArticlesModule extends Module {
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
-		add_filter( 'pressylo_newsroom_start', static fn( array $values ): array => $values + array(
-			'story_formats' => (object) StoryFormat::get_own(),
-			'used_formats'  => $container->get( SettingsRepository::class )->get( EditorialSettings::SECTION )['used_formats'],
-		) );
+		add_filter(
+			'pressylo_newsroom_start',
+			static fn( array $values ): array => $values + array(
+				'story_formats' => (object) StoryFormat::get_own(),
+				'used_formats'  => $container->get( SettingsRepository::class )->get( EditorialSettings::SECTION )['used_formats'],
+			)
+		);
 		PublicationGuard::register( $container );
 		PreviewPage::register( $container );
 		ReaderLists::register( $container );
 		ArticleDisplay::register( $container );
+		OutsideContent::register( $container );
 		$container->get( SiteAddresses::class )->register();
 		add_filter( 'pressylo_hand_over_work', static fn( mixed $count, int $user_id, int $new_user_id ): int => (int) $count + $container->get( ArticleDetailsRepository::class )->give_open_to( $user_id, $new_user_id ), 10, 3 );
 		add_action( 'admin_init', static fn() => $container->get( SiteAddresses::class )->choose_for_new_site() );

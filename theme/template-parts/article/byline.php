@@ -18,6 +18,7 @@ $pressylo_daily_article = $args['article'];
 $pressylo_daily_byline  = pressylo_daily_get_byline( $pressylo_daily_article['id'] );
 $pressylo_daily_writers = array_values( array_filter( $pressylo_daily_byline, static fn( array $author ): bool => in_array( $author['credit_role'] ?? 'reporter', array( 'reporter', '' ), true ) ) );
 $pressylo_daily_helpers = array_filter( $pressylo_daily_byline, static fn( array $author ): bool => ! in_array( $author, $pressylo_daily_writers, true ) );
+$pressylo_daily_place   = '' === $pressylo_daily_article['dateline'] ? $pressylo_daily_article['place'] ?? '' : $pressylo_daily_article['dateline'];
 $pressylo_daily_links   = $pressylo_daily_article['is_retracted'] ? array() : pressylo_daily_ask_plugin( 'share_links', $pressylo_daily_article['id'] );
 ?>
 <div class="pressylo-daily-byline">
@@ -36,8 +37,8 @@ $pressylo_daily_links   = $pressylo_daily_article['is_retracted'] ? array() : pr
 			<span><?php echo esc_html( $pressylo_daily_helper['role_label'] ); ?>: <?php pressylo_daily_show_names( array( $pressylo_daily_helper ) ); ?></span>
 		<?php endforeach; ?>
 		<div class="pressylo-daily-meta">
-			<?php if ( '' !== $pressylo_daily_article['dateline'] ) : ?>
-				<span><?php echo esc_html( $pressylo_daily_article['dateline'] ); ?></span>
+			<?php if ( '' !== $pressylo_daily_place ) : ?>
+				<span><?php echo esc_html( $pressylo_daily_place ); ?></span>
 			<?php endif; ?>
 			<span><?php esc_html_e( 'Published', 'pressylo-daily' ); ?> <?php pressylo_daily_show_time( $pressylo_daily_article['published_at'], 'full' ); ?></span>
 			<?php if ( strtotime( $pressylo_daily_article['updated_at'] ) > strtotime( $pressylo_daily_article['published_at'] ) ) : ?>

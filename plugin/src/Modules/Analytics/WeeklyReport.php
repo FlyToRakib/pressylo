@@ -150,4 +150,11 @@ final class WeeklyReport extends NotificationType {
 	public function get_start_channels(): array {
 		return array( 'email' );
 	}
+
+	/**
+	 * Others never get it.
+	 */
+	public function get_permission(): string {
+		return 'view_analytics';
+	}
 }

@@ -117,10 +117,10 @@ final class Subscribers {
 	 * The email that asks whether the address is right.
 	 *
 	 * @param string $email Address.
-	 * @param string $list  Names of newsletters.
+	 * @param string $names  Names of newsletters.
 	 * @param string $url   Address of the button.
 	 */
-	public function write_question( string $email, string $list, string $url ): EmailMessage {
+	public function write_question( string $email, string $names, string $url ): EmailMessage {
 		return new EmailMessage(
 			$email,
 			'newsletters.confirm_subscription',
@@ -129,7 +129,7 @@ final class Subscribers {
 			sprintf( __( 'Please confirm: newsletters of %s', 'pressylo' ), $this->brand->get_name() ),
 			array(
 				/* translators: %s: names of newsletters. */
-				sprintf( __( 'You want to get: %s.', 'pressylo' ), $list ),
+				sprintf( __( 'You want to get: %s.', 'pressylo' ), $names ),
 				__( 'Please press the button, so that we know it was really you. If it was not you, do nothing. Then you get nothing.', 'pressylo' ),
 			),
 			__( 'Yes, send them to me', 'pressylo' ),

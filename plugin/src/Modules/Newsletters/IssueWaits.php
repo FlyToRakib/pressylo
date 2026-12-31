@@ -130,4 +130,11 @@ final class IssueWaits extends NotificationType {
 	public function get_start_channels(): array {
 		return array( 'push' );
 	}
+
+	/**
+	 * Others never get it.
+	 */
+	public function get_permission(): string {
+		return 'send_newsletters';
+	}
 }

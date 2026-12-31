@@ -39,6 +39,38 @@ function pressylo_daily_find_articles( array $query ): array {
 }
 
 /**
+ * Lets the search ask for days. The plugin knows them itself.
+ *
+ * @param string[] $names Names that WordPress reads from an address.
+ * @return string[]
+ */
+function pressylo_daily_add_search_days( array $names ): array {
+	return array_values( array_unique( array( ...$names, 'from_day', 'until_day' ) ) );
+}
+add_filter( 'query_vars', 'pressylo_daily_add_search_days' );
+
+/**
+ * Keeps a search between two days when the plugin is not there.
+ *
+ * @param WP_Query $query What WordPress looks for.
+ */
+function pressylo_daily_limit_search( WP_Query $query ): void {
+	if ( is_admin() || ! $query->is_main_query() || ! $query->is_search() || pressylo_daily_has_plugin() ) {
+		return;
+	}
+	$period = array_filter(
+		array(
+			'after'  => pressylo_daily_read_search_day( 'from_day' ),
+			'before' => pressylo_daily_read_search_day( 'until_day' ),
+		)
+	);
+	if ( $period ) {
+		$query->set( 'date_query', array( $period + array( 'inclusive' => true ) ) );
+	}
+}
+add_action( 'pre_get_posts', 'pressylo_daily_limit_search' );
+
+/**
  * One article in the same form as from the plugin.
  *
  * @param int $id The article.
@@ -76,8 +108,10 @@ function pressylo_daily_make_article( int $id ): array {
 		'reading_minutes' => max( 1, (int) round( $words / 200 ) ),
 		'word_count'      => $words,
 		'dateline'        => '',
+		'place'           => '',
 		'source'          => '',
 		'format_fields'   => array(),
+		'verdict'         => '',
 		'has_paid_links'  => false,
 		'is_ai_labelled'  => false,
 		'language'        => '',

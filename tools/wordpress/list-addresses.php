@@ -39,6 +39,8 @@ $pages  = array(
 	'article'     => $find( 'standard' ),
 	'opinion'     => $find( 'opinion' ),
 	'gallery'     => $find( 'gallery' ),
+	'review'      => $find( 'review' ),
+	'fact_check'  => $find( 'fact_check' ),
 	'live'        => $find( 'live_blog' ),
 	'author'      => $byline[0]['url'] ?? get_author_posts_url( 1 ),
 	'search'      => home_url( '/?s=bridge' ),

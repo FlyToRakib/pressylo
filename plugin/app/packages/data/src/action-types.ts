@@ -2911,9 +2911,15 @@ export interface ActionTypes {
 	};
 	'ai.suggest_quotes': {
 		method: 'POST';
-		input: { article_id: number };
+		input: {
+			article_id: number;
+		};
 		output: {
-			quotes: Array< { text: string; name: string; role: string } >;
+			quotes: Array< {
+				text: string;
+				name: string;
+				role: string;
+			} >;
 		};
 	};
 	'ai.summarize_article': {
@@ -8868,8 +8874,8 @@ export interface ActionTypes {
 			problem: string;
 			url: string;
 			html: string;
-			needs_service: boolean;
 			subscriber_count: number;
+			needs_service: boolean;
 		};
 	};
 	'newsletters.import_subscribers': {
@@ -9655,6 +9661,10 @@ export interface ActionTypes {
 				description: string;
 				expression: string;
 			} >;
+			pictures: Array< {
+				work: 'smaller' | 'late';
+				by: Array< string >;
+			} >;
 			problems: Array< string >;
 			cleared: Array< {
 				cleared_at: string;
@@ -9704,6 +9714,10 @@ export interface ActionTypes {
 			rules: Array< {
 				description: string;
 				expression: string;
+			} >;
+			pictures: Array< {
+				work: 'smaller' | 'late';
+				by: Array< string >;
 			} >;
 			problems: Array< string >;
 			cleared: Array< {
@@ -9761,6 +9775,10 @@ export interface ActionTypes {
 				description: string;
 				expression: string;
 			} >;
+			pictures: Array< {
+				work: 'smaller' | 'late';
+				by: Array< string >;
+			} >;
 			problems: Array< string >;
 			cleared: Array< {
 				cleared_at: string;
@@ -9778,6 +9796,56 @@ export interface ActionTypes {
 		};
 		output: {
 			is_done: boolean;
+		};
+	};
+	'platform.export_audit_log': {
+		method: 'POST';
+		input: {
+			filter?: {
+				entry_group?:
+					'editorial' | 'administration' | 'money' | 'security';
+				actor_id?: number;
+				action?: string;
+				record_type?: string;
+				record_id?: number;
+				surface?:
+					| 'newsroom'
+					| 'wp_admin'
+					| 'api'
+					| 'mcp'
+					| 'ai'
+					| 'automation'
+					| 'import'
+					| 'system';
+				request_id?: string;
+				from?: string;
+				to?: string;
+			};
+			before_id?: number;
+		};
+		output: {
+			items: Array< {
+				id?: number;
+				actor_id?: number;
+				surface_id?: number;
+				record_id?: number;
+				revision_id?: number;
+				line_count?: number;
+				entry_group?: string;
+				actor_name?: string;
+				surface?: string;
+				surface_name?: string;
+				address?: string;
+				action?: string;
+				action_label?: string;
+				record_type?: string;
+				record_label?: string;
+				reason?: string;
+				request_id?: string;
+				created_at?: string;
+				changes?: Record< string, Array< unknown > >;
+			} >;
+			next_before_id: number;
 		};
 	};
 	'platform.finish_email_sign_in': {
@@ -9997,8 +10065,14 @@ export interface ActionTypes {
 			first_day_of_week: number;
 			languages: Array< string >;
 			time_zones: Array< string >;
-			date_formats: Array< { value: string; example: string } >;
-			time_formats: Array< { value: string; example: string } >;
+			date_formats: Array< {
+				value: string;
+				example: string;
+			} >;
+			time_formats: Array< {
+				value: string;
+				example: string;
+			} >;
 		};
 	};
 	'platform.get_settings': {
@@ -10057,56 +10131,6 @@ export interface ActionTypes {
 			counters: Record< string, number >;
 		};
 	};
-	'platform.export_audit_log': {
-		method: 'POST';
-		input: {
-			filter?: {
-				entry_group?:
-					'editorial' | 'administration' | 'money' | 'security';
-				actor_id?: number;
-				action?: string;
-				record_type?: string;
-				record_id?: number;
-				surface?:
-					| 'newsroom'
-					| 'wp_admin'
-					| 'api'
-					| 'mcp'
-					| 'ai'
-					| 'automation'
-					| 'import'
-					| 'system';
-				request_id?: string;
-				from?: string;
-				to?: string;
-			};
-			before_id?: number;
-		};
-		output: {
-			items: Array< {
-				id?: number;
-				actor_id?: number;
-				surface_id?: number;
-				record_id?: number;
-				revision_id?: number;
-				entry_group?: string;
-				actor_name?: string;
-				surface?: string;
-				surface_name?: string;
-				line_count?: number;
-				address?: string;
-				action?: string;
-				action_label?: string;
-				record_type?: string;
-				record_label?: string;
-				reason?: string;
-				request_id?: string;
-				created_at?: string;
-				changes?: Record< string, Array< unknown > >;
-			} >;
-			next_before_id: number;
-		};
-	};
 	'platform.list_audit_log_entries': {
 		method: 'GET';
 		input: {
@@ -10142,11 +10166,11 @@ export interface ActionTypes {
 				surface_id?: number;
 				record_id?: number;
 				revision_id?: number;
+				line_count?: number;
 				entry_group?: string;
 				actor_name?: string;
 				surface?: string;
 				surface_name?: string;
-				line_count?: number;
 				address?: string;
 				action?: string;
 				action_label?: string;
@@ -10163,12 +10187,12 @@ export interface ActionTypes {
 	'platform.list_audited_actions': {
 		method: 'GET';
 		input: Record< string, never >;
-		output: { actions: Array< { key: string; label: string } > };
-	};
-	'platform.record_export': {
-		method: 'POST';
-		input: { name: string; line_count: number };
-		output: { is_recorded: boolean };
+		output: {
+			actions: Array< {
+				key: string;
+				label: string;
+			} >;
+		};
 	};
 	'platform.list_email_log_entries': {
 		method: 'GET';
@@ -10277,7 +10301,10 @@ export interface ActionTypes {
 				email: boolean;
 				roles: Array< string >;
 			} >;
-			roles: Array< { key: string; label: string } >;
+			roles: Array< {
+				key: string;
+				label: string;
+			} >;
 		};
 	};
 	'platform.list_notifications': {
@@ -10317,11 +10344,11 @@ export interface ActionTypes {
 				surface_id?: number;
 				record_id?: number;
 				revision_id?: number;
+				line_count?: number;
 				entry_group?: string;
 				actor_name?: string;
 				surface?: string;
 				surface_name?: string;
-				line_count?: number;
 				address?: string;
 				action?: string;
 				action_label?: string;
@@ -10371,9 +10398,14 @@ export interface ActionTypes {
 	};
 	'platform.preview_email': {
 		method: 'GET';
-		input: { email?: string };
+		input: {
+			email?: string;
+		};
 		output: {
-			emails: Array< { key: string; label: string } >;
+			emails: Array< {
+				key: string;
+				label: string;
+			} >;
 			page: string;
 		};
 	};
@@ -10390,6 +10422,16 @@ export interface ActionTypes {
 			title: string;
 			text: string;
 			page: string;
+		};
+	};
+	'platform.record_export': {
+		method: 'POST';
+		input: {
+			name: string;
+			line_count: number;
+		};
+		output: {
+			is_recorded: boolean;
 		};
 	};
 	'platform.remove_staff_device': {
@@ -10733,10 +10775,11 @@ export interface ActionTypes {
 	'platform.update_regional_settings': {
 		method: 'POST';
 		input: {
-			language?: string;
+			language?: 'en_US';
 			time_zone?: string;
-			date_format?: string;
-			time_format?: string;
+			date_format?:
+				'j F Y' | 'F j, Y' | 'Y-m-d' | 'd/m/Y' | 'm/d/Y' | 'd.m.Y';
+			time_format?: 'H:i' | 'g:i a' | 'g:i A';
 			first_day_of_week?: number;
 		};
 		output: {
@@ -10747,8 +10790,14 @@ export interface ActionTypes {
 			first_day_of_week: number;
 			languages: Array< string >;
 			time_zones: Array< string >;
-			date_formats: Array< { value: string; example: string } >;
-			time_formats: Array< { value: string; example: string } >;
+			date_formats: Array< {
+				value: string;
+				example: string;
+			} >;
+			time_formats: Array< {
+				value: string;
+				example: string;
+			} >;
 		};
 	};
 	'platform.update_settings': {

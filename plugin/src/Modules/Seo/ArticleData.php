@@ -13,6 +13,7 @@ use Pressylo\Modules\Articles\ArticleDisplay;
 use Pressylo\Modules\Articles\Corrections;
 use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Modules\Articles\StoryFormat;
+use Pressylo\Modules\Articles\Verdict;
 use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Brand\Publication;
 
@@ -80,6 +81,10 @@ final class ArticleData {
 				'keywords'         => is_array( $topics ) ? array_map( Terms::get_name( ... ), array_values( $topics ) ) : array(),
 				'inLanguage'       => '' === $article['language'] ? get_bloginfo( 'language' ) : $article['language'],
 				'dateline'         => $article['dateline'],
+				'contentLocation'  => '' === $article['place'] ? array() : array(
+					'@type' => 'Place',
+					'name'  => $article['place'],
+				),
 				'wordCount'        => $article['is_retracted'] ? 0 : $article['word_count'],
 				'isBasedOn'        => $page->url === $article['url'] ? '' : $page->url,
 				'correction'       => array_map(
@@ -234,7 +239,7 @@ final class ArticleData {
 			$verdict = (string) $fields['verdict'];
 			$rating  = array(
 				'@type'         => 'Rating',
-				'alternateName' => self::get_verdict_label( $verdict ),
+				'alternateName' => Verdict::tryFrom( $verdict )?->get_label() ?? '',
 			);
 			if ( isset( self::TRUTH[ $verdict ] ) ) {
 				$rating += array(
@@ -264,21 +269,5 @@ final class ArticleData {
 			);
 		}
 		return array();
-	}
-
-	/**
-	 * Result of a fact check in words.
-	 *
-	 * @param string $verdict The result.
-	 */
-	private static function get_verdict_label( string $verdict ): string {
-		return match ( $verdict ) {
-			'true'         => __( 'True', 'pressylo' ),
-			'mostly_true'  => __( 'Mostly true', 'pressylo' ),
-			'half_true'    => __( 'Half true', 'pressylo' ),
-			'mostly_false' => __( 'Mostly false', 'pressylo' ),
-			'false'        => __( 'False', 'pressylo' ),
-			default        => __( 'Not proven', 'pressylo' ),
-		};
 	}
 }

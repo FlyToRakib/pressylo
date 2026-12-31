@@ -1,6 +1,6 @@
 <?php
 /**
- * Search field. With "has_choices" also section and year, without scripts.
+ * Search field. With "has_choices" also section and days, without scripts.
  *
  * @package Pressylo_Daily
  * @version 0.1.0

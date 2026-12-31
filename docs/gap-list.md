@@ -112,11 +112,11 @@ What [the plan](pressylo.md) promises and the code does not have yet. Found on 3
 
 | # | Order | Gap | Line | State |
 |---|---|---|---|---|
-| F1 | 1 | Rating, claim and verdict, person of an interview | 750, 759 | |
-| F2 | 1 | Embeds from outside load after a click | 765 | |
-| F3 | 2 | Label "Exclusive", place of the article | 748, 751 | |
-| F4 | 2 | Patterns of the theme | 251, 344, 1688 | |
-| F5 | 3 | Links to feeds that people see, search by date, 25 widget areas against 23 | 1661, 1662, 1666 | |
+| F1 | 1 | Rating, claim and verdict, person of an interview | 750, 759 | Done |
+| F2 | 1 | Embeds from outside load after a click | 765 | Done |
+| F3 | 2 | Label "Exclusive", place of the article | 748, 751 | Done |
+| F4 | 2 | Patterns of the theme | 251, 344, 1688 | Done |
+| F5 | 3 | Links to feeds that people see, search by date, 25 widget areas against 23 | 1661, 1662, 1666 | Done |
 
 ## G. Tests and limits
 

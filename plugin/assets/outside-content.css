@@ -1,0 +1,39 @@
+/* A box in place of a video or post of another website. */
+.pressylo-outside-content {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 12em;
+	padding: 1.25em;
+	border: 1px solid var(--pressylo-block-line, color-mix(in srgb, currentcolor 20%, transparent));
+	border-radius: 6px;
+	background: var(--pressylo-block-surface, color-mix(in srgb, currentcolor 5%, transparent));
+	font-size: 1rem;
+	text-align: center;
+}
+
+.pressylo-outside-content p {
+	margin: 0 0 0.75em;
+}
+
+.pressylo-outside-content button {
+	min-height: 44px;
+	margin-inline-end: 0.75em;
+	padding: 0 1.25em;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.pressylo-outside-content button[hidden] {
+	display: none;
+}
+
+/* WordPress keeps a place with the shape of the video. */
+.wp-embed-responsive .wp-has-aspect-ratio .pressylo-outside-content {
+	position: absolute;
+	inset: 0;
+	overflow: auto;
+}

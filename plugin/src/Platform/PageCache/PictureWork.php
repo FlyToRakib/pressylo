@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\PageCache;
 
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }

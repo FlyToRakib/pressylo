@@ -105,4 +105,11 @@ final class IssueSent extends NotificationType {
 			'failed'  => __( 'How many did not', 'pressylo' ),
 		);
 	}
+
+	/**
+	 * Others never get it.
+	 */
+	public function get_permission(): string {
+		return 'send_newsletters';
+	}
 }

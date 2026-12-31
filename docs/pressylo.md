@@ -1658,7 +1658,7 @@ One screen under Settings, Data. Everything ends by itself, so the database does
 
 | Page | Content |
 |---|---|
-| **Front page** | Four layouts: **modern (default)**, classic broadsheet, magazine, local news. 25 zones, eight ways to show a block. Blocks can be moved, hidden and renamed |
+| **Front page** | Four layouts: **modern (default)**, classic broadsheet, magazine, local news. 23 zones, eight ways to show a block. Blocks can be moved, hidden and renamed |
 | **Section, topic, author, date** | Lead story, list, subsections, follow links to feeds |
 | **Latest** | All newest articles, or only videos, audio or galleries |
 | **Article** | Layouts: standard, wide image, video, gallery, opinion, live blog, sponsored |

@@ -112,4 +112,11 @@ final class SocialPostFailed extends NotificationType {
 			'problem'  => __( 'What is wrong', 'pressylo' ),
 		);
 	}
+
+	/**
+	 * Others never get it.
+	 */
+	public function get_permission(): string {
+		return 'publish_social';
+	}
 }

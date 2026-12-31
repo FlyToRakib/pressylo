@@ -22,6 +22,7 @@ get_template_part(
 		'links'       => pressylo_daily_get_parts_of_section( $pressylo_daily_section ),
 		'can_follow'  => 'section',
 		'has_sponsor' => true,
+		'feed_url'    => (string) get_category_feed_link( $pressylo_daily_section ),
 	)
 );
 $pressylo_daily_top   = is_paged() ? array( 'zones' => array() ) : pressylo_daily_get_section_page( $pressylo_daily_section );

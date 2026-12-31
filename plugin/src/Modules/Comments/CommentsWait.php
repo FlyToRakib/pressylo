@@ -100,4 +100,11 @@ final class CommentsWait extends NotificationType {
 			'text'  => __( 'Please approve them or take them away.', 'pressylo' ),
 		);
 	}
+
+	/**
+	 * Others never get it.
+	 */
+	public function get_permission(): string {
+		return 'moderate_comments';
+	}
 }

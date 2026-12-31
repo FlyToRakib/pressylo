@@ -38,6 +38,11 @@ $pressylo_daily_article = $args['article'];
 			<?php if ( '' !== $pressylo_daily_article['standfirst'] ) : ?>
 				<p class="pressylo-daily-standfirst"><?php echo esc_html( $pressylo_daily_article['standfirst'] ); ?></p>
 			<?php endif; ?>
+			<?php
+			if ( ! $pressylo_daily_article['is_retracted'] ) {
+				get_template_part( 'template-parts/article/format-box', null, $args );
+			}
+			?>
 			<?php if ( $pressylo_daily_article['has_paid_links'] ) : ?>
 				<p class="pressylo-daily-note"><?php esc_html_e( 'Some links in this text are paid. We get money when you buy something there. This does not change what we write.', 'pressylo-daily' ); ?></p>
 			<?php endif; ?>

@@ -106,4 +106,11 @@ final class PublishingStopped extends NotificationType {
 	public function get_start_channels(): array {
 		return array( 'push', 'email' );
 	}
+
+	/**
+	 * Others never get it.
+	 */
+	public function get_permission(): string {
+		return 'manage_imports';
+	}
 }

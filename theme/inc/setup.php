@@ -103,6 +103,14 @@ function pressylo_daily_register_widget_areas(): void {
 add_action( 'widgets_init', 'pressylo_daily_register_widget_areas' );
 
 /**
+ * A group for our page patterns. WordPress finds the files in "patterns" itself.
+ */
+function pressylo_daily_register_pattern_group(): void {
+	register_block_pattern_category( 'pressylo-daily', array( 'label' => __( 'Newspaper pages', 'pressylo-daily' ) ) );
+}
+add_action( 'init', 'pressylo_daily_register_pattern_group' );
+
+/**
  * Loads styles of a block only on pages that have it.
  */
 add_filter( 'should_load_separate_core_block_assets', '__return_true' );

@@ -18,6 +18,7 @@ const PRESSYLO_DAILY_ICONS = array(
 	'close'    => '<path d="M6 6l12 12M18 6L6 18"/>',
 	'mode'     => '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
 	'share'    => '<path d="M12 15V4M8 7.5l4-3.5 4 3.5M5 12v7h14v-7"/>',
+	'feed'     => '<path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8"/><circle cx="6" cy="18" r="1"/>',
 	'back'     => '<path d="M15 5l-7 7 7 7"/>',
 	'next'     => '<path d="M9 5l7 7-7 7"/>',
 	'play'     => '<path d="M8 5l11 7-11 7z"/>',
@@ -47,6 +48,19 @@ function pressylo_daily_show_icon( string $name ): void {
  */
 function pressylo_daily_write_digits( string $text ): string {
 	return str_starts_with( determine_locale(), 'bn' ) ? strtr( $text, array( '০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯' ) ) : $text;
+}
+
+/**
+ * Prints a link to a feed, for readers who use a program for news.
+ *
+ * @param string $url Its address. Empty for none.
+ */
+function pressylo_daily_show_feed_link( string $url ): void {
+	if ( '' !== $url ) {
+		echo '<p class="pressylo-daily-feed-link"><a href="' . esc_url( $url ) . '" type="application/rss+xml">';
+		pressylo_daily_show_icon( 'feed' );
+		echo ' ' . esc_html__( 'RSS feed', 'pressylo-daily' ) . '</a></p>';
+	}
 }
 
 /**

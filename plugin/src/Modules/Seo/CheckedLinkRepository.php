@@ -47,7 +47,7 @@ final class CheckedLinkRepository extends Repository {
 	 * @return list<string>
 	 */
 	public function find_failed( string $before, int $limit ): array {
-		return array_column( $this->database->select_rows( 'SELECT address FROM %i WHERE failed_count > 0 AND checked_at < %s ORDER BY checked_at LIMIT %d', array( $this->get_full_table_name(), $before, $limit ) ), 'address' );
+		return array_map( strval( ... ), array_column( $this->database->select_rows( 'SELECT address FROM %i WHERE failed_count > 0 AND checked_at < %s ORDER BY checked_at LIMIT %d', array( $this->get_full_table_name(), $before, $limit ) ), 'address' ) );
 	}
 
 	/**
@@ -58,7 +58,7 @@ final class CheckedLinkRepository extends Repository {
 	 * @return list<string>
 	 */
 	public function find_known( array $urls, string $since ): array {
-		return $urls ? array_column( $this->database->select_rows( 'SELECT address FROM %i WHERE address_hash IN ( ' . Database::list_placeholders( count( $urls ), '%s' ) . ' ) AND ( failed_count > 0 OR checked_at > %s )', array( $this->get_full_table_name(), ...array_map( self::write_hash( ... ), $urls ), $since ) ), 'address' ) : array();
+		return $urls ? array_map( strval( ... ), array_column( $this->database->select_rows( 'SELECT address FROM %i WHERE address_hash IN ( ' . Database::list_placeholders( count( $urls ), '%s' ) . ' ) AND ( failed_count > 0 OR checked_at > %s )', array( $this->get_full_table_name(), ...array_map( self::write_hash( ... ), $urls ), $since ) ), 'address' ) ) : array();
 	}
 
 	/**
@@ -68,7 +68,7 @@ final class CheckedLinkRepository extends Repository {
 	 * @return list<string>
 	 */
 	public function find_broken( array $urls ): array {
-		return $urls ? array_column( $this->database->select_rows( 'SELECT address FROM %i WHERE address_hash IN ( ' . Database::list_placeholders( count( $urls ), '%s' ) . ' ) AND failed_count >= %d', array( $this->get_full_table_name(), ...array_map( self::write_hash( ... ), $urls ), self::BROKEN_AFTER ) ), 'address' ) : array();
+		return $urls ? array_map( strval( ... ), array_column( $this->database->select_rows( 'SELECT address FROM %i WHERE address_hash IN ( ' . Database::list_placeholders( count( $urls ), '%s' ) . ' ) AND failed_count >= %d', array( $this->get_full_table_name(), ...array_map( self::write_hash( ... ), $urls ), self::BROKEN_AFTER ) ), 'address' ) ) : array();
 	}
 
 	/**

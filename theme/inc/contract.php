@@ -362,17 +362,12 @@ function pressylo_daily_get_parts_of_section( int $id ): array {
 }
 
 /**
- * Years with articles, the newest first.
+ * First or last day of a search.
  *
- * @return list<int>
+ * @param string $name "from_day" or "until_day".
+ * @return string As "2026-12-31". Empty when none was chosen.
  */
-function pressylo_daily_get_years(): array {
-	$oldest = pressylo_daily_find_articles(
-		array(
-			'posts_per_page' => 1,
-			'order'          => 'ASC',
-		)
-	);
-	$now    = (int) wp_date( 'Y' );
-	return range( $now, $oldest ? min( $now, (int) get_the_date( 'Y', $oldest[0] ) ) : $now );
+function pressylo_daily_read_search_day( string $name ): string {
+	$day = get_query_var( $name );
+	return is_string( $day ) && 1 === preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) ? $day : '';
 }

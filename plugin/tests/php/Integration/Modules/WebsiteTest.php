@@ -14,9 +14,12 @@ use Pressylo\Modules\Articles\AddArticleDetailsJob;
 use Pressylo\Modules\Articles\AddressStyle;
 use Pressylo\Modules\Articles\AddressWords;
 use Pressylo\Modules\Articles\ArticleDisplay;
+use Pressylo\Modules\Articles\EditorialSettings;
+use Pressylo\Modules\Articles\OutsideContent;
 use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Modules\Articles\SiteAddresses;
 use Pressylo\Modules\FrontPage\SampleNewspaper;
+use Pressylo\Platform\Settings\SettingsRepository;
 
 /**
  * Lists, addresses, look and sample newspaper.
@@ -208,11 +211,21 @@ final class WebsiteTest extends NewsroomTestCase {
 	 * @return list<int>
 	 */
 	private function open_author_page( \WP_User $user ): array {
+		return $this->open_list( array( 'author' => $user->ID ) );
+	}
+
+	/**
+	 * Articles of a list for readers.
+	 *
+	 * @param array<string, mixed> $wanted As WordPress reads it from the address.
+	 * @return list<int>
+	 */
+	private function open_list( array $wanted ): array {
 		$before                  = $GLOBALS['wp_the_query'];
 		$query                   = new \WP_Query();
 		$GLOBALS['wp_the_query'] = $query;
 		try {
-			$query->query( array( 'author' => $user->ID ) );
+			$query->query( $wanted );
 			return array_map( static fn( \WP_Post $post ): int => $post->ID, array_values( $query->posts ) );
 		} finally {
 			$GLOBALS['wp_the_query'] = $before;
@@ -266,6 +279,60 @@ final class WebsiteTest extends NewsroomTestCase {
 		}
 		self::assertSame( $before, self::find_all_articles() );
 		self::assertSame( $pictures, array_sum( (array) wp_count_attachments() ) );
+	}
+
+	public function test_a_fact_check_says_its_result(): void {
+		$id      = $this->publish(
+			array(
+				'story_format'  => 'fact_check',
+				'format_fields' => array(
+					'claim'   => 'The bridge fell',
+					'verdict' => 'mostly_false',
+				),
+			)
+		);
+		$article = pressylo_get_article( $id );
+		self::assertSame( 'Mostly false', $article['verdict'] );
+		self::assertSame( 'The bridge fell', $article['format_fields']['claim'] );
+		self::assertSame( '', pressylo_get_article( $this->publish() )['verdict'] );
+	}
+
+
+	public function test_an_exclusive_article_has_a_label(): void {
+		self::assertSame( 'Exclusive', pressylo_get_article( $this->publish( array( 'is_exclusive' => true ) ) )['label'] );
+	}
+
+	public function test_outside_content_waits_for_a_click(): void {
+		$frame = '<iframe src="https://www.youtube.com/embed/abc"></iframe>';
+		$url   = 'https://www.youtube.com/watch?v=abc';
+		self::assertSame( $frame, apply_filters( 'embed_oembed_html', $frame, $url, array(), 0 ) );
+		self::get( SettingsRepository::class )->update( EditorialSettings::SECTION, array( 'loads_outside_after_click' => true ) );
+		$box = (string) apply_filters( 'embed_oembed_html', $frame, $url, array(), 0 );
+		self::assertStringContainsString( 'Load from YouTube', $box );
+		self::assertStringContainsString( "<template>{$frame}</template>", $box );
+		self::assertStringContainsString( $url, $box );
+		// What loads nothing stays, and so does our own content.
+		self::assertSame( '<a href="https://example.com/">Text</a>', OutsideContent::wrap( '<a href="https://example.com/">Text</a>', 'https://example.com/' ) );
+		self::assertSame( $frame, OutsideContent::wrap( $frame, home_url( '/article/' ) ) );
+	}
+
+	public function test_a_search_can_have_days(): void {
+		$id  = $this->publish();
+		$ask = fn( array $days ): array => $this->open_list( array( 's' => 'bridge' ) + $days );
+		$day = static fn( string $when ): string => (string) wp_date( 'Y-m-d', strtotime( $when ) );
+		self::assertSame( array( $id ), $ask( array() ) );
+		self::assertSame(
+			array( $id ),
+			$ask(
+				array(
+					'from_day'  => $day( '-1 day' ),
+					'until_day' => $day( '+1 day' ),
+				)
+			)
+		);
+		self::assertSame( array(), $ask( array( 'until_day' => $day( '-2 days' ) ) ) );
+		self::assertSame( array(), $ask( array( 'from_day' => $day( '+2 days' ) ) ) );
+		self::assertSame( array( $id ), $ask( array( 'from_day' => 'nonsense' ) ) );
 	}
 
 	/**

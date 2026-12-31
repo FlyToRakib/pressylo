@@ -46,6 +46,7 @@ $pressylo_daily_names  = array(
 	<?php
 	/** The plugin Pressylo prints the button to follow this author here. */
 	do_action( 'pressylo_follow_button', 'author', $pressylo_daily_author['id'] ?? 0 );
+	pressylo_daily_show_feed_link( empty( $pressylo_daily_author['url'] ) ? (string) get_author_feed_link( (int) get_queried_object_id() ) : user_trailingslashit( trailingslashit( $pressylo_daily_author['url'] ) . 'feed', 'feed' ) );
 	?>
 	<?php if ( $pressylo_daily_author['links'] || '' !== $pressylo_daily_author['email'] ) : ?>
 		<nav aria-label="<?php esc_attr_e( 'Contact and profiles', 'pressylo-daily' ); ?>">

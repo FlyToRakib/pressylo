@@ -223,6 +223,33 @@ test.describe( 'tools of the page', () => {
 		await expect( root ).toHaveAttribute( 'data-color-mode', chosen );
 	} );
 
+	test( 'rating and result of a fact check', async ( { page } ) => {
+		test.skip( ! PAGES.review || ! PAGES.fact_check );
+		const box = page.locator( '.pressylo-daily-format-box' );
+		await page.goto( PAGES.review );
+		await expect( box ).toContainText( /The Quiet Field|নীরব মাঠ/ );
+		await page.goto( PAGES.fact_check );
+		await expect( box.locator( 'q' ) ).not.toBeEmpty();
+		await expect( box.locator( 'strong' ) ).not.toBeEmpty();
+	} );
+
+	test( 'search between two days', async ( { page } ) => {
+		const letter = await ( async () => {
+			await page.goto( '/' );
+			return chooseLetter( page );
+		} )();
+		await page.goto( `/?s=${ letter }` );
+		const cards = page.locator( '[data-list] article' );
+		await expect( cards.first() ).toBeVisible();
+		await page.locator( 'input[name="until_day"]' ).fill( '2001-01-01' );
+		await page.locator( 'input[name="until_day"]' ).press( 'Enter' );
+		await expect( page ).toHaveURL( /until_day=2001-01-01/ );
+		await expect( cards ).toHaveCount( 0 );
+		await expect( page.locator( 'input[name="until_day"]' ) ).toHaveValue(
+			'2001-01-01'
+		);
+	} );
+
 	test( 'older articles come below', async ( { page } ) => {
 		await page.goto( '/' );
 		await page.goto( `/?s=${ await chooseLetter( page ) }` );

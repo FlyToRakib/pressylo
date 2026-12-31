@@ -435,6 +435,39 @@
 		background: var(--pressylo-daily-note);
 	}
 
+	.pressylo-daily-format-box {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 6px 12px;
+		margin-top: 18px;
+		padding: 14px 18px;
+		border: 1px solid var(--pressylo-daily-line);
+		border-radius: 8px;
+		font: 400 1rem/1.5 var(--pressylo-daily-interface-font);
+
+		p {
+			flex-basis: 100%;
+			margin: 0;
+		}
+	}
+
+	.pressylo-daily-stars {
+		background: linear-gradient(90deg, var(--pressylo-daily-accent) var(--pressylo-daily-stars), var(--pressylo-daily-line) 0);
+		background-clip: text;
+		color: transparent;
+		font-size: 1.25rem;
+		letter-spacing: 2px;
+	}
+
+	[dir="rtl"] .pressylo-daily-stars {
+		background-image: linear-gradient(270deg, var(--pressylo-daily-accent) var(--pressylo-daily-stars), var(--pressylo-daily-line) 0);
+	}
+
+	.pressylo-daily-verdict {
+		font-size: 1.125rem;
+	}
+
 	.pressylo-daily-note {
 		margin-top: 14px;
 		color: var(--pressylo-daily-muted);

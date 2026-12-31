@@ -355,7 +355,7 @@ abstract class Repository {
 	 * @param list<mixed>          $values     Values so far.
 	 * @throws InvalidArgumentException When a filter does not exist.
 	 */
-	private function add_filters( array $filters, array &$conditions, array &$values ): void {
+	protected function add_filters( array $filters, array &$conditions, array &$values ): void {
 		global $wpdb;
 		foreach ( $filters as $filter => $wanted ) {
 			if ( $this->add_special_filter( $filter, $wanted, $conditions, $values ) ) {

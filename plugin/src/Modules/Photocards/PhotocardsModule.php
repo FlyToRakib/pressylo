@@ -104,7 +104,14 @@ final class PhotocardsModule extends Module {
 			);
 		}
 		// "ready" is the stage after the last approval.
-		add_action( 'pressylo_article_stage_changed', static fn( array $payload ) => 'ready' === $payload['to_stage'] ? self::draw_early( $payload['article_id'], $container ) : null );
+		add_action(
+			'pressylo_article_stage_changed',
+			static function ( array $payload ) use ( $container ): void {
+				if ( 'ready' === $payload['to_stage'] ) {
+					self::draw_early( $payload['article_id'], $container );
+				}
+			}
+		);
 		add_action( 'pressylo_article_scheduled', static fn( array $payload ) => self::draw_early( $payload['article_id'], $container ) );
 		foreach ( array( 'article_unpublished', 'article_retracted' ) as $event ) {
 			add_action( "pressylo_{$event}", static fn( array $payload ) => $container->get( Photocards::class )->hide_all( $payload['article_id'] ) );

@@ -1,6 +1,6 @@
 <?php
 /**
- * Choice of section and year in the search form.
+ * Choice of section and days in the search form.
  *
  * @package Pressylo_Daily
  * @version 0.1.0
@@ -11,7 +11,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $pressylo_daily_section = (int) get_query_var( 'cat' );
-$pressylo_daily_year    = (int) get_query_var( 'year' );
 ?>
 <div class="pressylo-daily-search-choices">
 	<label>
@@ -23,13 +22,15 @@ $pressylo_daily_year    = (int) get_query_var( 'year' );
 			<?php endforeach; ?>
 		</select>
 	</label>
-	<label>
-		<?php esc_html_e( 'Year', 'pressylo-daily' ); ?>
-		<select name="year">
-			<option value=""><?php esc_html_e( 'All', 'pressylo-daily' ); ?></option>
-			<?php foreach ( pressylo_daily_get_years() as $pressylo_daily_one ) : ?>
-				<option value="<?php echo esc_attr( (string) $pressylo_daily_one ); ?>"<?php selected( $pressylo_daily_year, $pressylo_daily_one ); ?>><?php echo esc_html( pressylo_daily_write_digits( (string) $pressylo_daily_one ) ); ?></option>
-			<?php endforeach; ?>
-		</select>
-	</label>
+	<?php
+	foreach ( array(
+		'from_day'  => __( 'From', 'pressylo-daily' ),
+		'until_day' => __( 'Until', 'pressylo-daily' ),
+	) as $pressylo_daily_name => $pressylo_daily_label ) :
+		?>
+		<label>
+			<?php echo esc_html( $pressylo_daily_label ); ?>
+			<input type="date" name="<?php echo esc_attr( $pressylo_daily_name ); ?>" value="<?php echo esc_attr( pressylo_daily_read_search_day( $pressylo_daily_name ) ); ?>" max="<?php echo esc_attr( (string) wp_date( 'Y-m-d' ) ); ?>">
+		</label>
+	<?php endforeach; ?>
 </div>

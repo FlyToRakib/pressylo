@@ -93,7 +93,7 @@ final class BrandShareImage {
 		$canvas->fill( 0, 0, self::WIDTH, self::HEIGHT, CardLook::WHITE );
 		$canvas->fill( 0, self::HEIGHT - 24, self::WIDTH, 24, $color );
 		$size = $logo_id ? wp_get_attachment_image_src( $logo_id, 'full' ) : false;
-		if ( $size && $size[1] > 0 && $size[2] > 0 ) {
+		if ( $size && min( $size[1], $size[2] ) > 0 ) {
 			$scale  = min( 760 / $size[1], 300 / $size[2] );
 			$width  = $size[1] * $scale;
 			$height = $size[2] * $scale;

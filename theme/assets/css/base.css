@@ -1098,6 +1098,24 @@
 		margin-top: 24px;
 	}
 
+	.pressylo-daily-feed-link {
+		margin-top: 10px;
+		font-size: 0.875rem;
+
+		a {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			min-height: 24px;
+			color: var(--pressylo-daily-muted);
+		}
+
+		svg {
+			width: 16px;
+			height: 16px;
+		}
+	}
+
 	.pressylo-daily-search-choices {
 		display: flex;
 		flex-wrap: wrap;

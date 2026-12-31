@@ -68,12 +68,15 @@ export function registerArticles() {
 	);
 	registerSettingsPages( {
 		key: 'kinds',
-		label: __( 'Kinds of articles', 'pressylo' ),
+		label: __( 'Articles', 'pressylo' ),
 		group: 'content',
 		icon: Shapes,
 		order: 5,
 		permission: 'manage_settings',
-		keywords: __( 'format label breaking video opinion style', 'pressylo' ),
+		keywords: __(
+			'format label breaking video opinion style youtube facebook embed',
+			'pressylo'
+		),
 		load: () =>
 			import( /* webpackChunkName: "publication" */ './kinds-page' ),
 	} );

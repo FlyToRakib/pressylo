@@ -31,8 +31,6 @@ final class ArticleFields {
 	 */
 	public const MOMENTS = array( 'due_at', 'embargo_until', 'expires_at' );
 
-	private const VERDICTS = array( 'true', 'mostly_true', 'half_true', 'mostly_false', 'false', 'unproven' );
-
 	/**
 	 * Fields for creating and changing. What is not sent stays as it is.
 	 *
@@ -105,7 +103,7 @@ final class ArticleFields {
 					'reviewed_item' => self::text( 200 ),
 					'claim'         => self::text( 500 ),
 					'claimed_by'    => self::text( 200 ),
-					'verdict'       => InputFields::choice( self::VERDICTS ),
+					'verdict'       => InputFields::choice( array_column( Verdict::cases(), 'value' ) ),
 					'person_name'   => self::text( 200 ),
 					'person_role'   => self::text( 200 ),
 				),

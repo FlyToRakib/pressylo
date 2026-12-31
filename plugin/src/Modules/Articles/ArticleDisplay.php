@@ -211,6 +211,9 @@ final class ArticleDisplay {
 		if ( '' !== $article['label'] ) {
 			$notices .= '<p class="pressylo-label"><strong>' . esc_html( $article['label'] ) . '</strong></p>';
 		}
+		foreach ( self::describe_format( $article ) as $label => $value ) {
+			$notices .= '<p class="pressylo-note"><strong>' . esc_html( $label ) . ':</strong> ' . esc_html( $value ) . '</p>';
+		}
 		if ( $article['has_paid_links'] ) {
 			$notices .= '<p class="pressylo-note">' . esc_html__( 'We earn money when you buy through some links in this article.', 'pressylo' ) . '</p>';
 		}
@@ -218,6 +221,32 @@ final class ArticleDisplay {
 			$notices .= '<div class="pressylo-correction" role="note"><p><strong>' . esc_html( $correction['label'] ) . '</strong> <time datetime="' . esc_attr( $correction['published_at'] ) . '">' . esc_html( (string) wp_date( (string) get_option( 'date_format' ), (int) strtotime( $correction['published_at'] ) ) ) . '</time></p>' . $correction['body_html'] . '</div>';
 		}
 		return $notices . $content;
+	}
+
+	/**
+	 * What only reviews, fact checks and interviews have, in words.
+	 *
+	 * @param array<string, mixed> $article What themes know about it.
+	 * @return array<string, string> Value by label.
+	 */
+	private static function describe_format( array $article ): array {
+		$fields = $article['format_fields'];
+		$join   = static fn( string $first, string $second ): string => implode( ', ', array_filter( array( (string) ( $fields[ $first ] ?? '' ), (string) ( $fields[ $second ] ?? '' ) ) ) );
+		return array_filter(
+			match ( $article['format'] ) {
+				StoryFormat::Review->value    => array(
+					__( 'Reviewed', 'pressylo' ) => (string) ( $fields['reviewed_item'] ?? '' ),
+					/* translators: %s: number of stars. */
+					__( 'Rating', 'pressylo' )   => empty( $fields['rating'] ) ? '' : sprintf( __( '%s of 5', 'pressylo' ), number_format_i18n( (float) $fields['rating'], fmod( (float) $fields['rating'], 1.0 ) > 0 ? 1 : 0 ) ),
+				),
+				StoryFormat::FactCheck->value => array(
+					__( 'Claim', 'pressylo' )  => $join( 'claim', 'claimed_by' ),
+					__( 'Result', 'pressylo' ) => $article['verdict'],
+				),
+				StoryFormat::Interview->value => array( __( 'Interview with', 'pressylo' ) => $join( 'person_name', 'person_role' ) ),
+				default                       => array(),
+			}
+		);
 	}
 
 	/**

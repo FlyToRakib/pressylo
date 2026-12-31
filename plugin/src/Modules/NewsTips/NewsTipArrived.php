@@ -109,4 +109,11 @@ final class NewsTipArrived extends NotificationType {
 	public function get_placeholders(): array {
 		return array();
 	}
+
+	/**
+	 * Others never get it.
+	 */
+	public function get_permission(): string {
+		return 'view_news_tips';
+	}
 }

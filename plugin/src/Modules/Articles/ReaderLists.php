@@ -56,6 +56,12 @@ final class ReaderLists {
 	public const PERIOD_PARAMETER = 'within';
 
 	/**
+	 * Names of the first and last day of a search in the address, as "2026-12-31".
+	 */
+	public const FROM_PARAMETER  = 'from_day';
+	public const UNTIL_PARAMETER = 'until_day';
+
+	/**
 	 * The author whose page is shown.
 	 *
 	 * @var array<string, mixed>|null
@@ -86,7 +92,7 @@ final class ReaderLists {
 	 * @param Container $container Services.
 	 */
 	public static function register( Container $container ): void {
-		add_filter( 'query_vars', static fn( array $names ): array => array( ...$names, self::PERIOD_PARAMETER ) );
+		add_filter( 'query_vars', static fn( array $names ): array => array( ...$names, self::PERIOD_PARAMETER, self::FROM_PARAMETER, self::UNTIL_PARAMETER ) );
 		add_filter( 'posts_pre_query', static fn( mixed $posts, WP_Query $query ): mixed => null === $posts && self::is_reader_list( $query ) ? $container->get( self::class )->answer( $query ) : $posts, 10, 2 );
 		add_filter(
 			'the_posts',
@@ -305,7 +311,7 @@ final class ReaderLists {
 		$term                 = $query->is_category() || $query->is_tag() ? $query->get_queried_object() : null;
 		list( $from, $until ) = $query->is_date() ? self::read_period( $query ) : array( '', '' );
 		if ( $query->is_search() ) {
-			$found               = $this->search( $query, $term instanceof WP_Term && $query->is_category() ? $term->term_id : 0 );
+			$found               = $this->search( $query, $term instanceof WP_Term && $query->is_category() ? $term->term_id : 0, $from, $until );
 			list( $ids, $count ) = array( array_slice( $found, $offset, $size ), count( $found ) );
 		} elseif ( $query->is_author() ) {
 			$this->author = $this->find_author( $query );
@@ -352,11 +358,29 @@ final class ReaderLists {
 	 *
 	 * @param WP_Query $query      The search.
 	 * @param int      $section_id Only in this section. 0 for all.
+	 * @param string   $from       First moment of a year, month or day in the address. Empty for none.
+	 * @param string   $until      The moment after it.
 	 * @return list<int>
 	 */
-	private function search( WP_Query $query, int $section_id ): array {
+	private function search( WP_Query $query, int $section_id, string $from, string $until ): array {
 		$period = $query->get( self::PERIOD_PARAMETER );
-		return $this->find_by_words( (string) $query->get( 's' ), $section_id, is_string( $period ) ? self::PERIODS[ $period ] ?? 0 : 0 );
+		$first  = self::read_day( $query->get( self::FROM_PARAMETER ), 'today' );
+		$next   = self::read_day( $query->get( self::UNTIL_PARAMETER ), 'tomorrow' );
+		return $this->find_by_words( (string) $query->get( 's' ), $section_id, is_string( $period ) ? self::PERIODS[ $period ] ?? 0 : 0, '' === $first ? $from : $first, '' === $next ? $until : $next );
+	}
+
+	/**
+	 * Start of a day of the newspaper, or of the next one, in UTC.
+	 *
+	 * @param mixed  $day   As in the address.
+	 * @param string $which "today" or "tomorrow", seen from that day.
+	 * @return string Empty when it is no day.
+	 */
+	private static function read_day( mixed $day, string $which ): string {
+		if ( ! is_string( $day ) || 1 !== preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $day, $parts ) || ! checkdate( (int) $parts[2], (int) $parts[3], (int) $parts[1] ) ) {
+			return '';
+		}
+		return gmdate( 'Y-m-d H:i:s', ( new DateTimeImmutable( $day, wp_timezone() ) )->modify( $which )->getTimestamp() );
 	}
 
 	/**
@@ -365,9 +389,11 @@ final class ReaderLists {
 	 * @param string $text       What was typed.
 	 * @param int    $section_id Only in this section. 0 for all.
 	 * @param int    $days       Only so new. 0 for all.
+	 * @param string $from       Published at this moment or later, in UTC. Empty for all.
+	 * @param string $until      Published before this moment. Empty for all.
 	 * @return list<int>
 	 */
-	public function find_by_words( string $text, int $section_id = 0, int $days = 0 ): array {
+	public function find_by_words( string $text, int $section_id = 0, int $days = 0, string $from = '', string $until = '' ): array {
 		$text  = mb_strtolower( mb_substr( $text, 0, 100 ) );
 		$words = array_values( array_filter( (array) preg_split( '/[^\p{L}\p{M}\p{N}]+/u', $text ) ) );
 		$words = array_slice( array_map( strval( ... ), $words ), 0, 8 );
@@ -375,10 +401,10 @@ final class ReaderLists {
 			return array();
 		}
 		// Whole hours, so the answer can be remembered.
-		$from = $days ? gmdate( 'Y-m-d H:00:00', time() - $days * DAY_IN_SECONDS ) : '';
+		$from = max( $from, $days ? gmdate( 'Y-m-d H:00:00', time() - $days * DAY_IN_SECONDS ) : '' );
 		$long = array_values( array_filter( $words, static fn( string $word ): bool => mb_strlen( $word ) > 2 ) );
-		$key  = md5( implode( ' ', $words ) . "|{$section_id}|{$from}" );
-		return $this->cache->get_or_load( 'reader_search', $key, fn(): array => $long ? $this->lists->search( $long, $section_id, $from ) : $this->lists->search_in_newest( $words, $section_id, $from ), self::SECONDS );
+		$key  = md5( implode( ' ', $words ) . "|{$section_id}|{$from}|{$until}" );
+		return $this->cache->get_or_load( 'reader_search', $key, fn(): array => $long ? $this->lists->search( $long, $section_id, $from, $until ) : $this->lists->search_in_newest( $words, $section_id, $from, $until ), self::SECONDS );
 	}
 
 	/**

@@ -169,6 +169,7 @@ final class PublicArticles {
 			'source'          => $row['source_name'],
 			'lead_media'      => $row['lead_media'] ? $row['lead_media'] : array(),
 			'format_fields'   => $row['format_fields'] ? $row['format_fields'] : array(),
+			'verdict'         => Verdict::tryFrom( (string) ( $row['format_fields']['verdict'] ?? '' ) )?->get_label() ?? '',
 			'has_paid_links'  => $row['has_paid_links'] || str_contains( $post->post_content, ArticleDisplay::PAID_LINK ),
 			'is_ai_labelled'  => 'written' === $row['ai_use'],
 		);
@@ -255,6 +256,7 @@ final class PublicArticles {
 			$row['is_sponsored']                       => StoryFormat::Sponsored->get_label(),
 			'' !== $row['label']                       => $row['label'],
 			in_array( $format, self::LABELLED, true ) => $format->get_label(),
+			$row['is_exclusive']                       => __( 'Exclusive', 'pressylo' ),
 			default                                    => StoryFormat::get_own()[ $row['story_format'] ] ?? '',
 		};
 	}
