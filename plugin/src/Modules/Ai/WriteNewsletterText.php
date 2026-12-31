@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Ai;
 
-use Pressylo\Extension\Action;
+use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;

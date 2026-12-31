@@ -49,7 +49,7 @@ final class WebhookMessage {
 			// The number that the other program has given itself.
 			$data['external_id'] = (string) $payload['external_id'];
 		}
-		$id   = (int) ( $payload['article_id'] ?? 0 );
+		$id = (int) ( $payload['article_id'] ?? 0 );
 		if ( $id > 0 ) {
 			$data['article'] = $this->describe_article( $id );
 		}

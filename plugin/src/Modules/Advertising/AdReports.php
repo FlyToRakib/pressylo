@@ -35,13 +35,13 @@ final class AdReports {
 	/**
 	 * What is needed.
 	 *
-	 * @param AdStatRepository     $stats       Sums of each day.
-	 * @param Campaigns            $campaigns   What was booked.
-	 * @param CampaignRepository   $rows        Rows of campaigns.
-	 * @param CreativeRepository   $creatives   Names of ads.
-	 * @param AdSlots              $slots       Names of places.
-	 * @param AdInvoiceRepository  $invoices    Income.
-	 * @param AdvertiserRepository $advertisers Who gets a report.
+	 * @param AdStatRepository       $stats       Sums of each day.
+	 * @param Campaigns              $campaigns   What was booked.
+	 * @param CampaignRepository     $rows        Rows of campaigns.
+	 * @param CreativeRepository     $creatives   Names of ads.
+	 * @param AdSlots                $slots       Names of places.
+	 * @param AdInvoiceRepository    $invoices    Income.
+	 * @param AdvertiserRepository   $advertisers Who gets a report.
 	 * @param Mailer                 $mailer      Sends it.
 	 * @param CampaignSlotRepository $places      Where campaigns stand.
 	 * @param AdSettings             $settings    Currency.
@@ -129,10 +129,10 @@ final class AdReports {
 	/**
 	 * What a campaign brought in some days. A fixed price counts by days.
 	 *
-	 * @param array<string, mixed>                              $campaign The campaign.
+	 * @param array<string, mixed>                           $campaign The campaign.
 	 * @param array{loaded: int, viewable: int, clicks: int} $total    What was delivered in these days.
-	 * @param string                                            $from     First day.
-	 * @param string                                            $until    Last day.
+	 * @param string                                         $from     First day.
+	 * @param string                                         $until    Last day.
 	 */
 	private static function get_earned_amount( array $campaign, array $total, string $from, string $until ): int {
 		if ( ! $campaign['advertiser_id'] ) {

@@ -89,7 +89,7 @@ final class AiModule extends Module {
 	public function start( Container $container ): void {
 		add_filter( 'pressylo_ai_text_problem', static fn( mixed $problem, string $text ): mixed => $container->get( ImportedTextCheck::class )->check( $problem, $text ), 10, 2 );
 		add_filter( 'pressylo_start_imported_article', static fn( bool $is_started, int $article_id, array $wish, int $user_id ): bool => $is_started || $container->get( ImportedArticleWork::class )->start( $article_id, $wish, $user_id ), 10, 4 );
-		add_filter( 'pressylo_newsletter_words', static fn( array $words, array $article_ids ): array => $container->get( NewsletterWords::class )->fill( $words, $article_ids ), 10, 2 );
+		add_filter( 'pressylo_newsletter_words', static fn( array $words, array $article_ids ): array => $container->get( NewsletterWords::class )->fill( $words, array_values( array_map( intval( ... ), $article_ids ) ) ), 10, 2 );
 		add_filter( 'pressylo_newsroom_counters', static fn( array $counters, Actor $actor ): array => $counters + array( 'changes' => $container->get( ChangeRequestRepository::class )->count_waiting( $actor->user_id ) ), 10, 2 );
 		add_filter(
 			'pressylo_publishing_problems',

@@ -74,7 +74,16 @@ final class NewsletterClock {
 		 * @param array<string, string> $words       "subject" and "introduction". Empty ones may be filled in.
 		 * @param list<int>             $article_ids Articles of the issue.
 		 */
-		$words = array_filter( apply_filters( 'pressylo_newsletter_words', array( 'subject' => '', 'introduction' => '' ), $issue['article_ids'] ) );
+		$words = array_filter(
+			apply_filters(
+				'pressylo_newsletter_words',
+				array(
+					'subject'      => '',
+					'introduction' => '',
+				),
+				$issue['article_ids']
+			)
+		);
 		if ( $words ) {
 			$issue = $this->rules->update( $issue, array_intersect_key( $words, array_flip( array( 'subject', 'introduction' ) ) ), $issue['lock_version'] );
 		}

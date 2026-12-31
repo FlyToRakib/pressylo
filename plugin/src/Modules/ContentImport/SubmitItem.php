@@ -86,7 +86,7 @@ final class SubmitItem extends Action {
 		if ( '' === trim( $input['material'] ?? '' ) ) {
 			$missing = array_filter( array( 'headline', 'body' ), static fn( string $name ): bool => '' === trim( $input[ $name ] ?? '' ) );
 			if ( $missing ) {
-				throw ActionException::invalid_input( array_fill_keys( $missing, esc_html__( 'Send a headline and a text, or material for AI.', 'pressylo' ) ) );
+				throw ActionException::invalid_input( array_fill_keys( $missing, esc_html__( 'Send a headline and a text, or material for AI.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped here.
 			}
 		}
 		unset( $input['source_id'] );
