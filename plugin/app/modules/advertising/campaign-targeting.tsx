@@ -8,6 +8,7 @@ import {
 	useSectionChoices,
 } from '@pressylo/app';
 import {
+	can,
 	defineAction,
 	formatHour,
 	formatWeekday,
@@ -20,6 +21,10 @@ import type { Campaign } from './ad-actions';
 import { getDevices, getPageKinds } from './ad-names';
 
 const listTopics = defineAction( 'taxonomy.list_topics', 'GET' );
+const listSponsorPages = defineAction(
+	'advertising.list_sponsor_pages',
+	'GET'
+);
 
 type Targeting = Campaign[ 'targeting' ];
 
@@ -53,6 +58,51 @@ function TopicChoice( {
 			label={ label }
 			onSearch={ setText }
 			found={ found.data?.items ?? [] }
+			isSearching={ found.isFetching }
+			error={ found.error }
+			chosen={ value.map( ( id ) => ( {
+				id,
+				name: all.find( ( one ) => one.id === id )?.name ?? '…',
+			} ) ) }
+			most={ 50 }
+			onChange={ ( chosen ) => {
+				setKnown( chosen );
+				onChange( chosen.map( ( { id } ) => id ) );
+			} }
+		/>
+	);
+}
+
+/** One special coverage or live blog that a sponsor has alone. */
+function SponsorPageChoice( {
+	kind,
+	label,
+	value,
+	onChange,
+}: {
+	kind: 'coverage' | 'live_blogs';
+	label: string;
+	value: number[];
+	onChange: ( ids: number[] ) => void;
+} ) {
+	const [ text, setText ] = useState( '' );
+	const [ known, setKnown ] = useState< Found[] >( [] );
+	const names = useAction(
+		listSponsorPages,
+		{ [ kind === 'coverage' ? 'coverage_ids' : 'live_blog_ids' ]: value },
+		{ isEnabled: value.length > 0, keepsOld: true }
+	);
+	const found = useAction(
+		listSponsorPages,
+		{ search: text },
+		{ isEnabled: text.length > 1, keepsOld: true }
+	);
+	const all = [ ...( names.data?.[ kind ] ?? [] ), ...known ];
+	return (
+		<SearchChoice
+			label={ label }
+			onSearch={ setText }
+			found={ found.data?.[ kind ] ?? [] }
 			isSearching={ found.isFetching }
 			error={ found.error }
 			chosen={ value.map( ( id ) => ( {
@@ -146,6 +196,32 @@ export function CampaignTargeting( {
 							change( { excluded_topic_ids: ids } )
 						}
 					/>
+					{ can( 'manage_campaigns' ) && (
+						<>
+							<SponsorPageChoice
+								kind="coverage"
+								label={ __(
+									'Only on this special coverage',
+									'pressylo'
+								) }
+								value={ value.coverage_ids }
+								onChange={ ( ids ) =>
+									change( { coverage_ids: ids } )
+								}
+							/>
+							<SponsorPageChoice
+								kind="live_blogs"
+								label={ __(
+									'Only on this live blog',
+									'pressylo'
+								) }
+								value={ value.live_blog_ids }
+								onChange={ ( ids ) =>
+									change( { live_blog_ids: ids } )
+								}
+							/>
+						</>
+					) }
 					<SeveralChoices
 						label={ __( 'Kinds of pages', 'pressylo' ) }
 						choices={ getPageKinds() }

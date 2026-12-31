@@ -55,7 +55,7 @@ final class NewsroomFiles {
 		switch ( $path ) {
 			case self::ICON:
 				header( "Content-Security-Policy: default-src 'none'" );
-				self::send_text( 'image/svg+xml', $this->draw_icon() );
+				self::send_text( 'image/svg+xml', $this->brand->draw_icon() );
 				return true;
 			case self::MANIFEST:
 				self::send_text( 'application/manifest+json', (string) wp_json_encode( $this->describe_app(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
@@ -118,17 +118,6 @@ final class NewsroomFiles {
 			'lang'             => str_replace( '_', '-', get_locale() ),
 			'dir'              => is_rtl() ? 'rtl' : 'ltr',
 			'icons'            => $icons,
-		);
-	}
-
-	/**
-	 * The first letter of the name on the color of the publication.
-	 */
-	private function draw_icon(): string {
-		return sprintf(
-			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="%s"/><text x="256" y="256" dy=".35em" text-anchor="middle" font-family="system-ui,sans-serif" font-size="280" font-weight="700" fill="#fff">%s</text></svg>',
-			esc_attr( $this->brand->get_accent_color() ),
-			esc_html( $this->brand->get_initial() )
 		);
 	}
 

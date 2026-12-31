@@ -577,6 +577,17 @@
 		}
 	}
 
+	.pressylo-live__video {
+		margin-block: 12px;
+
+		:is(iframe, video) {
+			width: 100%;
+			height: auto;
+			aspect-ratio: 16 / 9;
+			border: 0;
+		}
+	}
+
 	.pressylo-live__pages {
 		display: flex;
 		flex-wrap: wrap;

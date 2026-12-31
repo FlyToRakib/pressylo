@@ -804,6 +804,8 @@ export interface ActionTypes {
 				excluded_section_ids?: Array< number >;
 				topic_ids?: Array< number >;
 				excluded_topic_ids?: Array< number >;
+				coverage_ids?: Array< number >;
+				live_blog_ids?: Array< number >;
 				pages?: Array<
 					| 'front'
 					| 'section'
@@ -844,6 +846,8 @@ export interface ActionTypes {
 				excluded_section_ids: Array< number >;
 				topic_ids: Array< number >;
 				excluded_topic_ids: Array< number >;
+				coverage_ids: Array< number >;
+				live_blog_ids: Array< number >;
 				pages: Array<
 					| 'front'
 					| 'section'
@@ -964,6 +968,8 @@ export interface ActionTypes {
 				excluded_section_ids: Array< number >;
 				topic_ids: Array< number >;
 				excluded_topic_ids: Array< number >;
+				coverage_ids: Array< number >;
+				live_blog_ids: Array< number >;
 				pages: Array<
 					| 'front'
 					| 'section'
@@ -1155,6 +1161,8 @@ export interface ActionTypes {
 					excluded_section_ids: Array< number >;
 					topic_ids: Array< number >;
 					excluded_topic_ids: Array< number >;
+					coverage_ids: Array< number >;
+					live_blog_ids: Array< number >;
 					pages: Array<
 						| 'front'
 						| 'section'
@@ -1250,6 +1258,8 @@ export interface ActionTypes {
 				excluded_section_ids: Array< number >;
 				topic_ids: Array< number >;
 				excluded_topic_ids: Array< number >;
+				coverage_ids: Array< number >;
+				live_blog_ids: Array< number >;
 				pages: Array<
 					| 'front'
 					| 'section'
@@ -1575,6 +1585,8 @@ export interface ActionTypes {
 					excluded_section_ids: Array< number >;
 					topic_ids: Array< number >;
 					excluded_topic_ids: Array< number >;
+					coverage_ids: Array< number >;
+					live_blog_ids: Array< number >;
 					pages: Array<
 						| 'front'
 						| 'section'
@@ -1695,6 +1707,24 @@ export interface ActionTypes {
 			next_cursor: string | null;
 		};
 	};
+	'advertising.list_sponsor_pages': {
+		method: 'GET';
+		input: {
+			search?: string;
+			coverage_ids?: Array< number >;
+			live_blog_ids?: Array< number >;
+		};
+		output: {
+			coverage: Array< {
+				id: number;
+				name: string;
+			} >;
+			live_blogs: Array< {
+				id: number;
+				name: string;
+			} >;
+		};
+	};
 	'advertising.list_sponsors': {
 		method: 'GET';
 		input: {
@@ -1737,6 +1767,8 @@ export interface ActionTypes {
 				excluded_section_ids: Array< number >;
 				topic_ids: Array< number >;
 				excluded_topic_ids: Array< number >;
+				coverage_ids: Array< number >;
+				live_blog_ids: Array< number >;
 				pages: Array<
 					| 'front'
 					| 'section'
@@ -1951,6 +1983,8 @@ export interface ActionTypes {
 				excluded_section_ids: Array< number >;
 				topic_ids: Array< number >;
 				excluded_topic_ids: Array< number >;
+				coverage_ids: Array< number >;
+				live_blog_ids: Array< number >;
 				pages: Array<
 					| 'front'
 					| 'section'
@@ -2273,6 +2307,8 @@ export interface ActionTypes {
 				excluded_section_ids?: Array< number >;
 				topic_ids?: Array< number >;
 				excluded_topic_ids?: Array< number >;
+				coverage_ids?: Array< number >;
+				live_blog_ids?: Array< number >;
 				pages?: Array<
 					| 'front'
 					| 'section'
@@ -2313,6 +2349,8 @@ export interface ActionTypes {
 				excluded_section_ids: Array< number >;
 				topic_ids: Array< number >;
 				excluded_topic_ids: Array< number >;
+				coverage_ids: Array< number >;
+				live_blog_ids: Array< number >;
 				pages: Array<
 					| 'front'
 					| 'section'
@@ -2406,6 +2444,7 @@ export interface ActionTypes {
 				social_headline?: string;
 				push_text?: string;
 				ad_mode?: 'own_only';
+				main_image_id?: number;
 				photo_descriptions?: Array< {
 					attachment_id: number;
 					text: string;
@@ -2475,6 +2514,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -2831,6 +2872,7 @@ export interface ActionTypes {
 				social_headline?: string;
 				push_text?: string;
 				ad_mode?: 'own_only';
+				main_image_id?: number;
 				photo_descriptions?: Array< {
 					attachment_id: number;
 					text: string;
@@ -2843,6 +2885,11 @@ export interface ActionTypes {
 			};
 			new_topics: Array< string >;
 			photo_words: string;
+			photos: Array< {
+				id: number;
+				title: string;
+				preview_url: string;
+			} >;
 			sensitive_reason: string;
 			section_name: string;
 			topic_names: Array< string >;
@@ -3023,6 +3070,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -3571,6 +3620,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields?: {
 				rating?: number;
@@ -3685,6 +3736,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields?: {
 				rating?: number;
@@ -3779,6 +3832,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -3899,6 +3954,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -3946,6 +4003,13 @@ export interface ActionTypes {
 				example: string;
 			} >;
 			article_count: number;
+			pages: Array< {
+				key: string;
+				base: string;
+				url: string;
+				conflict: string;
+				suggestion: string;
+			} >;
 		};
 	};
 	'articles.get_article': {
@@ -4011,6 +4075,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -4256,6 +4322,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -4358,6 +4426,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -4460,6 +4530,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -4588,6 +4660,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -4690,6 +4764,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -4792,6 +4868,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -4904,6 +4982,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -5016,6 +5096,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -5069,6 +5151,13 @@ export interface ActionTypes {
 				example: string;
 			} >;
 			article_count: number;
+			pages: Array< {
+				key: string;
+				base: string;
+				url: string;
+				conflict: string;
+				suggestion: string;
+			} >;
 		};
 	};
 	'articles.update_article': {
@@ -5124,6 +5213,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields?: {
 				rating?: number;
@@ -5218,6 +5309,8 @@ export interface ActionTypes {
 				url?: string;
 				attachment_id?: number;
 				attachment_ids?: Array< number >;
+				caption?: string;
+				credit?: string;
 			};
 			format_fields: {
 				rating?: number;
@@ -5255,6 +5348,28 @@ export interface ActionTypes {
 			ai_use: 'none' | 'assisted' | 'written';
 		};
 	};
+	'articles.update_page_address': {
+		method: 'POST';
+		input: {
+			page: 'newsroom' | 'account';
+			base: string;
+		};
+		output: {
+			style: string;
+			styles: Array< {
+				key: string;
+				example: string;
+			} >;
+			article_count: number;
+			pages: Array< {
+				key: string;
+				base: string;
+				url: string;
+				conflict: string;
+				suggestion: string;
+			} >;
+		};
+	};
 	'assignments.accept_assignment': {
 		method: 'POST';
 		input: {
@@ -5273,6 +5388,7 @@ export interface ActionTypes {
 			assignee_name: string;
 			photographer_id: number;
 			photographer_name: string;
+			photographer_answer: string;
 			article_id: number;
 			status: string;
 			due_at: string | null;
@@ -5317,6 +5433,7 @@ export interface ActionTypes {
 			assignee_name: string;
 			photographer_id: number;
 			photographer_name: string;
+			photographer_answer: string;
 			article_id: number;
 			status: string;
 			due_at: string | null;
@@ -5352,6 +5469,7 @@ export interface ActionTypes {
 			assignee_name: string;
 			photographer_id: number;
 			photographer_name: string;
+			photographer_answer: string;
 			article_id: number;
 			status: string;
 			due_at: string | null;
@@ -5386,6 +5504,7 @@ export interface ActionTypes {
 			assignee_name: string;
 			photographer_id: number;
 			photographer_name: string;
+			photographer_answer: string;
 			article_id: number;
 			status: string;
 			due_at: string | null;
@@ -5429,6 +5548,7 @@ export interface ActionTypes {
 			assignee_name: string;
 			photographer_id: number;
 			photographer_name: string;
+			photographer_answer: string;
 			article_id: number;
 			status: string;
 			due_at: string | null;
@@ -5464,6 +5584,7 @@ export interface ActionTypes {
 			assignee_name: string;
 			photographer_id: number;
 			photographer_name: string;
+			photographer_answer: string;
 			article_id: number;
 			status: string;
 			due_at: string | null;
@@ -5499,6 +5620,7 @@ export interface ActionTypes {
 			assignee_name: string;
 			photographer_id: number;
 			photographer_name: string;
+			photographer_answer: string;
 			article_id: number;
 			status: string;
 			due_at: string | null;
@@ -5569,6 +5691,7 @@ export interface ActionTypes {
 				assignee_name: string;
 				photographer_id: number;
 				photographer_name: string;
+				photographer_answer: string;
 				article_id: number;
 				status: string;
 				due_at: string | null;
@@ -5624,6 +5747,7 @@ export interface ActionTypes {
 			assignee_name: string;
 			photographer_id: number;
 			photographer_name: string;
+			photographer_answer: string;
 			article_id: number;
 			status: string;
 			due_at: string | null;
@@ -5668,6 +5792,7 @@ export interface ActionTypes {
 			assignee_name: string;
 			photographer_id: number;
 			photographer_name: string;
+			photographer_answer: string;
 			article_id: number;
 			status: string;
 			due_at: string | null;
@@ -7764,7 +7889,13 @@ export interface ActionTypes {
 		input: {
 			filter?: {
 				search?: string;
-				status?: 'publish' | 'draft' | 'private' | 'future' | 'pending';
+				status?:
+					| 'publish'
+					| 'draft'
+					| 'private'
+					| 'future'
+					| 'pending'
+					| 'trash';
 			};
 			cursor?: string;
 		};
@@ -7938,6 +8069,25 @@ export interface ActionTypes {
 					is_visible: boolean;
 				} >;
 			} >;
+		};
+	};
+	'front_page.restore_page': {
+		method: 'POST';
+		input: {
+			page_id: number;
+		};
+		output: {
+			id: number;
+			version: number;
+			title: string;
+			slug: string;
+			status: string;
+			parent_id: number;
+			url: string;
+			preview_url: string;
+			updated_at: string;
+			role: '' | 'front' | 'privacy' | 'posts';
+			content: string;
 		};
 	};
 	'front_page.save_front_page_draft': {
@@ -8173,6 +8323,7 @@ export interface ActionTypes {
 				body: string;
 				image_id: number;
 				image_url: string;
+				video_url: string;
 				author_name: string;
 				is_key_moment: boolean;
 				is_pinned: boolean;
@@ -8196,6 +8347,7 @@ export interface ActionTypes {
 			body: string;
 			image_id: number;
 			image_url: string;
+			video_url: string;
 			author_name: string;
 			is_key_moment: boolean;
 			is_pinned: boolean;
@@ -8210,6 +8362,7 @@ export interface ActionTypes {
 			headline?: string;
 			body?: string;
 			image_id?: number;
+			video_url?: string;
 			is_key_moment?: boolean;
 		};
 		output: {
@@ -8220,6 +8373,7 @@ export interface ActionTypes {
 			body: string;
 			image_id: number;
 			image_url: string;
+			video_url: string;
 			author_name: string;
 			is_key_moment: boolean;
 			is_pinned: boolean;
@@ -8241,6 +8395,7 @@ export interface ActionTypes {
 			body: string;
 			image_id: number;
 			image_url: string;
+			video_url: string;
 			author_name: string;
 			is_key_moment: boolean;
 			is_pinned: boolean;
@@ -8266,6 +8421,7 @@ export interface ActionTypes {
 			headline?: string;
 			body?: string;
 			image_id?: number;
+			video_url?: string;
 			is_key_moment?: boolean;
 		};
 		output: {
@@ -8276,6 +8432,7 @@ export interface ActionTypes {
 			body: string;
 			image_id: number;
 			image_url: string;
+			video_url: string;
 			author_name: string;
 			is_key_moment: boolean;
 			is_pinned: boolean;
@@ -11465,6 +11622,7 @@ export interface ActionTypes {
 			sent_at: string;
 			is_outdated: boolean;
 			url: string;
+			visit_count: number;
 			problem: string;
 		};
 	};
@@ -11590,6 +11748,7 @@ export interface ActionTypes {
 				sent_at: string;
 				is_outdated: boolean;
 				url: string;
+				visit_count: number;
 				problem: string;
 			} >;
 			next_cursor: string | null;
@@ -11642,6 +11801,7 @@ export interface ActionTypes {
 			sent_at: string;
 			is_outdated: boolean;
 			url: string;
+			visit_count: number;
 			problem: string;
 		};
 	};
@@ -11671,6 +11831,7 @@ export interface ActionTypes {
 			sent_at: string;
 			is_outdated: boolean;
 			url: string;
+			visit_count: number;
 			problem: string;
 		};
 	};
@@ -11705,6 +11866,7 @@ export interface ActionTypes {
 			sent_at: string;
 			is_outdated: boolean;
 			url: string;
+			visit_count: number;
 			problem: string;
 		};
 	};

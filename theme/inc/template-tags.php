@@ -333,6 +333,26 @@ function pressylo_daily_show_caption( int $image_id ): void {
 }
 
 /**
+ * Prints what the main video or recording shows and who made it.
+ *
+ * @param array<string, mixed> $media From the contract.
+ */
+function pressylo_daily_show_player_caption( array $media ): void {
+	$text   = (string) ( $media['caption'] ?? '' );
+	$credit = (string) ( $media['credit'] ?? '' );
+	if ( '' === $text && '' === $credit ) {
+		return;
+	}
+	echo '<figcaption>' . wp_kses_post( $text );
+	if ( '' !== $credit ) {
+		/* translators: %s: name of a person, channel or agency. */
+		$words = 'audio' === $media['kind'] ? __( 'Recording: %s', 'pressylo-daily' ) : __( 'Video: %s', 'pressylo-daily' );
+		echo ' <span>' . esc_html( sprintf( $words, $credit ) ) . '</span>';
+	}
+	echo '</figcaption>';
+}
+
+/**
  * Name of the year, month or day of this page.
  */
 function pressylo_daily_name_period(): string {

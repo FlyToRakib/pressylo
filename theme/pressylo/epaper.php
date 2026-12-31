@@ -53,6 +53,7 @@ pressylo_daily_show_ad( 'section_top' );
 				</li>
 			<?php endforeach; ?>
 		</ul>
+		<?php pressylo_daily_show_ad( 'list_inline' ); ?>
 		<?php pressylo_daily_show_page_links( $pressylo_daily_page['has_more'] ); ?>
 		<nav class="pressylo-daily-epaper__months" aria-labelledby="pressylo-daily-months">
 			<h2 id="pressylo-daily-months"><?php esc_html_e( 'Archive', 'pressylo-daily' ); ?></h2>

@@ -133,9 +133,10 @@ final class NotificationRepository {
 	 * @param string $record_type What they are about.
 	 * @param int    $record_id   Its id.
 	 * @param string $type        Only this type, or empty.
+	 * @param int    $user_id     Only for this person, or 0.
 	 */
-	public function close( string $record_type, int $record_id, string $type = '' ): void {
-		$this->database->execute( 'UPDATE %i SET closed_at = %s, push_after = NULL, email_after = NULL WHERE record_type = %s AND record_id = %d AND closed_at IS NULL AND read_at IS NULL AND ( %s = %s OR type = %s )', array( $this->get_table(), gmdate( 'Y-m-d H:i:s' ), $record_type, $record_id, $type, '', $type ) );
+	public function close( string $record_type, int $record_id, string $type = '', int $user_id = 0 ): void {
+		$this->database->execute( 'UPDATE %i SET closed_at = %s, push_after = NULL, email_after = NULL WHERE record_type = %s AND record_id = %d AND closed_at IS NULL AND read_at IS NULL AND ( %s = %s OR type = %s ) AND ( %d = 0 OR user_id = %d )', array( $this->get_table(), gmdate( 'Y-m-d H:i:s' ), $record_type, $record_id, $type, '', $type, $user_id, $user_id ) );
 	}
 
 	/**

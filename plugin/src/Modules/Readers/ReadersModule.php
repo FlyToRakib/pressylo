@@ -119,6 +119,15 @@ final class ReadersModule extends Module {
 			3
 		);
 		add_action( 'pressylo_account_panel', static fn() => $container->get( ReadersPage::class )->print_panel() );
+		add_action(
+			'template_redirect',
+			static function () use ( $container ): void {
+				if ( is_404() ) {
+					$container->get( ReadersPage::class )->forward();
+				}
+			},
+			4
+		);
 		add_filter( 'pressylo_reader_home', $home );
 		add_filter( 'show_admin_bar', static fn( mixed $is_shown ): bool => (bool) $is_shown && ! Readers::is_reader( wp_get_current_user() ) );
 		add_action(
@@ -154,6 +163,7 @@ final class ReadersModule extends Module {
 		$registries->background_jobs->add( $container->get( DeleteReadersJob::class ) );
 		$registries->recurring_tasks->add( new RecurringTask( 'readers.delete_unconfirmed', __( 'Remove accounts that nobody confirmed', 'pressylo' ), 'readers', 'day', static fn() => $container->get( JobRunner::class )->add_once( DeleteReadersJob::KEY ) ) );
 		$registries->public_events->add( new PublicEvent( 'reader_registered', __( 'A reader has made an account', 'pressylo' ), 'readers', false, false ) );
+		$registries->email_texts->add( ChangeOwnReaderEmail::get_text() );
 		$registries->actions->add_classes(
 			$container,
 			RegisterReader::class,

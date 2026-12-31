@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\LiveBlogs;
 
+use Pressylo\Modules\Articles\MediaPlayer;
 use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Modules\Articles\StoryFormat;
 use Pressylo\Modules\Authors\PublicAuthors;
@@ -91,6 +92,7 @@ final class LiveBlogView {
 			'headline'      => $row['headline'],
 			'body_html'     => LiveBlogs::write_body( $row['body'] ),
 			'image_id'      => $row['image_id'],
+			'player_html'   => MediaPlayer::render( $row['article_id'], $row['video_url'] ),
 			'author_name'   => $author['name'] ?? '',
 			'author_url'    => $author['url'] ?? '',
 			'is_key_moment' => $row['is_key_moment'],
@@ -250,6 +252,7 @@ final class LiveBlogView {
 			$words  = implode( ' ', array_filter( array( $credit['caption'], $credit['credit'] ) ) );
 			$html  .= '<figure>' . wp_get_attachment_image( $update['image_id'], 'large', false, array( 'loading' => 'lazy' ) ) . ( '' === $words ? '' : '<figcaption>' . esc_html( $words ) . '</figcaption>' ) . '</figure>';
 		}
+		$html .= '' === $update['player_html'] ? '' : '<div class="pressylo-live__video">' . $update['player_html'] . '</div>';
 		if ( '' !== $update['author_name'] ) {
 			$html .= '<p class="pressylo-live__author">' . ( '' === $update['author_url'] ? esc_html( $update['author_name'] ) : '<a href="' . esc_url( $update['author_url'] ) . '">' . esc_html( $update['author_name'] ) . '</a>' ) . '</p>';
 		}

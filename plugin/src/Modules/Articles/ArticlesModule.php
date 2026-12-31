@@ -241,7 +241,8 @@ final class ArticlesModule extends Module {
 			RestoreArticle::class,
 			DeleteArticle::class,
 			GetAddressSettings::class,
-			UpdateAddressSettings::class
+			UpdateAddressSettings::class,
+			UpdatePageAddress::class
 		);
 	}
 

@@ -9,8 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Notifications;
 
-use Pressylo\Extension\ExtensionRegistries;
-use Pressylo\Extension\NotificationType;
+use Pressylo\Extension\EmailText;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -32,12 +31,10 @@ final class UpdateMessageTemplate extends Action {
 	/**
 	 * What is needed.
 	 *
-	 * @param ExtensionRegistries       $registries  All types.
 	 * @param MessageTemplateRepository $templates   Changed words.
 	 * @param TemplateDescription       $description Makes the answer.
 	 */
 	public function __construct(
-		private readonly ExtensionRegistries $registries,
 		private readonly MessageTemplateRepository $templates,
 		private readonly TemplateDescription $description,
 	) {
@@ -75,14 +72,14 @@ final class UpdateMessageTemplate extends Action {
 	 * @throws ActionException When there is no such message, or its title is missing.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$type = $this->registries->notification_types->find( $input['type'] );
-		if ( ! $type instanceof NotificationType ) {
-			throw ActionException::not_found();
-		}
+		$type    = $this->description->find( $input['type'], $input['channel'] );
 		$subject = trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( $input['subject'] ) ) );
 		$body    = trim( wp_strip_all_tags( $input['body'] ) );
 		if ( '' === $subject && '' !== $body ) {
 			throw ActionException::invalid_input( array( 'subject' => esc_html__( 'Enter a title.', 'pressylo' ) ) );
+		}
+		if ( '' === $body && '' !== $subject && $type instanceof EmailText ) {
+			throw ActionException::invalid_input( array( 'body' => esc_html__( 'Enter a text.', 'pressylo' ) ) );
 		}
 		$before = $this->description->describe( $type, $input['channel'], $input['language'] );
 		$this->templates->save( $type->get_key(), $input['channel'], $input['language'], $subject, $body );

@@ -51,6 +51,19 @@ final class SocialPostRepository extends Repository {
 	}
 
 	/**
+	 * Adds to a number.
+	 *
+	 * @param int    $id     The post.
+	 * @param string $column "visit_count".
+	 * @param int    $count  How many more.
+	 */
+	public function add( int $id, string $column, int $count ): void {
+		if ( $count > 0 ) {
+			$this->database->execute( 'UPDATE %i SET %i = %i + %d WHERE id = %d', array( $this->get_full_table_name(), $column, $column, $count, $id ) );
+		}
+	}
+
+	/**
 	 * Whether something is due.
 	 */
 	public function has_due(): bool {
@@ -141,6 +154,7 @@ final class SocialPostRepository extends Repository {
 			'remote_id'     => 'text',
 			'remote_url'    => 'text',
 			'problem'       => 'text',
+			'visit_count'   => 'int',
 			'created_at'    => 'text',
 			'created_by'    => 'int',
 			'updated_at'    => 'text',
@@ -169,6 +183,7 @@ final class SocialPostRepository extends Repository {
 				remote_id varchar(190) NOT NULL,
 				remote_url varchar(500) NOT NULL,
 				problem text NOT NULL,
+				visit_count bigint(20) unsigned NOT NULL DEFAULT 0,
 				created_at datetime NOT NULL,
 				created_by bigint(20) unsigned NOT NULL,
 				updated_at datetime NOT NULL,

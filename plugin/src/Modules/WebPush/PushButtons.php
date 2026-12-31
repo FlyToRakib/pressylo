@@ -182,6 +182,13 @@ final class PushButtons {
 				);
 			}
 		}
+		if ( ! $icons ) {
+			$icons[] = array(
+				'src'   => $this->brand->get_drawn_icon_url(),
+				'sizes' => 'any',
+				'type'  => 'image/svg+xml',
+			);
+		}
 		return array(
 			'id'               => home_url( '/' ),
 			'name'             => $name,

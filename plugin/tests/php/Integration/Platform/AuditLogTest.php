@@ -93,6 +93,27 @@ final class AuditLogTest extends IntegrationTestCase {
 		self::assertSame( 'security', self::read_rows( 'audit_log_entries' )[2]['entry_group'] );
 	}
 
+	public function test_new_devices_forgotten_passwords_and_comments_are_written_down(): void {
+		$user_id    = $this->sign_in();
+		$user       = get_userdata( $user_id );
+		$comment_id = self::factory()->comment->create( array( 'comment_approved' => '0' ) );
+		$before     = count( self::read_actions() );
+		wp_set_comment_status( $comment_id, 'approve' );
+		do_action( 'after_password_reset', $user, 'x' );
+		do_action(
+			'pressylo_account_device_added',
+			array(
+				'user_id' => $user_id,
+				'device'  => 'Firefox',
+			),
+			Actor::for_visitor()
+		);
+		self::assertSame( array( 'wordpress.decide_comment', 'wordpress.reset_password', 'wordpress.use_new_device' ), array_slice( self::read_actions(), $before ) );
+		wp_set_current_user( 0 );
+		wp_set_comment_status( $comment_id, 'hold' );
+		self::assertCount( $before + 3, self::read_actions(), 'Only what a person decides.' );
+	}
+
 	public function test_long_values_are_shortened_and_secrets_are_hidden(): void {
 		$change = RecordChange::create( 'note', 1, str_repeat( 'n', 300 ), array( 'secret' => 'old' ), array( 'secret' => 'new', 'text' => str_repeat( 'ক', 500 ), 'updated_at' => 'x' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
 		self::assertSame( array( '***', '***' ), $change->changes['secret'] );

@@ -324,7 +324,7 @@ Each is a capability with the prefix `pressylo_`.
 |---|---|---|
 | Owner (`owner`) | All rights for posts, pages, categories, comments, uploads | All |
 | Newsroom Administrator (`newsroom_admin`) | As Owner | All |
-| Editor-in-Chief (`editor_in_chief`) | As Owner, without settings | All |
+| Editor-in-Chief (`editor_in_chief`) | As Owner, without settings. Sees the editorial part of the audit log | All |
 | Managing Editor (`managing_editor`) | Edit, publish and delete others' posts | All |
 | Section Editor (`section_editor`) | As Managing Editor | Chosen sections |
 | Copy Editor (`copy_editor`) | Edit others' posts | All |
@@ -334,10 +334,12 @@ Each is a capability with the prefix `pressylo_`.
 | Photo Editor (`photo_editor`) | Upload, edit others' media | All |
 | Audience Editor (`audience_editor`) | Read | All |
 | Community Moderator (`community_moderator`) | Moderate comments | All |
-| Advertising Manager (`advertising_manager`) | Upload | All |
+| Advertising Manager (`advertising_manager`) | Upload. Sees the money part of the audit log | All |
 | Advertising Sales (`advertising_sales`) | Upload | Own clients |
 | Advertiser (`advertiser`) | `read` | Own company |
 | Reader (`reader`) | `read` | Own account |
+
+**Parts of an article:** `edit_seo` alone changes the words for search engines, the address and the social headline, `manage_media` alone the series of pictures (`ArticleAccess::can_change()`). Both wait while somebody has the article open.
 
 No Pressylo role gets `manage_options`, `unfiltered_html`, `edit_users`, `install_plugins`, `edit_theme_options` or similar. The Newsroom changes menus and theme settings through actions with their own permission instead.
 
@@ -550,17 +552,17 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 
 | Module | Actions |
 |---|---|
-| **Articles** | R `list_articles`, `get_article`, `list_revisions`, `compare_revisions`, `list_corrections`, `list_preview_links` · W `create_article`, `update_article`, `autosave_article`, `duplicate_article`, `lock_article`, `release_article_lock`, `restore_revision` · C `publish_article`, `schedule_article`, `unpublish_article`, `retract_article`, `publish_correction` · W `mark_article_as_reviewed`, `create_preview_link`, `revoke_preview_link` · D `trash_article`, `restore_article` · I `delete_article` |
+| **Articles** | R `list_articles`, `get_article`, `list_revisions`, `compare_revisions`, `list_corrections`, `list_preview_links` · W `create_article`, `update_article`, `autosave_article`, `duplicate_article`, `lock_article`, `release_article_lock`, `restore_revision` · C `publish_article`, `schedule_article`, `unpublish_article`, `retract_article`, `publish_correction` · W `mark_article_as_reviewed`, `create_preview_link`, `revoke_preview_link` · D `trash_article`, `restore_article` · I `delete_article`, `update_page_address` |
 | **Workflow** | R `list_inbox_items`, `get_workflow_board`, `list_workflows`, `list_editorial_comments`, `get_article_progress`, `get_pending_edit` · W `send_to_stage`, `return_article`, `spike_article`, `check_checklist_item`, `create_editorial_comment`, `resolve_editorial_comment`, `submit_pending_edit`, `reject_pending_edit` · C `approve_pending_edit` · I `update_workflow` |
 | **Assignments** | R `list_assignments`, `get_calendar` · W `submit_pitch`, `accept_pitch`, `decline_pitch`, `create_assignment`, `update_assignment`, `accept_assignment`, `decline_assignment`, `complete_assignment`, `cancel_assignment`, `move_calendar_item` |
 | **Taxonomy** | R `list_sections`, `list_topics`, `list_desks` · W `create_section`, `update_section`, `create_topic`, `update_topic` · C `merge_topics`, `delete_section`, `delete_topic` · I `create_desk`, `update_desk`, `delete_desk` |
 | **Authors** | R `list_author_profiles`, `get_author_profile`, `get_old_authors` · W `create_author_profile`, `update_author_profile`, `take_over_old_authors` · C `merge_author_profiles` |
 | **MediaLibrary** | R `list_media`, `list_media_collections`, `get_media_uses` · W `upload_media` (people use the upload of WordPress; this one takes a web address, for AI and imports), `update_media`, `crop_media`, `replace_media` · I `delete_media` |
-| **FrontPage** | R `get_front_page`, `list_front_page_versions`, `get_breaking_bar`, `list_pages`, `get_page`, `list_menus` · W `save_front_page_draft`, `discard_front_page_draft`, `update_menu`, `create_page`, `update_page` · C `publish_front_page`, `restore_front_page_version`, `update_breaking_bar`, `publish_page` · D `trash_page` · I `update_appearance` |
+| **FrontPage** | R `get_front_page`, `list_front_page_versions`, `get_breaking_bar`, `list_pages`, `get_page`, `list_menus` · W `save_front_page_draft`, `discard_front_page_draft`, `update_menu`, `create_page`, `update_page` · C `publish_front_page`, `restore_front_page_version`, `update_breaking_bar`, `publish_page` · W `restore_page` · D `trash_page` · I `update_appearance` |
 | **LiveBlogs** | R `list_live_updates` · C `publish_live_update` · W `start_live_blog`, `update_live_update`, `pin_live_update`, `end_live_blog` · D `remove_live_update` |
 | **EPaper** | R `list_epaper_editions`, `get_epaper_edition` · W `create_epaper_edition`, `update_epaper_edition` · C `publish_epaper_edition`, `unpublish_epaper_edition`, `delete_epaper_edition` |
 | **Coverage, Polls** | `list_`, `create_`, `update_`, `publish_` and `archive_` for `coverage_package`, `poll` · R `get_article_coverage` · W `update_article_coverage` · R `get_poll` · P `vote_in_poll`, `get_poll_result` |
-| **Advertising** | R `list_advertisers`, `list_ad_orders`, `get_ad_order`, `list_campaigns`, `list_creatives`, `list_ad_slots`, `list_invoices`, `get_campaign`, `get_invoice`, `list_sponsors`, `get_ad_networks`, `get_ad_report`, `get_ad_availability`, `get_rate_card`, `get_ad_income` · W `create_advertiser`, `update_advertiser`, `create_ad_order`, `update_ad_order`, `create_campaign`, `update_campaign`, `submit_creative`, `update_creative`, `reject_creative` · C `approve_creative`, `start_campaign`, `pause_campaign`, `end_campaign`, `cancel_ad_order`, `issue_invoice`, `send_invoice`, `record_ad_payment` · I `cancel_invoice`, `credit_invoice`, `create_ad_slot`, `update_ad_slot`, `update_ad_network`, `update_ads_txt` |
+| **Advertising** | R `list_advertisers`, `list_ad_orders`, `get_ad_order`, `list_campaigns`, `list_creatives`, `list_ad_slots`, `list_invoices`, `get_campaign`, `get_invoice`, `list_sponsors`, `get_ad_networks`, `get_ad_report`, `get_ad_availability`, `get_rate_card`, `get_ad_income`, `list_sponsor_pages` · W `create_advertiser`, `update_advertiser`, `create_ad_order`, `update_ad_order`, `create_campaign`, `update_campaign`, `submit_creative`, `update_creative`, `reject_creative` · C `approve_creative`, `start_campaign`, `pause_campaign`, `end_campaign`, `cancel_ad_order`, `issue_invoice`, `send_invoice`, `record_ad_payment` · I `cancel_invoice`, `credit_invoice`, `create_ad_slot`, `update_ad_slot`, `update_ad_network`, `update_ads_txt` |
 | **Classifieds** | R `list_classifieds` · W `create_classified`, `update_classified`, `approve_classified`, `end_classified` · P `submit_classified` |
 | **Readers** | R `list_readers`, `get_reader_numbers`, `get_own_reader_account`, `list_saved_articles`, `list_followed_articles` · W `save_article`, `unsave_article`, `follow_item`, `unfollow_item`, `update_own_reader_account`, `update_own_message_choice` · I `suspend_reader`, `reactivate_reader`, `delete_reader`, `delete_own_reader_account`, `change_own_email` · P `register_reader`, `confirm_email` |
 | **Comments** | R `list_comments`, `get_comment_rules` · W `approve_comment`, `reply_to_comment`, `edit_comment`, `mark_comment_as_spam`, `highlight_comment` · D `trash_comment` · I `update_comment_rules` |
@@ -1326,7 +1328,7 @@ Version 1. Constant `PRESSYLO_THEME_API`. Changes only add. Something removed ke
 | `pressylo_get_breadcrumbs()` | `label`, `url` |
 | `pressylo_get_share_links( $post )` | `network`, `label`, `url`. Plain links, no foreign script |
 | `pressylo_get_image_credit( $image_id )` | `credit`, `source`, `caption` |
-| `pressylo_get_lead_media( $post )` | Main video, sound or gallery: `kind`, `player_html`, `image_ids` |
+| `pressylo_get_lead_media( $post )` | Main video, sound or gallery: `kind`, `player_html`, `image_ids`, `caption`, `credit` |
 | `pressylo_prime_articles( $ids )` | Nothing. Loads everything for a list at once |
 | `pressylo_get_page()`, `pressylo_get_page_url( $key, $path )` | What a page of the plugin shows (§22.5), and its address |
 
@@ -1402,7 +1404,7 @@ Order: publishing and sign-in codes, then photocards and social, then normal, th
 
 PHP hooks `pressylo_{event}`, after the change is saved: `article_created`, `article_stage_changed`, `article_published`, `article_updated`, `article_unpublished`, `article_retracted`, `correction_published`, `breaking_news_published`, `live_update_published`, `front_page_published`, `assignment_created`, `assignment_completed`, `comment_approved`, `photocard_created`, `newsletter_sent`, `subscriber_confirmed`, `reader_registered`, `campaign_started`, `campaign_ended`, `invoice_issued`, `payment_recorded`, `campaign_end_approached`, `invoice_became_overdue`, `deadline_missed`, `publishing_failed`, `import_item_received`, `import_item_waiting`, `import_item_published`, `import_item_skipped`, `article_reviewed`, `cache_cleared`. Webhooks use the same names. Personal data is not in webhooks of readers and subscribers, only the id. `article_published` fires once, at the first publication. Later changes are `article_updated`. News tips have no event, to protect sources.
 
-**Only inside, never for webhooks and automations:** `pitch_submitted`, `pitch_decided`, `assignment_updated`, `assignment_answered`, `editorial_comment_created`, `pending_edit_submitted`, `pending_edit_decided`, `comment_received`, `creative_submitted`, `creative_decided`, `classified_submitted`, `deadline_approached`, `approval_waited_too_long`, `campaign_underdelivered`, `account_security_changed`, `account_locked`, `account_device_added`, `role_changed`, `service_needs_help`, `many_exports`, `data_retention_shortened`, `ai_draft_finished`, `change_request_created`. They serve the notifications of §21.1.
+**Only inside, never for webhooks and automations:** `pitch_submitted`, `pitch_decided`, `assignment_updated`, `assignment_answered`, `assignment_deadline_approached`, `assignment_deadline_missed`, `editorial_comment_created`, `pending_edit_submitted`, `pending_edit_decided`, `comment_received`, `creative_submitted`, `creative_decided`, `classified_submitted`, `deadline_approached`, `approval_waited_too_long`, `campaign_underdelivered`, `account_security_changed`, `account_locked`, `account_device_added`, `role_changed`, `service_needs_help`, `many_exports`, `data_retention_shortened`, `ai_draft_finished`, `change_request_created`. They serve the notifications of §21.1.
 
 ### 23.3 Automations
 

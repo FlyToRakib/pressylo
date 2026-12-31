@@ -262,7 +262,7 @@ final class SeoTest extends NewsroomTestCase {
 		$this->open_session( $this->create_person( 'owner' ) );
 		$GLOBALS['wp_rewrite']->set_permalink_structure( '/%category%/%post_id%/' );
 		$path   = static fn( string $url ): string => Redirects::read_path( $url );
-		$leads  = fn(): array => array_column( $this->run_action( 'seo.list_redirects', array( 'per_page' => 100 ) )['items'], 'target', 'path' );
+		$leads  = fn(): array => array_column( $this->run_action( 'seo.list_redirects', array( 'limit' => 100 ) )['items'], 'target', 'path' );
 		$topics = array();
 		foreach ( array( 'Harbour', 'Port' ) as $name ) {
 			$topics[] = $this->run_action( 'taxonomy.create_topic', array( 'name' => $name . wp_rand() ) )['id'];
@@ -335,6 +335,8 @@ final class SeoTest extends NewsroomTestCase {
 		$view  = $this->run_action( 'seo.check_article_seo', array( 'article_id' => $id ) );
 		self::assertContains( 'headings', array_column( $view['problems'], 'key' ) );
 		self::assertContains( 'image', array_column( $view['problems'], 'key' ) );
+		self::assertContains( 'topics', array_column( $view['problems'], 'key' ) );
+		self::assertSame( str_word_count( wp_strip_all_tags( $wrong ) ) >= 400, in_array( 'key_points', array_column( $view['problems'], 'key' ), true ) );
 		self::get( ArticleChecker::class )->run();
 		self::assertGreaterThan( 0, array_column( $this->run_action( 'seo.get_search_health' )['checks'], 'article_count', 'key' )['headings'] );
 		self::assertContains( $id, array_column( $this->run_action( 'seo.list_search_problems', array( 'filter' => array( 'check' => 'headings' ) ) )['items'], 'article_id' ) );

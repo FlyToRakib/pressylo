@@ -97,6 +97,16 @@ function Entry( { update }: { update: LiveUpdate } ) {
 							className="max-h-40 rounded-md"
 						/>
 					) }
+					{ update.video_url && (
+						<a
+							href={ update.video_url }
+							target="_blank"
+							rel="noreferrer"
+							className="break-all text-accent-text underline"
+						>
+							{ update.video_url }
+						</a>
+					) }
 				</div>
 				<Menu
 					label={ menuLabel }

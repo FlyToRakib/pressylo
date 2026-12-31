@@ -90,6 +90,9 @@ final class ArticleFields {
 					'url'            => self::text( 2000 ),
 					'attachment_id'  => $id,
 					'attachment_ids' => $ids( 200 ),
+					// Only for an address. A file has its own in the media library.
+					'caption'        => self::text( 500 ),
+					'credit'         => self::text( 200 ),
 				),
 				array()
 			),

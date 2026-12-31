@@ -11,6 +11,7 @@ const EMPTY = {
 	body: '',
 	image_id: 0,
 	image_url: '',
+	video_url: '',
 	is_key_moment: false,
 };
 
@@ -35,13 +36,17 @@ export function UpdateForm( {
 		body: first.body,
 		image_id: first.image_id,
 		image_url: first.image_url,
+		video_url: first.video_url,
 		is_key_moment: first.is_key_moment,
 	} );
 	const change = ( changes: Partial< Values > ) =>
 		setValues( { ...values, ...changes } );
 	const { image_url: imageUrl, ...sent } = values;
 	const isEmpty =
-		! values.headline.trim() && ! values.body.trim() && ! values.image_id;
+		! values.headline.trim() &&
+		! values.body.trim() &&
+		! values.image_id &&
+		! values.video_url.trim();
 	return (
 		<form
 			className="grid gap-4"
@@ -75,6 +80,14 @@ export function UpdateForm( {
 						image_url: item?.preview_url ?? '',
 					} )
 				}
+			/>
+			<TextField
+				label={ __( 'Address of a video or post', 'pressylo' ) }
+				type="url"
+				help={ __( 'E.g. a video on YouTube.', 'pressylo' ) }
+				value={ values.video_url }
+				maxLength={ 500 }
+				onChange={ ( url ) => change( { video_url: url } ) }
 			/>
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<Checkbox

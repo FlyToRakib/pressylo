@@ -10,10 +10,12 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Advertising;
 
 use DateTimeImmutable;
+use Pressylo\Extension\EmailText;
 use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Data\ListQuery;
 use Pressylo\Platform\Mail\EmailMessage;
+use Pressylo\Platform\Mail\EmailTexts;
 use Pressylo\Platform\Mail\Mailer;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,6 +47,7 @@ final class AdReports {
 	 * @param Mailer                 $mailer      Sends it.
 	 * @param CampaignSlotRepository $places      Where campaigns stand.
 	 * @param AdSettings             $settings    Currency.
+	 * @param EmailTexts             $texts       Words that the newspaper can change.
 	 */
 	public function __construct(
 		private readonly AdStatRepository $stats,
@@ -57,6 +60,7 @@ final class AdReports {
 		private readonly Mailer $mailer,
 		private readonly CampaignSlotRepository $places,
 		private readonly AdSettings $settings,
+		private readonly EmailTexts $texts,
 	) {
 	}
 
@@ -299,6 +303,22 @@ final class AdReports {
 	}
 
 	/**
+	 * Words that the newspaper can change.
+	 */
+	public static function get_text(): EmailText {
+		return new EmailText(
+			'ad_report',
+			__( 'Monthly report for an advertiser', 'pressylo' ),
+			'advertising',
+			static fn(): array => array(
+				'title' => __( 'Your ads in {month}', 'pressylo' ),
+				'text'  => __( 'This is how often your ads were seen and clicked. A view counts when at least half of the ad was visible for one second.', 'pressylo' ),
+			),
+			array( 'month' => __( 'Month, e.g. "June 2026"', 'pressylo' ) )
+		);
+	}
+
+	/**
 	 * Sends one report. Nothing when no ad was seen.
 	 *
 	 * @param array<string, mixed> $advertiser The company.
@@ -318,14 +338,14 @@ final class AdReports {
 		if ( ! $facts || ! is_email( $advertiser['email'] ) ) {
 			return;
 		}
+		$words = $this->texts->write( 'ad_report', get_locale(), array( 'month' => $month ) );
 		$this->mailer->queue(
 			new EmailMessage(
 				$advertiser['email'],
 				'ad_report',
 				get_locale(),
-				/* translators: %s: a month, e.g. "June 2026". */
-				sprintf( __( 'Your ads in %s', 'pressylo' ), $month ),
-				array( __( 'This is how often your ads were seen and clicked. A view counts when at least half of the ad was visible for one second.', 'pressylo' ) ),
+				$words['subject'],
+				$words['lines'],
 				facts: $facts,
 				record_type: 'advertiser',
 				record_id: $advertiser['id']

@@ -102,6 +102,13 @@ final readonly class ExtensionRegistries {
 	public Registry $notification_types;
 
 	/**
+	 * See EmailText.
+	 *
+	 * @var Registry<EmailText>
+	 */
+	public Registry $email_texts;
+
+	/**
 	 * See InboxSource.
 	 *
 	 * @var Registry<InboxSource>
@@ -162,6 +169,7 @@ final readonly class ExtensionRegistries {
 		$this->encrypted_tables   = new Registry( EncryptedTable::class, $this->load );
 		$this->search_providers   = new Registry( SearchProvider::class, $this->load );
 		$this->notification_types = new Registry( NotificationType::class, $this->load );
+		$this->email_texts        = new Registry( EmailText::class, $this->load );
 		$this->inbox_sources      = new Registry( InboxSource::class, $this->load );
 		$this->public_events      = new Registry( PublicEvent::class, $this->load );
 		$this->automation_steps   = new Registry( AutomationStep::class, $this->load );

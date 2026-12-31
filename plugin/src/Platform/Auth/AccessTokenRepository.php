@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class AccessTokenRepository {
 
 	public const DETAILS_PURPOSE = 'access_tokens.details';
-	private const KEPT_SECONDS    = 30 * DAY_IN_SECONDS;
+	private const KEPT_SECONDS   = 30 * DAY_IN_SECONDS;
 
 	/**
 	 * What is needed.

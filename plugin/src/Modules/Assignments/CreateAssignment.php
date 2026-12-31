@@ -80,7 +80,10 @@ final class CreateAssignment extends Action {
 				'photographer_id' => 0,
 			)
 		);
-		$row    = $this->assignments->create( $values, $is_own ? AssignmentStatus::Accepted : AssignmentStatus::Offered, $context->actor );
+		if ( ( $values['photographer_id'] ?? 0 ) === $context->actor->user_id ) {
+			$values['photographer_answer'] = AssignmentStatus::Accepted->value;
+		}
+		$row = $this->assignments->create( $values, $is_own ? AssignmentStatus::Accepted : AssignmentStatus::Offered, $context->actor );
 		if ( $is_own ) {
 			$row = $this->assignments->update( $row, $row['lock_version'], array( 'article_id' => $this->assignments->create_draft( $row ) ), $context );
 		} else {

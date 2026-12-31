@@ -177,7 +177,7 @@ final class NewsroomAddress {
 	 *
 	 * @return non-empty-list<string>
 	 */
-	private function get_all_bases(): array {
+	public function get_all_bases(): array {
 		$bases = $this->installation->get_newsroom_bases();
 		return $bases ? $bases : array( self::STANDARD_BASE );
 	}

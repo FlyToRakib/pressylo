@@ -61,33 +61,34 @@ final class Assignments {
 		$text   = array( 'type' => 'string' );
 		$number = array( 'type' => 'integer' );
 		return array(
-			'id'                => $number,
-			'version'           => $number,
-			'title'             => $text,
-			'brief'             => $text,
-			'section_id'        => $number,
-			'section_name'      => $text,
-			'desk_id'           => $number,
-			'assignee_id'       => $number,
-			'assignee_name'     => $text,
-			'photographer_id'   => $number,
-			'photographer_name' => $text,
-			'article_id'        => $number,
-			'status'            => $text,
-			'due_at'            => array( 'type' => array( 'string', 'null' ) ),
-			'length_words'      => $number,
-			'place_name'        => $text,
-			'attachments'       => InputFields::describe_list(
+			'id'                  => $number,
+			'version'             => $number,
+			'title'               => $text,
+			'brief'               => $text,
+			'section_id'          => $number,
+			'section_name'        => $text,
+			'desk_id'             => $number,
+			'assignee_id'         => $number,
+			'assignee_name'       => $text,
+			'photographer_id'     => $number,
+			'photographer_name'   => $text,
+			'photographer_answer' => $text,
+			'article_id'          => $number,
+			'status'              => $text,
+			'due_at'              => array( 'type' => array( 'string', 'null' ) ),
+			'length_words'        => $number,
+			'place_name'          => $text,
+			'attachments'         => InputFields::describe_list(
 				array(
 					'id'    => $number,
 					'title' => $text,
 					'url'   => $text,
 				)
 			),
-			'decision_reason'   => $text,
-			'created_by_name'   => $text,
-			'created_at'        => $text,
-			'allowed_actions'   => array(
+			'decision_reason'     => $text,
+			'created_by_name'     => $text,
+			'created_at'          => $text,
+			'allowed_actions'     => array(
 				'type'  => 'array',
 				'items' => $text,
 			),
@@ -141,7 +142,7 @@ final class Assignments {
 	public function find( int $id, Actor $actor, array $statuses = array() ): array {
 		$row = $this->assignments->find( $id, $this->get_visible_scope( $actor ) ) ?? throw ActionException::not_found();
 		if ( $statuses && ! in_array( $row['status'], array_column( $statuses, 'value' ), true ) ) {
-			throw new ActionException( 'wrong_state', esc_html__( 'Somebody has already decided about this.', 'pressylo' ), 409 );
+			throw self::is_decided();
 		}
 		return $row;
 	}
@@ -178,13 +179,82 @@ final class Assignments {
 	}
 
 	/**
-	 * Whether the person is the one who works on it.
+	 * Whether the person is the one who answers for the whole assignment: the reporter, or the photographer when only pictures are wanted.
 	 *
 	 * @param Actor                $actor Who is asking.
 	 * @param array<string, mixed> $row   The assignment.
 	 */
 	public static function is_worker( Actor $actor, array $row ): bool {
 		return $actor->user_id > 0 && ( $row['assignee_id'] ? $row['assignee_id'] : $row['photographer_id'] ) === $actor->user_id;
+	}
+
+	/**
+	 * Whether the pictures for a text of somebody else still wait for the answer of this person.
+	 *
+	 * @param Actor                $actor Who is asking.
+	 * @param array<string, mixed> $row   The assignment.
+	 */
+	private static function waits_for_photographer( Actor $actor, array $row ): bool {
+		return $actor->user_id > 0 && $row['photographer_id'] === $actor->user_id && ! self::is_worker( $actor, $row )
+			&& '' === $row['photographer_answer'] && AssignmentStatus::from( $row['status'] )->is_open();
+	}
+
+	/**
+	 * People who have not answered yet.
+	 *
+	 * @param array<string, mixed> $row The assignment.
+	 * @return list<int>
+	 */
+	public static function find_waiting_people( array $row ): array {
+		$people = array( $row['assignee_id'], $row['photographer_id'] );
+		return array_values( array_filter( $people, static fn( int $id ): bool => ( AssignmentStatus::Offered->value === $row['status'] && self::is_worker( Actor::for_user( $id, Surface::System ), $row ) ) || self::waits_for_photographer( Actor::for_user( $id, Surface::System ), $row ) ) );
+	}
+
+	/**
+	 * People who work on it. Whoever has said no is not one of them.
+	 *
+	 * @param array<string, mixed> $row The assignment.
+	 * @return list<int>
+	 */
+	public static function find_workers( array $row ): array {
+		return array_values( array_filter( array( $row['assignee_id'], AssignmentStatus::Declined->value === $row['photographer_answer'] ? 0 : $row['photographer_id'] ) ) );
+	}
+
+	/**
+	 * Yes or no of one of the two. Each answers only for their own part.
+	 *
+	 * @param array<string, mixed> $input   "assignment_id" and "version".
+	 * @param AssignmentStatus     $answer  Accepted or Declined.
+	 * @param string               $reason  Why not.
+	 * @param ActionContext        $context Who answers.
+	 * @return array<string, mixed>
+	 * @throws ActionException When it belongs to somebody else or is decided.
+	 */
+	public function answer( array $input, AssignmentStatus $answer, string $reason, ActionContext $context ): array {
+		$row     = $this->find( $input['assignment_id'], $context->actor, array( AssignmentStatus::Offered, AssignmentStatus::Accepted ) );
+		$changes = '' === $reason ? array() : array( 'decision_reason' => $reason );
+		if ( self::waits_for_photographer( $context->actor, $row ) ) {
+			$changes['photographer_answer'] = $answer->value;
+		} elseif ( ! self::is_worker( $context->actor, $row ) && $row['photographer_id'] !== $context->actor->user_id ) {
+			throw ActionException::permission_denied();
+		} elseif ( ! self::is_worker( $context->actor, $row ) || AssignmentStatus::Offered->value !== $row['status'] ) {
+			throw self::is_decided();
+		} else {
+			$changes['status'] = $answer->value;
+			if ( AssignmentStatus::Accepted === $answer ) {
+				$changes['article_id'] = $this->create_draft( $row );
+			}
+		}
+		$new = $this->update( $row, $input['version'], $changes, $context );
+		self::tell( 'assignment_answered', array( 'status' => $answer->value ) + $new, $context, $row['status'] );
+		return $this->describe( $new, $context->actor );
+	}
+
+	/**
+	 * The answer to somebody who comes too late.
+	 */
+	private static function is_decided(): ActionException {
+		return new ActionException( 'wrong_state', esc_html__( 'Somebody has already decided about this.', 'pressylo' ), 409 );
 	}
 
 	/**
@@ -243,17 +313,18 @@ final class Assignments {
 	public function create( array $values, AssignmentStatus $status, Actor $actor ): array {
 		$id = $this->assignments->insert(
 			array( 'status' => $status->value ) + $values + array(
-				'brief'           => '',
-				'section_id'      => 0,
-				'desk_id'         => 0,
-				'assignee_id'     => 0,
-				'photographer_id' => 0,
-				'article_id'      => 0,
-				'due_at'          => null,
-				'length_words'    => 0,
-				'place_name'      => '',
-				'attachment_ids'  => array(),
-				'decision_reason' => '',
+				'brief'               => '',
+				'section_id'          => 0,
+				'desk_id'             => 0,
+				'assignee_id'         => 0,
+				'photographer_id'     => 0,
+				'photographer_answer' => '',
+				'article_id'          => 0,
+				'due_at'              => null,
+				'length_words'        => 0,
+				'place_name'          => '',
+				'attachment_ids'      => array(),
+				'decision_reason'     => '',
 			),
 			$actor->user_id
 		);
@@ -290,16 +361,24 @@ final class Assignments {
 	 * @param string               $before  Status until now.
 	 */
 	public static function tell( string $event, array $row, ActionContext $context, string $before = '' ): void {
-		$context->raise_event(
-			$event,
-			array(
-				'assignment_id' => $row['id'],
-				'section_id'    => $row['section_id'],
-				'article_id'    => $row['article_id'],
-				'status_before' => $before,
-				'status'        => $row['status'],
-				'version'       => $row['lock_version'],
-			)
+		$context->raise_event( $event, self::describe_event( $row, $before ) );
+	}
+
+	/**
+	 * What an event tells about one.
+	 *
+	 * @param array<string, mixed> $row    The assignment.
+	 * @param string               $before Status until now.
+	 * @return array<string, mixed>
+	 */
+	public static function describe_event( array $row, string $before = '' ): array {
+		return array(
+			'assignment_id' => $row['id'],
+			'section_id'    => $row['section_id'],
+			'article_id'    => $row['article_id'],
+			'status_before' => $before,
+			'status'        => $row['status'],
+			'version'       => $row['lock_version'],
 		);
 	}
 
@@ -389,7 +468,7 @@ final class Assignments {
 		$actions    = array(
 			'decide'   => $is_pitch && $is_manager,
 			'withdraw' => $is_pitch && $row['created_by'] === $actor->user_id,
-			'answer'   => AssignmentStatus::Offered === $status && $is_worker,
+			'answer'   => ( AssignmentStatus::Offered === $status && $is_worker ) || self::waits_for_photographer( $actor, $row ),
 			'edit'     => $status->is_open() && $is_manager,
 			'complete' => AssignmentStatus::Accepted === $status && ( $is_worker || $is_manager ),
 			'cancel'   => $status->is_open() && $is_manager,

@@ -245,6 +245,16 @@ final class SocialPublishingTest extends NewsroomTestCase {
 		return $this->run_action( 'social_publishing.list_social_posts', array( 'filter' => array( 'article_id' => $article_id ) ) )['items'];
 	}
 
+	/**
+	 * Address of an article in a post.
+	 *
+	 * @param int                  $id   The article.
+	 * @param array<string, mixed> $post The post.
+	 */
+	private static function get_link( int $id, array $post ): string {
+		return get_permalink( $id ) . "?utm_source={$post['network']}&utm_medium=social&utm_campaign=post-{$post['id']}";
+	}
+
 	public function test_new_articles_are_posted_by_themselves_and_only_once(): void {
 		$account = $this->connect_telegram( array( 'is_automatic' => true ) );
 		self::assertSame( array( 'Our channel', true ), array( $account['name'], $account['is_working'] ) );
@@ -252,8 +262,12 @@ final class SocialPublishingTest extends NewsroomTestCase {
 		$this->run_jobs();
 		$sent = $this->find_asked( '/sendMessage' );
 		self::assertCount( 1, $sent );
-		self::assertSame( "A bridge opens\n\n" . get_permalink( $id ), json_decode( $sent[0]['body'], true )['text'] );
 		$post = $this->list_posts( $id )[0];
+		self::assertSame( "A bridge opens\n\n" . self::get_link( $id, $post ), json_decode( $sent[0]['body'], true )['text'] );
+		self::assertSame( 0, $post['visit_count'] );
+		$visit = static fn( string $campaign ): array => array( 'payload' => array( 'view' => array( 'first' => true, 'campaign' => $campaign ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		do_action( 'pressylo_visits_counted', array( $visit( "post-{$post['id']}" ), $visit( "post-{$post['id']}" ), $visit( 'push-1' ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Our own.
+		self::assertSame( 2, $this->list_posts( $id )[0]['visit_count'] );
 		self::assertSame( array( 'sent', 'https://t.me/ourpaper/41' ), array( $post['status'], $post['url'] ) );
 
 		$this->act( 'articles.unpublish_article', $id );
@@ -307,7 +321,7 @@ final class SocialPublishingTest extends NewsroomTestCase {
 		self::assertSame( array(), $this->find_asked( '/sendMessage' ) );
 		$this->act( 'articles.publish_article', $id );
 		$this->run_jobs();
-		self::assertSame( 'Read this: ' . get_permalink( $id ), json_decode( $this->find_asked( '/sendMessage' )[0]['body'], true )['text'] );
+		self::assertSame( 'Read this: ' . self::get_link( $id, $this->list_posts( $id )[0] ), json_decode( $this->find_asked( '/sendMessage' )[0]['body'], true )['text'] );
 	}
 
 	public function test_a_busy_network_is_asked_again_and_a_silent_one_is_not(): void {
@@ -471,7 +485,7 @@ final class SocialPublishingTest extends NewsroomTestCase {
 		$this->run_jobs();
 		$body = json_decode( $this->find_asked( '/rest/posts' )[0]['body'], true );
 		self::assertSame( 'Rain \\(again\\)', $body['commentary'] );
-		self::assertSame( array( get_permalink( $id ), 'urn:li:image:1' ), array( $body['content']['article']['source'], $body['content']['article']['thumbnail'] ) );
+		self::assertSame( array( self::get_link( $id, $this->list_posts( $id )[0] ), 'urn:li:image:1' ), array( $body['content']['article']['source'], $body['content']['article']['thumbnail'] ) );
 		self::assertSame( 'https://www.linkedin.com/feed/update/urn:li:share:5', $this->list_posts( $id )[0]['url'] );
 	}
 

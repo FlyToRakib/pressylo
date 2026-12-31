@@ -29,6 +29,7 @@ use Pressylo\Platform\Access\RoleAssignmentRepository;
 use Pressylo\Platform\Access\StaffIds;
 use Pressylo\Platform\Access\UpdateRole;
 use Pressylo\Platform\Access\WordPressRights;
+use Pressylo\Platform\Accounts\AccountMailer;
 use Pressylo\Platform\Accounts\AddPasskey;
 use Pressylo\Platform\Accounts\AddSecondStep;
 use Pressylo\Platform\Accounts\ChangeOwnPassword;
@@ -138,6 +139,7 @@ final class AccountsModule extends Module {
 		);
 		$registries->record_types->add( new RecordType( 'user', __( 'People', 'pressylo' ), 'accounts', 'manage_people' ) );
 		$registries->search_providers->add( $container->get( StaffSearch::class ) );
+		$registries->email_texts->add( ...AccountMailer::get_texts() );
 		$registries->settings_sections->add( new SettingsSection( SecuritySettings::SECTION, __( 'Security', 'pressylo' ), 'accounts', 'manage_settings', SecuritySettings::get_schema(), null, true ) );
 		$registries->encrypted_tables->add(
 			new EncryptedTable( 'access_tokens', __( 'Codes and links', 'pressylo' ), 'accounts', array( 'details_encrypted' => AccessTokenRepository::DETAILS_PURPOSE ) ),

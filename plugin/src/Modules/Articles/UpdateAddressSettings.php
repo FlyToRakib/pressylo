@@ -30,8 +30,12 @@ final class UpdateAddressSettings extends Action {
 	 * What is needed.
 	 *
 	 * @param SiteAddresses $addresses The addresses.
+	 * @param PageAddresses $pages     Other addresses, for the answer.
 	 */
-	public function __construct( private readonly SiteAddresses $addresses ) {
+	public function __construct(
+		private readonly SiteAddresses $addresses,
+		private readonly PageAddresses $pages,
+	) {
 	}
 
 	/**
@@ -66,6 +70,6 @@ final class UpdateAddressSettings extends Action {
 			$this->addresses->change_style( $style );
 			$context->record_change( RecordChange::create( 'addresses', 0, __( 'Addresses of articles', 'pressylo' ), array( 'style' => $before->value ), array( 'style' => $style->value ) ) );
 		}
-		return GetAddressSettings::describe( $this->addresses );
+		return GetAddressSettings::describe( $this->addresses, $this->pages );
 	}
 }

@@ -43,6 +43,7 @@ export const getFieldNames = (): Record< Name, string > => ( {
 	social_headline: __( 'Headline in social networks', 'pressylo' ),
 	push_text: __( 'Push message', 'pressylo' ),
 	ad_mode: __( 'Only our own ads', 'pressylo' ),
+	main_image_id: __( 'Main picture', 'pressylo' ),
 	photo_descriptions: __( 'What can be seen in photos', 'pressylo' ),
 	key_points: __( 'Key points', 'pressylo' ),
 	links: __( 'Links to own articles', 'pressylo' ),
@@ -119,10 +120,11 @@ function Suggestions( {
 			onAccepted();
 		},
 	} );
+	const { photos } = prepared;
 	const names = Object.keys( prepared.values ) as Name[];
 	const chosen = names.filter( ( name ) => ! refused.includes( name ) );
 	const labels = getFieldNames();
-	if ( ! names.length ) {
+	if ( ! names.length && ! photos.length ) {
 		return (
 			<>
 				<p>
@@ -196,7 +198,56 @@ function Suggestions( {
 					) }
 				</p>
 			) }
-			{ prepared.photo_words && (
+			{ photos.length > 0 && (
+				<fieldset className="grid gap-2">
+					<legend className="mb-2 font-semibold">
+						{ __(
+							'A main picture from your library?',
+							'pressylo'
+						) }
+					</legend>
+					<div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+						{ photos.map( ( photo ) => {
+							const isChosen = values.main_image_id === photo.id;
+							return (
+								<button
+									key={ photo.id }
+									type="button"
+									aria-pressed={ isChosen }
+									onClick={ () => {
+										const { main_image_id: _old, ...rest } =
+											values;
+										setValues(
+											isChosen
+												? rest
+												: {
+														...rest,
+														main_image_id: photo.id,
+													}
+										);
+									} }
+									className={ `grid content-start gap-1 rounded-md border-2 p-1 text-start text-[13px] ${
+										isChosen
+											? 'border-accent'
+											: 'border-line'
+									}` }
+								>
+									<img
+										src={ photo.preview_url }
+										alt=""
+										loading="lazy"
+										className="aspect-3/2 w-full rounded-sm object-cover"
+									/>
+									<span className="wrap-anywhere">
+										{ photo.title }
+									</span>
+								</button>
+							);
+						} ) }
+					</div>
+				</fieldset>
+			) }
+			{ prepared.photo_words && ! photos.length && (
 				<p className="text-muted">
 					{ sprintf(
 						/* translators: %s: some words. */
@@ -215,14 +266,14 @@ function Suggestions( {
 				<Button
 					kind="main"
 					isPending={ accept.isPending }
-					isDisabled={ ! chosen.length }
+					isDisabled={ ! chosen.length && ! values.main_image_id }
 					onPress={ () =>
 						accept.mutate( {
 							article_id: articleId,
 							version: getVersion(),
 							task,
 							values: Object.fromEntries(
-								chosen
+								[ ...chosen, 'main_image_id' as const ]
 									.filter( ( name ) => values[ name ] )
 									.map( ( name ) => [ name, values[ name ] ] )
 							),

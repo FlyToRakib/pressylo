@@ -33,6 +33,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class SocialPosts {
 
+	/**
+	 * Name in the address before the number of the post, so its visits can be counted.
+	 */
+	public const CAMPAIGN = 'post-';
+
 	private const MOST_ATTEMPTS = 6;
 	private const CARD_SECONDS  = 120;
 	private const CARD_STEP     = 20;
@@ -103,6 +108,7 @@ final class SocialPosts {
 			'remote_id'     => '',
 			'remote_url'    => '',
 			'problem'       => '',
+			'visit_count'   => 0,
 		);
 		$old = array_column( $this->posts->find_for_article( $article_id ), null, 'account_id' )[ $account['id'] ] ?? null;
 		if ( $old && ! SocialPostStatus::from( $old['status'] )->is_free() ) {
@@ -307,6 +313,7 @@ final class SocialPosts {
 			return;
 		}
 		$words   = $this->get_words( $post['article_id'] );
+		$words   = array( 'url' => self::mark_link( $words['url'], $post ) ) + $words;
 		$places  = self::choose_places( $words, $network );
 		$picture = $card && 'ready' === $card['status'] ? $card : SocialPictures::find( $article['image_id'] );
 		$message = new SocialMessage(
@@ -467,6 +474,23 @@ final class SocialPosts {
 	}
 
 	/**
+	 * An address that says from which post a reader comes.
+	 *
+	 * @param string               $url  Address of the article.
+	 * @param array<string, mixed> $post The post.
+	 */
+	private static function mark_link( string $url, array $post ): string {
+		return add_query_arg(
+			array(
+				'utm_source'   => $post['network'],
+				'utm_medium'   => 'social',
+				'utm_campaign' => self::CAMPAIGN . $post['id'],
+			),
+			$url
+		);
+	}
+
+	/**
 	 * Words for the places of a text.
 	 *
 	 * @param int $article_id The article.
@@ -515,6 +539,7 @@ final class SocialPosts {
 			'sent_at'      => $text,
 			'is_outdated'  => InputFields::flag(),
 			'url'          => $text,
+			'visit_count'  => $number,
 			'problem'      => $text,
 		);
 	}
@@ -543,6 +568,7 @@ final class SocialPosts {
 			'sent_at'      => $moment( $post['sent_at'] ),
 			'is_outdated'  => $post['is_outdated'],
 			'url'          => $post['remote_url'],
+			'visit_count'  => $post['visit_count'],
 			'problem'      => $post['problem'],
 		);
 	}

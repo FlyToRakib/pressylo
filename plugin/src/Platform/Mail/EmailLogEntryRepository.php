@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class EmailLogEntryRepository extends Repository {
 
-	public const PURPOSE       = 'email_log_entries';
+	public const PURPOSE        = 'email_log_entries';
 	private const CLAIM_SECONDS = 300;
 
 	/**

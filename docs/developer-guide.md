@@ -309,6 +309,7 @@ Functions belong in a small own plugin, not in a theme. Otherwise they are gone 
 | Change the data for search engines | Filters `pressylo_page_data` for the whole page and `pressylo_article_data` for one article |
 | Another check for search engines | Filter `pressylo_search_checks`, a list of `SearchCheck` |
 | Another step in "Your next steps" | Filter `pressylo_next_steps`, made with `NextSteps::describe()` |
+| Words of an own email that the newspaper can change | A module with an `EmailText` in the registry `email_texts`, written with `EmailTexts` |
 | An example of an own email in the settings | Filter `pressylo_email_samples`: label and `EmailMessage` by key |
 | Form for a notice | Hook `pressylo_classified_form` in `pressylo/classifieds.php` |
 | Another sitemap | Filter `pressylo_sitemaps`: name, and a function that returns the addresses |

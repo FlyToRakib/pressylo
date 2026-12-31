@@ -77,6 +77,9 @@ final class PagesAndMenusTest extends NewsroomTestCase {
 		$this->run_action( 'front_page.trash_page', array( 'version' => $page['version'] ) + $reference );
 		self::assertSame( 'trash', get_post_status( $page['id'] ) );
 		self::assertSame( 'not_found', $this->run_refused( 'front_page.get_page', array( 'page_id' => $page['id'] ) )->error_code );
+		self::assertContains( $page['id'], array_column( $this->run_action( 'front_page.list_pages', array( 'filter' => array( 'status' => 'trash' ) ) )['items'], 'id' ) );
+		self::assertSame( 'draft', $this->run_action( 'front_page.restore_page', array( 'page_id' => $page['id'] ) )['status'] );
+		self::assertSame( 'not_found', $this->run_refused( 'front_page.restore_page', array( 'page_id' => $page['id'] ) )->error_code );
 	}
 
 	public function test_an_article_is_no_page(): void {

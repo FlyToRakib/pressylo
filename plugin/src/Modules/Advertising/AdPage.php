@@ -28,6 +28,7 @@ final readonly class AdPage {
 	 * @param string    $language         E.g. "bn".
 	 * @param bool      $allows_networks  Whether an ad network may be used.
 	 * @param int       $sponsor_id       Only ads of this advertiser. 0 for all.
+	 * @param int       $coverage_id      The package of special coverage, 0 for none.
 	 */
 	public function __construct(
 		public string $kind,
@@ -37,6 +38,7 @@ final readonly class AdPage {
 		public string $language = '',
 		public bool $allows_networks = false,
 		public int $sponsor_id = 0,
+		public int $coverage_id = 0,
 	) {
 	}
 }

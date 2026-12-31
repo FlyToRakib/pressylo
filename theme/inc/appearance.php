@@ -119,10 +119,11 @@ function pressylo_daily_register_customizer( WP_Customize_Manager $customizer ):
 			)
 		);
 		$control = array(
-			'label'   => $field['label'],
-			'section' => 'pressylo_daily',
-			'type'    => 'switch' === $field['kind'] ? 'checkbox' : 'radio',
-			'choices' => $field['choices'] ?? array(),
+			'label'       => $field['label'],
+			'description' => $field['help'] ?? '',
+			'section'     => 'pressylo_daily',
+			'type'        => 'switch' === $field['kind'] ? 'checkbox' : 'radio',
+			'choices'     => $field['choices'] ?? array(),
 		);
 		if ( 'color' === $field['kind'] ) {
 			$customizer->add_control( new WP_Customize_Color_Control( $customizer, $key, array_intersect_key( $control, array_flip( array( 'label', 'section' ) ) ) ) );

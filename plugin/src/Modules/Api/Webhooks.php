@@ -32,7 +32,7 @@ final class Webhooks {
 
 	private const EVENTS_OPTION = 'pressylo_webhook_events';
 	private const PREFIX        = 'whsec_';
-	public const PURPOSE       = 'webhook_secret';
+	public const PURPOSE        = 'webhook_secret';
 
 	/**
 	 * What is needed.

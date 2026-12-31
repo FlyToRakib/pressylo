@@ -61,7 +61,7 @@ final class DefaultRoles {
 	 */
 	public static function get_all(): array {
 		$newsroom = array( 'access_newsroom' );
-		$chief    = array( ...$newsroom, ...self::WRITING, ...self::EDITING, ...self::PUBLISHING, ...self::SITE, ...self::AUDIENCE, 'approve_copy_edit', 'approve_fact_check', 'manage_media', 'moderate_comments', 'view_news_tips' );
+		$chief    = array( ...$newsroom, ...self::WRITING, ...self::EDITING, ...self::PUBLISHING, ...self::SITE, ...self::AUDIENCE, 'approve_copy_edit', 'approve_fact_check', 'manage_media', 'moderate_comments', 'view_audit_log', 'view_news_tips' );
 		$roles    = array(
 			new Role( self::OWNER, '', self::PERMISSIONS, ScopeType::All ),
 			new Role( 'newsroom_admin', '', array_values( array_diff( self::PERMISSIONS, array( 'manage_ad_money' ) ) ), ScopeType::All ),
@@ -75,7 +75,7 @@ final class DefaultRoles {
 			new Role( 'photo_editor', '', array( ...$newsroom, 'upload_media', 'manage_media', 'create_photocards' ), ScopeType::All ),
 			new Role( 'audience_editor', '', array( ...$newsroom, ...self::AUDIENCE, 'create_photocards', 'edit_seo', 'manage_redirects', 'use_ai', 'view_analytics' ), ScopeType::All ),
 			new Role( 'community_moderator', '', array( ...$newsroom, 'moderate_comments', 'view_news_tips' ), ScopeType::All ),
-			new Role( 'advertising_manager', '', array( ...$newsroom, ...self::ADVERTISING, 'manage_ad_money', 'upload_media', 'view_own_campaigns' ), ScopeType::All ),
+			new Role( 'advertising_manager', '', array( ...$newsroom, ...self::ADVERTISING, 'manage_ad_money', 'upload_media', 'view_audit_log', 'view_own_campaigns' ), ScopeType::All ),
 			new Role( 'advertising_sales', '', array( ...$newsroom, 'manage_own_orders', 'view_ad_reports', 'upload_media', 'view_own_campaigns' ), ScopeType::Own ),
 			new Role( 'advertiser', '', array( ...$newsroom, 'view_own_campaigns' ), ScopeType::Advertiser ),
 			new Role( self::READER, '', array(), ScopeType::Own ),

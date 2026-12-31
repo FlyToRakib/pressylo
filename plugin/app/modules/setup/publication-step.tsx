@@ -11,7 +11,13 @@ import {
 import { Button, reloadPage, SelectField, TextField } from '@pressylo/ui';
 import { __ } from '@wordpress/i18n';
 import { useState } from 'react';
+import { getAddresses } from '../settings/addresses-page';
 import { BrandPreview } from '../settings/brand-preview';
+import {
+	type PageAddress,
+	PageAddressField,
+	savePageAddresses,
+} from '../settings/page-addresses';
 import { findLogoColor } from './logo-color';
 import { type Setup, updateSettings } from './setup-actions';
 import { StepFrame, useStep } from './step-frame';
@@ -44,7 +50,7 @@ const guessCountry = ( countries: Setup[ 'countries' ] ) => {
 	);
 };
 
-function Questions( { brand }: { brand: Brand } ) {
+function Questions( { brand, pages }: { brand: Brand; pages: PageAddress[] } ) {
 	const { setup } = useStep();
 	const { countries, languages, language: oldLanguage } = setup;
 	const [ name, setName ] = useState( brand.name );
@@ -63,6 +69,12 @@ function Questions( { brand }: { brand: Brand } ) {
 	const [ pictures, setPictures ] = useState<
 		Partial< Record< PictureKey, MediaItem | null > >
 	>( {} );
+	const taken = pages.filter( ( { conflict } ) => conflict );
+	const [ bases, setBases ] = useState( () =>
+		Object.fromEntries(
+			taken.map( ( { key, suggestion } ) => [ key, suggestion ] )
+		)
+	);
 	const [ color, setColor ] = useState( '' );
 	const [ logoColor, setLogoColor ] = useState( '' );
 	const languageNames = Object.fromEntries( getStart().languages );
@@ -127,8 +139,9 @@ function Questions( { brand }: { brand: Brand } ) {
 		}
 		// The menu shows the new name at once.
 		getStart().publication_name = name;
-		if ( language !== oldLanguage ) {
-			// All texts come in the new language.
+		const hasMoved = await savePageAddresses( taken, bases );
+		if ( hasMoved || language !== oldLanguage ) {
+			// All texts come in the new language, from the new address.
 			window.setTimeout( reloadPage, 600 );
 		}
 		return {
@@ -198,6 +211,20 @@ function Questions( { brand }: { brand: Brand } ) {
 					/>
 				) }
 			</div>
+			{ taken.length > 0 && (
+				<div className="grid gap-4 sm:grid-cols-2">
+					{ taken.map( ( page ) => (
+						<PageAddressField
+							key={ page.key }
+							page={ page }
+							value={ bases[ page.key ] ?? '' }
+							onChange={ ( base ) =>
+								setBases( { ...bases, [ page.key ]: base } )
+							}
+						/>
+					) ) }
+				</div>
+			) }
 			<div className="grid gap-4 sm:grid-cols-3">
 				{ picture( 'logo', __( 'Logo', 'pressylo' ) ) }
 				{ picture(
@@ -253,9 +280,15 @@ function Questions( { brand }: { brand: Brand } ) {
 
 export function PublicationStep() {
 	const brand = useAction( getBrand, {} );
+	const addresses = useAction( getAddresses, {} );
 	return (
-		<Loaded questions={ [ brand ] }>
-			{ () => <Questions brand={ brand.data! } /> }
+		<Loaded questions={ [ brand, addresses ] }>
+			{ () => (
+				<Questions
+					brand={ brand.data! }
+					pages={ addresses.data!.pages }
+				/>
+			) }
 		</Loaded>
 	);
 }

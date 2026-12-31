@@ -316,7 +316,10 @@ final class AiTest extends NewsroomTestCase {
 				'sensitive_reason'   => '',
 			)
 		);
+		$photo = self::create_file( 'bridge.png', 'image/png', (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- A picture of one point.
 		$found = $this->run_action( 'ai.prepare_article', array( 'article_id' => $article['id'] ) );
+		self::assertSame( array( $photo ), array_column( $found['photos'], 'id' ) );
+		self::assertArrayNotHasKey( 'main_image_id', $found['values'], 'Only a person chooses the picture.' );
 		self::assertSame( array( $topic ), $found['values']['topic_ids'] );
 		self::assertSame( 'bridge-opens-again', $found['values']['slug'] );
 		self::assertCount( 1, $found['values']['links'] );

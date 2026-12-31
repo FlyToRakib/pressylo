@@ -12,6 +12,7 @@ namespace Pressylo\Tests\Integration\Modules;
 use Pressylo\Modules\Advertising\AdCatalog;
 use Pressylo\Modules\Advertising\AdClock;
 use Pressylo\Modules\Advertising\AdNetworks;
+use Pressylo\Modules\Advertising\AdPage;
 use Pressylo\Modules\Advertising\AdPlacementRules;
 use Pressylo\Modules\Advertising\AdSettings;
 use Pressylo\Modules\Advertising\AdSlots;
@@ -20,6 +21,7 @@ use Pressylo\Modules\Advertising\AdStatRepository;
 use Pressylo\Modules\Advertising\AdStopList;
 use Pressylo\Modules\Advertising\CampaignRepository;
 use Pressylo\Modules\Advertising\GoogleAds;
+use Pressylo\Modules\Advertising\Targeting;
 use Pressylo\Modules\Analytics\MetricEventRepository;
 use Pressylo\Modules\Analytics\VisitProcessor;
 use Pressylo\Modules\Analytics\VisitReceiver;
@@ -180,6 +182,27 @@ final class AdvertisingTest extends NewsroomTestCase {
 		$this->change( 'pause_campaign', $campaign );
 		self::assertSame( '', $this->render( $article ) );
 		self::assertSame( array( $campaign['id'] ), self::get( CampaignRepository::class )->find_stopped( 7 ) );
+	}
+
+	public function test_a_sponsor_can_have_one_live_blog_or_one_coverage_alone(): void {
+		$content = array( 'content' => '<!-- wp:paragraph --><p>' . str_repeat( 'Word ', 200 ) . '</p><!-- /wp:paragraph -->' );
+		$live    = $this->publish(
+			$content + array(
+				'story_format' => 'live_blog',
+				'headline'     => 'Election night live',
+			)
+		);
+		$other   = $this->publish( $content + array( 'story_format' => 'live_blog' ) );
+		$this->open_session( $this->manager );
+		self::assertSame( array( $live ), array_column( $this->run_action( 'advertising.list_sponsor_pages', array( 'search' => 'Election night' ) )['live_blogs'], 'id' ) );
+		$this->run_campaign( array( 'targeting' => array( 'live_blog_ids' => array( $live ) ) ) );
+		self::assertStringContainsString( 'Everything for half the price', $this->render( $live ) );
+		self::assertSame( '', $this->render( $other ) );
+
+		$sold = array( 'coverage_ids' => array( 7 ) );
+		self::assertTrue( Targeting::matches( $sold, new AdPage( 'coverage', coverage_id: 7 ) ) );
+		self::assertFalse( Targeting::matches( $sold, new AdPage( 'coverage', coverage_id: 8 ) ) );
+		self::assertFalse( Targeting::matches( $sold, new AdPage( 'front' ) ) );
 	}
 
 	public function test_an_article_can_refuse_ads(): void {

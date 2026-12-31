@@ -33,6 +33,19 @@ import {
 import { AssignmentForm, type FormPurpose } from './assignment-form';
 import { getStatuses } from './assignment-names';
 
+/** Beside a reporter the photographer answers alone. */
+const describePhotographer = ( one: Assignment ) => {
+	if ( ! one.assignee_id || one.assignee_id === one.photographer_id ) {
+		return '';
+	}
+	if ( one.photographer_answer ) {
+		return getStatuses()[ one.photographer_answer ]?.[ 0 ] ?? '';
+	}
+	return [ 'offered', 'accepted' ].includes( one.status )
+		? __( 'Waits for an answer', 'pressylo' )
+		: '';
+};
+
 const describe = ( one: Assignment ) =>
 	(
 		[
@@ -41,7 +54,13 @@ const describe = ( one: Assignment ) =>
 				one.due_at && formatDateTime( one.due_at ),
 			],
 			[ __( 'Text', 'pressylo' ), one.assignee_name ],
-			[ __( 'Photos', 'pressylo' ), one.photographer_name ],
+			[
+				__( 'Photos', 'pressylo' ),
+				one.photographer_name &&
+					[ one.photographer_name, describePhotographer( one ) ]
+						.filter( Boolean )
+						.join( ' – ' ),
+			],
 			[ __( 'Section', 'pressylo' ), one.section_name ],
 			[ __( 'Place', 'pressylo' ), one.place_name ],
 			[

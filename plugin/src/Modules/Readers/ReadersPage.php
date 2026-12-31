@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Readers;
 
+use Pressylo\Core\Installation;
 use Pressylo\Modules\Articles\Articles;
 use Pressylo\Platform\Forms\PublicForms;
 use Pressylo\Platform\Newsroom\NewsroomAddress;
@@ -34,12 +35,13 @@ final class ReadersPage implements PublicPage {
 	/**
 	 * What is needed.
 	 *
-	 * @param ReaderShelf      $shelf    What readers save and follow.
-	 * @param ReaderRepository $readers  All of them.
-	 * @param PublicPages      $pages    Addresses.
-	 * @param NewsroomAddress  $newsroom Address of the sign-in page.
-	 * @param ReaderMessages   $messages What readers are told.
-	 * @param ReaderMarks      $marks    Script for readers.
+	 * @param ReaderShelf      $shelf        What readers save and follow.
+	 * @param ReaderRepository $readers      All of them.
+	 * @param PublicPages      $pages        Addresses.
+	 * @param NewsroomAddress  $newsroom     Address of the sign-in page.
+	 * @param ReaderMessages   $messages     What readers are told.
+	 * @param ReaderMarks      $marks        Script for readers.
+	 * @param Installation     $installation Knows its address.
 	 */
 	public function __construct(
 		private readonly ReaderShelf $shelf,
@@ -48,6 +50,7 @@ final class ReadersPage implements PublicPage {
 		private readonly NewsroomAddress $newsroom,
 		private readonly ReaderMessages $messages,
 		private readonly ReaderMarks $marks,
+		private readonly Installation $installation,
 	) {
 	}
 
@@ -62,7 +65,18 @@ final class ReadersPage implements PublicPage {
 	 * First part of its address.
 	 */
 	public function get_base(): string {
-		return self::KEY;
+		return $this->installation->get_account_bases()[0];
+	}
+
+	/**
+	 * Leads from an earlier address to the present one.
+	 */
+	public function forward(): void {
+		$parts = explode( '/', NewsroomAddress::read_path(), 2 );
+		if ( in_array( $parts[0], array_slice( $this->installation->get_account_bases(), 1 ), true ) ) {
+			wp_safe_redirect( $this->pages->get_url( self::KEY, sanitize_text_field( $parts[1] ?? '' ) ), 301, 'Pressylo' );
+			exit;
+		}
 	}
 
 	/**

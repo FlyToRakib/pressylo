@@ -47,7 +47,7 @@ final class AssignmentChanged extends AssignmentNotification {
 	 */
 	public function get_recipients( array $payload ): array {
 		$row = $this->find_row( $payload );
-		return $row ? array_values( array_filter( array( $row['assignee_id'], $row['photographer_id'] ) ) ) : array();
+		return $row ? Assignments::find_workers( $row ) : array();
 	}
 
 	/**

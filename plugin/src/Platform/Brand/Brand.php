@@ -96,6 +96,34 @@ final class Brand {
 	}
 
 	/**
+	 * The first letter of the name on the color of the publication, as SVG. It
+	 * stands where no icon was chosen.
+	 */
+	public function draw_icon(): string {
+		return sprintf(
+			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="%s"/><text x="256" y="256" dy=".35em" text-anchor="middle" font-family="system-ui,sans-serif" font-size="280" font-weight="700" fill="#fff">%s</text></svg>',
+			esc_attr( $this->get_accent_color() ),
+			esc_html( $this->get_initial() )
+		);
+	}
+
+	/**
+	 * The same as an address, so no page has to ask for one more file.
+	 */
+	public function get_drawn_icon_url(): string {
+		return 'data:image/svg+xml,' . rawurlencode( $this->draw_icon() );
+	}
+
+	/**
+	 * Gives the tab of the browser an icon when the website has none.
+	 */
+	public function show_drawn_icon(): void {
+		if ( ! has_site_icon() ) {
+			echo '<link rel="icon" type="image/svg+xml" href="' . esc_attr( $this->get_drawn_icon_url() ) . '" />' . "\n";
+		}
+	}
+
+	/**
 	 * The icon for tabs of dark browsers stands behind the others, so they take it.
 	 *
 	 * @param array<mixed> $tags Lines of WordPress for the head of a page.

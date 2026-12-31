@@ -63,8 +63,8 @@ final class UpdateArticle extends Action {
 	 * @throws ActionException When something is wrong.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		list( $post, $row ) = $this->articles->find_editable( $input['article_id'], $context->actor );
 		$fields             = array_diff_key( $input, array_flip( array( 'article_id', 'version', 'is_public_update' ) ) );
+		list( $post, $row ) = $this->articles->find_changeable( $input['article_id'], $fields, $context->actor );
 		// Readers see "updated" only when the editor says so, not for a comma.
 		$state  = $input['is_public_update'] && 'publish' === $post->post_status ? array( 'updated_public_at' => gmdate( 'Y-m-d H:i:s' ) ) : array();
 		$change = $this->writer->save( $post, $row, $input['version'], $fields, $context->actor, state: $state );

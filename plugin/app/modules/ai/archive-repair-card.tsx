@@ -36,8 +36,8 @@ export function ArchiveRepairCard() {
 					{ sprintf(
 						/* translators: %s: number of articles. */
 						_n(
-							'%s published article has gaps that AI can fill: description for search, words for pictures, links.',
-							'%s published articles have gaps that AI can fill: description for search, words for pictures, links.',
+							'%s published article has gaps that can be repaired: title and description for search, topics, key points, words for pictures, links, order of headings.',
+							'%s published articles have gaps that can be repaired: title and description for search, topics, key points, words for pictures, links, order of headings.',
 							count,
 							'pressylo'
 						),

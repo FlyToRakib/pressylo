@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\PageCache;
 
+use Pressylo\Core\Installation;
 use Pressylo\Extension\CdnProvider;
 use Pressylo\Platform\Http\ConnectedAccountRepository;
 use Pressylo\Platform\Http\HttpClient;
@@ -39,14 +40,16 @@ final class Cloudflare implements CdnProvider {
 	/**
 	 * What is needed.
 	 *
-	 * @param HttpClient                 $client   Sends requests.
-	 * @param ConnectedAccountRepository $accounts Keeps the key.
-	 * @param NewsroomAddress            $newsroom Where the Newsroom is.
+	 * @param HttpClient                 $client       Sends requests.
+	 * @param ConnectedAccountRepository $accounts     Keeps the key.
+	 * @param NewsroomAddress            $newsroom     Where the Newsroom is.
+	 * @param Installation               $installation Knows where the area for readers is.
 	 */
 	public function __construct(
 		private readonly HttpClient $client,
 		private readonly ConnectedAccountRepository $accounts,
 		private readonly NewsroomAddress $newsroom,
+		private readonly Installation $installation,
 	) {
 	}
 
@@ -149,7 +152,7 @@ final class Cloudflare implements CdnProvider {
 		$host    = self::get_host();
 		$folder  = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
 		$private = array();
-		foreach ( array( '/' . $this->newsroom->get_base(), '/account', '/wp-admin', '/wp-login.php' ) as $path ) {
+		foreach ( array( '/' . $this->newsroom->get_base(), '/' . $this->installation->get_account_bases()[0], '/wp-admin', '/wp-login.php' ) as $path ) {
 			$private[] = "starts_with(http.request.uri.path, \"{$folder}{$path}\")";
 		}
 		foreach ( array( 'wordpress_logged_in', 'wp-postpass', 'comment_author' ) as $cookie ) {

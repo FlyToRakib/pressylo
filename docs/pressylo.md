@@ -148,7 +148,7 @@ Useful for some publishers, but large or risky. The architecture leaves room for
 | `/newsroom/…` | Every screen has its own address |
 | `/account` | Separate small area for readers (Section 9.3). Readers never enter the Newsroom |
 
-The address can be changed in Settings. It never replaces an existing page: if `/newsroom` or `/account` is taken, setup asks for another one.
+Both addresses can be changed in Settings, under Addresses. The old one leads to the new one. Pressylo never replaces an existing page: if `/newsroom` or `/account` is taken, setup asks for another one.
 
 ### 4.3 Identity
 
@@ -1514,7 +1514,7 @@ These eight connections are already proven. Every other service works through SM
 |---|---|
 | **Brand** | Logo, icon, colors, watermark, sharing picture (Section 22.3) |
 | **Publication** | Name, contact, language, time zone, date format, currency. Imprint: publisher, editor, address, registration number. Social profiles. A second calendar in the header if wanted: Bangla or Hijri. |
-| **Newsroom** | Address, start page, wp-admin access |
+| **Newsroom** | Address, wp-admin access |
 | **Editorial** | Workflow, stages, checklists, formats, labels, house style |
 | **Site** | Front page, breaking bar, comments, corrections page |
 | **Advertising** | Slots, rate card, tax, invoice numbers, networks, `ads.txt` |

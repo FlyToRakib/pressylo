@@ -88,10 +88,7 @@ final class AssignmentInbox implements InboxSource {
 	private function get_search( Actor $actor ): array {
 		return array(
 			$this->policy->can( $actor, 'access_newsroom' ) ? AccessScope::everything() : AccessScope::nothing(),
-			array(
-				'status'      => AssignmentStatus::Offered->value,
-				'answered_by' => $actor->user_id,
-			),
+			array( 'waits_for' => $actor->user_id ),
 		);
 	}
 }

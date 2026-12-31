@@ -91,7 +91,7 @@ final class ListAssignments extends Action {
 
 		$input['filter'] = array_diff_key( $filter, array_flip( array( 'kind', 'state', 'is_own' ) ) ) + array( 'status' => array_values( array_column( $statuses, 'value' ) ) );
 		if ( $is_own ) {
-			$input['filter'][ $is_pitch ? 'created_by' : 'answered_by' ] = $context->actor->user_id;
+			$input['filter'][ $is_pitch ? 'created_by' : 'worker_id' ] = $context->actor->user_id;
 		}
 		$page = $this->rows->list( $this->assignments->get_visible_scope( $context->actor ), ListQuery::from_input( $input ) );
 		return array( 'items' => $this->assignments->describe_all( $page->rows, $context->actor ) ) + $page->to_output( static fn( array $row ): array => $row );

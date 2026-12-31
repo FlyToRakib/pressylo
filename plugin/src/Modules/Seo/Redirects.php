@@ -147,12 +147,12 @@ final class Redirects {
 	/**
 	 * A page has got another address. What a person has entered for the old one stays.
 	 *
-	 * @param string $old Address before.
-	 * @param string $new Address now.
+	 * @param string $before Old address.
+	 * @param string $now    New address.
 	 */
-	public function note_move( string $old, string $new ): void {
-		$path   = self::read_path( $old );
-		$target = self::clean_target( $new );
+	public function note_move( string $before, string $now ): void {
+		$path   = self::read_path( $before );
+		$target = self::clean_target( $now );
 		$next   = self::read_path( $target );
 		if ( '' === $target || in_array( $path, array( '', '/', $next ), true ) || mb_strlen( $path ) > 500 ) {
 			return;

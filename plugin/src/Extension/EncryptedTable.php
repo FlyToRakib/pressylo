@@ -23,10 +23,10 @@ final readonly class EncryptedTable extends Definition {
 	/**
 	 * What a module tells about it.
 	 *
-	 * @param string                                    $key      Name of the table, without prefix. It needs a column "id".
-	 * @param string                                    $label    Name that people see.
-	 * @param string                                    $module   Module it belongs to.
-	 * @param array<string, string>                     $purposes Purpose of each encrypted column. See Encryptor::encrypt().
+	 * @param string                                     $key      Name of the table, without prefix. It needs a column "id".
+	 * @param string                                     $label    Name that people see.
+	 * @param string                                     $module   Module it belongs to.
+	 * @param array<string, string>                      $purposes Purpose of each encrypted column. See Encryptor::encrypt().
 	 * @param (Closure(array<string, mixed>): void)|null $renew    Encrypts more of a row again, e.g. its files. Gets the row as it was.
 	 */
 	public function __construct(

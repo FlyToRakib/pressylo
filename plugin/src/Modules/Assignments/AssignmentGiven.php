@@ -40,14 +40,14 @@ final class AssignmentGiven extends AssignmentNotification {
 	}
 
 	/**
-	 * Reporter and photographer.
+	 * Whoever has not answered yet.
 	 *
 	 * @param array<string, mixed> $payload What the event tells.
 	 * @return list<int>
 	 */
 	public function get_recipients( array $payload ): array {
 		$row = $this->find_row( $payload );
-		return $row ? array_values( array_filter( array( $row['assignee_id'], $row['photographer_id'] ) ) ) : array();
+		return $row ? Assignments::find_waiting_people( $row ) : array();
 	}
 
 	/**

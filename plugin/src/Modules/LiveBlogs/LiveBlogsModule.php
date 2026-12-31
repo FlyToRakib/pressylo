@@ -78,6 +78,7 @@ final class LiveBlogsModule extends Module {
 					'live_updates' => LiveUpdateRepository::get_table_definition(),
 				)
 			),
+			new Migration( 'live_blogs_0002', array( 'live_updates' => LiveUpdateRepository::get_table_definition() ) ),
 		);
 	}
 

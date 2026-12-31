@@ -184,6 +184,7 @@ final class NewslettersModule extends Module {
 		);
 		$registries->automation_steps->add( $container->get( SendNewsletterStep::class ) );
 		$registries->notification_types->add( $container->get( IssueWaits::class ), $container->get( IssueSent::class ) );
+		$registries->email_texts->add( ...Subscribers::get_texts() );
 		$registries->actions->add_classes(
 			$container,
 			ListNewsletters::class,

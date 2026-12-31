@@ -85,6 +85,8 @@ final class SettingsTest extends IntegrationTestCase {
 
 	public function test_a_key_is_replaced_and_nothing_is_lost(): void {
 		$this->sign_in();
+		$this->open_session( wp_get_current_user(), true );
+		$this->change_session( array( 'confirmed_at' => time() ) );
 		$key         = self::get( EncryptionKey::class );
 		$encryptor   = self::get( Encryptor::class );
 		$suppression = self::get( EmailSuppressionRepository::class );

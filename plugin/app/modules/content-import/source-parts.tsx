@@ -1,7 +1,14 @@
 /**
  * How an app sends articles, and how a table is read.
  */
-import { runAction, useChange } from '@pressylo/data';
+import { type CustomFieldProps, SearchChoice } from '@pressylo/app';
+import {
+	createAddress,
+	defineAction,
+	runAction,
+	useAction,
+	useChange,
+} from '@pressylo/data';
 import {
 	Button,
 	Card,
@@ -32,8 +39,48 @@ const EXAMPLE = {
 	is_ai_written: false,
 };
 
-const getAddress = () =>
-	`${ window.location.origin }/wp-json/pressylo/v1/content-import/submit-item`;
+const listAuthors = defineAction( 'authors.list_author_profiles', 'GET' );
+
+/** Who stands above the articles of a source. The value is an id, or "0". */
+export function AuthorField( { value, onChange }: CustomFieldProps ) {
+	const id = Number( value );
+	const [ text, setText ] = useState( '' );
+	const saved = useAction(
+		listAuthors,
+		{ filter: { ids: [ id ] } },
+		{ isEnabled: id > 0, keepsOld: true }
+	);
+	const found = useAction(
+		listAuthors,
+		{ filter: { search: text } },
+		{ isEnabled: text.length > 1, keepsOld: true }
+	);
+	const nameAuthors = ( list: typeof saved ) =>
+		( list.data?.items ?? [] ).map(
+			( { id: author, display_name: name, job_title: note } ) => ( {
+				id: author,
+				name,
+				note,
+			} )
+		);
+	return (
+		<SearchChoice
+			label={ __( 'Author', 'pressylo' ) }
+			help={ __(
+				'Stands above every article of this source, e.g. "News desk".',
+				'pressylo'
+			) }
+			onSearch={ setText }
+			found={ nameAuthors( found ) }
+			isSearching={ found.isFetching }
+			error={ found.error ?? saved.error }
+			chosen={ [ ...nameAuthors( saved ), ...nameAuthors( found ) ]
+				.filter( ( author ) => author.id === id )
+				.slice( 0, 1 ) }
+			onChange={ ( [ author ] ) => onChange( String( author?.id ?? 0 ) ) }
+		/>
+	);
+}
 
 export function AppExample( { source }: { source: Source } ) {
 	const send = useChange( submitItem, {
@@ -68,7 +115,9 @@ export function AppExample( { source }: { source: Source } ) {
 				<TextField
 					label={ __( 'Address', 'pressylo' ) }
 					help={ __( 'The app sends with POST.', 'pressylo' ) }
-					value={ getAddress() }
+					value={
+						createAddress( '/content-import/submit-item' ).href
+					}
 					onChange={ () => {} }
 				/>
 				<div className="grid min-w-0 gap-1">

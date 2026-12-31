@@ -19,6 +19,7 @@ use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Audit\RecordChange;
 use Pressylo\Platform\Data\Database;
+use Pressylo\Platform\Events\Events;
 use WP_Post;
 use WP_Term;
 
@@ -150,7 +151,7 @@ final class ArticleWriter {
 		);
 		$post = get_post( $id ) ?? throw ActionException::not_found();
 		$row  = $this->records->get( $post );
-		if ( $input && ! $this->access->can_edit( $actor, $row ) ) {
+		if ( $input && ! $this->access->can_change( $actor, $row, $input ) ) {
 			throw ActionException::invalid_input( array( 'main_section_id' => esc_html__( 'You may not move an article there.', 'pressylo' ) ) );
 		}
 		if ( $is_lost ) {
@@ -165,6 +166,14 @@ final class ArticleWriter {
 			 * @param Actor                $actor Who has changed it.
 			 */
 			do_action( 'pressylo_article_lost_approval', $id, $before, $stage, $actor );
+		}
+		// Marked only now. When it is published as breaking news, ArticleSync tells it.
+		if ( 'publish' === $before['post_status'] && 'publish' === $post->post_status && ! $before['is_breaking'] && $row['is_breaking'] ) {
+			$payload = array(
+				'article_id' => $id,
+				'section_id' => $row['main_section_id'],
+			);
+			$this->database->after_commit( static fn() => Events::send( 'breaking_news_published', $payload, $actor ) );
 		}
 		$versions = $keeps_version ? wp_get_latest_revision_id_and_total_count( $id ) : array();
 		return RecordChange::create( 'post', $id, $post->post_title, $old, $this->describe_for_log( $post, $row ), $reason, is_array( $versions ) ? (int) ( $versions['latest_id'] ?? 0 ) : 0 );

@@ -96,7 +96,7 @@ function pressylo_get_article_outline( WP_Post|int $post = 0 ): array {
 /**
  * Main video, sound or gallery.
  *
- * "kind" is empty when there is none. "player_html" is finished HTML.
+ * "kind" is empty when there is none. "player_html" is finished HTML, "caption" and "credit" belong to it.
  *
  * @param WP_Post|int $post The article. 0 for the present one.
  * @return array<string, mixed>

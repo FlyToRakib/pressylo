@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Readers;
 
+use Pressylo\Extension\EmailText;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -20,8 +21,8 @@ use Pressylo\Platform\Audit\RecordChange;
 use Pressylo\Platform\Auth\AccessTokenRepository;
 use Pressylo\Platform\Auth\StepUp;
 use Pressylo\Platform\Auth\TokenPurpose;
-use Pressylo\Platform\Brand\Brand;
 use Pressylo\Platform\Mail\EmailMessage;
+use Pressylo\Platform\Mail\EmailTexts;
 use Pressylo\Platform\Mail\Mailer;
 use Pressylo\Theme\PublicPages;
 
@@ -41,14 +42,14 @@ final class ChangeOwnReaderEmail extends Action {
 	 * @param AccessTokenRepository $tokens  Links.
 	 * @param Mailer                $mailer  Sends the link.
 	 * @param PublicPages           $pages   Where the link leads.
-	 * @param Brand                 $brand   Name of the newspaper.
+	 * @param EmailTexts            $texts   Words that the newspaper can change.
 	 */
 	public function __construct(
 		private readonly StepUp $step_up,
 		private readonly AccessTokenRepository $tokens,
 		private readonly Mailer $mailer,
 		private readonly PublicPages $pages,
-		private readonly Brand $brand,
+		private readonly EmailTexts $texts,
 	) {
 	}
 
@@ -82,6 +83,23 @@ final class ChangeOwnReaderEmail extends Action {
 	}
 
 	/**
+	 * Words that the newspaper can change.
+	 */
+	public static function get_text(): EmailText {
+		return new EmailText(
+			'email_change',
+			__( 'New email address of a reader', 'pressylo' ),
+			'readers',
+			static fn(): array => array(
+				'title' => __( 'Your new email address at {publication_name}', 'pressylo' ),
+				'text'  => __( 'Please confirm that this is your address. The link works for one day. If you do not know why you get this, do nothing.', 'pressylo' ),
+			),
+			array(),
+			__( 'Confirm the address', 'pressylo' )
+		);
+	}
+
+	/**
 	 * Does the work.
 	 *
 	 * @param array<string, mixed> $input   Checked input.
@@ -109,14 +127,14 @@ final class ChangeOwnReaderEmail extends Action {
 		}
 		$this->tokens->delete( TokenPurpose::EmailChange, 'user', $user->ID );
 		$token = $this->tokens->create( TokenPurpose::EmailChange, 'user', $user->ID, array( 'email' => $input['email'] ), $user->ID );
+		$words = $this->texts->write( 'email_change', determine_locale() );
 		$this->mailer->queue(
 			new EmailMessage(
 				$input['email'],
 				'email_change',
 				determine_locale(),
-				/* translators: %s: name of the publication. */
-				sprintf( __( 'Your new email address at %s', 'pressylo' ), $this->brand->get_name() ),
-				array( __( 'Please confirm that this is your address. The link works for one day. If you do not know why you get this, do nothing.', 'pressylo' ) ),
+				$words['subject'],
+				$words['lines'],
 				__( 'Confirm the address', 'pressylo' ),
 				$this->pages->get_url( 'account', 'email' ) . "#token={$token}",
 				is_requested: true,

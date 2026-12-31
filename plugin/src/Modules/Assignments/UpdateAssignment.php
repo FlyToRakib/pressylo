@@ -81,18 +81,47 @@ final class UpdateAssignment extends Action {
 		if ( ! $new['assignee_id'] && ! $new['photographer_id'] ) {
 			throw ActionException::invalid_input( array( 'assignee_id' => esc_html__( 'Please choose somebody.', 'pressylo' ) ) );
 		}
-		$is_new_person = $new['assignee_id'] !== $row['assignee_id'] || ( ! $new['assignee_id'] && $new['photographer_id'] !== $row['photographer_id'] );
-		if ( $is_new_person ) {
-			if ( $row['article_id'] ) {
-				throw ActionException::invalid_input( array( 'assignee_id' => esc_html__( 'Somebody already writes this. Please cancel the assignment and make a new one.', 'pressylo' ) ) );
-			}
-			$changes['status'] = AssignmentStatus::Offered->value;
+		$is_new_writer = $new['assignee_id'] !== $row['assignee_id'];
+		if ( $is_new_writer && $row['article_id'] ) {
+			throw ActionException::invalid_input( array( 'assignee_id' => esc_html__( 'Somebody already writes this. Please cancel the assignment and make a new one.', 'pressylo' ) ) );
 		}
+		$is_new_photographer = $new['photographer_id'] !== $row['photographer_id'];
+		if ( $is_new_writer || $is_new_photographer ) {
+			$changes = $this->ask_again( $row, $new, $context->actor->user_id ) + $changes;
+		}
+		$is_new_person = $is_new_writer || ( $is_new_photographer && $new['photographer_id'] );
 		if ( $row['article_id'] && $new['due_at'] !== $row['due_at'] ) {
 			list( $post, $article ) = $this->articles->find( $row['article_id'], $context->actor );
 			$this->writer->save( $post, $article, $article['lock_version'], array(), $context->actor, false, array( 'due_at' => $new['due_at'] ) );
 		}
 		$row = $this->assignments->update( $row, $input['version'], $changes, $context, $is_new_person ? 'assignment_created' : 'assignment_updated' );
 		return $this->assignments->describe( $row, $context->actor );
+	}
+
+	/**
+	 * Whoever is new has to answer. The answer of the other one stays.
+	 *
+	 * @param array<string, mixed> $row     As it is.
+	 * @param array<string, mixed> $new     As it will be.
+	 * @param int                  $user_id Who changes it. They need not ask themselves.
+	 * @return array<string, mixed> New values by column.
+	 */
+	private function ask_again( array $row, array $new, int $user_id ): array {
+		$yes    = AssignmentStatus::Accepted->value;
+		$answer = $row['assignee_id'] ? $row['photographer_answer'] : ( $yes === $row['status'] ? $yes : '' );
+		if ( $new['photographer_id'] !== $row['photographer_id'] ) {
+			$answer = $new['photographer_id'] && $new['photographer_id'] === $user_id ? $yes : '';
+		}
+		if ( ! $new['assignee_id'] ) {
+			return array(
+				'status'              => $yes === $answer ? $yes : AssignmentStatus::Offered->value,
+				'photographer_answer' => '',
+				'decision_reason'     => '',
+			);
+		}
+		return array(
+			'photographer_answer' => $answer,
+			'decision_reason'     => '',
+		) + ( $new['assignee_id'] !== $row['assignee_id'] ? array( 'status' => AssignmentStatus::Offered->value ) : array() );
 	}
 }

@@ -50,6 +50,8 @@ final class Targeting {
 				'excluded_section_ids' => InputFields::ids( 50 ),
 				'topic_ids'            => InputFields::ids( 50 ),
 				'excluded_topic_ids'   => InputFields::ids( 50 ),
+				'coverage_ids'         => InputFields::ids( 50 ),
+				'live_blog_ids'        => InputFields::ids( 50 ),
 				'pages'                => self::describe_words( self::PAGES ),
 				'devices'              => self::describe_words( AdSlots::DEVICES ),
 				'days'                 => $numbers( 6 ),
@@ -99,11 +101,17 @@ final class Targeting {
 	 * @param AdPage                          $page      The page.
 	 */
 	public static function matches( array $targeting, AdPage $page ): bool {
-		$sections = $targeting['section_ids'] ?? array();
-		$topics   = $targeting['topic_ids'] ?? array();
+		$places = array(
+			'section_ids'   => $page->section_ids,
+			'topic_ids'     => $page->topic_ids,
+			'coverage_ids'  => array( $page->coverage_id ),
+			'live_blog_ids' => array( $page->article_id ),
+		);
+		$wanted = array_intersect_key( $targeting, $places );
+		$fits   = array_filter( $wanted, static fn( array $ids, string $name ): bool => (bool) array_intersect( $ids, $places[ $name ] ), ARRAY_FILTER_USE_BOTH );
 		return ( ! isset( $targeting['pages'] ) || in_array( $page->kind, $targeting['pages'], true ) )
 			&& ( ! isset( $targeting['languages'] ) || in_array( $page->language, $targeting['languages'], true ) )
-			&& ( ( ! $sections && ! $topics ) || array_intersect( $sections, $page->section_ids ) || array_intersect( $topics, $page->topic_ids ) )
+			&& ( ! $wanted || $fits )
 			&& ! array_intersect( $targeting['excluded_section_ids'] ?? array(), $page->section_ids )
 			&& ! array_intersect( $targeting['excluded_topic_ids'] ?? array(), $page->topic_ids );
 	}

@@ -20,6 +20,7 @@ use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Jobs\JobRunner;
+use Pressylo\Platform\Newsroom\ListSearch;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -114,6 +115,21 @@ final class MediaLibraryModule extends Module {
 		$registries->recurring_tasks->add(
 			new RecurringTask( 'media_library.find_old_files', __( 'Prepare older files', 'pressylo' ), 'media_library', 'day', static fn() => self::find_old_files( $container ) ),
 			new RecurringTask( 'media_library.report_licences', __( 'Report licences that end', 'pressylo' ), 'media_library', 'day', static fn() => self::report_licences( $container ) ),
+		);
+		$registries->search_providers->add(
+			new ListSearch(
+				$container,
+				'media',
+				__( 'Media', 'pressylo' ),
+				'upload_media',
+				'media_library.list_media',
+				static fn( array $record ): array => array(
+					'record_id' => $record['id'],
+					'title'     => '' === $record['title'] ? $record['file_name'] : $record['title'],
+					'subtitle'  => $record['credit'],
+					'route'     => "/media?item={$record['id']}",
+				)
+			)
 		);
 		$registries->actions->add_classes(
 			$container,

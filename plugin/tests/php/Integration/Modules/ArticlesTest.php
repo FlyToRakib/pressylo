@@ -176,6 +176,22 @@ final class ArticlesTest extends IntegrationTestCase {
 		self::assertSame( $article['version'], $saved['version'] );
 	}
 
+	public function test_the_main_video_has_a_caption_and_a_credit(): void {
+		$article = $this->write(
+			array(
+				'lead_media' => array(
+					'kind'    => 'video',
+					'url'     => 'https://example.com/ferry.mp4',
+					'caption' => 'The ferry leaves',
+					'credit'  => 'River TV',
+				),
+			)
+		);
+		$media   = pressylo_get_lead_media( $article['id'] );
+		self::assertStringContainsString( '<video', $media['player_html'] );
+		self::assertSame( array( 'The ferry leaves', 'River TV' ), array( $media['caption'], $media['credit'] ) );
+	}
+
 	public function test_a_plan_and_an_embargo(): void {
 		$article = $this->write( array( 'embargo_until' => gmdate( 'c', time() + 2 * HOUR_IN_SECONDS ) ) );
 		self::assertSame( 'under_embargo', $this->run_refused( 'articles.publish_article', self::refer( $article ) )->error_code );

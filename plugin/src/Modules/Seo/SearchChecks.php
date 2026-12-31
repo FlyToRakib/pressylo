@@ -30,6 +30,7 @@ final class SearchChecks {
 	private const LONGEST_TITLE = 110;
 	private const LEAST_WORDS   = 80;
 	private const LINK_WORDS    = 400;
+	private const SHORT_TITLE   = 20;
 	private const IMAGE_WIDTH   = 1200;
 	/**
 	 * How far back the same headline is looked for.
@@ -75,6 +76,8 @@ final class SearchChecks {
 			new SearchCheck( 'image_words', __( 'Descriptions of pictures', 'pressylo' ), 'ai', self::check_image_words( ... ) ),
 			new SearchCheck( 'author', __( 'Author', 'pressylo' ), 'person', $this->check_author( ... ) ),
 			new SearchCheck( 'section', __( 'Section', 'pressylo' ), 'person', self::check_section( ... ) ),
+			new SearchCheck( 'topics', __( 'Topics', 'pressylo' ), 'ai', self::check_topics( ... ) ),
+			new SearchCheck( 'key_points', __( 'Key points', 'pressylo' ), 'ai', self::check_key_points( ... ) ),
 			new SearchCheck( 'length', __( 'Length of the text', 'pressylo' ), 'person', self::check_length( ... ) ),
 			new SearchCheck( 'headings', __( 'Order of headings', 'pressylo' ), 'rule', self::check_headings( ... ) ),
 			new SearchCheck( 'links', __( 'Links to older stories', 'pressylo' ), 'ai', self::check_links( ... ) ),
@@ -119,14 +122,19 @@ final class SearchChecks {
 	}
 
 	/**
-	 * Whether there is one, and not too long.
+	 * Whether there is one, not too long, and whether an own title for search engines says enough.
 	 *
-	 * @param WP_Post $post The article.
+	 * @param WP_Post              $post The article.
+	 * @param array<string, mixed> $row  Its row.
 	 */
-	private function check_headline( WP_Post $post ): string {
+	private function check_headline( WP_Post $post, array $row ): string {
 		$title = $this->pages->preview( $post )['title'];
 		if ( '' === $title ) {
 			return __( 'Write a headline.', 'pressylo' );
+		}
+		$own = trim( (string) ( $row['search_settings']['title'] ?? '' ) );
+		if ( '' !== $own && mb_strlen( $own ) < self::SHORT_TITLE ) {
+			return __( 'The title for search engines says too little. Name who and what, or leave it empty.', 'pressylo' );
 		}
 		/* translators: %d: number of letters. */
 		return mb_strlen( $title ) > self::LONGEST_TITLE ? sprintf( __( 'Search engines cut a headline after about %d letters. Write a shorter title for them.', 'pressylo' ), self::LONGEST_TITLE ) : '';
@@ -199,6 +207,25 @@ final class SearchChecks {
 	 */
 	private static function check_section( WP_Post $post ): string {
 		return get_the_terms( $post, Terms::SECTION ) ? '' : __( 'Choose a section.', 'pressylo' );
+	}
+
+	/**
+	 * Whether readers find it on the page of a topic.
+	 *
+	 * @param WP_Post $post The article.
+	 */
+	private static function check_topics( WP_Post $post ): string {
+		return get_the_terms( $post, Terms::TOPIC ) ? '' : __( 'Choose topics, so readers find it with other articles about the same thing.', 'pressylo' );
+	}
+
+	/**
+	 * Whether a long text begins with the most important facts.
+	 *
+	 * @param WP_Post              $post The article.
+	 * @param array<string, mixed> $row  Its row.
+	 */
+	private static function check_key_points( WP_Post $post, array $row ): string {
+		return $row['word_count'] >= self::LINK_WORDS && StoryFormat::Standard->value === $row['story_format'] && ! str_contains( $post->post_content, '<!-- wp:pressylo/key-points' ) ? __( 'Add the box "Key points" to this long text, for readers in a hurry.', 'pressylo' ) : '';
 	}
 
 	/**

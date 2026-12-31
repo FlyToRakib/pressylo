@@ -352,6 +352,62 @@ final class WorkflowTest extends NewsroomTestCase {
 		self::assertSame( 'wrong_state', $this->run_refused( 'workflow.approve_pending_edit', $decision )->error_code );
 	}
 
+	public function test_some_people_change_only_a_part_of_an_article(): void {
+		$pictures = array( self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' ), self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' ) );
+		$id       = $this->publish(
+			array(
+				'lead_media' => array(
+					'kind'           => 'gallery',
+					'attachment_ids' => $pictures,
+				),
+			)
+		);
+		$this->open_session( $this->create_person( 'audience_editor' ) );
+		self::assertContains( 'edit_seo', $this->read( $id )['allowed_actions'] );
+		self::assertNotContains( 'edit', $this->read( $id )['allowed_actions'] );
+		$article = $this->act( 'articles.update_article', $id, array( 'search_settings' => array( 'title' => 'Bridge opens after ten years' ) ) );
+		self::assertSame( 'Bridge opens after ten years', ( (array) $article['search_settings'] )['title'] );
+		foreach ( array(
+			array( 'headline' => 'Mine' ),
+			array(
+				'social_headline' => 'Fine',
+				'content'         => 'Not fine',
+			),
+			array(),
+		) as $input ) {
+			self::assertSame( 'permission_denied', $this->run_refused( 'articles.update_article', $input + $this->refer( $id ) )->error_code );
+		}
+
+		$this->open_session( $this->create_person( 'photo_editor' ) );
+		$gallery = array(
+			'kind'           => 'gallery',
+			'attachment_ids' => array_reverse( $pictures ),
+		);
+		$article = $this->act( 'articles.update_article', $id, array( 'lead_media' => $gallery ) );
+		self::assertSame( array_reverse( $pictures ), ( (array) $article['lead_media'] )['attachment_ids'] );
+		$video = array(
+			'lead_media' => array(
+				'kind' => 'video',
+				'url'  => 'https://example.com/a.mp4',
+			),
+		);
+		self::assertSame( 'permission_denied', $this->run_refused( 'articles.update_article', $video + $this->refer( $id ) )->error_code );
+		self::assertSame( 'permission_denied', $this->run_refused( 'articles.update_article', array( 'social_headline' => 'Mine' ) + $this->refer( $id ) )->error_code );
+	}
+
+	public function test_the_writer_and_the_editors_hear_what_happens_after_publishing(): void {
+		$this->open_session( $this->reporter );
+		$id = $this->write()['id'];
+		$this->open_session( $this->editor );
+		$this->act( 'articles.publish_article', $id );
+		$chief = $this->create_person( 'editor_in_chief' );
+		$this->act( 'articles.update_article', $id, array( 'is_breaking' => true ) );
+		$this->act( 'articles.update_article', $id, array( 'kicker' => 'Traffic' ) );
+		self::assertSame( array( 'workflow.breaking_news_published' ), self::list_messages( $chief ) );
+		$this->act( 'articles.retract_article', $id, array( 'body' => 'It was not true.' ) );
+		self::assertContains( 'workflow.article_retracted', self::list_messages( $this->reporter ) );
+	}
+
 	public function test_deadlines_and_long_waits_are_told_once(): void {
 		$this->open_session( $this->reporter );
 		$this->choose( 'simple' );

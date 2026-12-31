@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Notifications;
 
-use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -28,13 +27,9 @@ final class ListMessageTemplates extends Action {
 	/**
 	 * What is needed.
 	 *
-	 * @param ExtensionRegistries $registries  All types.
 	 * @param TemplateDescription $description Makes the answer.
 	 */
-	public function __construct(
-		private readonly ExtensionRegistries $registries,
-		private readonly TemplateDescription $description,
-	) {
+	public function __construct( private readonly TemplateDescription $description ) {
 	}
 
 	/**
@@ -62,10 +57,8 @@ final class ListMessageTemplates extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$items = array();
-		foreach ( $this->registries->notification_types->get_all() as $type ) {
-			foreach ( array( NotificationWriter::APP, NotificationWriter::EMAIL ) as $channel ) {
-				$items[] = $this->description->describe( $type, $channel, $input['language'] );
-			}
+		foreach ( $this->description->get_all() as list( $words, $channel ) ) {
+			$items[] = $this->description->describe( $words, $channel, $input['language'] );
 		}
 		return array( 'items' => $items );
 	}

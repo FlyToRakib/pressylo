@@ -63,7 +63,7 @@ if ( $pressylo_daily_package ) :
 	endif;
 	?>
 	<ol class="pressylo-daily-wide pressylo-daily-block pressylo-daily-plain-list pressylo-daily-ruled">
-		<?php foreach ( $pressylo_daily_ids as $pressylo_daily_id ) : ?>
+		<?php foreach ( $pressylo_daily_ids as $pressylo_daily_number => $pressylo_daily_id ) : ?>
 			<li>
 				<?php
 				pressylo_daily_show_card(
@@ -74,10 +74,14 @@ if ( $pressylo_daily_package ) :
 						'level'     => 'h2',
 					)
 				);
+				if ( 5 === $pressylo_daily_number % 6 && isset( $pressylo_daily_ids[ $pressylo_daily_number + 1 ] ) ) {
+					pressylo_daily_show_ad( 'list_inline' );
+				}
 				?>
 			</li>
 		<?php endforeach; ?>
 	</ol>
+	<?php pressylo_daily_show_ad( 'article_end' ); ?>
 <?php else : ?>
 	<div class="pressylo-daily-wide pressylo-daily-block">
 		<ul class="pressylo-daily-grid pressylo-daily-plain-list">
@@ -91,9 +95,13 @@ if ( $pressylo_daily_package ) :
 				</li>
 			<?php endforeach; ?>
 		</ul>
-		<?php if ( ! $pressylo_daily_page['packages'] ) : ?>
-			<p><?php esc_html_e( 'There is no special coverage at the moment.', 'pressylo-daily' ); ?></p>
-		<?php endif; ?>
+		<?php
+		if ( $pressylo_daily_page['packages'] ) {
+			pressylo_daily_show_ad( 'list_inline' );
+		} else {
+			echo '<p>' . esc_html__( 'There is no special coverage at the moment.', 'pressylo-daily' ) . '</p>';
+		}
+		?>
 		<?php pressylo_daily_show_page_links( $pressylo_daily_page['has_more'] ); ?>
 	</div>
 <?php endif; ?>

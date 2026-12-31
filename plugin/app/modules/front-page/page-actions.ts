@@ -14,6 +14,7 @@ export const publishSitePage = defineAction(
 	'POST'
 );
 export const trashPage = defineAction( 'front_page.trash_page', 'POST' );
+export const restorePage = defineAction( 'front_page.restore_page', 'POST' );
 export const listMenus = defineAction( 'front_page.list_menus', 'GET' );
 export const updateMenu = defineAction( 'front_page.update_menu', 'POST' );
 

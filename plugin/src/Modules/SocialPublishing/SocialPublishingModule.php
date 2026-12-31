@@ -15,6 +15,7 @@ use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\RecurringTask;
+use Pressylo\Modules\Analytics\CampaignVisits;
 use Pressylo\Modules\Articles\Articles;
 use Pressylo\Platform\Data\Migration;
 use WP_Post;
@@ -71,7 +72,10 @@ final class SocialPublishingModule extends Module {
 	 * @return Migration[]
 	 */
 	public function get_migrations(): array {
-		return array( new Migration( 'social_publishing_0001', array( 'social_posts' => SocialPostRepository::get_table_definition() ) ) );
+		return array(
+			new Migration( 'social_publishing_0001', array( 'social_posts' => SocialPostRepository::get_table_definition() ) ),
+			new Migration( 'social_publishing_0002', array( 'social_posts' => SocialPostRepository::get_table_definition() ) ),
+		);
 	}
 
 	/**
@@ -89,6 +93,14 @@ final class SocialPublishingModule extends Module {
 		) as $event => $reason ) {
 			add_action( "pressylo_{$event}", static fn( array $payload ) => $container->get( SocialPosts::class )->on_changed( $payload['article_id'], $reason ) );
 		}
+		add_action(
+			'pressylo_visits_counted',
+			static function ( array $visits ) use ( $container ): void {
+				foreach ( CampaignVisits::count( $visits, SocialPosts::CAMPAIGN ) as $id => $count ) {
+					$container->get( SocialPostRepository::class )->add( $id, 'visit_count', $count );
+				}
+			}
+		);
 		add_action(
 			'deleted_post',
 			static function ( int $id, WP_Post $post ) use ( $container ): void {

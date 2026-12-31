@@ -186,6 +186,7 @@ final class WorkflowModule extends Module {
 			$container->get( ArticleWentOnline::class ),
 			$container->get( ArticleWasPlanned::class ),
 			$container->get( ArticleWentOffline::class ),
+			$container->get( ArticleWasRetracted::class ),
 			$container->get( PendingEditWaits::class ),
 			$container->get( PendingEditDecided::class ),
 			$container->get( MentionedInComment::class ),

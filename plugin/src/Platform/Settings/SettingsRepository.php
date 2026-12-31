@@ -143,7 +143,11 @@ final class SettingsRepository {
 			foreach ( $names as $name ) {
 				$stored[ $name ] = $this->encryptor->renew( (string) $stored[ $name ], "settings.{$section}.{$name}" );
 			}
-			$this->database->after_rollback( static fn() => wp_cache_delete( self::get_option_name( $section ), 'options' ) );
+			$this->database->after_rollback(
+				static function () use ( $section ): void {
+					wp_cache_delete( self::get_option_name( $section ), 'options' );
+				}
+			);
 			update_option( self::get_option_name( $section ), $stored, false );
 		}
 	}

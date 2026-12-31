@@ -64,15 +64,6 @@ final class AcceptAssignment extends Action {
 	 * @throws ActionException When it belongs to somebody else.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$row = $this->assignments->find( $input['assignment_id'], $context->actor, array( AssignmentStatus::Offered ) );
-		if ( ! Assignments::is_worker( $context->actor, $row ) ) {
-			throw ActionException::permission_denied();
-		}
-		$changes = array(
-			'status'     => AssignmentStatus::Accepted->value,
-			'article_id' => $this->assignments->create_draft( $row ),
-		);
-		$row     = $this->assignments->update( $row, $input['version'], $changes, $context, 'assignment_answered' );
-		return $this->assignments->describe( $row, $context->actor );
+		return $this->assignments->answer( $input, AssignmentStatus::Accepted, '', $context );
 	}
 }

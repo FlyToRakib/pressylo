@@ -23,6 +23,7 @@ use Pressylo\Platform\Cache\PreparedLists;
 use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Data\Repository;
+use Pressylo\Platform\Newsroom\ListSearch;
 use Pressylo\Platform\PageCache\ChangedPages;
 use Pressylo\Platform\PageCache\PageCacheCleaner;
 use Pressylo\Platform\Setup\NextSteps;
@@ -231,12 +232,29 @@ final class AdvertisingModule extends Module {
 			new PublicEvent( 'campaign_ended', __( 'A campaign has ended', 'pressylo' ), 'advertising' ),
 			new PublicEvent( 'invoice_issued', __( 'An invoice was issued', 'pressylo' ), 'advertising' )
 		);
+		$registries->search_providers->add(
+			new ListSearch(
+				$container,
+				'campaign',
+				__( 'Campaigns', 'pressylo' ),
+				'view_own_campaigns',
+				'advertising.list_campaigns',
+				static fn( array $record ): array => array(
+					'record_id' => $record['id'],
+					'title'     => $record['name'],
+					'subtitle'  => $record['advertiser_name'],
+					'route'     => "/ads/campaigns/{$record['id']}",
+				)
+			)
+		);
+		$registries->email_texts->add( InvoiceEmail::get_text(), AdReports::get_text() );
 		$registries->actions->add_classes(
 			$container,
 			ListAdvertisers::class,
 			CreateAdvertiser::class,
 			UpdateAdvertiser::class,
 			ListSponsors::class,
+			ListSponsorPages::class,
 			ListAdSlots::class,
 			CreateAdSlot::class,
 			UpdateAdSlot::class,

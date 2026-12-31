@@ -158,7 +158,7 @@ final class EmailSettings {
 			return '' !== $tested && hash_equals( $tested, $this->get_fingerprint() );
 		} catch ( EncryptionException ) {
 			// The password cannot be read any more. MailServer tells people about it.
-			return '' !== $tested;
+			return true;
 		}
 	}
 

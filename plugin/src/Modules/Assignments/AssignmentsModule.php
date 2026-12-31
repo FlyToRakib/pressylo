@@ -15,6 +15,7 @@ use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RecordType;
+use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Data\Migration;
@@ -66,7 +67,10 @@ final class AssignmentsModule extends Module {
 	 * @return Migration[]
 	 */
 	public function get_migrations(): array {
-		return array( new Migration( 'assignments_0001', array( 'assignments' => AssignmentRepository::get_table_definition() ) ) );
+		return array(
+			new Migration( 'assignments_0001', array( 'assignments' => AssignmentRepository::get_table_definition() ) ),
+			new Migration( 'assignments_0002', array( 'assignments' => AssignmentRepository::get_table_definition() ) ),
+		);
 	}
 
 	/**
@@ -95,9 +99,11 @@ final class AssignmentsModule extends Module {
 			10,
 			2
 		);
-		foreach ( array( 'pitch_decided', 'assignment_answered', 'assignment_updated', 'assignment_completed' ) as $event ) {
+		foreach ( array( 'pitch_decided', 'assignment_updated', 'assignment_completed' ) as $event ) {
 			add_action( "pressylo_{$event}", static fn( array $payload ) => $container->get( NotificationRepository::class )->close( 'assignment', $payload['assignment_id'] ) );
 		}
+		// The other one of the two has still to answer.
+		add_action( 'pressylo_assignment_answered', static fn( array $payload, Actor $actor ) => $container->get( NotificationRepository::class )->close( 'assignment', $payload['assignment_id'], '', $actor->user_id ), 10, 2 );
 		add_filter( 'pressylo_hand_over_work', static fn( mixed $count, int $user_id, int $new_user_id ): int => (int) $count + $container->get( AssignmentRepository::class )->give_open_to( $user_id, $new_user_id ), 10, 3 );
 		add_action( 'deleted_post', static fn( int $id ) => $container->get( AssignmentRepository::class )->forget_article( $id ) );
 	}
@@ -130,11 +136,14 @@ final class AssignmentsModule extends Module {
 				static fn( Actor $actor, int $id ): bool => null !== $container->get( AssignmentRepository::class )->find( $id, $container->get( Assignments::class )->get_visible_scope( $actor ) )
 			)
 		);
+		$registries->recurring_tasks->add( new RecurringTask( 'assignments.watch_deadlines', __( 'Watch deadlines of assignments', 'pressylo' ), 'assignments', 'minute', static fn() => $container->get( AssignmentClock::class )->run() ) );
 		$registries->inbox_sources->add( $container->get( AssignmentInbox::class ), $container->get( PitchInbox::class ) );
 		$registries->notification_types->add(
 			$container->get( AssignmentGiven::class ),
 			$container->get( AssignmentChanged::class ),
 			$container->get( AssignmentAnswered::class ),
+			$container->get( AssignmentDeadlineNear::class ),
+			$container->get( AssignmentDeadlineMissed::class ),
 			$container->get( PitchWaits::class ),
 			$container->get( PitchDecided::class ),
 		);

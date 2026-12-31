@@ -88,6 +88,20 @@ final class LiveBlogsTest extends NewsroomTestCase {
 		self::assertSame( array( 'Polls are closed everywhere', 'Counting begins.' ), array( $entry['headline'], $entry['body'] ) );
 	}
 
+	public function test_an_entry_shows_a_video(): void {
+		$id = $this->publish( array( 'story_format' => 'live_blog' ) );
+		$this->add_entry( $id, array( 'video_url' => 'https://example.com/flood.mp4' ) );
+		self::assertStringContainsString( '<video controls playsinline preload="metadata" src="https://example.com/flood.mp4">', self::read_live( $id )['file']['updates'][0]['html'] );
+		$problem = $this->run_refused(
+			'live_blogs.publish_live_update',
+			array(
+				'article_id' => $id,
+				'video_url'  => 'javascript:alert(1)',
+			)
+		);
+		self::assertArrayHasKey( 'video_url', $problem->details['field_errors'] );
+	}
+
 	public function test_the_pinned_entry_comes_first(): void {
 		$id    = $this->publish( array( 'story_format' => 'live_blog' ) );
 		$first = $this->add_entry( $id, array( 'body' => 'First' ) );

@@ -160,29 +160,29 @@ Found on 31 December 2026 by reading the plan line by line against commit `f9834
 | I8 | 1 | Old addresses of deleted sections, topics, authors and special coverage | Done |
 | I9 | 1 | A live blog shows only its newest 100 entries | Done |
 | I10 | 1 | Four messages open a page that does not exist | Done |
-| I11 | 1 | Three cache plugins were tested with their cache switched off | |
-| I12 | 2 | Each person answers for an assignment | |
-| I13 | 2 | Messages about retracted articles, later breaking news and assignments without an article | |
-| I14 | 2 | The Audience Editor changes only search and social fields | |
-| I15 | 2 | More people see their part of the audit log; decisions in wp-admin are in it | |
-| I16 | 2 | Caption and credit of the main video, video in a live blog | |
-| I17 | 2 | The address of the Newsroom can be changed | |
-| I18 | 2 | A sponsor for one special coverage or live blog | |
-| I19 | 2 | "Repair all" also for topics, key points, titles and order of headings | |
-| I20 | 2 | Visits of each social post | |
-| I21 | 2 | AI suggests pictures of the own library | |
-| I22 | 2 | The search finds media, topics, pages and campaigns | |
-| I23 | 2 | All texts of emails can be changed | |
-| I24 | 2 | Pages come back from the trash in the Newsroom | |
-| I25 | 2 | Setup offers a front page; an icon when none is chosen | |
-| I26 | 2 | Import: author rule, address for apps from the server | |
-| I27 | 2 | Places for ads on coverage, e-paper and classifieds | |
+| I11 | 1 | Three cache plugins were tested with their cache switched off | Done |
+| I12 | 2 | Each person answers for an assignment | Done |
+| I13 | 2 | Messages about retracted articles, later breaking news and assignments without an article | Done |
+| I14 | 2 | The Audience Editor changes only search and social fields | Done |
+| I15 | 2 | More people see their part of the audit log; decisions in wp-admin are in it | Done |
+| I16 | 2 | Caption and credit of the main video, video in a live blog | Done |
+| I17 | 2 | The address of the Newsroom can be changed | Done |
+| I18 | 2 | A sponsor for one special coverage or live blog | Done |
+| I19 | 2 | "Repair all" also for topics, key points, titles and order of headings | Done |
+| I20 | 2 | Visits of each social post | Done |
+| I21 | 2 | AI suggests pictures of the own library | Done |
+| I22 | 2 | The search finds media, topics, pages and campaigns | Done |
+| I23 | 2 | All texts of emails can be changed | Done |
+| I24 | 2 | Pages come back from the trash in the Newsroom | Done |
+| I25 | 2 | Setup offers a front page; an icon when none is chosen | Done |
+| I26 | 2 | Import: author rule, address for apps from the server | Done |
+| I27 | 2 | Places for ads on coverage, e-paper and classifieds | Done |
 | I28 | 3 | About 15 small points | |
 | I29 | 3 | More tests | |
 | I30 | 3 | Old sentences in the plan | |
 | I31 | later | Bangla and English on one website with Polylang | Waits |
 | I32 | later | Import of old articles from another website | Waits, a CSV file works |
-| I33 | 2 | The Photo Editor arranges only the gallery of an article | |
+| I33 | 2 | The Photo Editor arranges only the gallery of an article | Done |
 
 ## Not gaps: planned for after version 1.0
 

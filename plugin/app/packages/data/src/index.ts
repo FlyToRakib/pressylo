@@ -5,6 +5,7 @@ export {
 	type ActionName,
 	type ActionOutput,
 	type ActionReference,
+	createAddress,
 	defineAction,
 	renewRequestKey,
 	runAction,
