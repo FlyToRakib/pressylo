@@ -248,3 +248,19 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | **Permissions** | `manage_epaper`, `manage_classifieds` |
 
 **Tests of Phases 12 and 13:** 357 tests inside a real WordPress, 308 small tests, 410 tests of Newsroom pages, 25 pieces of work and 377 tests of the website, all green.
+
+## Phase 14: Release preparation
+
+**Built:** everything between the finished product and WordPress.org: the full test in `release-check.yml`, the release with one click in `release.yml`, both readme files, icon, banner and pictures in `tools/release/wordpress-org/`, and the [compliance report](compliance-reports/0.1.0.md).
+
+| Found by the full test | Repair |
+|---|---|
+| The second page of every section said "not found" | `SiteAddresses` tells a number of a page from the number of an article |
+| Feeds broke off with an error | The default of a setting asked itself |
+| With a million articles, pages took up to 71 s | The day of publication has an index, lists are read from it, counting stops at 10,000. Now under 0.3 s |
+| PHP 8.6 complained about the name of a constant | It has another name |
+| Whoever typed at once on a new page of the Newsroom lost the place after 150 ms | The headline takes the focus only when nobody is in a field |
+
+**Tests of the complete product:** 360 tests inside a real WordPress, 308 small tests, 410 tests of Newsroom pages, 25 pieces of work and 377 tests of the website, all green, also in Firefox and Safari: [full test 52896570913](https://github.com/FlyToRakib/pressylo/actions/runs/52896570913).
+
+**Later:** what only the owner or a person can do: [open points](open-points.md) 30 to 41.
