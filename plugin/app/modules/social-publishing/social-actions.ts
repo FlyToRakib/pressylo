@@ -28,6 +28,10 @@ export const publishPost = defineAction(
 	'social_publishing.publish_social_post',
 	'POST'
 );
+export const previewPost = defineAction(
+	'social_publishing.preview_social_post',
+	'GET'
+);
 export const schedulePost = defineAction(
 	'social_publishing.schedule_social_post',
 	'POST'

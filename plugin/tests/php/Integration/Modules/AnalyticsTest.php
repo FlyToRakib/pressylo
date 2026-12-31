@@ -213,10 +213,10 @@ final class AnalyticsTest extends NewsroomTestCase {
 
 	public function test_sources_are_groups(): void {
 		$found = array();
-		foreach ( array( '', 'news.google.com', 'google.com.bd', 'l.facebook.com', 'www.perplexity.ai', 'example.com', 'notx.com' ) as $host ) {
+		foreach ( array( '', 'news.google.com', 'google.com.bd', 'l.facebook.com', 'www.perplexity.ai', 'example.com', 'notx.com', 'com.google.android.googlequicksearchbox' ) as $host ) {
 			$found[] = VisitSource::find( $host, '' )->value;
 		}
-		self::assertSame( array( 'direct', 'news', 'search', 'social', 'ai', 'other', 'other' ), $found );
+		self::assertSame( array( 'direct', 'news', 'search', 'social', 'ai', 'other', 'other', 'discover' ), $found );
 		self::assertSame( 'newsletter', VisitSource::find( 'mail.google.com', 'email' )->value );
 	}
 

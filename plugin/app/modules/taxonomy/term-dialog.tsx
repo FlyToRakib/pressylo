@@ -8,9 +8,9 @@ import {
 	SearchChoice,
 	useSectionChoices,
 } from '@pressylo/app';
-import { useAction, useChange } from '@pressylo/data';
-import { Button, Dialog, SelectField, showMessage } from '@pressylo/ui';
-import { __ } from '@wordpress/i18n';
+import { formatNumber, useAction, useChange } from '@pressylo/data';
+import { Button, Dialog, Notice, SelectField, showMessage } from '@pressylo/ui';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -18,6 +18,7 @@ import {
 	createTopic,
 	deleteSection,
 	deleteTopic,
+	listSections,
 	listTopics,
 	mergeTopics,
 	type Term,
@@ -32,11 +33,22 @@ interface TermDialogProps {
 	onClose: () => void;
 }
 
+/** Articles of a section and of all sections in it. */
+const countAddresses = ( all: Term[], id: number ): number =>
+	( all.find( ( one ) => one.id === id )?.article_count ?? 0 ) +
+	all
+		.filter( ( { parent_id: parent } ) => parent === id )
+		.reduce( ( sum, one ) => sum + countAddresses( all, one.id ), 0 );
+
 export function TermDialog( { isSection, term, onClose }: TermDialogProps ) {
 	const [ isDeleting, setDeleting ] = useState( false );
 	const parents = useSectionChoices().filter(
 		( { value } ) => value !== String( term?.id )
 	);
+	const moved = useAction( listSections, {}, { isEnabled: isSection } );
+	const changed = term
+		? countAddresses( moved.data?.items ?? [], term.id )
+		: 0;
 	const form = {
 		values: {
 			name: term?.name ?? '',
@@ -54,9 +66,42 @@ export function TermDialog( { isSection, term, onClose }: TermDialogProps ) {
 			},
 			...( isSection
 				? [
+						...( changed
+							? [
+									{
+										name: 'moved',
+										label: '',
+										kind: 'custom' as const,
+										isShown: (
+											values: Record< string, unknown >
+										) =>
+											values.slug !== term?.slug ||
+											values.parent_id !==
+												String( term?.parent_id ),
+										render: () => (
+											<Notice>
+												{ sprintf(
+													/* translators: %s: number of articles. */
+													_n(
+														'The address of up to %s article changes. The old one leads to the new one.',
+														'The addresses of up to %s articles change. The old ones lead to the new ones.',
+														changed,
+														'pressylo'
+													),
+													formatNumber( changed )
+												) }
+											</Notice>
+										),
+									},
+								]
+							: [] ),
 						{
 							name: 'parent_id',
 							label: __( 'Belongs to', 'pressylo' ),
+							help: __(
+								'Two or three levels are enough. From the fourth on, addresses get long.',
+								'pressylo'
+							),
 							kind: 'choice' as const,
 							choices: [
 								{
@@ -97,6 +142,7 @@ export function TermDialog( { isSection, term, onClose }: TermDialogProps ) {
 		],
 		prepare: ( {
 			parent_id: parent,
+			moved: _moved,
 			...values
 		}: Record< string, unknown > ) => ( {
 			...values,

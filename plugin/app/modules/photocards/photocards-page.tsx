@@ -4,6 +4,7 @@
 import { SettingsForm, SeveralChoices, useSectionChoices } from '@pressylo/app';
 import { Card, PageHeader, Switch } from '@pressylo/ui';
 import { __ } from '@wordpress/i18n';
+import { getStoryFormats } from '../articles/article-names';
 import type { Size } from './photocard-actions';
 import { getSizes } from './photocard-names';
 
@@ -11,6 +12,8 @@ interface Photocards {
 	is_automatic: boolean;
 	sizes: Size[];
 	section_ids: number[];
+	story_formats: string[];
+	is_early: boolean;
 	is_share_image: boolean;
 }
 
@@ -69,6 +72,31 @@ export default function PhotocardsPage() {
 											} )
 										}
 									/>
+									<SeveralChoices
+										label={ __(
+											'Only these kinds of articles (none means all)',
+											'pressylo'
+										) }
+										choices={ getStoryFormats() }
+										value={ values.story_formats }
+										error={ errors.story_formats }
+										onChange={ ( formats ) =>
+											change( {
+												story_formats: formats,
+											} )
+										}
+									/>
+									<Switch
+										isSelected={ values.is_early }
+										onChange={ ( isOn ) =>
+											change( { is_early: isOn } )
+										}
+									>
+										{ __(
+											'Already when an article is approved or planned',
+											'pressylo'
+										) }
+									</Switch>
 								</>
 							) }
 							<Switch

@@ -214,6 +214,7 @@ final class AiModule extends Module {
 			GetAiUsage::class,
 			GetAiState::class,
 			SuggestHeadlines::class,
+			SuggestQuotes::class,
 			WriteStandfirst::class,
 			SummarizeArticle::class,
 			ImproveText::class,

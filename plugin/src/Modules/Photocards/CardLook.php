@@ -30,10 +30,14 @@ final readonly class CardLook {
 	 * A look.
 	 *
 	 * @param int    $color        Main color.
-	 * @param string $corner       "date", "address" or "none".
+	 * @param string $corner       "date", "address", "text" or "none".
 	 * @param bool   $shows_label  Whether the section is printed.
 	 * @param bool   $shows_credit Whether the photographer is named.
 	 * @param bool   $has_frame    Whether a line runs around the card.
+	 * @param string $corner_text  Own words for the corner.
+	 * @param bool   $has_logo_at_end Whether sign and name stand at the other side.
+	 * @param bool   $has_text_above  Whether the headline stands above the photo.
+	 * @param ?int   $ground       Own color behind the words.
 	 */
 	public function __construct(
 		public int $color,
@@ -41,6 +45,10 @@ final readonly class CardLook {
 		public bool $shows_label = true,
 		public bool $shows_credit = true,
 		public bool $has_frame = false,
+		public string $corner_text = '',
+		public bool $has_logo_at_end = false,
+		public bool $has_text_above = false,
+		public ?int $ground = null,
 	) {
 	}
 
@@ -54,10 +62,21 @@ final readonly class CardLook {
 	}
 
 	/**
-	 * The main color for text on white. Too light ones become black.
+	 * The main color for text. When it cannot be read there, it is black or white.
+	 *
+	 * @param int $ground Color below the text.
 	 */
-	public function get_text_color(): int {
-		return self::WHITE === self::choose_ink( $this->color ) ? $this->color : self::INK;
+	public function get_text_color( int $ground = self::WHITE ): int {
+		return AccentPalette::get_contrast( self::write( $ground ), self::write( $this->color ) ) >= self::LEAST ? $this->color : self::choose_ink( $ground );
+	}
+
+	/**
+	 * Color of small words on a ground.
+	 *
+	 * @param int $ground Color below the text.
+	 */
+	public static function choose_muted_ink( int $ground ): int {
+		return AccentPalette::get_contrast( self::write( $ground ), self::write( self::MUTED ) ) >= self::LEAST ? self::MUTED : self::choose_ink( $ground );
 	}
 
 	/**

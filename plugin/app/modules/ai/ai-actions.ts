@@ -12,6 +12,7 @@ export const writeNewsletterText = defineAction(
 	'ai.write_newsletter_text',
 	'POST'
 );
+export const suggestQuotes = defineAction( 'ai.suggest_quotes', 'POST' );
 export const prepareArticle = defineAction( 'ai.prepare_article', 'POST' );
 export const acceptSuggestions = defineAction(
 	'ai.accept_suggestions',

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Photocards;
 
 use Pressylo\Extension\SettingsSection;
+use Pressylo\Modules\Articles\StoryFormat;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Settings\SettingsRepository;
 
@@ -55,6 +56,15 @@ final class PhotocardSettings {
 			),
 			// Empty means all of them.
 			'section_ids'    => InputFields::ids( 200 ),
+			// Empty means all of them.
+			'story_formats'  => array(
+				'type'        => 'array',
+				'items'       => InputFields::choice( StoryFormat::list_keys() ),
+				'uniqueItems' => true,
+				'default'     => array(),
+			),
+			// Already when an article is approved or planned. Until it is public, the card says so.
+			'is_early'       => InputFields::flag(),
 			// The card instead of the clean photo when somebody shares the article.
 			'is_share_image' => InputFields::flag(),
 		);

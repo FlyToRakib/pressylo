@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Seo;
 
+use Pressylo\Modules\Taxonomy\TopicNumbers;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -32,6 +33,7 @@ final class GetSearchHealth extends Action {
 	 * @param NewsReadiness           $news      Ready for Google News.
 	 * @param IndexNow                $index_now Messages to search engines.
 	 * @param RedirectRepository      $redirects Old and missing addresses.
+	 * @param TopicNumbers            $topics    Topics that help nobody.
 	 */
 	public function __construct(
 		private readonly SearchChecks $checks,
@@ -39,6 +41,7 @@ final class GetSearchHealth extends Action {
 		private readonly NewsReadiness $news,
 		private readonly IndexNow $index_now,
 		private readonly RedirectRepository $redirects,
+		private readonly TopicNumbers $topics,
 	) {
 	}
 
@@ -79,6 +82,13 @@ final class GetSearchHealth extends Action {
 					),
 					'redirect_count' => array( 'type' => 'integer' ),
 					'missing_count'  => array( 'type' => 'integer' ),
+					'topics'         => InputFields::describe(
+						array(
+							'all_count'   => array( 'type' => 'integer' ),
+							'empty_count' => array( 'type' => 'integer' ),
+							'small_count' => array( 'type' => 'integer' ),
+						)
+					),
 					'sitemap_url'    => array( 'type' => 'string' ),
 					'news_url'       => array( 'type' => 'string' ),
 				)
@@ -96,7 +106,7 @@ final class GetSearchHealth extends Action {
 	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- It needs no input.
 		$counts = $this->problems->count_all();
 		return array(
-			'problems'       => array( ...RobotsFile::find_problems(), ...$this->index_now->find_problems() ),
+			'problems'       => array( ...RobotsFile::find_problems(), ...PageProbe::find_problems(), ...$this->index_now->find_problems() ),
 			'other_plugin'   => OtherSeoPlugins::find(),
 			'news'           => $this->news->check(),
 			'checks'         => array_map(
@@ -110,6 +120,7 @@ final class GetSearchHealth extends Action {
 			),
 			'redirect_count' => $this->redirects->count_kind( false ),
 			'missing_count'  => $this->redirects->count_kind( true ),
+			'topics'         => $this->topics->count(),
 			'sitemap_url'    => (string) get_sitemap_url( 'index' ),
 			'news_url'       => NewsSitemap::get_url(),
 		);

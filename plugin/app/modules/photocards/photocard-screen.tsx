@@ -24,6 +24,7 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { __, _x } from '@wordpress/i18n';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { QuoteHelp } from '../ai/quote-help';
 import { LiveCard } from './live-card';
 import {
 	type CardFields,
@@ -151,6 +152,18 @@ function PhotocardForm( {
 							error={ errors[ 'fields.headline' ] }
 							onChange={ ( headline ) => set( { headline } ) }
 						/>
+						{ design === 'quote' && first.article_id > 0 && (
+							<QuoteHelp
+								articleId={ first.article_id }
+								onChoose={ ( quote ) =>
+									set( {
+										headline: quote.text,
+										person_name: quote.name,
+										person_role: quote.role,
+									} )
+								}
+							/>
+						) }
 						{ design !== 'opinion' && ! isTop && (
 							<TextField
 								label={ __( 'Words in color', 'pressylo' ) }

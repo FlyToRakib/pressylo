@@ -48,12 +48,16 @@ final class SearchChecks {
 	 * @param PageDescriber           $pages    Automatic values.
 	 * @param ArticleBylineRepository $bylines  Who wrote what.
 	 * @param ArticleRecords          $records  Rows of articles.
+	 * @param CheckedLinkRepository   $links    Links that were tried.
+	 * @param ArticleData             $data     Data for machines.
 	 */
 	public function __construct(
 		private readonly Database $database,
 		private readonly PageDescriber $pages,
 		private readonly ArticleBylineRepository $bylines,
 		private readonly ArticleRecords $records,
+		private readonly CheckedLinkRepository $links,
+		private readonly ArticleData $data,
 	) {
 	}
 
@@ -74,8 +78,10 @@ final class SearchChecks {
 			new SearchCheck( 'length', __( 'Length of the text', 'pressylo' ), 'person', self::check_length( ... ) ),
 			new SearchCheck( 'headings', __( 'Order of headings', 'pressylo' ), 'rule', self::check_headings( ... ) ),
 			new SearchCheck( 'links', __( 'Links to older stories', 'pressylo' ), 'ai', self::check_links( ... ) ),
+			new SearchCheck( 'broken_links', __( 'Links that lead nowhere', 'pressylo' ), 'person', $this->check_broken_links( ... ) ),
 			new SearchCheck( 'days', __( 'Days in words', 'pressylo' ), 'person', self::check_days( ... ) ),
 			new SearchCheck( 'format', __( 'Facts of the format', 'pressylo' ), 'person', self::check_format( ... ) ),
+			new SearchCheck( 'data', __( 'Data for machines', 'pressylo' ), 'person', $this->check_data( ... ) ),
 			new SearchCheck( 'visibility', __( 'Visible in search', 'pressylo' ), 'person', self::check_visibility( ... ) ),
 		);
 		/**
@@ -225,6 +231,27 @@ final class SearchChecks {
 	 */
 	private static function check_links( WP_Post $post, array $row ): string {
 		return $row['word_count'] >= self::LINK_WORDS && ! str_contains( $post->post_content, 'href="' . home_url( '/' ) ) && ! str_contains( $post->post_content, 'href="/' ) ? __( 'Link to an older story of this newspaper, so readers find the background.', 'pressylo' ) : '';
+	}
+
+	/**
+	 * Whether every link still leads somewhere.
+	 *
+	 * @param WP_Post $post The article.
+	 */
+	private function check_broken_links( WP_Post $post ): string {
+		$broken = $this->links->find_broken( LinkChecker::find_links( $post->post_content ) );
+		/* translators: %s: address of a page. */
+		return $broken ? sprintf( __( 'This link leads nowhere: %s. Choose another one, or take it away.', 'pressylo' ), implode( ', ', array_slice( $broken, 0, 3 ) ) ) : '';
+	}
+
+	/**
+	 * Whether machines get complete data. Before publishing there is no date yet.
+	 *
+	 * @param WP_Post $post The article.
+	 */
+	private function check_data( WP_Post $post ): string {
+		$page = 'publish' === $post->post_status ? $this->pages->describe_article( $post ) : null;
+		return $page && $page->article ? DataMistakes::find( $this->data->describe( $page ) ) : '';
 	}
 
 	/**

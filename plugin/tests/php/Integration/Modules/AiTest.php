@@ -612,7 +612,7 @@ final class AiTest extends NewsroomTestCase {
 			)
 		);
 		global $wpdb;
-		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->replace( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prefix . 'pressylo_search_problems',
 			array(
 				'article_id' => $id,
@@ -789,5 +789,17 @@ final class AiTest extends NewsroomTestCase {
 		);
 		$draft = $this->write_text();
 		self::assertSame( 'ai_no_text', $this->run_refused( 'ai.write_newsletter_text', array( 'article_ids' => array( $draft['id'] ) ) )->error_code );
+	}
+
+	public function test_quotes_stand_in_the_article(): void {
+		$this->connect();
+		$article = $this->write_text( array( 'content' => '<!-- wp:paragraph --><p>“We waited ten years for this day,” said Rehana Akter, a teacher.</p><!-- /wp:paragraph -->' ) );
+		$quote   = static fn( string $text, string $name = 'Rehana Akter' ): array => array(
+			'text' => $text,
+			'name' => $name,
+			'role' => 'a teacher',
+		);
+		$this->expect( array( 'quotes' => array( $quote( '“We waited ten years for this day”' ), $quote( 'This is the best bridge of the world' ), $quote( 'We waited ten years', 'Karim Uddin' ) ) ) );
+		self::assertSame( array( $quote( 'We waited ten years for this day' ) ), $this->run_action( 'ai.suggest_quotes', array( 'article_id' => $article['id'] ) )['quotes'] );
 	}
 }

@@ -78,6 +78,10 @@ function TemplateDialog( {
 								),
 							},
 							{
+								value: 'text',
+								label: __( 'Own words', 'pressylo' ),
+							},
+							{
 								value: 'none',
 								label: __( 'Nothing', 'pressylo' ),
 							},
@@ -89,6 +93,70 @@ function TemplateDialog( {
 							} )
 						}
 					/>
+					{ settings.corner === 'text' && (
+						<TextField
+							label={ __( 'Own words', 'pressylo' ) }
+							value={ settings.corner_text }
+							maxLength={ 60 }
+							onChange={ ( text ) =>
+								set( { corner_text: text } )
+							}
+						/>
+					) }
+					<SelectField
+						label={ __( 'Logo and name', 'pressylo' ) }
+						choices={ [
+							{
+								value: 'start',
+								label: __( 'At the beginning', 'pressylo' ),
+							},
+							{
+								value: 'end',
+								label: __( 'At the end', 'pressylo' ),
+							},
+						] }
+						value={ settings.logo_place }
+						onChange={ ( place ) =>
+							set( {
+								logo_place:
+									place as Template[ 'settings' ][ 'logo_place' ],
+							} )
+						}
+					/>
+					{ [ 'standard', 'two_photos' ].includes(
+						template.design
+					) && (
+						<SelectField
+							label={ __( 'Headline', 'pressylo' ) }
+							choices={ [
+								{
+									value: 'below',
+									label: __( 'Below the photo', 'pressylo' ),
+								},
+								{
+									value: 'above',
+									label: __( 'Above the photo', 'pressylo' ),
+								},
+							] }
+							value={ settings.text_place }
+							onChange={ ( place ) =>
+								set( {
+									text_place:
+										place as Template[ 'settings' ][ 'text_place' ],
+								} )
+							}
+						/>
+					) }
+					{ ! [ 'breaking', 'live', 'coverage', 'number' ].includes(
+						template.design
+					) && (
+						<ColorField
+							label={ __( 'Background', 'pressylo' ) }
+							value={ settings.ground }
+							error={ errors[ 'settings.ground' ] }
+							onChange={ ( ground ) => set( { ground } ) }
+						/>
+					) }
 					<Switch
 						isSelected={ settings.shows_label }
 						onChange={ ( isOn ) => set( { shows_label: isOn } ) }

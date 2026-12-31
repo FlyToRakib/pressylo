@@ -11,11 +11,14 @@ namespace Pressylo\Tests\Integration\Modules;
 
 use Pressylo\Modules\Articles\ArticleRecords;
 use Pressylo\Modules\Seo\ArticleChecker;
+use Pressylo\Modules\Seo\DataMistakes;
 use Pressylo\Modules\Seo\IndexNow;
+use Pressylo\Modules\Seo\LinkChecker;
 use Pressylo\Modules\Seo\NewsSitemap;
 use Pressylo\Modules\Seo\PageData;
 use Pressylo\Modules\Seo\PageDescriber;
 use Pressylo\Modules\Seo\PageDescription;
+use Pressylo\Modules\Seo\PageProbe;
 use Pressylo\Modules\Seo\PartnerFeedRepository;
 use Pressylo\Modules\Seo\RedirectRepository;
 use Pressylo\Modules\Seo\Redirects;
@@ -33,7 +36,7 @@ final class SeoTest extends NewsroomTestCase {
 		parent::clean();
 		self::get( SettingsRepository::class )->update(
 			'search',
-			array_fill_keys( array( 'has_index_now', 'has_llms_txt' ), false ) + array(
+			array_fill_keys( array( 'has_index_now', 'has_llms_txt', 'checks_other_links' ), false ) + array(
 				'refused_robots'       => array(),
 				'news_name'            => '',
 				'hidden_section_ids'   => array(),
@@ -344,5 +347,66 @@ final class SeoTest extends NewsroomTestCase {
 		// A changed comma is no news.
 		$this->act( 'articles.update_article', $id, array( 'content' => self::TEXT . self::TEXT ) );
 		self::assertSame( array(), $waiting() );
+	}
+
+	public function test_a_link_is_broken_after_two_tries(): void {
+		$id      = $this->publish( array( 'content' => self::TEXT . '<!-- wp:paragraph --><p><a href="https://example.com/away">Report</a></p><!-- /wp:paragraph -->' ) );
+		$asked   = 0;
+		$answer  = static function ( mixed $unused, array $request, string $url ) use ( &$asked ): array {
+			$asked += (int) str_contains( $url, 'example.com/away' );
+			return array(
+				'response' => array( 'code' => 404 ),
+				'headers'  => array(),
+				'body'     => '',
+			);
+		};
+		$checker = self::get( LinkChecker::class );
+		$find    = function () use ( $id ): array {
+			$this->open_session( $this->editor );
+			return array_column( $this->run_action( 'seo.check_article_seo', array( 'article_id' => $id ) )['problems'], 'key' );
+		};
+		add_filter( 'pre_http_request', $answer, 10, 3 );
+		$checker->run();
+		self::assertSame( 0, $asked );
+		self::get( SettingsRepository::class )->update( 'search', array( 'checks_other_links' => true ) );
+		delete_option( 'pressylo_link_check' );
+		$checker->run();
+		self::assertSame( 1, $asked );
+		self::assertNotContains( 'broken_links', $find() );
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET checked_at = %s', "{$wpdb->prefix}pressylo_checked_links", gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Two days have passed.
+		$checker->run();
+		remove_filter( 'pre_http_request', $answer );
+		self::assertSame( 2, $asked );
+		self::assertContains( 'broken_links', $find() );
+	}
+
+	public function test_an_unreadable_sitemap_and_slow_pages_are_reported(): void {
+		$result = static fn( bool $is_ok, float $seconds ): array => array(
+			'is_ok'   => $is_ok,
+			'seconds' => $seconds,
+		);
+		update_option(
+			'pressylo_page_probe',
+			array(
+				'front'   => $result( true, 0.2 ),
+				'sitemap' => $result( false, 0.1 ),
+				'article' => $result( true, 3.4 ),
+			)
+		);
+		self::assertCount( 1, PageProbe::find_problems() );
+		self::assertStringContainsString( '3.4', PageProbe::find_slow_pages()[0] );
+		// A server that cannot open its own pages says nothing about them.
+		update_option( 'pressylo_page_probe', array( 'sitemap' => $result( false, 0.1 ) ) );
+		self::assertSame( array(), PageProbe::find_problems() );
+		delete_option( 'pressylo_page_probe' );
+	}
+
+	public function test_mistakes_in_the_data_are_found(): void {
+		$data = $this->get_data( $this->publish( array( 'content' => self::TEXT ) ) );
+		self::assertSame( '', DataMistakes::find( $data ) );
+		self::assertNotSame( '', DataMistakes::find( array( 'headline' => '' ) + $data ) );
+		self::assertNotSame( '', DataMistakes::find( array( 'datePublished' => '2026-12-29' ) + $data ) );
+		self::assertNotSame( '', DataMistakes::find( array( 'author' => array( array( 'name' => '' ) ) ) + $data ) );
 	}
 }

@@ -109,26 +109,35 @@ final class CardPainter {
 		$unit    = $canvas->unit;
 		$margin  = self::MARGIN * $unit;
 		$is_wide = $canvas->width > $canvas->height;
-		$canvas->fill( 0, 0, $canvas->width, $canvas->height, CardLook::WHITE );
+		$ground  = $look->ground ?? CardLook::WHITE;
+		$ink     = CardLook::choose_ink( $ground );
+		$canvas->fill( 0, 0, $canvas->width, $canvas->height, $ground );
+		// A wide card has its words beside the photo.
+		$is_above = $look->has_text_above && ! $is_wide;
 		$width  = $is_wide ? $canvas->width * 0.5 : (float) $canvas->width;
 		$height = $is_wide ? (float) $canvas->height : $canvas->height * 0.55;
 		$x      = $is_wide ? $canvas->width * 0.5 : 0.0;
+		// Below the photo stays room for the name of the newspaper.
+		$y      = $is_above ? $canvas->height - $height - 2 * $margin - 34 * $unit : 0.0;
 		$half   = $width / 2 - 4 * $unit;
 		$placed = $has_two && $content->second_photo
-			? $canvas->place_photo( $content->photo, $x, 0, $half, $height ) && $canvas->place_photo( $content->second_photo, $x + $width - $half, 0, $half, $height )
-			: $canvas->place_photo( $content->photo, $x, 0, $width, $height );
+			? $canvas->place_photo( $content->photo, $x, $y, $half, $height ) && $canvas->place_photo( $content->second_photo, $x + $width - $half, $y, $half, $height )
+			: $canvas->place_photo( $content->photo, $x, $y, $width, $height );
 		if ( ! $placed ) {
 			return $this->draw_words( $canvas, $look, $content );
 		}
-		$this->watermark->draw( $canvas, $x, 0, $width, $height - 50 * $unit );
-		$this->write_credit( $canvas, $look, $content, $x, $height, $width );
-		$bottom = $this->write_footer( $canvas, $look, $content, CardLook::INK, CardLook::MUTED, false, $is_wide ? $width : (float) $canvas->width );
+		$this->watermark->draw( $canvas, $x, $y, $width, $height - 50 * $unit );
+		$this->write_credit( $canvas, $look, $content, $x, $y + $height, $width );
+		$bottom = $this->write_footer( $canvas, $look, $content, $ink, CardLook::choose_muted_ink( $ground ), CardLook::WHITE === $ink, $is_wide ? $width : (float) $canvas->width );
 		$inner  = ( $is_wide ? $width : $canvas->width ) - 2 * $margin;
-		$top    = $is_wide ? $margin : $height + 24 * $unit;
-		if ( $look->shows_label && '' !== $content->label ) {
-			$top = $canvas->write_label( $content->label, $margin, $is_wide ? $margin : $height - 32 * $unit, $look->color, CardLook::choose_ink( $look->color ) );
+		$top    = $is_wide || $is_above ? $margin : $height + 24 * $unit;
+		if ( $is_above ) {
+			$bottom = $y;
 		}
-		$this->write_headline( $canvas, $content, $margin, $top + 24 * $unit, $inner, $bottom - $top - 48 * $unit, $is_wide ? 6 : 4, CardLook::INK, $look->get_text_color() );
+		if ( $look->shows_label && '' !== $content->label ) {
+			$top = $canvas->write_label( $content->label, $margin, $is_wide || $is_above ? $margin : $height - 32 * $unit, $look->color, CardLook::choose_ink( $look->color ) );
+		}
+		$this->write_headline( $canvas, $content, $margin, $top + 24 * $unit, $inner, $bottom - $top - 48 * $unit, $is_wide ? 6 : 4, $ink, $look->get_text_color( $ground ) );
 		return true;
 	}
 
@@ -181,20 +190,23 @@ final class CardPainter {
 		$unit   = $canvas->unit;
 		$margin = self::MARGIN * $unit;
 		$inner  = $canvas->width - 2 * $margin;
-		$canvas->fill( 0, 0, $canvas->width, $canvas->height, 0xFBF4EA );
+		$ground = $look->ground ?? 0xFBF4EA;
+		$ink    = CardLook::choose_ink( $ground );
+		$muted  = CardLook::choose_muted_ink( $ground );
+		$canvas->fill( 0, 0, $canvas->width, $canvas->height, $ground );
 		$canvas->fill( 0, 0, $canvas->width, 14 * $unit, $look->color );
-		$bottom = $this->write_footer( $canvas, $look, $content, CardLook::INK, CardLook::MUTED, false );
+		$bottom = $this->write_footer( $canvas, $look, $content, $ink, $muted, CardLook::WHITE === $ink );
 		$size   = ( $canvas->width > $canvas->height ? 130 : 190 ) * $unit;
 		$person = $bottom - 45 * $unit - $size;
 		$placed = $canvas->place_portrait( $content->portrait, $margin, $person, $size );
 		$x      = $margin + ( $placed ? $size + 34 * $unit : 0 );
-		$next   = $canvas->write( $canvas->shorten( $content->person_name, $canvas->width - $x - $margin, 1, array( 30, 44 ), CardLook::INK ), $x, $person + $size * 0.2 );
+		$next   = $canvas->write( $canvas->shorten( $content->person_name, $canvas->width - $x - $margin, 1, array( 30, 44 ), $ink ), $x, $person + $size * 0.2 );
 		if ( '' !== $content->person_role ) {
-			$canvas->write( $canvas->shorten( $content->person_role, $canvas->width - $x - $margin, 1, array( 24, 32 ), CardLook::MUTED, false ), $x, $next + 4 * $unit );
+			$canvas->write( $canvas->shorten( $content->person_role, $canvas->width - $x - $margin, 1, array( 24, 32 ), $muted, false ), $x, $next + 4 * $unit );
 		}
-		$canvas->write( $canvas->shorten( '“', $inner, 1, array( 200, 240 ), $look->get_text_color() ), $margin - 8 * $unit, 10 * $unit );
+		$canvas->write( $canvas->shorten( '“', $inner, 1, array( 200, 240 ), $look->get_text_color( $ground ) ), $margin - 8 * $unit, 10 * $unit );
 		$top = ( $canvas->width > $canvas->height ? 150 : 210 ) * $unit;
-		$this->write_headline( $canvas, $content, $margin, $top, $inner, $person - $top - 40 * $unit, 6, CardLook::INK, $look->get_text_color() );
+		$this->write_headline( $canvas, $content, $margin, $top, $inner, $person - $top - 40 * $unit, 6, $ink, $look->get_text_color( $ground ) );
 		return $placed;
 	}
 
@@ -211,19 +223,22 @@ final class CardPainter {
 		$margin  = self::MARGIN * $unit;
 		$is_wide = $canvas->width > $canvas->height;
 		$size    = min( $canvas->width, $canvas->height ) * 0.46;
-		$canvas->fill( 0, 0, $canvas->width, $canvas->height, 0x10263B );
+		$ground  = $look->ground ?? 0x10263B;
+		$ink     = CardLook::choose_ink( $ground );
+		$muted   = null === $look->ground ? 0xC5D3E0 : CardLook::choose_muted_ink( $ground );
+		$canvas->fill( 0, 0, $canvas->width, $canvas->height, $ground );
 		$placed = $canvas->place_portrait( $content->portrait, $canvas->width - $size - $margin, $margin, $size );
-		$bottom = $this->write_footer( $canvas, $look, $content, CardLook::WHITE, 0xC5D3E0, true );
-		$next   = $canvas->write_label( CardDesign::Opinion->get_mark(), $margin, $margin, CardLook::WHITE, 0x10263B );
+		$bottom = $this->write_footer( $canvas, $look, $content, $ink, $muted, CardLook::WHITE === $ink );
+		$next   = $canvas->write_label( CardDesign::Opinion->get_mark(), $margin, $margin, $ink, $ground );
 		$beside = $canvas->width - 2 * $margin - ( $placed ? $size + $margin : 0 );
 		if ( '' !== $content->person_name ) {
-			$next = $canvas->write( $canvas->shorten( $content->person_name, $beside, 2, array( 30, 48 ), CardLook::WHITE ), $margin, $next + 50 * $unit );
+			$next = $canvas->write( $canvas->shorten( $content->person_name, $beside, 2, array( 30, 48 ), $ink ), $margin, $next + 50 * $unit );
 		}
 		if ( '' !== $content->person_role ) {
-			$next = $canvas->write( $canvas->shorten( $content->person_role, $beside, 1, array( 24, 32 ), 0xC5D3E0, false ), $margin, $next );
+			$next = $canvas->write( $canvas->shorten( $content->person_role, $beside, 1, array( 24, 32 ), $muted, false ), $margin, $next );
 		}
 		$from = $is_wide || ! $placed ? $next + 20 * $unit : max( $next + 30 * $unit, $margin + $size + 40 * $unit );
-		$this->write_headline( $canvas, $content, $margin, $from, $is_wide ? $beside : $canvas->width - 2 * $margin, $bottom - $from - 40 * $unit, 4, CardLook::WHITE, CardLook::WHITE );
+		$this->write_headline( $canvas, $content, $margin, $from, $is_wide ? $beside : $canvas->width - 2 * $margin, $bottom - $from - 40 * $unit, 4, $ink, $ink );
 		return $placed;
 	}
 
@@ -269,14 +284,16 @@ final class CardPainter {
 	private function draw_words( CardCanvas $canvas, CardLook $look, CardContent $content ): bool {
 		$unit   = $canvas->unit;
 		$margin = self::MARGIN * $unit;
-		$canvas->fill( 0, 0, $canvas->width, $canvas->height, CardLook::WHITE );
+		$ground = $look->ground ?? CardLook::WHITE;
+		$ink    = CardLook::choose_ink( $ground );
+		$canvas->fill( 0, 0, $canvas->width, $canvas->height, $ground );
 		$canvas->fill( 0, 0, $canvas->width, 14 * $unit, $look->color );
-		$bottom = $this->write_footer( $canvas, $look, $content, CardLook::INK, CardLook::MUTED, false );
+		$bottom = $this->write_footer( $canvas, $look, $content, $ink, CardLook::choose_muted_ink( $ground ), CardLook::WHITE === $ink );
 		$top    = 14 * $unit + $margin;
 		if ( $look->shows_label && '' !== $content->label ) {
 			$top = $canvas->write_label( $content->label, $margin, $top, $look->color, CardLook::choose_ink( $look->color ) );
 		}
-		$this->write_headline( $canvas, $content, $margin, $top + 40 * $unit, $canvas->width - 2 * $margin, $bottom - $top - 90 * $unit, 7, CardLook::INK, $look->get_text_color(), array( 44, 120 ) );
+		$this->write_headline( $canvas, $content, $margin, $top + 40 * $unit, $canvas->width - 2 * $margin, $bottom - $top - 90 * $unit, 7, $ink, $look->get_text_color( $ground ), array( 44, 120 ) );
 		return false;
 	}
 
@@ -295,18 +312,20 @@ final class CardPainter {
 		}
 		$unit   = $canvas->unit;
 		$margin = self::MARGIN * $unit;
-		$canvas->fill( 0, 0, $canvas->width, $canvas->height, CardLook::WHITE );
+		$ground = $look->ground ?? CardLook::WHITE;
+		$ink    = CardLook::choose_ink( $ground );
+		$canvas->fill( 0, 0, $canvas->width, $canvas->height, $ground );
 		$canvas->fill( 0, 0, $canvas->width, 14 * $unit, $look->color );
-		$bottom = $this->write_footer( $canvas, $look, $content, CardLook::INK, CardLook::MUTED, false );
-		$title  = $canvas->shorten( $content->headline, $canvas->width - 2 * $margin, 1, array( 44, 72 ), $look->get_text_color() );
+		$bottom = $this->write_footer( $canvas, $look, $content, $ink, CardLook::choose_muted_ink( $ground ), CardLook::WHITE === $ink );
+		$title  = $canvas->shorten( $content->headline, $canvas->width - 2 * $margin, 1, array( 44, 72 ), $look->get_text_color( $ground ) );
 		$top    = $canvas->write( $title, $margin, 14 * $unit + $margin * 0.7 ) + 10 * $unit;
 		$row    = ( $bottom - $top - 24 * $unit ) / count( $content->headlines );
 		$start  = 90 * $unit;
 		foreach ( $content->headlines as $place => $headline ) {
 			$y = $top + $place * $row;
 			$canvas->fill( $margin, $y, $canvas->width - 2 * $margin, max( 1, 2 * $unit ), 0xCBD5E1 );
-			$number = $canvas->shorten( DateLine::write_digits( (string) ( $place + 1 ) ), $start, 1, array( 44, 60 ), $look->get_text_color() );
-			$text   = $canvas->fit( $headline, $canvas->width - 2 * $margin - $start, $row - 20 * $unit, 3, array( 24, 48 ), CardLook::INK ) ?? $canvas->shorten( $headline, $canvas->width - 2 * $margin - $start, 2, array( 24, 28 ), CardLook::INK );
+			$number = $canvas->shorten( DateLine::write_digits( (string) ( $place + 1 ) ), $start, 1, array( 44, 60 ), $look->get_text_color( $ground ) );
+			$text   = $canvas->fit( $headline, $canvas->width - 2 * $margin - $start, $row - 20 * $unit, 3, array( 24, 48 ), $ink ) ?? $canvas->shorten( $headline, $canvas->width - 2 * $margin - $start, 2, array( 24, 28 ), $ink );
 			$canvas->write( $number, $margin, $y + ( $row - $number->height ) / 2 );
 			$canvas->write( $text, $margin + $start, $y + ( $row - $text->height ) / 2 );
 		}
@@ -369,26 +388,28 @@ final class CardPainter {
 		$top    = $canvas->height - $margin - $size;
 		$ids    = $this->brand->get_picture_ids();
 		$sign   = $ids['mark'] ? $ids['mark'] : $ids['site_icon'];
-		if ( ! $sign || ! $canvas->place_photo( new CardPhoto( $sign ), $margin, $top, $size, $size ) ) {
+		$sign_x = $look->has_logo_at_end ? $width - $margin - $size : $margin;
+		if ( ! $sign || ! $canvas->place_photo( new CardPhoto( $sign ), $sign_x, $top, $size, $size ) ) {
 			$ground = $is_dark ? CardLook::WHITE : $look->color;
-			$canvas->fill( $margin, $top, $size, $size, $ground );
+			$canvas->fill( $sign_x, $top, $size, $size, $ground );
 			$letter = $canvas->shorten( $this->brand->get_initial(), $size, 1, array( 34, 34 ), $is_dark ? $look->get_text_color() : CardLook::choose_ink( $look->color ) );
-			$canvas->write( $letter, $margin + ( $size - $letter->ink_width ) / 2, $top + ( $size - $letter->height ) / 2 );
+			$canvas->write( $letter, $sign_x + ( $size - $letter->ink_width ) / 2, $top + ( $size - $letter->height ) / 2 );
 		}
 		$corner = match ( $look->corner ) {
 			'date'    => $content->date,
+			'text'    => $look->corner_text,
 			'address' => (string) preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) ),
 			default   => '',
 		};
 		// The narrow half of a wide card has no place for it.
 		$right = '' === $content->sponsor ? ( $width === (float) $canvas->width ? $corner : '' ) : $content->sponsor;
-		$start = $margin + $size + 18 * $unit;
-		$space = $width - $start - $margin;
+		$gap   = $size + 18 * $unit;
+		$space = $width - 2 * $margin - $gap;
 		$name  = $canvas->shorten( $this->brand->get_name(), '' === $right ? $space : $space * 0.55, 1, array( 26, 38 ), $color );
-		$canvas->write( $name, $start, $top + ( $size - $name->height ) / 2 );
+		$canvas->write( $name, $look->has_logo_at_end ? $width - $margin - $gap - $name->ink_width : $margin + $gap, $top + ( $size - $name->height ) / 2 );
 		if ( '' !== $right ) {
 			$text = $canvas->shorten( $right, $space * 0.43, 1, array( 20, 28 ), $muted, false );
-			$canvas->write( $text, $width - $margin - $text->ink_width, $top + ( $size - $text->height ) / 2 );
+			$canvas->write( $text, $look->has_logo_at_end ? $margin : $width - $margin - $text->ink_width, $top + ( $size - $text->height ) / 2 );
 		}
 		return $top;
 	}

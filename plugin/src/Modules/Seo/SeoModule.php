@@ -75,6 +75,7 @@ final class SeoModule extends Module {
 					'search_problems'     => SearchProblemRepository::get_table_definition(),
 				)
 			),
+			new Migration( 'seo_0002', array( 'checked_links' => CheckedLinkRepository::get_table_definition() ) ),
 		);
 	}
 
@@ -125,12 +126,25 @@ final class SeoModule extends Module {
 		$registries->settings_sections->add( SearchSettings::describe_section() );
 		$registries->health_checks->add(
 			new HealthCheck( 'seo.robots', __( 'Search engines', 'pressylo' ), 'seo', RobotsFile::find_problems( ... ) ),
+			new HealthCheck( 'seo.sitemap', __( 'Sitemap for search engines', 'pressylo' ), 'seo', PageProbe::find_problems( ... ) ),
+			new HealthCheck( 'seo.slow_pages', __( 'Slow pages', 'pressylo' ), 'seo', PageProbe::find_slow_pages( ... ), is_advice: true ),
 			new HealthCheck( 'seo.index_now', __( 'Messages to search engines', 'pressylo' ), 'seo', static fn(): array => $container->get( IndexNow::class )->find_problems() ),
 		);
 		$registries->recurring_tasks->add(
 			new RecurringTask( 'seo.tell_search_engines', __( 'Tell search engines about news', 'pressylo' ), 'seo', 'minute', static fn() => $container->get( IndexNow::class )->send() ),
 			new RecurringTask( 'seo.check_articles', __( 'Check articles for search engines', 'pressylo' ), 'seo', 'hour', static fn() => $container->get( ArticleChecker::class )->run() ),
-			new RecurringTask( 'seo.clean_up_addresses', __( 'Forget old missing addresses', 'pressylo' ), 'seo', 'day', static fn() => $container->get( Redirects::class )->clean_up() ),
+			new RecurringTask( 'seo.check_links', __( 'Try the links in articles', 'pressylo' ), 'seo', 'hour', static fn() => $container->get( LinkChecker::class )->run() ),
+			new RecurringTask( 'seo.open_own_pages', __( 'Open the sitemap and some pages', 'pressylo' ), 'seo', 'day', static fn() => $container->get( PageProbe::class )->run() ),
+			new RecurringTask(
+				'seo.clean_up_addresses',
+				__( 'Forget old missing addresses', 'pressylo' ),
+				'seo',
+				'day',
+				static function () use ( $container ): void {
+					$container->get( Redirects::class )->clean_up();
+					$container->get( LinkChecker::class )->clean_up();
+				}
+			),
 		);
 		$registries->actions->add_classes(
 			$container,

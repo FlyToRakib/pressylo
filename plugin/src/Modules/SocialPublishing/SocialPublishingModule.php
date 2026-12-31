@@ -123,6 +123,7 @@ final class SocialPublishingModule extends Module {
 			DisconnectAccount::class,
 			ListSocialPosts::class,
 			PublishSocialPost::class,
+			PreviewSocialPost::class,
 			ScheduleSocialPost::class,
 			RetrySocialPost::class,
 			CancelSocialPost::class

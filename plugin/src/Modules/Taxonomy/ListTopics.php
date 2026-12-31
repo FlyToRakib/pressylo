@@ -46,7 +46,7 @@ final class ListTopics extends Action {
 						),
 						array()
 					),
-					'sort'   => array( 'default' => 'name' ) + InputFields::choice( array( 'name', '-article_count' ) ),
+					'sort'   => array( 'default' => 'name' ) + InputFields::choice( array( 'name', 'article_count', '-article_count' ) ),
 					'cursor' => InputFields::text( 10 ),
 				),
 				array()
@@ -69,7 +69,7 @@ final class ListTopics extends Action {
 				'taxonomy'   => Terms::TOPIC,
 				'hide_empty' => false,
 				'orderby'    => 'name' === $input['sort'] ? 'name' : 'count',
-				'order'      => 'name' === $input['sort'] ? 'ASC' : 'DESC',
+				'order'      => '-article_count' === $input['sort'] ? 'DESC' : 'ASC',
 				'search'     => trim( $input['filter']['search'] ?? '' ),
 				'include'    => $input['filter']['ids'] ?? array(),
 				// One more tells whether there is a next page.

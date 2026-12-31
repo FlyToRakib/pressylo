@@ -292,4 +292,60 @@ final class PhotocardsTest extends NewsroomTestCase {
 		$this->open_limited_session( $this->create_other_section() );
 		self::assertSame( 'not_found', $this->run_refused( 'photocards.get_photocard', array( 'photocard_id' => $card['id'] ) )->error_code );
 	}
+
+	public function test_cards_come_early_and_only_for_chosen_kinds(): void {
+		self::get( SettingsRepository::class )->update(
+			'photocards',
+			array(
+				'is_early'      => true,
+				'story_formats' => array( 'interview' ),
+			)
+		);
+		$plan = function ( string $format ): int {
+			$this->open_session( $this->editor );
+			$article = $this->write( array( 'story_format' => $format ) );
+			$this->act( 'articles.schedule_article', $article['id'], array( 'publish_at' => gmdate( 'Y-m-d\TH:i:s\Z', time() + DAY_IN_SECONDS ) ) );
+			$this->run_jobs();
+			return $article['id'];
+		};
+		self::assertSame( array(), $this->list_cards( $plan( 'standard' ) ) );
+		self::assertCount( 1, $this->list_cards( $plan( 'interview' ) ) );
+	}
+
+	public function test_a_template_has_own_places_and_colors(): void {
+		$this->sign_in();
+		$picture = self::create_picture( 'River' );
+		$draw    = fn( array $settings ): string => $this->run_action(
+			'photocards.preview_photocard',
+			array(
+				'template_key' => $this->run_action(
+					'photocards.create_photocard_template',
+					array(
+						'name'     => 'Own',
+						'design'   => 'standard',
+						'settings' => $settings,
+					)
+				)['template_key'],
+				'size'         => 'square',
+				'fields'       => array(
+					'headline' => 'A bridge opens',
+					'photo_id' => $picture,
+				),
+			)
+		)['image'];
+		$images  = array_map(
+			$draw,
+			array(
+				array(),
+				array( 'text_place' => 'above' ),
+				array( 'logo_place' => 'end' ),
+				array( 'ground' => '#10263b' ),
+				array(
+					'corner'      => 'text',
+					'corner_text' => 'Every day at six',
+				),
+			)
+		);
+		self::assertCount( 5, array_unique( $images ) );
+	}
 }

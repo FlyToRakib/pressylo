@@ -47,7 +47,18 @@ final class PhotocardTemplates {
 				'default' => '',
 			),
 			// What stands beside the name of the newspaper.
-			'corner'       => array( 'default' => 'date' ) + InputFields::choice( array( 'date', 'address', 'none' ) ),
+			'corner'       => array( 'default' => 'date' ) + InputFields::choice( array( 'date', 'address', 'text', 'none' ) ),
+			'corner_text'  => InputFields::text( 60 ),
+			// Side of the sign and the name.
+			'logo_place'   => array( 'default' => 'start' ) + InputFields::choice( array( 'start', 'end' ) ),
+			// Where the headline stands beside a photo.
+			'text_place'   => array( 'default' => 'below' ) + InputFields::choice( array( 'below', 'above' ) ),
+			// Color behind the words. Empty takes the one of the design.
+			'ground'       => array(
+				'type'    => 'string',
+				'pattern' => '^(#[0-9a-fA-F]{6})?$',
+				'default' => '',
+			),
 			'shows_label'  => array( 'default' => true ) + InputFields::flag(),
 			'shows_credit' => array( 'default' => true ) + InputFields::flag(),
 			'has_frame'    => InputFields::flag(),
@@ -146,7 +157,11 @@ final class PhotocardTemplates {
 			$settings['corner'],
 			$settings['shows_label'],
 			$settings['shows_credit'],
-			$settings['has_frame']
+			$settings['has_frame'],
+			$settings['corner_text'],
+			'end' === $settings['logo_place'],
+			'above' === $settings['text_place'],
+			'' === $settings['ground'] ? null : CardLook::read( $settings['ground'] )
 		);
 	}
 

@@ -86,6 +86,9 @@ final class PrepareArticle extends Action {
 		list( $post, $row ) = $this->articles->find_editable( $input['article_id'], $context->actor );
 		$task               = AiTask::from( $input['task'] ?? 'preparation' );
 		$wanted             = ArticlePreparer::find_empty( $post, $row );
+		if ( ArticlePreparer::has_weak_title( $post, $row ) ) {
+			$wanted[] = 'search_title';
+		}
 		$result             = $this->preparer->suggest( $post, $row, AiTask::SeoRepair === $task ? array_values( array_intersect( $wanted, ArticlePreparer::FOR_SEARCH ) ) : $wanted, $context->actor->user_id, $task );
 		$get_name           = static function ( int $id ): string {
 			$term = get_term( $id );

@@ -47,6 +47,7 @@ export default function SearchHealthScreen() {
 						checks,
 						redirect_count: redirects,
 						missing_count: missing,
+						topics,
 						sitemap_url: sitemapUrl,
 						news_url: newsUrl,
 					} = health.data!;
@@ -179,6 +180,34 @@ export default function SearchHealthScreen() {
 									</p>
 								) }
 							</Card>
+							{ topics.empty_count + topics.small_count > 0 && (
+								<Card
+									title={ __( 'Topics', 'pressylo' ) }
+									action={
+										<Link
+											{ ...getLinkTo(
+												'topics?sort=article_count'
+											) }
+											className={ getButtonClasses() }
+										>
+											{ __( 'Show', 'pressylo' ) }
+										</Link>
+									}
+								>
+									<p>
+										{ sprintf(
+											/* translators: 1: number of topics, 2: number of topics without articles, 3: number of topics with one or two articles. */
+											__(
+												'Of %1$s topics, %2$s have no article and %3$s have only one or two. Search engines do not list them. Join topics that mean the same.',
+												'pressylo'
+											),
+											formatNumber( topics.all_count ),
+											formatNumber( topics.empty_count ),
+											formatNumber( topics.small_count )
+										) }
+									</p>
+								</Card>
+							) }
 							<Card
 								title={ __(
 									'Addresses and files',

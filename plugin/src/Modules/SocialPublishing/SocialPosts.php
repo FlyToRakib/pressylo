@@ -124,6 +124,38 @@ final class SocialPosts {
 	}
 
 	/**
+	 * How a post will look. The network decides about the rest.
+	 *
+	 * @param WP_Post              $article The article.
+	 * @param array<string, mixed> $account The account.
+	 * @param string               $text    Its text. Empty takes the one of the account.
+	 * @param string               $image   Its picture. Empty takes the one of the account.
+	 * @return array{text: string, title: string, website: string, image_url: string, is_link: bool, letters_count: int}
+	 */
+	public function preview( WP_Post $article, array $account, string $text, string $image ): array {
+		$network = $this->accounts->get_network( $account );
+		$options = $this->accounts->get_options( $account );
+		$words   = $this->get_words( $article->ID );
+		$image   = '' === $image ? $options['image'] : $image;
+		$text    = trim( sanitize_textarea_field( $text ) );
+		$text    = SocialText::fill( '' === $text ? $options['text'] : $text, self::choose_places( $words, $network ), $network );
+		$card    = 'card' === $image ? $this->find_card(
+			array(
+				'article_id'   => $article->ID,
+				'photocard_id' => 0,
+			)
+		) : null;
+		return array(
+			'text'          => $text,
+			'title'         => $words['headline'],
+			'website'       => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
+			'image_url'     => $card && 'ready' === $card['status'] ? $card['url'] : SocialPictures::find( (int) get_post_thumbnail_id( $article ) )['url'],
+			'is_link'       => 'link' === $image,
+			'letters_count' => $network->count_text( $text ),
+		);
+	}
+
+	/**
 	 * Begins at once when something is due.
 	 *
 	 * @param string|null $send_at When.

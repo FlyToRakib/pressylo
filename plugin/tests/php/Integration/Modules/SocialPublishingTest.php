@@ -474,4 +474,22 @@ final class SocialPublishingTest extends NewsroomTestCase {
 		self::assertSame( array( get_permalink( $id ), 'urn:li:image:1' ), array( $body['content']['article']['source'], $body['content']['article']['thumbnail'] ) );
 		self::assertSame( 'https://www.linkedin.com/feed/update/urn:li:share:5', $this->list_posts( $id )[0]['url'] );
 	}
+
+	public function test_a_post_can_be_looked_at_before(): void {
+		$account = $this->connect_telegram();
+		$id      = $this->publish( array( 'headline' => 'A bridge opens' ) );
+		$this->open_session( $this->editor );
+		$look = $this->run_action(
+			'social_publishing.preview_social_post',
+			array(
+				'article_id' => $id,
+				'account_id' => $account['id'],
+				'text'       => 'Read: {headline}',
+				'image'      => 'link',
+			)
+		);
+		self::assertSame( array( 'Read: A bridge opens', 'A bridge opens', true, 20 ), array( $look['text'], $look['title'], $look['is_link'], $look['letters_count'] ) );
+		self::assertSame( array(), $this->find_asked( '/sendMessage' ) );
+		self::assertSame( array(), $this->list_posts( $id ) );
+	}
 }

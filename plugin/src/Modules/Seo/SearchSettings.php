@@ -65,6 +65,8 @@ final class SearchSettings {
 			),
 			'has_index_now'        => InputFields::flag(),
 			'has_llms_txt'         => InputFields::flag(),
+			// Our own links are always tried. This one asks other websites.
+			'checks_other_links'   => InputFields::flag(),
 		);
 	}
 

@@ -63,6 +63,7 @@ export default function TopicsScreen() {
 						key: 'article_count',
 						label: __( 'Articles', 'pressylo' ),
 						isNumber: true,
+						sort: 'article_count',
 						render: ( { article_count: count } ) =>
 							formatNumber( count ),
 					},

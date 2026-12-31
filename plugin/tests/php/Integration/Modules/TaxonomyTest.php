@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Tests\Integration\Modules;
 
 use Pressylo\Modules\Taxonomy\Terms;
+use Pressylo\Modules\Taxonomy\TopicNumbers;
 use Pressylo\Tests\Integration\IntegrationTestCase;
 
 /**
@@ -149,5 +150,21 @@ final class TaxonomyTest extends IntegrationTestCase {
 		$this->open_session( $this->create_person( 'reporter' ) );
 		self::assertGreaterThan( 0, $this->run_action( 'taxonomy.create_topic', array( 'name' => self::create_name() ) )['id'] );
 		self::assertSame( 'permission_denied', $this->run_refused( 'taxonomy.create_section', array( 'name' => self::create_name() ) )->error_code );
+	}
+
+	public function test_topics_without_articles_are_counted(): void {
+		$before = self::get( TopicNumbers::class )->count();
+		$name   = self::create_name();
+		$this->run_action( 'taxonomy.create_topic', array( 'name' => "$name empty" ) );
+		$used = $this->run_action( 'taxonomy.create_topic', array( 'name' => "$name used" ) )['id'];
+		self::create_article( (int) get_option( 'default_category' ), $used );
+		self::assertSame(
+			array(
+				'all_count'   => $before['all_count'] + 2,
+				'empty_count' => $before['empty_count'] + 1,
+				'small_count' => $before['small_count'] + 1,
+			),
+			self::get( TopicNumbers::class )->count()
+		);
 	}
 }

@@ -25,6 +25,7 @@ import {
 	publishPost,
 	schedulePost,
 } from './social-actions';
+import { PostPreview } from './post-preview';
 import { getImages } from './social-names';
 
 type Image = NonNullable<
@@ -107,6 +108,7 @@ export function NewPost( {
 					value={ image }
 					onChange={ ( value ) => setImage( value as Image ) }
 				/>
+				<PostPreview input={ input } limit={ account.text_limit } />
 				<SelectField
 					label={ __( 'When', 'pressylo' ) }
 					choices={ [

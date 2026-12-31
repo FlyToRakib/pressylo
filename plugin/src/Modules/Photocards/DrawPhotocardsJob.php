@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Photocards;
 
+use Pressylo\Modules\Articles\ArticleRecords;
 use Pressylo\Modules\FrontPage\SampleNewspaper;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Events\Events;
@@ -35,6 +36,7 @@ final class DrawPhotocardsJob extends BackgroundJob {
 	 * @param PhotocardSettings   $settings   What is wanted.
 	 * @param PhotocardTemplates  $templates  Their templates.
 	 * @param CardContents        $contents   Knows which design suits.
+	 * @param ArticleRecords      $records    Formats of articles.
 	 */
 	public function __construct(
 		private readonly Photocards $photocards,
@@ -42,6 +44,7 @@ final class DrawPhotocardsJob extends BackgroundJob {
 		private readonly PhotocardSettings $settings,
 		private readonly PhotocardTemplates $templates,
 		private readonly CardContents $contents,
+		private readonly ArticleRecords $records,
 	) {
 	}
 
@@ -97,6 +100,16 @@ final class DrawPhotocardsJob extends BackgroundJob {
 	}
 
 	/**
+	 * Whether it is new, or will be public soon.
+	 *
+	 * @param WP_Post $post     The article.
+	 * @param bool    $is_early Whether an approved or planned article gets its card already.
+	 */
+	private static function is_in_time( WP_Post $post, bool $is_early ): bool {
+		return 'publish' === $post->post_status ? (int) get_post_time( 'U', true, $post ) >= time() - DAY_IN_SECONDS : $is_early && 'trash' !== $post->post_status;
+	}
+
+	/**
 	 * Whether this article gets cards by itself.
 	 *
 	 * @param int $article_id The article.
@@ -105,7 +118,10 @@ final class DrawPhotocardsJob extends BackgroundJob {
 		$settings = $this->settings->read();
 		$post     = get_post( $article_id );
 		// An old article that comes back or was imported needs none.
-		if ( ! $settings['is_automatic'] || ! $post instanceof WP_Post || 'publish' !== $post->post_status || get_post_meta( $article_id, SampleNewspaper::MARK, true ) || (int) get_post_time( 'U', true, $post ) < time() - DAY_IN_SECONDS ) {
+		if ( ! $settings['is_automatic'] || ! $post instanceof WP_Post || get_post_meta( $article_id, SampleNewspaper::MARK, true ) || ! self::is_in_time( $post, $settings['is_early'] ) ) {
+			return false;
+		}
+		if ( $settings['story_formats'] && ! in_array( $this->records->get( $post )['story_format'], $settings['story_formats'], true ) ) {
 			return false;
 		}
 		return ! $settings['section_ids'] || array_intersect( $settings['section_ids'], (array) wp_get_post_categories( $article_id ) );

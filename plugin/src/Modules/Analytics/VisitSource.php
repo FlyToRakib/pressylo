@@ -19,6 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 enum VisitSource: string {
 
 	case Search     = 'search';
+	case Discover   = 'discover';
 	case News       = 'news';
 	case Social     = 'social';
 	case Ai         = 'ai';
@@ -31,10 +32,12 @@ enum VisitSource: string {
 	 * Services by group. A name stands for the domain and everything below it.
 	 */
 	private const HOSTS = array(
-		'news'   => array( 'news.google.com', 'news.yahoo.com', 'flipboard.com', 'smartnews.com', 'newsbreak.com', 'feedly.com', 'inoreader.com', 'dailyhunt.in', 'apple.news', 'ground.news' ),
-		'ai'     => array( 'chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'you.com', 'deepseek.com', 'grok.com', 'meta.ai' ),
-		'social' => array( 'facebook.com', 'fb.com', 'instagram.com', 'threads.net', 'threads.com', 'twitter.com', 'x.com', 't.co', 'linkedin.com', 'lnkd.in', 'youtube.com', 'youtu.be', 'reddit.com', 'pinterest.com', 'tiktok.com', 'whatsapp.com', 'wa.me', 'telegram.org', 't.me', 'messenger.com', 'bsky.app', 'vk.com', 'snapchat.com' ),
-		'search' => array( 'bing.com', 'duckduckgo.com', 'ecosia.org', 'qwant.com', 'startpage.com', 'baidu.com', 'yandex.com', 'yandex.ru', 'search.brave.com', 'search.yahoo.com', 'naver.com', 'kagi.com' ),
+		// The Google app shows Discover. It does not tell searches in the app apart.
+		'discover' => array( 'com.google.android.googlequicksearchbox', 'discover.google.com' ),
+		'news'     => array( 'news.google.com', 'news.yahoo.com', 'flipboard.com', 'smartnews.com', 'newsbreak.com', 'feedly.com', 'inoreader.com', 'dailyhunt.in', 'apple.news', 'ground.news' ),
+		'ai'       => array( 'chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'you.com', 'deepseek.com', 'grok.com', 'meta.ai' ),
+		'social'   => array( 'facebook.com', 'fb.com', 'instagram.com', 'threads.net', 'threads.com', 'twitter.com', 'x.com', 't.co', 'linkedin.com', 'lnkd.in', 'youtube.com', 'youtu.be', 'reddit.com', 'pinterest.com', 'tiktok.com', 'whatsapp.com', 'wa.me', 'telegram.org', 't.me', 'messenger.com', 'bsky.app', 'vk.com', 'snapchat.com' ),
+		'search'   => array( 'bing.com', 'duckduckgo.com', 'ecosia.org', 'qwant.com', 'startpage.com', 'baidu.com', 'yandex.com', 'yandex.ru', 'search.brave.com', 'search.yahoo.com', 'naver.com', 'kagi.com' ),
 	);
 
 	/**
@@ -43,6 +46,7 @@ enum VisitSource: string {
 	public function get_label(): string {
 		return match ( $this ) {
 			self::Search     => __( 'Search engines', 'pressylo' ),
+			self::Discover   => __( 'Google app and Discover', 'pressylo' ),
 			self::News       => __( 'News services', 'pressylo' ),
 			self::Social     => __( 'Social networks', 'pressylo' ),
 			self::Ai         => __( 'AI services', 'pressylo' ),

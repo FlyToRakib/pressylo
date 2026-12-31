@@ -102,6 +102,9 @@ final class PhotocardsModule extends Module {
 				}
 			);
 		}
+		// "ready" is the stage after the last approval.
+		add_action( 'pressylo_article_stage_changed', static fn( array $payload ) => 'ready' === $payload['to_stage'] ? self::draw_early( $payload['article_id'], $container ) : null );
+		add_action( 'pressylo_article_scheduled', static fn( array $payload ) => self::draw_early( $payload['article_id'], $container ) );
 		foreach ( array( 'article_unpublished', 'article_retracted' ) as $event ) {
 			add_action( "pressylo_{$event}", static fn( array $payload ) => $container->get( Photocards::class )->hide_all( $payload['article_id'] ) );
 		}
@@ -118,6 +121,24 @@ final class PhotocardsModule extends Module {
 		self::mark_own_photos( $container );
 		add_filter( 'pressylo_social_card', static fn( ?array $card, int $id, int $card_id ): ?array => $card ?? self::find_social_card( $id, $card_id, $container ), 10, 3 );
 		add_filter( 'pressylo_share_image', static fn( ?array $image, int $id ): ?array => self::find_share_image( $id, $container ) ?? $image, 10, 2 );
+	}
+
+	/**
+	 * Draws the cards of an article before it is public, if the newspaper wants that.
+	 *
+	 * @param int       $article_id The article.
+	 * @param Container $container  Services.
+	 */
+	private static function draw_early( int $article_id, Container $container ): void {
+		if ( $container->get( PhotocardSettings::class )->read()['is_early'] ) {
+			$container->get( JobRunner::class )->add(
+				DrawPhotocardsJob::KEY,
+				array(
+					'article_id' => $article_id,
+					'is_new'     => true,
+				)
+			);
+		}
 	}
 
 	/**

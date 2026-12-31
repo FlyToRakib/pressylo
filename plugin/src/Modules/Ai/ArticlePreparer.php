@@ -28,7 +28,7 @@ final class ArticlePreparer {
 	/**
 	 * What may be repaired in public articles.
 	 */
-	public const FOR_SEARCH = array( 'search_title', 'search_description', 'photo_descriptions', 'links' );
+	public const FOR_SEARCH = array( 'search_title', 'search_description', 'topic_ids', 'key_points', 'photo_descriptions', 'links' );
 
 	private const MOST_TOPICS   = 300;
 	private const MOST_SECTIONS = 150;
@@ -36,6 +36,11 @@ final class ArticlePreparer {
 	private const LONG_TEXT     = 250;
 	private const LEAST_WORDS   = 40;
 	private const MOST_PICTURES = 4;
+	/**
+	 * Letters of a title for search engines that says enough and is not cut.
+	 */
+	private const SHORT_TITLE = 20;
+	private const LONG_TITLE  = 75;
 
 	/**
 	 * What is needed.
@@ -81,6 +86,19 @@ final class ArticlePreparer {
 			'ad_mode'            => AdMode::All->value === $values['ad_mode'],
 		);
 		return array_keys( array_filter( $wanted ) );
+	}
+
+	/**
+	 * Whether somebody has written a title for search engines that says too
+	 * little or is cut. Only a person changes what a person has written, so
+	 * this is never repaired by itself.
+	 *
+	 * @param WP_Post              $post The article.
+	 * @param array<string, mixed> $row  Its row.
+	 */
+	public static function has_weak_title( WP_Post $post, array $row ): bool {
+		$length = mb_strlen( SuggestionWriter::read_values( $post, $row )['search_title'] );
+		return $length > 0 && ( $length < self::SHORT_TITLE || $length > self::LONG_TITLE );
 	}
 
 	/**
@@ -161,7 +179,7 @@ final class ArticlePreparer {
 				'items'       => $number,
 				'description' => 'Numbers of two to five topics from the list that the article is really about.',
 			),
-			'slug'               => self::get_text( 'Three to six words for the address of the page, in small Latin letters with "-" between them. For other scripts: write the meaning in English.' ),
+			'slug'               => self::get_text( 'Three to six words for the address of the page, in small Latin letters with "-" between them. For other scripts: write the same words as they sound, in Latin letters. Do not translate them.' ),
 			'search_title'       => self::get_text( 'Title for search engines, at most 65 letters, with the names people search for. Empty when the headline is already good.' ),
 			'search_description' => self::get_text( 'One or two sentences that say what the reader learns, 110 to 155 letters.' ),
 			'front_headline'     => self::get_text( 'Short headline for the front page and pictures, at most 60 letters.' ),

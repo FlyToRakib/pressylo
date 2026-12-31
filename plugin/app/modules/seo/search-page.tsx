@@ -13,6 +13,7 @@ interface Search {
 	hidden_section_ids: number[];
 	quiet_section_ids: number[];
 	has_index_now: boolean;
+	checks_other_links: boolean;
 }
 
 export default function SearchPage() {
@@ -54,6 +55,17 @@ export default function SearchPage() {
 								>
 									{ __(
 										'Tell Bing and others at once about new articles (IndexNow)',
+										'pressylo'
+									) }
+								</Switch>
+								<Switch
+									isSelected={ values.checks_other_links }
+									onChange={ ( isOn ) =>
+										change( { checks_other_links: isOn } )
+									}
+								>
+									{ __(
+										'Also try links to other websites, and show those that lead nowhere',
 										'pressylo'
 									) }
 								</Switch>
@@ -143,6 +155,12 @@ export default function SearchPage() {
 								<p className="text-muted">
 									{ __(
 										'Without text in results, an article also disappears from answers of AI services.',
+										'pressylo'
+									) }
+								</p>
+								<p className="text-muted">
+									{ __(
+										'Google has its own switch for its AI answers: open Google Search Console, then "Settings".',
 										'pressylo'
 									) }
 								</p>
