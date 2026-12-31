@@ -2,7 +2,7 @@
  * Browser tests of the website that readers see. They run on GitHub against a
  * fresh WordPress, see tools/wordpress/check-website.sh.
  */
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 // Chrome, or "firefox" and "webkit" (Safari) before a release.
 const browserName = process.env.PRESSYLO_BROWSER || 'chromium';
@@ -12,6 +12,10 @@ const phone = {
 	// Firefox cannot pretend to be a phone.
 	isMobile: browserName !== 'firefox',
 	deviceScaleFactor: 2,
+	// Safari on a phone is an iPhone, and the website explains push to it.
+	...( browserName === 'webkit' && {
+		userAgent: devices[ 'iPhone 15' ].userAgent,
+	} ),
 };
 const all = [
 	{ name: 'light', use: { viewport: { width: 1440, height: 900 } } },

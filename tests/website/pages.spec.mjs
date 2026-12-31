@@ -36,6 +36,8 @@ const say = ( text ) => WORDS[ text ] ?? text;
  * @param {import('@playwright/test').Page} page Page of the website.
  */
 const chooseLetter = async ( page ) =>
+	// The Arabic pages show the articles of the Bangla ones.
+	STATE === 'arabic' ||
 	( await page.locator( 'html' ).getAttribute( 'lang' ) ).startsWith( 'bn' )
 		? 'র'
 		: 'a';
