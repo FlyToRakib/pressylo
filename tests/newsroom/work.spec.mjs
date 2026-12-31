@@ -9,6 +9,7 @@ import {
 	PASSWORD,
 	takePicture,
 	watchProblems,
+	waitUntilQuiet,
 } from './tools.mjs';
 
 const IS_PHONE = process.env.PRESSYLO_DEVICE === 'phone';
@@ -445,6 +446,7 @@ test( 'an idea becomes an article that two people have seen', async ( {
 	await expect( reporter.getByText( 'Now at: Section edit' ) ).toBeVisible();
 	// As long as the article is open there, nobody else can write.
 	const articleUrl = reporter.url();
+	await waitUntilQuiet( reporter );
 	await reporter.goto( `${ NEWSROOM }/inbox` );
 
 	await page.goto( `${ NEWSROOM }/inbox` );

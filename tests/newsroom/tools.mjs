@@ -53,7 +53,9 @@ export function watchProblems( page ) {
 			// The preview of an email refuses scripts, also those of this test.
 			! message.text().includes( "in 'about:srcdoc'" )
 		) {
-			problems.push( message.text() );
+			problems.push(
+				`${ message.text() } ${ message.location().url }:${ message.location().lineNumber }`
+			);
 		}
 	} );
 	page.on( 'response', async ( response ) => {
@@ -119,3 +121,14 @@ export const takePicture = async ( page, name ) =>
 		),
 		animations: 'disabled',
 	} );
+
+/**
+ * Waits until nothing is loaded any more. Firefox sometimes never says so, and
+ * what must be on the page is checked afterwards anyway.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ */
+export const waitUntilQuiet = ( page ) =>
+	page
+		.waitForLoadState( 'networkidle', { timeout: 15_000 } )
+		.catch( () => {} );

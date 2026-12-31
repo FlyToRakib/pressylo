@@ -3,7 +3,13 @@
  * people out, and nothing is cut off.
  */
 import { expect, test } from '@playwright/test';
-import { checkAccess, NEWSROOM, takePicture, watchProblems } from './tools.mjs';
+import {
+	checkAccess,
+	NEWSROOM,
+	takePicture,
+	waitUntilQuiet,
+	watchProblems,
+} from './tools.mjs';
 
 const SCREENS = [
 	'',
@@ -150,7 +156,7 @@ for ( const path of SCREENS ) {
 		const problems = watchProblems( page );
 		await page.goto( `${ NEWSROOM }/${ path }` );
 		await expect( page.locator( 'main h1' ) ).toBeVisible();
-		await page.waitForLoadState( 'networkidle' );
+		await waitUntilQuiet( page );
 		await expect( page.getByText( 'Loading…' ) ).toHaveCount( 0 );
 		await expect( page.getByText( 'This could not be shown' ) ).toHaveCount(
 			0
