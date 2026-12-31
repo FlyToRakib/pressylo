@@ -63,6 +63,19 @@ final class TaxonomyTest extends IntegrationTestCase {
 		self::assertSame( $child, $items[ $child['id'] ] );
 	}
 
+	public function test_a_large_section_is_counted_in_the_background(): void {
+		global $wpdb;
+		$id = $this->run_action( 'taxonomy.create_section', array( 'name' => self::create_name() ) )['id'];
+		self::create_article( $id );
+		self::assertSame( 1, get_term( $id )->count );
+		$wpdb->update( $wpdb->term_taxonomy, array( 'count' => 20000 ), array( 'term_id' => $id ) );
+		self::create_article( $id );
+		clean_term_cache( $id );
+		self::assertSame( 20000, get_term( $id )->count );
+		$this->run_jobs();
+		self::assertSame( 2, get_term( $id )->count );
+	}
+
 	public function test_articles_of_a_deleted_section_move(): void {
 		$old      = $this->run_action( 'taxonomy.create_section', array( 'name' => self::create_name() ) )['id'];
 		$new      = $this->run_action( 'taxonomy.create_section', array( 'name' => self::create_name() ) )['id'];

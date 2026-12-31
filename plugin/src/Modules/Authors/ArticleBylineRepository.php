@@ -22,6 +22,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ArticleBylineRepository extends Repository {
 
 	/**
+	 * Counting more than these takes too long to do it each time.
+	 */
+	private const LARGE = 10000;
+
+	private const LARGE_COUNTS = 'pressylo_large_author_counts';
+
+	/**
 	 * Bylines of some articles, in their order.
 	 *
 	 * @param list<int> $article_ids Articles.
@@ -81,10 +88,11 @@ final class ArticleBylineRepository extends Repository {
 	public function move( int $from, int $to ): void {
 		$this->database->execute( 'UPDATE IGNORE %i SET author_profile_id = %d WHERE author_profile_id = %d', array( $this->get_full_table_name(), $to, $from ) );
 		$this->database->execute( 'DELETE FROM %i WHERE author_profile_id = %d', array( $this->get_full_table_name(), $from ) );
+		delete_transient( self::LARGE_COUNTS );
 	}
 
 	/**
-	 * How many articles name some profiles.
+	 * How many articles name some profiles. Large numbers are up to an hour old.
 	 *
 	 * @param list<int> $profile_ids Profiles.
 	 * @return array<int, int> By profile.
@@ -93,10 +101,23 @@ final class ArticleBylineRepository extends Repository {
 		if ( ! $profile_ids ) {
 			return array();
 		}
-		$rows   = $this->database->select_rows( 'SELECT author_profile_id, COUNT(DISTINCT article_id) AS number FROM %i WHERE author_profile_id IN (' . Database::list_placeholders( count( $profile_ids ) ) . ') GROUP BY author_profile_id', array( $this->get_full_table_name(), ...$profile_ids ) );
-		$counts = array();
+		$known   = get_transient( self::LARGE_COUNTS );
+		$counts  = array_intersect_key( is_array( $known ) ? $known : array(), array_flip( $profile_ids ) );
+		$missing = array_values( array_diff( $profile_ids, array_keys( $counts ) ) );
+		if ( ! $missing ) {
+			return $counts;
+		}
+		$large = array();
+		$rows  = $this->database->select_rows( 'SELECT author_profile_id, COUNT(DISTINCT article_id) AS number FROM %i WHERE author_profile_id IN (' . Database::list_placeholders( count( $missing ) ) . ') GROUP BY author_profile_id', array( $this->get_full_table_name(), ...$missing ) );
 		foreach ( $rows as $row ) {
-			$counts[ (int) $row['author_profile_id'] ] = (int) $row['number'];
+			$id            = (int) $row['author_profile_id'];
+			$counts[ $id ] = (int) $row['number'];
+			if ( $counts[ $id ] > self::LARGE ) {
+				$large[ $id ] = $counts[ $id ];
+			}
+		}
+		if ( $large ) {
+			set_transient( self::LARGE_COUNTS, $large + ( is_array( $known ) ? $known : array() ), HOUR_IN_SECONDS );
 		}
 		return $counts;
 	}

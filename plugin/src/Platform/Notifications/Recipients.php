@@ -14,6 +14,7 @@ use Pressylo\Platform\Access\DefaultRoles;
 use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Access\RoleAssignmentRepository;
 use Pressylo\Platform\Access\RoleRepository;
+use Pressylo\Platform\Access\StaffIds;
 use Pressylo\Platform\Access\Surface;
 use WP_User;
 
@@ -37,11 +38,13 @@ final class Recipients {
 	 * @param RoleRepository           $roles       All roles.
 	 * @param RoleAssignmentRepository $assignments Who has which role.
 	 * @param Policy                   $policy      Right and scope.
+	 * @param StaffIds                 $staff       Where to look for people.
 	 */
 	public function __construct(
 		private readonly RoleRepository $roles,
 		private readonly RoleAssignmentRepository $assignments,
 		private readonly Policy $policy,
+		private readonly StaffIds $staff,
 	) {
 	}
 
@@ -55,6 +58,7 @@ final class Recipients {
 			...get_users(
 				array(
 					'role'        => 'administrator',
+					'include'     => $this->staff->get(),
 					'number'      => self::MOST,
 					'count_total' => false,
 				)
@@ -75,6 +79,7 @@ final class Recipients {
 		$users = get_users(
 			array(
 				'role'        => 'administrator',
+				'include'     => $this->staff->get(),
 				'number'      => self::MOST,
 				'orderby'     => 'ID',
 				'count_total' => false,

@@ -14,6 +14,7 @@ use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Platform\Data\Migration;
+use Pressylo\Platform\Jobs\JobRunner;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -68,6 +69,7 @@ final class TaxonomyModule extends Module {
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
+		$container->get( CountLargeTermsJob::class )->start( static fn(): JobRunner => $container->get( JobRunner::class ) );
 		add_action(
 			'deleted_user',
 			static function ( int $user_id ) use ( $container ): void {
@@ -89,7 +91,7 @@ final class TaxonomyModule extends Module {
 			new Permission( 'manage_topics', __( 'Manage topics', 'pressylo' ), 'taxonomy', true ),
 			new Permission( 'manage_desks', __( 'Manage desks', 'pressylo' ), 'taxonomy', true ),
 		);
-		$registries->background_jobs->add( $container->get( RemoveTermJob::class ) );
+		$registries->background_jobs->add( $container->get( RemoveTermJob::class ), $container->get( CountLargeTermsJob::class ) );
 		$registries->actions->add_classes(
 			$container,
 			ListSections::class,

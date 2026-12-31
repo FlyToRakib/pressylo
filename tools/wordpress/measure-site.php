@@ -12,6 +12,8 @@ use Pressylo\Core\Plugin;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Actions\ActionRunner;
+use Pressylo\Platform\Auth\UserSession;
+use Pressylo\Platform\Auth\UserSessionRepository;
 use Pressylo\Modules\WebPush\PushAudience;
 use Pressylo\Modules\WebPush\ReaderPush;
 
@@ -20,7 +22,11 @@ global $wpdb;
 wp_set_current_user( 1 );
 list( $what, $report ) = $args;
 $runner  = Plugin::get_container()->get( ActionRunner::class );
-$actor   = Actor::for_user( 1, Surface::Newsroom );
+// Some lists are only for people who are signed in as in a browser.
+$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( 1, time() + DAY_IN_SECONDS, 'logged_in', WP_Session_Tokens::get_instance( 1 )->create( time() + DAY_IN_SECONDS ) );
+$GLOBALS['wp_rest_auth_cookie'] = true;
+Plugin::get_container()->get( UserSessionRepository::class )->update( 1, UserSession::find_current()->id ?? '', array( 'second_step_site_id' => get_current_blog_id() ) );
+$actor   = Actor::from_request( Surface::Newsroom );
 $changes = array();
 if ( 'articles' === $what ) {
 	$section = (int) get_term_by( 'name', 'Section 1', 'category' )->term_id;
@@ -101,7 +107,14 @@ if ( 'articles' === $what ) {
 		'Audit log, only security' => array( 'platform.list_audit_log_entries', array( 'filter' => array( 'entry_group' => 'security' ) ) ),
 		'Campaigns'                => array( 'advertising.list_campaigns', array() ),
 		'Pictures of campaigns'    => array( 'advertising.list_creatives', array() ),
-		'Report of ads'            => array( 'advertising.get_ad_report', array() ),
+		'Report of ads'            => array(
+			'advertising.get_ad_report',
+			array(
+				'campaign_id' => (int) $wpdb->get_var( "SELECT MIN(id) FROM {$wpdb->prefix}pressylo_ad_campaigns WHERE status = 'running'" ),
+				'from'        => gmdate( 'Y-m-d', time() - 30 * DAY_IN_SECONDS ),
+				'until'       => gmdate( 'Y-m-d' ),
+			),
+		),
 		'Audience of push'         => array( 'web_push.get_push_audience', array() ),
 	);
 	$pages = array(
@@ -129,7 +142,8 @@ $note    = static function ( string $name, array $times, int $limit, array $fact
 		'' !== $problem                      => $problem,
 		$last > $limit || $first > 1000      => 'too slow',
 		$facts['queries'] > $facts['most']   => 'too many queries',
-		$slowest > 50                        => 'slow query',
+		// Counting everybody of a list with 100,000 people reads each of them once.
+		$slowest > ( in_array( $name, array( 'Newsletters', 'Audience of push' ), true ) ? 150 : 50 ) => 'slow query',
 		$memory > 128                        => 'too much memory',
 		default                              => '',
 	};

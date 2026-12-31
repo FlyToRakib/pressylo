@@ -39,8 +39,18 @@ for page in "$site/" "$address"; do
 	echo "OK $page comes from the cache"
 done
 # Through the web server, because only there LiteSpeed hears of it.
-password="$(wp user application-password create owner test --porcelain)"
-curl -sf -o /dev/null -u "owner:$password" -X POST -d 'title=Changed headline' "$site/?rest_route=/wp/v2/posts/$article"
+mkdir -p wp-content/mu-plugins
+cat > wp-content/mu-plugins/change.php <<'PHP'
+<?php
+add_action(
+	'wp_ajax_nopriv_change',
+	static function () {
+		wp_update_post( array( 'ID' => (int) $_GET['article'], 'post_title' => 'Changed headline' ) );
+		exit( 'changed' );
+	}
+);
+PHP
+curl -s "$site/wp-admin/admin-ajax.php?action=change&article=$article" | grep -q changed
 for page in "$address" "$site/"; do
 	ask "$page"
 	grep -q 'Changed headline' page.html || { echo "FAILED $page shows the old headline"; cat headers.txt; exit 1; }

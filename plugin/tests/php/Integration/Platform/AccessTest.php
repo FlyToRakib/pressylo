@@ -13,6 +13,7 @@ use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Access\RoleAssignmentRepository;
 use Pressylo\Platform\Access\RoleRepository;
+use Pressylo\Platform\Access\StaffIds;
 use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Accounts\AccountStatus;
 use Pressylo\Tests\Integration\IntegrationTestCase;
@@ -54,6 +55,19 @@ final class AccessTest extends IntegrationTestCase {
 				self::assertFalse( $wordpress_role->has_cap( $right ), "$role->key $right" );
 			}
 		}
+	}
+
+	public function test_the_list_of_the_staff_is_always_right(): void {
+		$staff  = self::get( StaffIds::class );
+		$person = $this->create_person( 'reporter' );
+		self::assertContains( $this->owner->ID, $staff->get() );
+		self::assertContains( $person->ID, $staff->get() );
+		$person->set_role( 'pressylo_reader' );
+		self::assertNotContains( $person->ID, $staff->get() );
+		$person->add_role( 'pressylo_editor' );
+		self::assertContains( $person->ID, $staff->get() );
+		wp_delete_user( $person->ID );
+		self::assertNotContains( $person->ID, $staff->get() );
 	}
 
 	public function test_an_invited_person_can_work_until_suspended(): void {

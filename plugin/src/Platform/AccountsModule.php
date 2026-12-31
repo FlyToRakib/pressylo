@@ -26,6 +26,7 @@ use Pressylo\Platform\Access\DeleteRole;
 use Pressylo\Platform\Access\ListRoles;
 use Pressylo\Platform\Access\RoleAssignmentRepository;
 use Pressylo\Platform\Access\UpdateRole;
+use Pressylo\Platform\Access\StaffIds;
 use Pressylo\Platform\Access\WordPressRights;
 use Pressylo\Platform\Accounts\AddPasskey;
 use Pressylo\Platform\Accounts\AddSecondStep;
@@ -104,6 +105,7 @@ final class AccountsModule extends Module {
 	 */
 	public function start( Container $container ): void {
 		WordPressRights::register( $container );
+		$container->get( StaffIds::class )->start();
 		WordPressSignIn::register( $container );
 		add_action( 'rest_api_init', static fn() => $container->get( SignInRoutes::class )->register() );
 		add_action( 'deleted_user', static fn( int $user_id ) => self::forget_user( $container, $user_id ) );

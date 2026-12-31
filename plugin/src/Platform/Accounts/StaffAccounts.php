@@ -17,6 +17,7 @@ use Pressylo\Platform\Access\RoleAssignment;
 use Pressylo\Platform\Access\RoleAssignmentRepository;
 use Pressylo\Platform\Access\RoleRepository;
 use Pressylo\Platform\Access\ScopeType;
+use Pressylo\Platform\Access\StaffIds;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 use WP_User;
@@ -39,11 +40,13 @@ final class StaffAccounts {
 	 * @param RoleRepository           $roles       All roles.
 	 * @param RoleAssignmentRepository $assignments Who has which role.
 	 * @param Policy                   $policy      Who may change whom.
+	 * @param StaffIds                 $staff       Who belongs to the staff.
 	 */
 	public function __construct(
 		private readonly RoleRepository $roles,
 		private readonly RoleAssignmentRepository $assignments,
 		private readonly Policy $policy,
+		private readonly StaffIds $staff,
 	) {
 	}
 
@@ -227,6 +230,7 @@ final class StaffAccounts {
 		}
 		$query = array(
 			'role__in' => '' === $role_key ? $names : array_intersect( $names, array( 'administrator' === $role_key ? $role_key : Role::PREFIX . $role_key ) ),
+			'include'  => $user_id ? array( $user_id ) : $this->staff->get(),
 			'orderby'  => 'display_name',
 			'number'   => self::PAGE_SIZE,
 			'paged'    => $page,
@@ -237,9 +241,6 @@ final class StaffAccounts {
 				'next_cursor' => null,
 			);
 		}
-		if ( $user_id ) {
-			$query['include'] = array( $user_id );
-		}
 		if ( '' !== $search ) {
 			$query['search']         = "*{$search}*";
 			$query['search_columns'] = array( 'user_login', 'user_email', 'display_name' );
@@ -248,8 +249,10 @@ final class StaffAccounts {
 			$query['meta_query'] = array( AccountStatus::get_condition( $status ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Only among the staff.
 		}
 		$found = new WP_User_Query( $query );
+		$users = array_values( array_filter( $found->get_results(), static fn( mixed $user ): bool => $user instanceof WP_User ) );
+		$this->assignments->prime( array_column( $users, 'ID' ) );
 		return array(
-			'items'       => array_values( array_map( $this->describe( ... ), array_filter( $found->get_results(), static fn( mixed $user ): bool => $user instanceof WP_User ) ) ),
+			'items'       => array_map( $this->describe( ... ), $users ),
 			'next_cursor' => $page * self::PAGE_SIZE < (int) $found->get_total() ? (string) ( $page + 1 ) : null,
 		);
 	}

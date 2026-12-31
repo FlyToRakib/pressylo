@@ -37,10 +37,12 @@ final class RoleAssignmentRepository {
 	 *
 	 * @param Database       $database The database.
 	 * @param RoleRepository $roles    All roles.
+	 * @param StaffIds       $staff    Where to look for people.
 	 */
 	public function __construct(
 		private readonly Database $database,
 		private readonly RoleRepository $roles,
+		private readonly StaffIds $staff,
 	) {
 	}
 
@@ -73,6 +75,24 @@ final class RoleAssignmentRepository {
 			);
 		}
 		return $found;
+	}
+
+	/**
+	 * Reads the rows of several people with one query.
+	 *
+	 * @param list<int> $user_ids WordPress users.
+	 */
+	public function prime( array $user_ids ): void {
+		if ( ! $user_ids ) {
+			return;
+		}
+		$found = array_fill_keys( $user_ids, array() );
+		foreach ( $this->database->select_rows( 'SELECT user_id, role_key, scope_type, scope_id, ends_at FROM %i WHERE user_id IN (' . Database::list_placeholders( count( $user_ids ) ) . ') ORDER BY id', array( $this->database->get_table( self::TABLE ), ...$user_ids ) ) as $row ) {
+			$found[ (int) $row['user_id'] ][] = $row;
+		}
+		foreach ( $found as $user_id => $rows ) {
+			$this->rows[ get_current_blog_id() . "|{$user_id}" ] = $rows;
+		}
 	}
 
 	/**
@@ -133,7 +153,7 @@ final class RoleAssignmentRepository {
 	}
 
 	/**
-	 * Users who have a role, also when it has ended.
+	 * People of the staff who have a role, also when it has ended.
 	 *
 	 * @param string $role_key For example "owner".
 	 * @return list<WP_User>
@@ -142,6 +162,7 @@ final class RoleAssignmentRepository {
 		$query = new WP_User_Query(
 			array(
 				'role'          => Role::PREFIX . $role_key,
+				'include'       => $this->staff->get(),
 				'orderby'       => 'ID',
 				'count_total'   => false,
 				'cache_results' => false,

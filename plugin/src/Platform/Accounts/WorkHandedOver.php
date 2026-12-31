@@ -68,15 +68,13 @@ final class WorkHandedOver extends NotificationType {
 	/**
 	 * The words.
 	 *
-	 * @param array<string, mixed> $content "name" and "count".
+	 * @param array<string, mixed> $content What was remembered.
 	 * @return array{title: string, text: string}
 	 */
-	public function write( array $content ): array {
+	public function write( array $content ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- The placeholders are filled in later.
 		return array(
-			/* translators: %s: name of a person. */
-			'title' => sprintf( __( 'The open work of %s is yours now', 'pressylo' ), $content['name'] ),
-			/* translators: %s: number of things. */
-			'text'  => sprintf( _n( '%s thing: articles, assignments or news tips. You find it in your lists.', '%s things: articles, assignments or news tips. You find them in your lists.', $content['count'], 'pressylo' ), number_format_i18n( $content['count'] ) ),
+			'title' => __( 'The open work of {name} is yours now', 'pressylo' ),
+			'text'  => __( 'Articles, assignments or news tips: {count}. You find them in your lists.', 'pressylo' ),
 		);
 	}
 

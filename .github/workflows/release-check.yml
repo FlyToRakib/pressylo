@@ -353,7 +353,7 @@ jobs:
             # The last release, and before the first one the main branch.
             - name: Build the older version
               run: |
-                  version="$(git tag --list 'v*' --sort=-version:refname | grep -vx "v$(sed -n 's/^ \* Version: *//p' plugin/pressylo.php)" | head -n 1)"
+                  version="$(git tag --list 'v*' --sort=-version:refname | grep -vx "v$(sed -n 's/^ \* Version: *//p' plugin/pressylo.php)" | head -n 1 || true)"
                   git worktree add --detach before "${version:-origin/main}"
                   cd before
                   npm ci --ignore-scripts
