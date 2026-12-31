@@ -109,7 +109,12 @@ const readData = async ( page ) => {
 		.locator( 'script[type="application/ld+json"]' )
 		.allTextContents();
 	const parts = blocks.flatMap( ( text ) => JSON.parse( text )[ '@graph' ] );
-	return new Map( parts.map( ( part ) => [ part[ '@type' ], part ] ) );
+	// A fact check stands inside of its article.
+	return new Map(
+		parts
+			.flatMap( ( part ) => [ part, part.review ?? [] ].flat() )
+			.map( ( part ) => [ part[ '@type' ], part ] )
+	);
 };
 
 /**
