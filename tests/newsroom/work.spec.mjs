@@ -261,6 +261,11 @@ test( 'the look and the language are remembered', async ( { page } ) => {
 	await expect( page.locator( 'main h1' ) ).toBeVisible();
 	await page.waitForLoadState( 'networkidle' );
 	await takePicture( page, 'work-bangla' );
+	// The next tests read English.
+	await page.goto( `${ NEWSROOM }/my-account` );
+	await page.getByRole( 'button', { name: /ভাষা/ } ).click();
+	await page.getByRole( 'option', { name: 'English' } ).first().click();
+	await expect( page.locator( 'html' ) ).toHaveAttribute( 'lang', 'en-US' );
 } );
 
 test( 'a reporter sees only what belongs to the role', async ( {

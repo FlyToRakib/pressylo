@@ -272,10 +272,17 @@ function SectionQuestions( { sections }: { sections: Term[] } ) {
 }
 
 export function SectionsStep() {
+	const { setup } = useStep();
 	const sections = useAction( listSections, {} );
 	return (
 		<Loaded questions={ [ sections ] }>
-			{ () => <SectionQuestions sections={ sections.data!.items } /> }
+			{ () => (
+				// The answer of the step before may come a moment later.
+				<SectionQuestions
+					key={ setup.kind }
+					sections={ sections.data!.items }
+				/>
+			) }
 		</Loaded>
 	);
 }
