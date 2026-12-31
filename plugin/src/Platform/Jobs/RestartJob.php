@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Platform\Jobs;
 
 use Pressylo\Extension\ExtensionRegistries;
+use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -67,7 +68,7 @@ final class RestartJob extends Action {
 	 * @throws ActionException When this job was not given up.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$job = $this->jobs->find( $input['job_id'] );
+		$job = $this->jobs->find( $input['job_id'], AccessScope::everything() );
 		if ( ! $job || ! $this->jobs->restart( $job['id'] ) ) {
 			throw ActionException::not_found();
 		}

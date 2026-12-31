@@ -1,8 +1,10 @@
-/* Load for k6. Settings come from the environment: KIND and RATE. */
+/* Load for k6. Settings come from the environment: KIND and RATE. The addresses come from prepare.php. */
+/* global __ENV, __ITER, __VU, open */
+/* eslint-disable import/no-unresolved -- k6 brings these itself. */
 import http from 'k6/http';
 import { check } from 'k6';
 
-const SITE = 'http://127.0.0.1:8080';
+const site = JSON.parse( open( '/results/site.json' ) );
 const rate = Number( __ENV.RATE );
 const scenario = ( exec, perSecond, seconds ) => ( {
 	executor: 'constant-arrival-rate',
@@ -18,18 +20,17 @@ const kinds = {
 	pages: { pages: scenario( 'page', rate, 8 ) },
 	live: { live: scenario( 'live', rate, 8 ) },
 	uncached: { uncached: scenario( 'uncached', rate, 8 ) },
-	early: { early: scenario( 'early', rate, 8 ) },
-	rest: { rest: scenario( 'rest', rate, 8 ) },
+	visits: { visits: scenario( 'visit', rate, 8 ) },
 	// What 10,000 readers cause at the same moment.
 	together: {
 		pages: scenario( 'page', 170, 20 ),
 		live: scenario( 'live', 500, 20 ),
-		early: scenario( 'early', 170, 20 ),
+		visits: scenario( 'visit', 170, 20 ),
 	},
 	peak: {
 		pages: scenario( 'page', 500, 15 ),
 		live: scenario( 'live', 500, 15 ),
-		early: scenario( 'early', 170, 15 ),
+		visits: scenario( 'visit', 170, 15 ),
 	},
 };
 
@@ -39,30 +40,45 @@ export const options = {
 	summaryTrendStats: [ 'med', 'p(95)', 'max' ],
 };
 
-const visit = ( address ) => {
-	const answer = http.post(
-		SITE + address,
-		JSON.stringify( {
-			article_id: 1 + ( __ITER % 60 ),
-			seconds: __ITER % 300,
-			depth: __ITER % 100,
-			key: `${ __VU }-${ __ITER }`,
-		} ),
-		{ headers: { 'Content-Type': 'application/json' }, timeout: '5s' }
-	);
-	check( answer, { ok: ( { status } ) => status === 204 } );
-};
+const choose = ( list ) => list[ Math.floor( Math.random() * list.length ) ];
+const number = ( most ) => Math.floor( Math.random() * most );
 const get = ( address ) =>
-	check( http.get( SITE + address, { timeout: '5s' } ), {
+	check( http.get( address, { timeout: '5s' } ), {
 		ok: ( { status } ) => status === 200,
 	} );
 
 export const page = () =>
-	get( __ITER % 3 ? `/?p=${ 10 + ( __ITER % 50 ) }&view=1` : '/' );
-export const live = () => get( '/wp-content/uploads/live.json' );
-export const uncached = () => get( `/?uncached=${ __VU }-${ __ITER }` );
-export const early = () => visit( '/visit-early' );
-export const rest = () => visit( '/?rest_route=/proof/v1/visit' );
+	get( __ITER % 3 ? choose( site.articles ) : site.front );
+export const live = () => get( site.live );
+export const uncached = () =>
+	get( `${ choose( site.articles ) }?uncached=${ __VU }-${ __ITER }` );
+
+/** The message that visit.js sends when a reader leaves the page. */
+export const visit = () => {
+	const answer = http.post(
+		site.visit,
+		JSON.stringify( {
+			ads: [],
+			view: {
+				article: choose( site.ids ),
+				first: true,
+				seconds: number( 300 ),
+				depth: number( 100 ),
+				device: 'phone',
+				host: 'www.example.com',
+			},
+		} ),
+		{
+			headers: {
+				'Content-Type': 'text/plain',
+				'User-Agent': 'Mozilla/5.0 (Android 15; Mobile) Firefox/145.0',
+				'X-Forwarded-For': `10.${ number( 250 ) }.${ number( 250 ) }.${ number( 250 ) }`,
+			},
+			timeout: '5s',
+		}
+	);
+	check( answer, { ok: ( { status } ) => status === 204 } );
+};
 
 export function handleSummary( { metrics } ) {
 	const { values } = metrics.http_req_duration;

@@ -31,7 +31,12 @@ server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 cd ..
 result=0
-npm run test:browser -- --project=light --project=dark --project=phone || result=$?
+# Before a release all ways of work are also done on a phone, on a site of their own.
+if [ "${PRESSYLO_DEVICE:-}" = phone ]; then
+	npm run test:browser -- --project=sign-in || result=$?
+else
+	npm run test:browser -- --project=light --project=dark --project=phone || result=$?
+fi
 npm run test:browser -- --project=work --workers=1 --output=test-results/work-traces || result=$?
 # Before a release also from right to left.
 if [ -n "${PRESSYLO_BROWSER:-}" ]; then

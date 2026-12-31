@@ -50,6 +50,7 @@ final class JobRunnerTest extends IntegrationTestCase {
 	}
 
 	public function test_a_job_is_given_up_after_five_failures(): void {
+		$this->sign_in();
 		$runner = self::get( JobRunner::class );
 		$before = SampleJob::$given_up;
 		$id     = $runner->add(
@@ -69,7 +70,6 @@ final class JobRunnerTest extends IntegrationTestCase {
 		self::assertSame( $before + 1, SampleJob::$given_up );
 		self::assertCount( 2, self::read_rows( 'sample_notes' ), 'The first portion is saved once, the second never.' );
 
-		$this->sign_in();
 		$failed = $this->run_action( 'platform.get_health' )['jobs'];
 		self::assertSame( array( $id ), array_column( $failed, 'id' ) );
 		self::get( Database::class )->execute( 'UPDATE %i SET arguments = %s', array( self::get( Database::class )->get_table( 'background_jobs' ), '{"count":4}' ) );

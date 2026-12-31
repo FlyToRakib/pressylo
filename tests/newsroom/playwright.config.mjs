@@ -51,7 +51,7 @@ export default defineConfig( {
 		{
 			name: 'work',
 			testMatch: 'work.spec.mjs',
-			use: computer,
+			use: process.env.PRESSYLO_DEVICE === 'phone' ? phone : computer,
 		},
 	],
 } );

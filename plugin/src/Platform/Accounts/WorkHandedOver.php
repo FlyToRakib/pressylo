@@ -79,4 +79,16 @@ final class WorkHandedOver extends NotificationType {
 			'text'  => sprintf( _n( '%s thing: articles, assignments or news tips. You find it in your lists.', '%s things: articles, assignments or news tips. You find them in your lists.', $content['count'], 'pressylo' ), number_format_i18n( $content['count'] ) ),
 		);
 	}
+
+	/**
+	 * What the words may use.
+	 *
+	 * @return array<string, string>
+	 */
+	public function get_placeholders(): array {
+		return array(
+			'name'  => __( 'Name of the person', 'pressylo' ),
+			'count' => __( 'Number of things', 'pressylo' ),
+		);
+	}
 }

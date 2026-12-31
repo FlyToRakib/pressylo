@@ -11,6 +11,21 @@ const PAGES = JSON.parse(
 	readFileSync( new URL( '../../test-addresses.json', import.meta.url ) )
 );
 const isOurTheme = STATE !== 'plugin';
+/** What search engines read on each kind of page. */
+const DATA = {
+	front: 'WebSite',
+	section: 'CollectionPage',
+	topic: 'CollectionPage',
+	coverage: 'CollectionPage',
+	article: 'NewsArticle',
+	opinion: 'OpinionNewsArticle',
+	gallery: 'NewsArticle',
+	review: 'ReviewNewsArticle',
+	fact_check: 'ClaimReview',
+	live: 'LiveBlogPosting',
+	author: 'ProfilePage',
+	page: 'WebPage',
+};
 const WORDS =
 	STATE === 'bangla'
 		? JSON.parse(
@@ -84,6 +99,33 @@ const readToTheEnd = async ( page ) => {
 	}
 };
 
+/**
+ * All descriptions for search engines on a page, by their type.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ */
+const readData = async ( page ) => {
+	const blocks = await page
+		.locator( 'script[type="application/ld+json"]' )
+		.allTextContents();
+	const parts = blocks.flatMap( ( text ) => JSON.parse( text )[ '@graph' ] );
+	return new Map( parts.map( ( part ) => [ part[ '@type' ], part ] ) );
+};
+
+/**
+ * What must stand in the description of an article.
+ *
+ * @param {Object} article Part of the page data.
+ */
+const checkArticleData = ( article ) => {
+	expect( article.headline ).toBeTruthy();
+	expect( Date.parse( article.datePublished ) ).not.toBeNaN();
+	expect( Date.parse( article.dateModified ) ).not.toBeNaN();
+	expect( [ article.author ].flat()[ 0 ].name ).toBeTruthy();
+	expect( article.publisher ).toBeTruthy();
+	expect( [ article.image ].flat().length ).toBeGreaterThan( 0 );
+};
+
 for ( const [ name, address ] of Object.entries( PAGES ) ) {
 	test( `ads on page ${ name }`, async ( { page }, { project } ) => {
 		test.skip( STATE !== 'ads' );
@@ -134,6 +176,22 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 					! isWhole || ! isInside || ! hasLabel
 			)
 		).toEqual( [] );
+		// Rule of the Better Ads Standards for the height of all ads together.
+		const share = await page.evaluate( () => {
+			const main = document.querySelector( 'main' );
+			const ads = [ ...main.querySelectorAll( '.pressylo-ad' ) ]
+				.map( ( ad ) => ad.getBoundingClientRect() )
+				// Beside the text they take nothing from its height.
+				.filter( ( { width, left, right } ) => {
+					const middle = document.documentElement.clientWidth / 2;
+					return width && left < middle && right > middle;
+				} )
+				.reduce( ( sum, { height } ) => sum + height, 0 );
+			return ads / main.getBoundingClientRect().height;
+		} );
+		expect( share, 'height of ads' ).toBeLessThanOrEqual(
+			page.viewportSize().width < 600 ? 0.3 : 0.5
+		);
 		const shifts = await page.evaluate( () => window.shifts );
 		expect(
 			shifts.filter( ( [ value ] ) => value > 0.01 ),
@@ -175,6 +233,17 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 				),
 				'headings at the edge of the screen'
 			).toEqual( [] );
+		}
+		if ( STATE !== 'theme' && DATA[ name ] ) {
+			const data = await readData( page );
+			expect( [ ...data.keys() ] ).toContain( DATA[ name ] );
+			expect( [ ...data.keys() ] ).toContain( 'NewsMediaOrganization' );
+			const article = [ ...data.values() ].find(
+				( { headline } ) => headline
+			);
+			if ( article ) {
+				checkArticleData( article );
+			}
 		}
 		expect(
 			problems.filter(

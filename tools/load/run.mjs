@@ -1,11 +1,12 @@
 /**
- * Starts one size of server, raises the load step by step, and notes the
- * highest that it answers well: 95% within half a second, no errors.
+ * Load test with the finished zips. Starts one size of server, raises the load
+ * step by step, and notes the highest that it answers well: 95% within half a
+ * second, no errors.
  *
  * Usage: node run.mjs <small|medium|large>
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, chmodSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const SIZES = {
 	small: {
@@ -34,7 +35,8 @@ const size = process.argv[ 2 ];
 const env = {
 	...process.env,
 	...SIZES[ size ],
-	COMPOSE_FILE: 'tools/proofs/traffic/compose.yml',
+	COMPOSE_FILE: 'tools/load/compose.yml',
+	COMPOSE_PROJECT_NAME: 'load',
 };
 const run = ( command, args, options = {} ) =>
 	execFileSync( command, args, { env, encoding: 'utf8', ...options } );
@@ -44,9 +46,9 @@ const wp = ( ...args ) =>
 		'run',
 		'--rm',
 		'--network',
-		'traffic_default',
+		'load_default',
 		'--volumes-from',
-		'traffic-php-1',
+		'load-php-1',
 		'--user',
 		'82:82',
 		'-e',
@@ -59,6 +61,7 @@ const wp = ( ...args ) =>
 		'WORDPRESS_DB_NAME=wordpress',
 		'wordpress:cli-php8.3',
 		'wp',
+		'--path=/var/www/html',
 		...args
 	);
 const sql = ( text ) =>
@@ -74,6 +77,7 @@ const sql = ( text ) =>
 		'-e',
 		text
 	);
+const print = ( text ) => process.stdout.write( `${ text }\n` );
 const wait = ( seconds ) =>
 	new Promise( ( done ) => setTimeout( done, seconds * 1000 ) );
 
@@ -95,22 +99,20 @@ wp(
 	'--admin_email=owner@example.com',
 	'--skip-email'
 );
-wp( 'post', 'generate', '--count=60' );
-sql(
-	'CREATE TABLE metric_events (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, article_id BIGINT UNSIGNED NOT NULL, seconds SMALLINT UNSIGNED NOT NULL, depth TINYINT UNSIGNED NOT NULL, source VARCHAR(20) NOT NULL, visit_hash BINARY(16) NOT NULL, created_at DATETIME NOT NULL) ENGINE=InnoDB'
-);
-docker(
-	'compose',
-	'exec',
-	'-T',
-	'php',
-	'sh',
-	'-c',
-	`mkdir -p wp-content/uploads && echo '${ JSON.stringify( { updates: Array.from( { length: 20 }, ( _, id ) => ( { id, text: 'Update '.repeat( 20 ) } ) ) } ) }' > wp-content/uploads/live.json`
-);
+// No loopback inside of the containers. The timed work runs at the end.
+wp( 'config', 'set', 'DISABLE_WP_CRON', 'true', '--raw' );
+wp( 'plugin', 'install', '/repository/dist/pressylo.zip', '--activate' );
+wp( 'theme', 'install', '/repository/dist/pressylo-daily.zip', '--activate' );
+wp( 'eval-file', '/repository/tools/wordpress/switch-modules-on.php' );
+wp( 'eval-file', '/repository/tools/wordpress/add-samples.php' );
+const site = wp( 'eval-file', '/repository/tools/load/prepare.php' );
+if ( ! JSON.parse( site ).live.includes( '/uploads/' ) ) {
+	throw new Error( `There is no file of the live blog: ${ site }` );
+}
 
 mkdirSync( 'results', { recursive: true } );
 chmodSync( 'results', 0o777 );
+writeFileSync( 'results/site.json', site );
 const load = ( KIND, RATE = 0 ) => {
 	docker(
 		'run',
@@ -124,24 +126,24 @@ const load = ( KIND, RATE = 0 ) => {
 		'-e',
 		`RATE=${ RATE }`,
 		'-v',
-		`${ process.cwd() }/tools/proofs/traffic:/proof:ro`,
+		`${ process.cwd() }/tools/load:/load:ro`,
 		'-v',
 		`${ process.cwd() }/results:/results`,
 		'grafana/k6:1.3.0',
 		'run',
 		'--quiet',
-		'/proof/load.js'
+		'/load/load.js'
 	);
 	return JSON.parse( readFileSync( 'results/last.json', 'utf8' ) );
 };
 const isGood = ( { high, wrong, dropped } ) =>
 	high <= 500 && wrong < 0.1 && dropped < 1;
 const line = ( name, asked, result ) =>
-	console.log(
+	print(
 		`| ${ name } | ${ asked } | ${ result.perSecond } | ${ result.middle } ms | ${ result.high } ms | ${ result.wrong }% | ${ isGood( result ) ? 'ok' : '**too much**' } |`
 	);
 
-console.log(
+print(
 	`\n### ${ size }: ${ SIZES[ size ].CORES } (cores), ${ SIZES[ size ].CHILDREN } PHP processes\n\n| | Asked per second | Answered | Middle | 95% | Errors | |\n|---|---|---|---|---|---|---|`
 );
 load( 'pages', 20 );
@@ -149,8 +151,7 @@ const STEPS = {
 	pages: [ 170, 500, 1500 ],
 	live: [ 500, 1500 ],
 	uncached: [ 10, 20, 40, 80, 160 ],
-	early: [ 50, 100, 170, 300, 500, 800 ],
-	rest: [ 50, 100, 170, 300, 500 ],
+	visits: [ 50, 100, 170, 300, 500 ],
 };
 for ( const [ kind, steps ] of Object.entries( STEPS ) ) {
 	for ( const step of steps ) {
@@ -167,13 +168,17 @@ const together = load( 'together' );
 line( '**10,000 readers together**', '170 + 500 + 170', together );
 await wait( 3 );
 line( '**Peak together**', '500 + 500 + 170', load( 'peak' ) );
-const started = Date.now();
-sql(
-	'CREATE TABLE daily AS SELECT article_id, COUNT(*) views, SUM(seconds) seconds FROM metric_events GROUP BY article_id'
+const kept = Number(
+	sql( 'SELECT COUNT(*) FROM wp_pressylo_metric_events' ).trim()
 );
-console.log(
-	`\nCounted: ${ sql( 'SELECT COUNT(*) FROM metric_events' ).trim() } messages, added up in ${ Date.now() - started } ms.\n`
+const started = Date.now();
+wp( 'cron', 'event', 'run', '--due-now' );
+const left = Number(
+	sql( 'SELECT COUNT(*) FROM wp_pressylo_metric_events' ).trim()
+);
+print(
+	`\nVisits: ${ kept } messages were kept. The timed work took ${ Math.round( ( Date.now() - started ) / 1000 ) } s, ${ left } wait for the next minute.\n`
 );
 docker( 'compose', 'down', '-v' );
 // The planned load has to hold on medium and large servers. Small ones are measured to say it openly.
-process.exit( size === 'small' || isGood( together ) ? 0 : 1 );
+process.exit( kept && ( size === 'small' || isGood( together ) ) ? 0 : 1 );

@@ -4,6 +4,7 @@
  *
  * node measure-speed.mjs <addresses.json> <folder for reports>
  */
+import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 
@@ -24,10 +25,25 @@ const LEAST = {
 	},
 };
 // Search results are hidden from search engines on purpose.
-const LEFT_OUT = { search: [ 'seo' ] };
-const NAMES = [ 'front', 'section', 'article', 'live', 'search', 'author' ];
+const LEFT_OUT = { search: [ 'seo' ], sign_in: [ 'seo' ] };
+const NAMES = [
+	'front',
+	'section',
+	'article',
+	'live',
+	'search',
+	'author',
+	'sign_in',
+];
+// Google calls more than this no longer good.
+const MOST = {
+	'largest-contentful-paint': 2500,
+	'cumulative-layout-shift': 0.1,
+};
+const MOST_REACTION = 200;
 
 const all = JSON.parse( readFileSync( addresses ) );
+all.sign_in = new URL( '/newsroom/login', all.front ).href;
 mkdirSync( folder, { recursive: true } );
 const lines = [
 	'| Page | Device | Performance | Accessibility | Best practices | SEO | Largest content | Shift | Blocked |',
@@ -35,7 +51,7 @@ const lines = [
 ];
 const problems = [];
 
-const measure = ( name, device, run ) => {
+const measure = ( name, device, run, more = [] ) => {
 	const file = `${ folder }/${ name }-${ device }-${ run }.json`;
 	execFileSync(
 		'npx',
@@ -45,7 +61,7 @@ const measure = ( name, device, run ) => {
 			'--quiet',
 			'--output=json',
 			`--output-path=${ file }`,
-			'--chrome-flags=--headless=new --no-sandbox',
+			`--chrome-flags=${ [ '--headless=new', '--no-sandbox', ...more ].join( ' ' ) }`,
 			...( device === 'computer' ? [ '--preset=desktop' ] : [] ),
 		],
 		{ stdio: 'inherit' }
@@ -93,11 +109,103 @@ for ( const name of NAMES ) {
 			getMiddle(
 				results.map( ( { audits } ) => audits[ audit ].numericValue )
 			);
+		for ( const [ audit, most ] of Object.entries( MOST ) ) {
+			if ( read( audit ) > most ) {
+				problems.push(
+					`${ name }, ${ device }: ${ audit } ${ read( audit ) }, limit ${ most }`
+				);
+			}
+		}
 		lines.push(
 			`| ${ name } | ${ device } | ${ scores.join( ' | ' ) } | ${ Math.round( read( 'largest-contentful-paint' ) ) } ms | ${ read( 'cumulative-layout-shift' ).toFixed( 3 ) } | ${ Math.round( read( 'total-blocking-time' ) ) } ms |`
 		);
 	}
 }
+
+// Dark colors change neither size nor scripts, so one look for people is enough.
+lines.push( '', '| Page | Dark, accessibility |', '|---|---|' );
+for ( const name of NAMES ) {
+	const { categories, audits } = measure( name, 'phone', 'dark', [
+		'--blink-settings=preferredColorScheme=0',
+	] );
+	const score = Math.round( categories.accessibility.score * 100 );
+	lines.push( `| ${ name } | ${ score } |` );
+	if ( score < 100 ) {
+		problems.push(
+			`${ name }, dark: accessibility ${ score }. ${ categoriesOf( { categories, audits }, 'accessibility' ) }`
+		);
+	}
+}
+
+/**
+ * The slowest reaction to a tap or a key on a slow phone, as INP counts it.
+ *
+ * @param {import('@playwright/test').Browser} browser Chrome.
+ * @param {string}                             address Page.
+ * @param {(page: Object) => Promise<void>} act     What the reader does.
+ */
+async function measureReaction( browser, address, act ) {
+	const page = await browser.newPage( {
+		viewport: { width: 390, height: 844 },
+		hasTouch: true,
+	} );
+	await page.addInitScript( () => {
+		window.reactions = [];
+		new window.PerformanceObserver( ( list ) => {
+			for ( const { duration, interactionId } of list.getEntries() ) {
+				if ( interactionId ) {
+					window.reactions.push( duration );
+				}
+			}
+		} ).observe( { type: 'event', durationThreshold: 16, buffered: true } );
+	} );
+	const session = await page.context().newCDPSession( page );
+	await session.send( 'Emulation.setCPUThrottlingRate', { rate: 4 } );
+	await page.goto( address );
+	await act( page );
+	await page.waitForTimeout( 500 );
+	const slowest = await page.evaluate( () =>
+		Math.max( 0, ...window.reactions )
+	);
+	await page.close();
+	return slowest;
+}
+const browser = await chromium.launch( { channel: 'chrome' } );
+const ACTS = {
+	'Menu opens': [
+		'front',
+		( page ) =>
+			page.getByRole( 'button', { name: 'All sections' } ).click(),
+	],
+	'Light or dark': [
+		'article',
+		( page ) =>
+			page.getByRole( 'button', { name: 'Light or dark' } ).click(),
+	],
+	'Search opens': [
+		'section',
+		( page ) =>
+			page.getByRole( 'link', { name: 'Search' } ).first().click(),
+	],
+	'Typing in the sign-in': [
+		'sign_in',
+		( page ) =>
+			page.getByLabel( 'Email or username' ).pressSequentially( 'anna' ),
+	],
+};
+lines.push( '', '| Reaction | Middle | Limit |', '|---|---|---|' );
+for ( const [ what, [ name, act ] ] of Object.entries( ACTS ) ) {
+	const times = [];
+	for ( let run = 0; run < RUNS; run++ ) {
+		times.push( await measureReaction( browser, all[ name ], act ) );
+	}
+	const middle = getMiddle( times );
+	lines.push( `| ${ what } | ${ middle } ms | ${ MOST_REACTION } ms |` );
+	if ( middle > MOST_REACTION ) {
+		problems.push( `${ what }: ${ middle } ms, limit ${ MOST_REACTION }` );
+	}
+}
+await browser.close();
 
 function categoriesOf( { categories, audits }, category ) {
 	return categories[ category ].auditRefs

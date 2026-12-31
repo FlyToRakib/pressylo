@@ -64,7 +64,7 @@ wp theme mod remove front_page_layout --quiet
 
 # All places filled with ads.
 wp eval-file ../tools/wordpress/add-ads.php
-PRESSYLO_PAGES=front,section,article,live look ads
+PRESSYLO_PAGES=front,section,topic,article,opinion,gallery,review,fact_check,live,author,search,latest look ads
 run advertising.end_campaign '{"campaign_id":1,"version":2}' > /dev/null
 
 # The child theme of the developer guide, exactly as it stands there.

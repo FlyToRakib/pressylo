@@ -32,7 +32,7 @@ final class EveryRoleTest extends NewsroomTestCase {
 	public function test_a_role_can_do_only_what_belongs_to_it( Role $role ): void {
 		$person = $this->create_person( $role->key );
 		$this->open_session( $person );
-		$actor  = Actor::for_user( $person->ID, Surface::Newsroom );
+		$actor  = Actor::from_request( Surface::Newsroom );
 		$runner = self::get( ActionRunner::class );
 		$wrong  = array();
 		$count  = 0;
@@ -93,12 +93,13 @@ final class EveryRoleTest extends NewsroomTestCase {
 		$version    = $this->read( $article_id )['version'];
 		$before     = self::read_rows( 'article_details' );
 		$this->open_limited_session( $this->create_other_section() );
-		$wrong = array();
-		$count = 0;
+		$permissions = self::get( ExtensionRegistries::class )->permissions->get_all();
+		$wrong       = array();
+		$count       = 0;
 		foreach ( self::get( ExtensionRegistries::class )->actions->get_all() as $action ) {
 			$definition = $action->get_definition();
-			// Readers keep public articles, whatever their section.
-			if ( $definition->is_public || $definition->is_about_own_account || ! in_array( 'article_id', $definition->input_schema['required'] ?? array(), true ) ) {
+			// Readers keep public articles, and special coverage collects them, whatever their section.
+			if ( $definition->is_public || ( 'access_newsroom' !== $definition->permission && ( $permissions[ $definition->permission ]->ignores_scope ?? false ) ) || $definition->is_about_own_account || ! in_array( 'article_id', $definition->input_schema['required'] ?? array(), true ) ) {
 				continue;
 			}
 			++$count;

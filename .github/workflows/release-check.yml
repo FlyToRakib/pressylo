@@ -19,11 +19,20 @@ on:
                         together,
                         network,
                         size,
+                        load,
+                        older,
+                        litespeed,
+                        preview,
                         source,
                     ]
 
 permissions:
     contents: read
+
+# Without this, an error before a pipe stays hidden.
+defaults:
+    run:
+        shell: bash
 
 jobs:
     check:
@@ -119,6 +128,9 @@ jobs:
             matrix:
                 browser: [firefox, webkit]
                 part: [newsroom, website]
+                device: ['']
+                include:
+                    - { browser: chromium, part: newsroom, device: phone }
         services:
             database:
                 image: mysql:8.4
@@ -151,6 +163,7 @@ jobs:
             - run: sh tools/wordpress/check-${{ matrix.part }}.sh
               env:
                   PRESSYLO_BROWSER: ${{ matrix.browser }}
+                  PRESSYLO_DEVICE: ${{ matrix.device }}
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: ${{ ! cancelled() }}
               with:
@@ -301,6 +314,119 @@ jobs:
                   path: dist
             - run: sh tools/wordpress/install.sh latest
             - run: sh tools/wordpress/check-size.sh ${{ matrix.what }}
+
+    load:
+        name: Load, ${{ matrix.size }} server
+        needs: check
+        if: ${{ ! cancelled() && ( inputs.part == 'load' || inputs.part == 'all' && needs.check.result == 'success' ) }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 25
+        strategy:
+            fail-fast: false
+            matrix:
+                size: [small, medium, large]
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: packages
+                  path: dist
+            - run: node tools/load/run.mjs ${{ matrix.size }} | tee -a "$GITHUB_STEP_SUMMARY"
+
+    older:
+        name: Going back to the version before
+        needs: check
+        if: ${{ ! cancelled() && ( inputs.part == 'older' || inputs.part == 'all' && needs.check.result == 'success' ) }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 25
+        services:
+            database:
+                image: mysql:8.4
+                env:
+                    MYSQL_ROOT_PASSWORD: root
+                ports: ['3306:3306']
+                options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-retries=20
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  fetch-depth: 0
+            - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+              with:
+                  php-version: '8.3'
+                  extensions: mysqli, gd, intl
+                  coverage: none
+                  tools: wp-cli
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 22
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: packages
+                  path: dist
+            # The last release, and before the first one the main branch.
+            - name: Build the older version
+              run: |
+                  version="$(git tag --list 'v*' --sort=-version:refname | grep -vx "v$(sed -n 's/^ \* Version: *//p' plugin/pressylo.php)" | head -n 1)"
+                  git worktree add --detach before "${version:-origin/main}"
+                  cd before
+                  npm ci --ignore-scripts
+                  npm run build
+                  sh tools/release/package.sh
+                  mv dist ../older
+            - run: sh tools/wordpress/install.sh latest
+            - run: sh tools/wordpress/check-going-back.sh
+
+    litespeed:
+        name: OpenLiteSpeed
+        needs: check
+        if: ${{ ! cancelled() && ( inputs.part == 'litespeed' || inputs.part == 'all' && needs.check.result == 'success' ) }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        services:
+            database:
+                image: mysql:8.4
+                env:
+                    MYSQL_ROOT_PASSWORD: root
+                ports: ['3306:3306']
+                options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-retries=20
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+              with:
+                  php-version: '8.3'
+                  extensions: mysqli, gd, intl
+                  coverage: none
+                  tools: wp-cli
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: packages
+                  path: dist
+            - run: sh tools/wordpress/install.sh latest
+            - run: sh tools/wordpress/check-litespeed.sh
+
+    preview:
+        name: Preview in WordPress Playground
+        needs: check
+        if: ${{ ! cancelled() && ( inputs.part == 'preview' || inputs.part == 'all' && needs.check.result == 'success' ) }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 22
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: packages
+                  path: dist
+            - run: node tools/release/preview.mjs dist --check
 
     source:
         name: Build by the readme

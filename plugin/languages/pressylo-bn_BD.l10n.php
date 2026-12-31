@@ -2092,6 +2092,7 @@ If this was you, you have nothing to do. If not, choose a new password at once a
 		'I got the open work of a colleague' => 'আমি একজন সহকর্মীর অসমাপ্ত কাজ পেয়েছি',
 		'The open work of %s is yours now' => '%s-এর অসমাপ্ত কাজ এখন আপনার',
 		'%s thing: articles, assignments or news tips. You find it in your lists.' => '%sটি কাজ: নিবন্ধ, অ্যাসাইনমেন্ট বা খবরের সূত্র। আপনার তালিকায় পাবেন।' . "\0" . '%sটি কাজ: নিবন্ধ, অ্যাসাইনমেন্ট বা খবরের সূত্র। আপনার তালিকায় পাবেন।',
+		'Number of things' => 'কতটি জিনিস',
 		'Open the Newsroom' => 'নিউজরুম খুলুন',
 		'Manage people' => 'ব্যক্তিদের পরিচালনা করা',
 		'Change roles' => 'ভূমিকা বদলানো',
