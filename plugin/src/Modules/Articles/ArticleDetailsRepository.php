@@ -42,15 +42,15 @@ final class ArticleDetailsRepository extends Repository {
 	}
 
 	/**
-	 * Articles from before Pressylo.
+	 * Articles from before Pressylo, the newest first.
 	 *
-	 * @param int $after_id Only with a larger id.
-	 * @param int $limit    Most articles.
+	 * @param int $before_id Only with a smaller id.
+	 * @param int $limit     Most articles.
 	 * @return list<int>
 	 */
-	public function find_without_details( int $after_id, int $limit ): array {
+	public function find_without_details( int $before_id, int $limit ): array {
 		global $wpdb;
-		$rows = $this->database->select_rows( "SELECT p.ID FROM %i p LEFT JOIN %i d ON d.id = p.ID WHERE p.post_type = 'post' AND p.post_status <> 'auto-draft' AND p.ID > %d AND d.id IS NULL ORDER BY p.ID LIMIT %d", array( $wpdb->posts, $this->get_full_table_name(), $after_id, $limit ) );
+		$rows = $this->database->select_rows( "SELECT p.ID FROM %i p LEFT JOIN %i d ON d.id = p.ID WHERE p.post_type = 'post' AND p.post_status <> 'auto-draft' AND p.ID < %d AND d.id IS NULL ORDER BY p.ID DESC LIMIT %d", array( $wpdb->posts, $this->get_full_table_name(), $before_id, $limit ) );
 		return array_map( intval( ... ), array_column( $rows, 'ID' ) );
 	}
 

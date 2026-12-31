@@ -479,7 +479,15 @@ test( 'something moves in the calendar', async ( { page } ) => {
 	await expect(
 		days.nth( 2 ).getByText( 'Budget of the city' )
 	).toBeVisible();
-	await entry.getByRole( 'button', { name: /^Move:/ } ).click();
+	// Safari does not count the first click after something was dragged.
+	await expect( async () => {
+		await entry
+			.getByRole( 'button', { name: /^Move:/ } )
+			.click( { timeout: 2000 } );
+		await expect( page.getByRole( 'dialog' ) ).toBeVisible( {
+			timeout: 2000,
+		} );
+	} ).toPass( { timeout: 15_000 } );
 	await page.getByRole( 'dialog' ).getByLabel( 'Time' ).fill( '08:15' );
 	await page
 		.getByRole( 'dialog' )

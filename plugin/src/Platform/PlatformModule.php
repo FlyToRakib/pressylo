@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use Pressylo\Core\Container;
 use Pressylo\Core\Installation;
 use Pressylo\Core\Module;
@@ -49,10 +53,6 @@ use Pressylo\Platform\Setup\FinishSetup;
 use Pressylo\Platform\Setup\GetSetupProgress;
 use Pressylo\Platform\Setup\PrivacyText;
 use Pressylo\Platform\Setup\SaveSetupStep;
-
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
 
 /**
  * Cannot be switched off.

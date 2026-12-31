@@ -22,7 +22,7 @@ get_header();
 		echo esc_html( '' === $pressylo_daily_words ? __( 'Search', 'pressylo-daily' ) : sprintf( __( 'Search: %s', 'pressylo-daily' ), $pressylo_daily_words ) );
 		?>
 	</h1>
-	<?php get_template_part( 'template-parts/site/search-choices' ); ?>
+	<?php get_search_form( array( 'has_choices' => true ) ); ?>
 	<?php if ( '' !== $pressylo_daily_words ) : ?>
 		<p class="pressylo-daily-page-head__text">
 			<?php

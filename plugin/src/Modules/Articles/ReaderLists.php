@@ -267,6 +267,11 @@ final class ReaderLists {
 		} elseif ( $query->is_author() ) {
 			$this->author = $this->find_author( $query );
 			if ( ! $this->author ) {
+				$user = '' === (string) $query->get( 'author_name' ) ? get_userdata( (int) $query->get( 'author' ) ) : get_user_by( 'slug', (string) $query->get( 'author_name' ) );
+				if ( $user && ! AddArticleDetailsJob::is_finished() && ! $this->authors->has_profile( $user->ID ) && count_user_posts( $user->ID, 'post', true ) > 0 ) {
+					// The profile is made in a moment. The address of an older newspaper works before that, too.
+					return null;
+				}
 				$query->set_404();
 				status_header( 404 );
 				nocache_headers();
@@ -288,6 +293,10 @@ final class ReaderLists {
 			return null;
 		} else {
 			list( 'ids' => $ids, 'count' => $count ) = $this->get_latest_page( '', $size, $page );
+		}
+		if ( ! $count && ! AddArticleDetailsJob::is_finished() ) {
+			// Right after the start our lists do not know the older articles yet.
+			return null;
 		}
 		$query->found_posts   = max( 0, $count );
 		$query->max_num_pages = max( 0, (int) ceil( $count / $size ) );

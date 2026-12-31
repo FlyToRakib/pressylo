@@ -124,7 +124,7 @@ final class AmazonSes extends EmailProvider {
 	 * @return array{url: string, headers: array<string, string>, body: string}
 	 */
 	private function sign( string $method, string $path, array $keys, string $body ): array {
-		$host  = "email.{$keys['region']}.amazonaws.com";
+		$host  = "email.{$keys['region']}.amazonaws.com"; // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- The API that sends emails. No file is loaded from there.
 		$time  = gmdate( 'Ymd\\THis\\Z' );
 		$names = 'content-type;host;x-amz-date';
 		$scope = substr( $time, 0, 8 ) . "/{$keys['region']}/ses/aws4_request";

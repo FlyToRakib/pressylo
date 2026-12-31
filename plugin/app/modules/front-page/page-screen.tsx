@@ -247,7 +247,10 @@ function PageEditor( { page: first }: { page: SitePage } ) {
 							{ page_id: page.id, version: page.version },
 							{
 								onSuccess: () =>
-									void navigate( { to: '/pages' } ),
+									void navigate( {
+										to: '/pages',
+										ignoreBlocker: true,
+									} ),
 							}
 						)
 					}

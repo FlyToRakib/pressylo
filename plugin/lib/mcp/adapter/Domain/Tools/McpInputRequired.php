@@ -13,6 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The messages go into JSON answers, never into a page.
+
 /**
  * Carries input requests and optional opaque state owned by the tool author.
  *

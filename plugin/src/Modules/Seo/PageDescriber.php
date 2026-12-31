@@ -158,7 +158,12 @@ final class PageDescriber {
 			$is_section = Terms::SECTION === $object->taxonomy;
 			$is_hidden  = $is_section && in_array( $object->term_id, $this->settings->read()['hidden_section_ids'], true );
 			$name       = Terms::get_name( $object );
-			return new PageDescription( $is_section ? 'section' : 'topic', $name, self::number_page( get_term_link( $object ) ), self::shorten( $object->description ), $count >= self::LEAST_ARTICLES && ! $is_hidden, social_title: $name, steps: $steps );
+			$text       = self::shorten( $object->description );
+			if ( '' === $text ) {
+				/* translators: 1: name of a section or topic, 2: name of the newspaper. */
+				$text = sprintf( __( '%1$s: the latest news, stories and pictures from %2$s.', 'pressylo' ), $name, wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES ) );
+			}
+			return new PageDescription( $is_section ? 'section' : 'topic', $name, self::number_page( get_term_link( $object ) ), $text, $count >= self::LEAST_ARTICLES && ! $is_hidden, social_title: $name, steps: $steps );
 		}
 		$author = is_author() ? $this->lists->get_author() : null;
 		if ( $author ) {

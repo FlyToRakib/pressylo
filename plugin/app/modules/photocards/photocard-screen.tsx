@@ -67,7 +67,8 @@ function PhotocardForm( {
 	const [ isRemoving, setRemoving ] = useState( false );
 	const save = useChange( updatePhotocard );
 	const remove = useChange( deletePhotocard, {
-		onFinished: () => void navigate( { to: '/photocards' } ),
+		onFinished: () =>
+			void navigate( { to: '/photocards', ignoreBlocker: true } ),
 	} );
 	const isChanged = JSON.stringify( values ) !== JSON.stringify( first );
 	useLeaveWarning( isChanged && ! save.isSuccess );

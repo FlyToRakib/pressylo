@@ -72,23 +72,16 @@ function NewsletterForm( {
 	const [ first ] = useState( newsletter ? pick( newsletter ) : EMPTY );
 	const [ values, setValues ] = useState( first );
 	const [ isRemoving, setRemoving ] = useState( false );
-	const [ isSaved, setSaved ] = useState( false );
 	const options = {
 		onFinished: () => {
-			setSaved( true );
-			// The question about lost changes must know it first.
-			setTimeout( () => {
-				showMessage( __( 'Saved.', 'pressylo' ) );
-				void navigate( { to: '/newsletters' } );
-			} );
+			showMessage( __( 'Saved.', 'pressylo' ) );
+			void navigate( { to: '/newsletters', ignoreBlocker: true } );
 		},
 	};
 	const create = useChange( createNewsletter, options );
 	const update = useChange( updateNewsletter, options );
 	const remove = useChange( deleteNewsletter, options );
-	useLeaveWarning(
-		! isSaved && JSON.stringify( values ) !== JSON.stringify( first )
-	);
+	useLeaveWarning( JSON.stringify( values ) !== JSON.stringify( first ) );
 	const save = newsletter ? update : create;
 	const errors = save.error instanceof ActionError ? save.error.fields : {};
 	const set = ( changes: Partial< Draft > ) =>

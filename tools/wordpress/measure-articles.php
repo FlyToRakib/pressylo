@@ -50,13 +50,17 @@ $pages   = array(
 	'News sitemap'          => home_url( '/news-sitemap.xml' ),
 	'Feed'                  => get_feed_link(),
 );
+$slow    = array();
 $lines   = array( '| What | Middle | Slowest | Limit | Queries | |', '|---|---|---|---|---|---|' );
 $failed  = 0;
-$note    = static function ( string $name, array $times, int $limit, string $queries, string $problem = '' ) use ( &$lines, &$failed ): void {
+$note    = static function ( string $name, array $times, int $limit, string $queries, string $problem = '' ) use ( &$lines, &$failed, &$slow ): void {
 	sort( $times );
 	$last    = end( $times );
 	$is_good = '' === $problem && $last <= $limit;
 	$failed += $is_good ? 0 : 1;
+	if ( ! $is_good ) {
+		$slow[] = $name;
+	}
 	$lines[] = sprintf( '| %s | %d ms | %d ms | %d ms | %s | %s |', $name, $times[ intdiv( count( $times ), 2 ) ], $last, $limit, $queries, $is_good ? 'ok' : '**' . ( $problem ? $problem : 'too slow' ) . '**' );
 };
 
@@ -94,6 +98,51 @@ foreach ( array_filter( $pages ) as $name => $address ) {
 }
 file_put_contents( $args[0], implode( "\n", $lines ) . "\n" );
 echo implode( "\n", $lines ) . "\n";
+
+/**
+ * Prints the slowest queries, and those that come again and again.
+ *
+ * @param string                                  $name    What was measured.
+ * @param list<array{0: string, 1: float, 2: string}> $queries From WordPress.
+ */
+$explain = static function ( string $name, array $queries ): void {
+	$kinds = array();
+	foreach ( $queries as list( $text, $seconds, $callers ) ) {
+		$kind             = (string) preg_replace( array( '/\\s+/', "/'[^']*'/", '/\\d+/', '/(, ?(\\?|N))+/' ), array( ' ', '?', 'N', ', …' ), $text );
+		$kinds[ $kind ] ??= array( 0, 0.0, implode( ' < ', array_slice( array_reverse( explode( ', ', $callers ) ), 0, 5 ) ) );
+		++$kinds[ $kind ][0];
+		$kinds[ $kind ][1] += $seconds * 1000;
+	}
+	uasort( $kinds, static fn( array $one, array $two ): int => $two[1] <=> $one[1] );
+	echo "\n## {$name}: " . count( $queries ) . " queries\n";
+	$position = 0;
+	foreach ( $kinds as $kind => list( $count, $time, $callers ) ) {
+		if ( ( ++$position <= 4 && $time > 5 ) || $count > 2 ) {
+			printf( "%d x, %d ms: %s\n    %s\n", $count, $time, substr( $kind, 0, 420 ), $callers );
+		}
+	}
+};
+if ( $slow ) {
+	define( 'SAVEQUERIES', true );
+}
+foreach ( $slow as $name ) {
+	if ( isset( $lists[ $name ] ) ) {
+		wp_cache_flush();
+		$wpdb->queries = array();
+		$runner->run( $lists[ $name ][0], $lists[ $name ][1], $actor );
+		$explain( $name, $wpdb->queries );
+	} elseif ( isset( $pages[ $name ] ) ) {
+		@unlink( ABSPATH . 'queries.json' );
+		wp_remote_get(
+			$pages[ $name ],
+			array(
+				'timeout' => 60,
+				'headers' => array( 'X-Note-Queries' => '1' ),
+			)
+		);
+		$explain( $name, is_file( ABSPATH . 'queries.json' ) ? json_decode( file_get_contents( ABSPATH . 'queries.json' ), true ) : array() );
+	}
+}
 if ( $failed ) {
 	WP_CLI::error( "{$failed} are too slow or do not work." );
 }

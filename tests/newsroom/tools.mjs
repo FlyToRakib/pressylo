@@ -48,6 +48,8 @@ export function watchProblems( page ) {
 		if (
 			message.type() === 'error' &&
 			! message.text().startsWith( 'Failed to load resource' ) &&
+			// Safari does not know this setting for Android and says so.
+			! message.text().includes( '"interactive-widget"' ) &&
 			// The preview of an email refuses scripts, also those of this test.
 			! message.text().includes( "in 'about:srcdoc'" )
 		) {
@@ -105,9 +107,15 @@ export async function checkAccess( page ) {
  * @param {import('@playwright/test').Page} page Page.
  * @param {string}                          name Name of the file.
  */
-export const takePicture = ( page, name ) =>
+export const takePicture = async ( page, name ) =>
 	page.screenshot( {
 		path: `test-results/screens/${ process.env.PRESSYLO_PICTURES ?? '' }${ name }.png`,
-		fullPage: true,
+		// Firefox cannot take a higher picture.
+		fullPage: await page.evaluate(
+			() =>
+				document.documentElement.scrollHeight *
+					window.devicePixelRatio <
+				32_000
+		),
 		animations: 'disabled',
 	} );

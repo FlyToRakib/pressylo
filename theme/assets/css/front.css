@@ -1,12 +1,6 @@
 /* Blocks that only the front page has. */
 @layer page {
 
-	/* Blocks far below are drawn when they come near. */
-	.pressylo-daily-zones > :nth-child(n + 4) {
-		content-visibility: auto;
-		contain-intrinsic-size: auto 520px;
-	}
-
 	.pressylo-daily-top {
 		display: grid;
 		gap: 28px;

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Modules;
 
+use Pressylo\Modules\Articles\AddArticleDetailsJob;
 use Pressylo\Platform\Access\RoleAssignment;
 use Pressylo\Platform\Access\RoleAssignmentRepository;
 use Pressylo\Platform\Access\ScopeType;
@@ -43,6 +44,7 @@ abstract class NewsroomTestCase extends IntegrationTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
+		AddArticleDetailsJob::remember_finished();
 		$this->reporter   = $this->create_person( 'reporter' );
 		$this->editor     = $this->create_person( 'editor_in_chief' );
 		$this->section_id = (int) wp_insert_term( 'City ' . bin2hex( random_bytes( 3 ) ), 'category' )['term_id'];

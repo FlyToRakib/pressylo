@@ -1585,6 +1585,7 @@ return array(
 		'Choose a page that says how you correct mistakes.' => 'ভুল কীভাবে সংশোধন করেন, তা লেখা আছে এমন একটি পাতা বেছে নিন।',
 		'%d author has no text about their work.' => '%d জন লেখকের কাজ সম্পর্কে কিছু লেখা নেই।' . "\0" . '%d জন লেখকের কাজ সম্পর্কে কিছু লেখা নেই।',
 		'Add authors with a few sentences about their work.' => 'লেখকদের যোগ করুন, সঙ্গে তাঁদের কাজ সম্পর্কে কয়েকটি বাক্য লিখুন।',
+		'%1$s: the latest news, stories and pictures from %2$s.' => '%1$s: %2$s-এর সর্বশেষ সংবাদ, প্রতিবেদন ও ছবি।',
 		'Enter an address of this website, for example /old-page.' => 'এই ওয়েবসাইটের একটি ঠিকানা দিন, যেমন /old-page।',
 		'There is a page at this address. Unpublish it first.' => 'এই ঠিকানায় একটি পাতা আছে। আগে সেটির প্রকাশ তুলে নিন।',
 		'Enter where readers should go, for example /new-page or https://example.com/page.' => 'পাঠক কোথায় যাবেন তা দিন, যেমন /new-page বা https://example.com/page।',

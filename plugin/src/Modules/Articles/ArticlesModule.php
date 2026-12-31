@@ -260,8 +260,10 @@ final class ArticlesModule extends Module {
 	 * @param Container $container Services.
 	 */
 	private static function find_old_articles( Container $container ): void {
-		if ( $container->get( ArticleDetailsRepository::class )->find_without_details( 0, 1 ) ) {
+		if ( $container->get( ArticleDetailsRepository::class )->find_without_details( PHP_INT_MAX, 1 ) ) {
 			$container->get( JobRunner::class )->add_once( AddArticleDetailsJob::KEY );
+		} else {
+			AddArticleDetailsJob::remember_finished();
 		}
 	}
 }

@@ -56,6 +56,9 @@ final class HeadTags {
 		remove_action( 'wp_head', 'rel_canonical' );
 		add_filter( 'document_title_parts', static fn( array $parts ): array => $tags()->set_title( $parts ), 20 );
 		add_action( 'wp_head', static fn() => $tags()->print_tags(), 1 );
+		// The themes Hello Elementor and Hello Biz write a second description.
+		add_filter( 'hello_elementor_description_meta_tag', '__return_false' );
+		add_filter( 'hello-plus-theme/settings/description_meta_tag', '__return_true' );
 	}
 
 	/**

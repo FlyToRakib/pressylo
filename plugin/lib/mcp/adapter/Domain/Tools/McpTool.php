@@ -14,6 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The messages go into JSON answers, never into a page.
+
 use Pressylo\Library\Mcp\Domain\Contracts\McpComponentInterface;
 use Pressylo\Library\Mcp\Domain\Utils\AbilityArgumentNormalizer;
 use Pressylo\Library\Mcp\Domain\Utils\AbilityPermissionChecker;

@@ -196,7 +196,8 @@ function IssueEditor( { issue }: { issue: Issue } ) {
 	} );
 	const stop = useChange( stopIssue );
 	const remove = useChange( deleteIssue, {
-		onFinished: () => void navigate( { to: '/newsletters' } ),
+		onFinished: () =>
+			void navigate( { to: '/newsletters', ignoreBlocker: true } ),
 	} );
 	const errors = save.error instanceof ActionError ? save.error.fields : {};
 	const isRunning =

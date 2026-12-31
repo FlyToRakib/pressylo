@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Tests\Integration\Modules;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Pressylo\Modules\Articles\AddArticleDetailsJob;
 use Pressylo\Modules\Articles\AddressStyle;
 use Pressylo\Modules\Articles\AddressWords;
 use Pressylo\Modules\Articles\ArticleDisplay;
@@ -97,6 +98,55 @@ final class WebsiteTest extends NewsroomTestCase {
 		self::assertSame( array(), pressylo_get_latest_articles() );
 		self::assertSame( array(), pressylo_get_article( $id ) );
 		self::assertArrayNotHasKey( 'lead_story', pressylo_get_front_page()['zones'] );
+	}
+
+	public function test_pages_of_an_older_newspaper_work_before_everything_is_prepared(): void {
+		global $wpdb;
+		$writer = $this->create_person( 'reporter' );
+		$now    = gmdate( 'Y-m-d H:i:s' );
+		// As before Pressylo: no hook tells about it.
+		$wpdb->insert(
+			$wpdb->posts,
+			array(
+				'post_author'       => $writer->ID,
+				'post_title'        => 'An old bridge',
+				'post_name'         => 'an-old-bridge',
+				'post_content'      => 'It stood here before.',
+				'post_status'       => 'publish',
+				'post_type'         => 'post',
+				'post_date'         => $now,
+				'post_date_gmt'     => $now,
+				'post_modified'     => $now,
+				'post_modified_gmt' => $now,
+			)
+		);
+		$id = (int) $wpdb->insert_id;
+		try {
+			self::assertSame( array(), $this->open_author_page( $writer ), 'Everything is prepared, so there is no such author.' );
+			delete_option( 'pressylo_old_articles_prepared' );
+			self::assertSame( array( $id ), $this->open_author_page( $writer ), 'WordPress answers until then.' );
+			self::assertSame( array(), $this->open_author_page( $this->create_person( 'reporter' ) ), 'An account without articles stays unknown.' );
+		} finally {
+			wp_delete_post( $id, true );
+			AddArticleDetailsJob::remember_finished();
+		}
+	}
+
+	/**
+	 * Articles on the page of an account.
+	 *
+	 * @return list<int>
+	 */
+	private function open_author_page( \WP_User $user ): array {
+		$before                  = $GLOBALS['wp_the_query'];
+		$query                   = new \WP_Query();
+		$GLOBALS['wp_the_query'] = $query;
+		try {
+			$query->query( array( 'author' => $user->ID ) );
+			return array_map( static fn( \WP_Post $post ): int => $post->ID, array_values( $query->posts ) );
+		} finally {
+			$GLOBALS['wp_the_query'] = $before;
+		}
 	}
 
 	public function test_no_article_stands_twice_on_the_front_page(): void {

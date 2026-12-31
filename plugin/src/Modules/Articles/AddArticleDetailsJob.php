@@ -28,6 +28,11 @@ final class AddArticleDetailsJob extends BackgroundJob {
 	private const PORTION = 50;
 
 	/**
+	 * Set when no article from before Pressylo is left.
+	 */
+	private const FINISHED_OPTION = 'pressylo_old_articles_prepared';
+
+	/**
 	 * What is needed.
 	 *
 	 * @param ArticleDetailsRepository $details Finds articles without a row.
@@ -37,6 +42,20 @@ final class AddArticleDetailsJob extends BackgroundJob {
 		private readonly ArticleDetailsRepository $details,
 		private readonly ArticleSync $sync,
 	) {
+	}
+
+	/**
+	 * Whether our lists know every article.
+	 */
+	public static function is_finished(): bool {
+		return (bool) get_option( self::FINISHED_OPTION );
+	}
+
+	/**
+	 * Remembers that nothing is left to do.
+	 */
+	public static function remember_finished(): void {
+		update_option( self::FINISHED_OPTION, 1, false );
 	}
 
 	/**
@@ -61,8 +80,9 @@ final class AddArticleDetailsJob extends BackgroundJob {
 	 */
 	public function run( array $arguments, JobProgress $progress ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- It is about all articles.
 		while ( ! $progress->must_pause() ) {
-			$ids = $this->details->find_without_details( (int) ( $progress->get_position()['after_id'] ?? 0 ), self::PORTION );
+			$ids = $this->details->find_without_details( (int) ( $progress->get_position()['before_id'] ?? PHP_INT_MAX ), self::PORTION );
 			if ( ! $ids ) {
+				self::remember_finished();
 				$progress->finish();
 				return;
 			}
@@ -75,7 +95,7 @@ final class AddArticleDetailsJob extends BackgroundJob {
 							$this->sync->sync( $post );
 						}
 					}
-					return array( array( 'after_id' => max( $ids ) ), count( $ids ) );
+					return array( array( 'before_id' => min( $ids ) ), count( $ids ) );
 				}
 			);
 		}

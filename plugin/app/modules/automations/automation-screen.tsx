@@ -138,23 +138,17 @@ function AutomationForm( {
 	const navigate = useNavigate();
 	const [ values, setValues ] = useState( draft );
 	const [ isRemoving, setRemoving ] = useState( false );
-	const [ isSaved, setSaved ] = useState( false );
-	const finish = () => {
-		showMessage( __( 'Saved.', 'pressylo' ) );
-		void navigate( { to: '/automations' } );
-	};
 	const options = {
 		onFinished: () => {
-			setSaved( true );
-			// The question about lost changes must know it first.
-			setTimeout( finish );
+			showMessage( __( 'Saved.', 'pressylo' ) );
+			void navigate( { to: '/automations', ignoreBlocker: true } );
 		},
 	};
 	const create = useChange( createAutomation, options );
 	const update = useChange( updateAutomation, options );
 	const remove = useChange( deleteAutomation, options );
 	const isChanged = JSON.stringify( values ) !== JSON.stringify( draft );
-	useLeaveWarning( isChanged && ! isSaved );
+	useLeaveWarning( isChanged );
 	const save = automation ? update : create;
 	const errors = save.error instanceof ActionError ? save.error.fields : {};
 	const set = ( changes: Partial< Draft > ) =>

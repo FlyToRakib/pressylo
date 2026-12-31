@@ -93,6 +93,15 @@ final class PublicAuthors {
 	}
 
 	/**
+	 * Whether an account has a profile, public or hidden.
+	 *
+	 * @param int $user_id The account.
+	 */
+	public function has_profile( int $user_id ): bool {
+		return null !== $this->profiles->find_by_user( $user_id );
+	}
+
+	/**
 	 * Names of an article.
 	 *
 	 * @param list<array{author_profile_id: int, credit_role: string, display_name: string, slug: string, user_id: int}> $bylines Its bylines.

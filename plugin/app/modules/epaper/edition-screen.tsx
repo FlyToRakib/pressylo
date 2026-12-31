@@ -195,7 +195,8 @@ function EditionForm( { edition }: { edition: Edition } ) {
 	const publish = useChange( publishEdition );
 	const unpublish = useChange( unpublishEdition );
 	const remove = useChange( deleteEdition, {
-		onFinished: () => void navigate( { to: '/epaper' } ),
+		onFinished: () =>
+			void navigate( { to: '/epaper', ignoreBlocker: true } ),
 	} );
 	const isChanged = JSON.stringify( values ) !== JSON.stringify( first );
 	useLeaveWarning( isChanged && ! save.isSuccess );

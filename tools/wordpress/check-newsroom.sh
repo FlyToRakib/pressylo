@@ -36,7 +36,7 @@ npm run test:browser -- --project=work --workers=1 --output=test-results/work-tr
 # Before a release also from right to left.
 if [ -n "${PRESSYLO_BROWSER:-}" ]; then
 	(cd site && wp language core install ar --quiet && wp user meta update anna locale ar --quiet)
-	PRESSYLO_PICTURES=arabic- npm run test:browser -- --project=light --project=phone --output=test-results/arabic-traces || result=$?
+	PRESSYLO_PICTURES=arabic- npm run test:browser -- --no-deps --project=light --project=phone --output=test-results/arabic-traces || result=$?
 fi
 # Two requests at once may both save the list of WordPress's own timed tasks.
 # The second one finds nothing to do, and WordPress writes that down. For our

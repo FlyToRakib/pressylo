@@ -27,7 +27,7 @@ function pressylo_uninstall_site() {
 		$wpdb->query( $wpdb->prepare( 'DELETE a FROM %i a JOIN %i g ON g.group_id = a.group_id WHERE g.slug = %s', $wpdb->prefix . 'actionscheduler_actions', $group_table, 'pressylo' ) );
 	}
 
-	foreach ( array( 'pressylo_action_map', 'pressylo_database_problem', 'pressylo_last_job_runs', 'pressylo_recent_errors' ) as $option ) {
+	foreach ( array( 'pressylo_action_map', 'pressylo_database_problem', 'pressylo_last_job_runs', 'pressylo_old_articles_prepared', 'pressylo_recent_errors' ) as $option ) {
 		delete_option( $option );
 	}
 	if ( ! is_array( $core ) || empty( $core['delete_data'] ) ) {

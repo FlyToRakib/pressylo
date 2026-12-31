@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Platform\Access;
 
 use Pressylo\Core\Container;
+use Pressylo\Core\Installation;
 use Pressylo\Platform\Accounts\AccountStatus;
 use WP_User;
 
@@ -43,7 +44,16 @@ final class WordPressRights {
 	public static function register( Container $container ): void {
 		add_filter( 'user_has_cap', static fn( array $rights, array $wanted, array $question, WP_User $user ): array => $container->get( self::class )->filter( $rights, $wanted, $user ), 10, 4 );
 		foreach ( array( 'set_user_role', 'remove_user_role', 'deleted_user', 'remove_user_from_blog' ) as $hook ) {
-			add_action( $hook, static fn( int $user_id ) => $container->get( RoleAssignmentRepository::class )->delete_unused( $user_id ), 30 );
+			add_action(
+				$hook,
+				static function ( int $user_id ) use ( $container ): void {
+					// In a network, WordPress gives roles on a new website before it has our tables.
+					if ( '' !== $container->get( Installation::class )->get_database_version() ) {
+						$container->get( RoleAssignmentRepository::class )->delete_unused( $user_id );
+					}
+				},
+				30
+			);
 		}
 	}
 

@@ -69,12 +69,17 @@ function rename( folder ) {
 }
 
 /**
- * WordPress wants that no file does anything when a browser opens it.
+ * WordPress wants that no file does anything when a browser opens it, and that
+ * a message which is not escaped says why.
  *
  * @param {string} text A PHP file.
  */
 function guard( text ) {
-	const stop = "if ( ! defined( 'ABSPATH' ) ) {\n\texit;\n}";
+	const reason =
+		'// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The messages go into JSON answers, never into a page.';
+	const stop =
+		"if ( ! defined( 'ABSPATH' ) ) {\n\texit;\n}" +
+		( /\bthrow /.test( text ) ? `\n\n${ reason }` : '' );
 	return text.includes( "defined( 'ABSPATH' ) || exit;" )
 		? text.replace( "defined( 'ABSPATH' ) || exit;", stop )
 		: text.replace(
@@ -111,8 +116,9 @@ writeFileSync(
 		/^## \[?v?(\d[\d.]*)/m
 	) }, https://github.com/WordPress/php-mcp-schema
 
-Changed by Pressylo: names of namespaces, hooks and the text domain, and each
-file stops when it is called directly. Left out:
+Changed by Pressylo: names of namespaces, hooks and the text domain, each file
+stops when it is called directly, and files that throw errors have a comment
+for the coding rules. Left out:
 the plugin file, the commands and the standard server. Nothing else is changed.
 Made by tools/mcp/import-mcp-library.mjs. Do not edit these files.
 `

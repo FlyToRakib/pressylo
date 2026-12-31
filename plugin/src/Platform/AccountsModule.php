@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
@@ -54,10 +58,6 @@ use Pressylo\Platform\Auth\SecuritySettings;
 use Pressylo\Platform\Auth\TwoFactorMethodRepository;
 use Pressylo\Platform\Auth\WordPressSignIn;
 use Pressylo\Platform\Rest\SignInRoutes;
-
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
 
 /**
  * Cannot be switched off.

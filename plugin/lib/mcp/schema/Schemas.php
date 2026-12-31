@@ -8,6 +8,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The messages go into JSON answers, never into a page.
+
 use Pressylo\Library\McpSchema\Exception\UnsupportedRevisionException;
 use Pressylo\Library\McpSchema\Internal\Catalog\V2025_11_25;
 use Pressylo\Library\McpSchema\Internal\Catalog\V2026_07_28;

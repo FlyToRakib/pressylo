@@ -152,7 +152,7 @@ final class TwoFactorCheck {
 		$digits = array();
 		foreach ( self::ZEROS as $zero ) {
 			for ( $digit = 0; $digit < 10; $digit++ ) {
-				$digits[ mb_chr( $zero + $digit, 'UTF-8' ) ] = (string) $digit;
+				$digits[ html_entity_decode( '&#' . ( $zero + $digit ) . ';', ENT_QUOTES, 'UTF-8' ) ] = (string) $digit;
 			}
 		}
 		return (string) preg_replace( '/[^0-9]/', '', strtr( $code, $digits ) );

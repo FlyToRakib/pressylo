@@ -45,8 +45,9 @@ $pressylo_daily_links   = $pressylo_daily_article['is_retracted'] ? array() : pr
 			<?php endif; ?>
 			<span>
 				<?php
+				$pressylo_daily_minutes = $pressylo_daily_article['reading_minutes'];
 				/* translators: %s: number of minutes. */
-				echo esc_html( sprintf( _n( '%s minute to read', '%s minutes to read', $pressylo_daily_article['reading_minutes'], 'pressylo-daily' ), pressylo_daily_write_digits( number_format_i18n( $pressylo_daily_article['reading_minutes'] ) ) ) );
+				echo esc_html( sprintf( _n( '%s minute to read', '%s minutes to read', $pressylo_daily_minutes, 'pressylo-daily' ), pressylo_daily_write_digits( number_format_i18n( $pressylo_daily_minutes ) ) ) );
 				?>
 			</span>
 		</div>

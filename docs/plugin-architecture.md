@@ -1585,6 +1585,7 @@ What is promised is in Plan §24.8. One interface `PageCacheProvider` with `is_a
 
 - All names were found in the current versions of the plugins. Each call first checks that the function exists. If one disappears, the adapter reports it in Health and uses the short storage time.
 - They know no marks. So our marks are translated into addresses first.
+- **W3 Total Cache** shows the old page for up to 30 seconds after it was cleared, while it makes the new one. That is its own way of working, and no function for others changes it.
 - **Private pages** always have two locks: our header `no-store`, and the switch of the plugin. WP Super Cache, W3 Total Cache and WP-Optimize know the constant `DONOTCACHEPAGE`. **WP Fastest Cache ignores it on normal pages,** so its own hook `wpfc_exclude_current_page` is used, and it also respects the header.
 - Their cache keeps pages for their own time. So Pressylo clears lists itself when something planned happens (§12.3).
 - **Two page caches active,** or an unknown one: Health names them and what to do.

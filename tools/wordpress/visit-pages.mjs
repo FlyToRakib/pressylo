@@ -33,8 +33,10 @@ for ( const [ name, address ] of Object.entries(
 	if ( ! text.includes( '</html>' ) ) {
 		problems.push( `${ name }: the page ends too early` );
 	}
+	// Pictures in the page may have titles, too.
+	const head = text.slice( 0, text.search( /<\/head>/i ) );
 	for ( const [ what, pattern ] of Object.entries( ONLY_ONE ) ) {
-		const { length } = text.match( pattern ) ?? [];
+		const { length } = head.match( pattern ) ?? [];
 		if ( length > 1 ) {
 			problems.push( `${ name }: ${ length } times ${ what }` );
 		}
