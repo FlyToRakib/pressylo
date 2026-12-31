@@ -144,12 +144,13 @@ A module that is switched off leaves no gap: its zone, menu entry and page disap
 | `top_stories` | 3 to 8 | manual, mixed, newest | ✓ | ✓ | ✓ | ✓ |
 | `latest` | 5 to 12 | newest | ✓ | ✓ | – | ✓ |
 | `special_coverage` | 0 to 6 | coverage | ✓ | ✓ | ✓ | ✓ |
-| `section_row_1` to `section_row_12` | 3 to 6 | newest, mixed | ✓ | ✓ | ✓ | ✓ |
+| `section_row_1` to `section_row_10` | 3 to 6 | newest, mixed | ✓ | ✓ | ✓ | ✓ |
 | `opinion` | 0 to 6 | newest, mixed | ✓ | ✓ | ✓ | – |
 | `video` | 0 to 5 | newest, mixed | ✓ | ✓ | ✓ | – |
 | `gallery` | 0 to 5 | newest, mixed | ✓ | – | ✓ | – |
 | `most_read` | 5 to 10 | most_read | ✓ | ✓ | ✓ | ✓ |
 
+- **Built simpler:** every layout has all of these zones, and an editor hides what is not wanted. The marks above show where a zone fits best.
 - Keys are the same in all layouts, so changing the layout keeps the placements.
 - **Too few articles,** for example on a new site: a zone shows what there is, and a zone without any disappears. A site without articles shows one friendly sentence, never an empty frame.
 - The headings of `latest`, `video` and `gallery` lead to `/latest/`, `/latest/video/` and `/latest/gallery/`.
@@ -303,7 +304,7 @@ A **retracted** article shows only the explanation. The **print view** has text,
 | **Cards** | Six kinds (§2). One heading, one link that covers the card, no button inside a link. Time as "12 minutes ago" for today, made in the browser, with the full date in the HTML |
 | **Date line** | Today's date, with the Bangla or Hijri date if chosen. The HTML contains today and tomorrow, and a tiny script shows the right one. So a cached page never shows yesterday's date after midnight |
 | **Masthead** | Logo or name in the headline font. Small and fixed after scrolling, can be switched off |
-| **Menus** | Places: main, top line, footer 1 to 3, social, legal |
+| **Menus** | Places: main, footer 1 to 3, social, legal |
 | **Large menu** | Button "All sections": every section with its subsections in columns, services, search. Only links, no articles, so the page stays light. Keyboard and Escape |
 | **Topics line** | Five to ten topics of the day, to swipe on phones. Disappears when there are none |
 | **Phone menu** | Full screen, opens from a real button, sections and subsections, works without JavaScript through a link to the footer menu |
@@ -475,7 +476,7 @@ Seven, all visible in the Newsroom under "Appearance" and in the WordPress Custo
 
 | Key | Choices | Default |
 |---|---|---|
-| `style_preset` | Classic red, Ocean blue, Forest green, Ink. Sets the others with one click | Classic red |
+| `style_preset` | Classic red, Ocean blue, Forest green, Ink. Sets the others with one click. Chosen in the Newsroom, not in the Customizer | Classic red |
 | `accent_color` | Any color with enough contrast | `#B80000` |
 | `headline_font` | Serif, sans | Serif |
 | `body_font` | Sans, serif | Sans |

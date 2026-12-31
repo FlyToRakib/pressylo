@@ -177,9 +177,9 @@ Found on 31 December 2026 by reading the plan line by line against commit `f9834
 | I25 | 2 | Setup offers a front page; an icon when none is chosen | Done |
 | I26 | 2 | Import: author rule, address for apps from the server | Done |
 | I27 | 2 | Places for ads on coverage, e-paper and classifieds | Done |
-| I28 | 3 | About 15 small points | |
-| I29 | 3 | More tests | |
-| I30 | 3 | Old sentences in the plan | |
+| I28 | 3 | About 15 small points | Done |
+| I29 | 3 | More tests | Done |
+| I30 | 3 | Old sentences in the plan | Done |
 | I31 | later | Bangla and English on one website with Polylang | Waits |
 | I32 | later | Import of old articles from another website | Waits, a CSV file works |
 | I33 | 2 | The Photo Editor arranges only the gallery of an article | Done |
