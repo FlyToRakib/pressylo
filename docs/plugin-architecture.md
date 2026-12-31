@@ -1270,6 +1270,9 @@ One class, `AuditLog`, with one method, `add_entries()`. There is no method to c
 - **`actor_name` and `record_label`** are copies of that moment, so a line stays readable after a person or article is gone. `request_id` joins the lines of one bulk action.
 - **Many people at once:** entries are only added, nothing is locked or updated, so nobody waits. Two people changing the same article are handled before by `lock_version` (§5.2), and both saves are in the log.
 - **Wrong sign-ins** are counted in `rate_limits`. The log gets one line when an account or address is locked, not one for each attempt, so an attack cannot fill the table. Writing a security line never stops a sign-in.
+- **What a stranger hears:** "too many attempts" comes only when the same words were typed too often. A name and an email address that belong together are never shown by it.
+- **Address of a visitor:** only the connection counts (`VisitorAddress`). The header of Cloudflare is believed only when the connection comes from Cloudflare.
+- **Guests:** people whose roles allow only their own campaigns see no colleagues, media or sponsors (`is_for_colleagues` of an action).
 - **Reading:** `list_audit_log_entries` needs `view_audit_log`, and for the group also its right: `manage_people` for security and administration, `manage_ad_money` for money, `edit_published_articles` for editorial. `list_record_history` needs the right to open the record, and leaves out address and security. Pages by `id`, never by page number.
 - **Times** are in the option `pressylo_retention`, all of Plan §22.5 together. `set_uninstall_choice` decides whether everything goes with the plugin: second step and the typed name of the newspaper. `update_data_retention` is interactive only with second step. A shorter time gets `starts_at` in 7 days.
 - **`platform.remove_old_data`,** every night: 5,000 rows at a time by (`entry_group`, `created_at`), at most 10 minutes, then one entry with number and period. Addresses older than 90 days are emptied in the same run. This is the only change ever made to a row, together with the replaced name at a legal erasure.
@@ -1440,7 +1443,8 @@ Places in pages are in §22, networks and page data in §14.4 and §16. The othe
 | `pressylo_newsletter_ad`, `pressylo_extra_ad_slots`, `pressylo_ad_slot_key` | Ads in newsletters, places that no theme declares, the place itself |
 | `pressylo_reader_home` | Where readers land who open the Newsroom |
 | `pressylo_push_services`, `pressylo_prints_web_app_manifest` | Allowed push services, and whether we print the manifest |
-| `pressylo_media_delete_problem` | Why a file must stay |
+| `pressylo_media_delete_problem`, `pressylo_media_replace_problem` | Why a file must stay, or stay as it is |
+| `pressylo_stage_after_change` | Where an article stands after its text or section was changed. A writer who changes an approved text needs the approvals again. An editor who may approve one of them does not |
 | `pressylo_email_dkim_selectors`, `pressylo_private_mail_servers` | Names for the check of the domain, mail servers inside the own network |
 | `pressylo_newsroom_counters`, `pressylo_newsroom_word_folders` | Numbers in the menu, folders with translations |
 

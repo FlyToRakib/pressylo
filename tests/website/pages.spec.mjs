@@ -11,6 +11,24 @@ const PAGES = JSON.parse(
 	readFileSync( new URL( '../../test-addresses.json', import.meta.url ) )
 );
 const isOurTheme = STATE !== 'plugin';
+const WORDS =
+	STATE === 'bangla'
+		? JSON.parse(
+				readFileSync(
+					new URL(
+						'../../tools/translations/bn_BD.pressylo-daily.json',
+						import.meta.url
+					)
+				)
+			)
+		: {};
+
+/**
+ * What the theme says in the language of the website.
+ *
+ * @param {string} text In English.
+ */
+const say = ( text ) => WORDS[ text ] ?? text;
 
 /**
  * A letter that stands in most articles, so there are several pages of results.
@@ -170,24 +188,31 @@ test.describe( 'tools of the page', () => {
 
 	test( 'large menu and search', async ( { page }, { project } ) => {
 		await page.goto( '/' );
-		await page.getByRole( 'button', { name: 'All sections' } ).click();
+		await page
+			.getByRole( 'button', { name: say( 'All sections' ) } )
+			.click();
 		const menu = page.getByRole( 'dialog' );
 		await expect( menu ).toBeVisible();
 		await takePicture( page, `${ STATE }-${ project.name }-menu` );
 		await checkAccess( page );
 		await page.keyboard.press( 'Escape' );
 		await expect( menu ).toBeHidden();
-		await page.getByRole( 'link', { name: 'Search' } ).first().click();
+		await page
+			.getByRole( 'link', { name: say( 'Search' ) } )
+			.first()
+			.click();
 		await menu.getByRole( 'searchbox' ).fill( await chooseLetter( page ) );
 		await page.keyboard.press( 'Enter' );
-		await expect( page.locator( 'h1' ) ).toContainText( 'Search' );
+		await expect( page.locator( 'h1' ) ).toContainText( say( 'Search' ) );
 	} );
 
 	test( 'light or dark is remembered', async ( { page } ) => {
 		test.skip( STATE === 'child', 'The owner chose dark for everybody.' );
 		const root = page.locator( 'html' );
 		await page.goto( '/' );
-		await page.getByRole( 'button', { name: 'Light or dark' } ).click();
+		await page
+			.getByRole( 'button', { name: say( 'Light or dark' ) } )
+			.click();
 		const chosen = await root.getAttribute( 'data-color-mode' );
 		await page.reload();
 		await expect( root ).toHaveAttribute( 'data-color-mode', chosen );
@@ -198,7 +223,7 @@ test.describe( 'tools of the page', () => {
 		await page.goto( `/?s=${ await chooseLetter( page ) }` );
 		const cards = page.locator( '[data-list] article' );
 		const before = await cards.count();
-		await page.getByRole( 'button', { name: 'Load more' } ).click();
+		await page.getByRole( 'button', { name: say( 'Load more' ) } ).click();
 		await expect.poll( () => cards.count() ).toBeGreaterThan( before );
 		await expect( page ).toHaveURL( /page\/2|paged=2/ );
 	} );
@@ -210,18 +235,21 @@ test.describe( 'without scripts', () => {
 
 	test( 'reading, menu, search and next page', async ( { page } ) => {
 		await page.goto( '/' );
-		await page.getByRole( 'link', { name: 'All sections' } ).click();
+		await page.getByRole( 'link', { name: say( 'All sections' ) } ).click();
 		await expect( page ).toHaveURL( /#all-sections$/ );
-		await page.getByRole( 'link', { name: 'Search' } ).first().click();
+		await page
+			.getByRole( 'link', { name: say( 'Search' ) } )
+			.first()
+			.click();
 		await page
 			.getByRole( 'main' )
 			.getByRole( 'searchbox' )
 			.fill( await chooseLetter( page ) );
 		await page
 			.getByRole( 'main' )
-			.getByRole( 'button', { name: 'Search' } )
+			.getByRole( 'button', { name: say( 'Search' ) } )
 			.click();
-		await page.getByRole( 'link', { name: 'Older' } ).click();
+		await page.getByRole( 'link', { name: say( 'Older' ) } ).click();
 		await expect(
 			page.locator( '[data-list] article' ).first()
 		).toBeVisible();
