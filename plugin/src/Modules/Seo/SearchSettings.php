@@ -55,7 +55,8 @@ final class SearchSettings {
 			'hidden_section_ids'   => InputFields::ids( 200 ),
 			'quiet_section_ids'    => InputFields::ids( 200 ),
 			// Until somebody chooses here, the choice of WordPress counts.
-			'feed_text'            => array( 'default' => get_option( 'rss_use_excerpt' ) ? 'short' : 'full' ) + InputFields::choice( array( 'full', 'short' ) ),
+			// Not with get_option(): in a feed, that asks this setting.
+			'feed_text'            => array( 'default' => empty( wp_load_alloptions()['rss_use_excerpt'] ) ? 'full' : 'short' ) + InputFields::choice( array( 'full', 'short' ) ),
 			'refused_robots'       => array(
 				'type'        => 'array',
 				'items'       => InputFields::choice( array_keys( RobotCatalog::ROBOTS ) ),
