@@ -15,6 +15,7 @@ A complete online newspaper for WordPress, made of two free products:
 - [Plugin architecture](docs/plugin-architecture.md)
 - [Theme architecture](docs/theme-architecture.md)
 - [Developer guide](docs/developer-guide.md): child themes, own layouts, hooks
+- [Brand guideline](docs/brand/README.md): logo, colors, sizes for WordPress and Facebook
 
 ## Requirements
 

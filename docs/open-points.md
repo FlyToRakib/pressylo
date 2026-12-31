@@ -44,4 +44,4 @@ Decisions and gaps for the owner. Work goes on without them. Each point says wha
 | 38 | 14 | **Imported texts without an article** have no section. Everybody who may publish somewhere sees them | As it is |
 | 39 | 14 | **Pages of the e-paper as pictures** keep the name of their file, so an address can be guessed before the day. A PDF cannot be guessed | Upload pictures with names nobody guesses, or a PDF |
 | 40 | 14 | **Number of the first version:** 0.1.0 or 1.0.0? | 0.1.0 everywhere |
-| 41 | 14 | **Icon, banner and pictures** for WordPress.org were made from the sign in the menu and the sample newspaper: `tools/release/wordpress-org/`. Are they good as they are? | They are used as they are |
+| 41 | 14 | **Pictures** for WordPress.org were made from the sample newspaper: `tools/release/wordpress-org/`. Are they good as they are? Icon and banner are decided: [brand guideline](brand/README.md) | They are used as they are |

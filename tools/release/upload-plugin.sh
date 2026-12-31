@@ -13,7 +13,7 @@ fi
 rsync -a --delete --exclude .svn upload/pressylo/ svn/trunk/
 # Icon, banner and pictures for the page of the plugin.
 svn update --quiet --set-depth infinity svn/assets
-rsync -a --delete --exclude .svn tools/release/wordpress-org/ svn/assets/
+rsync -a --delete --exclude .svn tools/release/wordpress-org/ docs/brand/wordpress/ svn/assets/
 cd svn
 svn add --force --quiet trunk assets
 svn propset --quiet svn:mime-type image/png assets/*.png

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Pressylo">
+	<path fill="#b80000" d="M0 0h320v320H0z"/>
+	<path fill="#ffffff" fill-rule="evenodd" transform="translate(75 85)" d="M0 0h130v125a15 15 0 0 0 30 0V30h10v95a25 25 0 0 1-25 25H20a20 20 0 0 1-20-20zM20 20v40h90V20zM20 80v15h40V80zM70 80v15h40V80zM20 110v15h40v-15zM70 110v15h40v-15z"/>
+</svg>

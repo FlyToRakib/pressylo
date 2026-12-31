@@ -251,7 +251,7 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 
 ## Phase 14: Release preparation
 
-**Built:** everything between the finished product and WordPress.org: the full test in `release-check.yml`, the release with one click in `release.yml`, both readme files, icon, banner and pictures in `tools/release/wordpress-org/`, and the [compliance report](compliance-reports/0.1.0.md).
+**Built:** everything between the finished product and WordPress.org: the full test in `release-check.yml`, the release with one click in `release.yml`, both readme files, icon and banner in `docs/brand/wordpress/`, pictures in `tools/release/wordpress-org/`, and the [compliance report](compliance-reports/0.1.0.md).
 
 | Found by the full test | Repair |
 |---|---|
