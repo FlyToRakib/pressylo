@@ -20,7 +20,7 @@ $pressylo_daily_kind    = array(
 	'editorial' => 'opinion',
 	'sponsored' => 'sponsored',
 )[ $pressylo_daily_article['is_sponsored'] ? 'sponsored' : $pressylo_daily_article['format'] ] ?? 'standard';
-$pressylo_daily_outline = $pressylo_daily_article['word_count'] >= 1200 ? pressylo_daily_ask_plugin( 'article_outline' ) : array();
+$pressylo_daily_outline = post_password_required() || $pressylo_daily_article['is_retracted'] ? array() : pressylo_daily_ask_plugin( 'article_outline' );
 $pressylo_daily_parts   = array( 'article' => $pressylo_daily_article );
 ?>
 <article id="post-<?php the_ID(); ?>" <?php post_class( "pressylo-daily-article pressylo-daily-article--{$pressylo_daily_kind}" ); ?><?php pressylo_daily_show_language( $pressylo_daily_article['language'] ?? '' ); ?>>

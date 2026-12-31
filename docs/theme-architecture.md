@@ -87,7 +87,7 @@ The plugin holds the data, the theme gives it a face. Each line has both sides, 
 | Front page | `pressylo_get_front_page()` | §5, four layouts |
 | Sections and subsections | `pressylo_get_section_page()` | §6, two layouts |
 | Article of every format | `pressylo_get_article()` | §7 |
-| Contents list of a long article | `pressylo_get_article_outline()` | §7.1 |
+| Contents list of an article | `pressylo_get_article_outline()` | §7.1 |
 | Authors | `pressylo_get_byline()`, `pressylo_get_author()` | Byline, author page |
 | Breaking news | `pressylo_get_breaking_items()` | Breaking bar |
 | Live blogs | `pressylo_get_live_updates()` | Article, zone `live_now` |
@@ -287,7 +287,7 @@ A **retracted** article shows only the explanation. The **print view** has text,
 
 | Part | When | Behaviour |
 |---|---|---|
-| **Contents list** | From 1,200 words with three headings | Links to the parts. Beside the text on computers, folded above it on phones |
+| **Contents list** | From three main headings (H2), however long the text is. Not when the text is hidden: password, taken back | Links to the parts. Beside the text on computers, folded above it on phones |
 | **Key points** | When the editor or AI wrote them | Box above the text |
 | **Reading progress** | Long articles | Thin line |
 | **More of this series** | Article belongs to a special coverage | Previous, next, all parts |
