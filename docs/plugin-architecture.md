@@ -427,7 +427,9 @@ The order of the checks is fixed:
 | `preview_links` | `article_id`, `token_hash`, `expires_at`, `revoked_at` | U `token_hash` · `article_id` |
 
 - `lead_media` (video, audio or gallery), `format_fields` (rating, claim and verdict, person) and `search_settings` (own title, description, index rule, excerpt rule, original address) are JSON. They are read only with their article, and no list filters by them.
-- **Search:** first the newest 5,000 articles, then the newest 20,000, and only when there are still too few hits the full-text index over all. So frequent words, which are slow in every full-text index, never reach it. Rare words are found in a few milliseconds. In between, a word in about 3,000 of a million articles took 0.3–0.85 s (P2), so results are kept in the cache and searches are limited per visitor.
+- **Search:** first the newest 5,000 articles, then the newest 20,000, and only when there are still too few hits the full-text index over all. So frequent words, which are slow in every full-text index, never reach it. A word with fewer than 25 hits in the newest 5,000 is rare and goes to the index at once. 200 hits are enough. In between, a word in about 3,000 of a million articles took 0.3–0.85 s (P2), so results are kept in the cache and searches are limited per visitor.
+- **Counting** stops at 10,000 articles. Readers only see "Older" and "Newer", and older pages still open by their address. The largest sections come from the numbers that WordPress keeps.
+- **What WordPress itself does slowly** gets a short answer: the date of the last change for feeds comes from `article_details`, and the months of the block "Archives" are remembered for an hour.
 - `media_uses` is filled when an article is saved. It answers "where is this picture used?", and warns before a licence ends or a file is deleted. Collections are a private WordPress taxonomy, `pressylo_collection`.
 
 ### 9.3 Publishing

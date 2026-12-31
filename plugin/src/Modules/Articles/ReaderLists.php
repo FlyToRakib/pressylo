@@ -15,6 +15,7 @@ use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Cache\ObjectCache;
 use Pressylo\Platform\Cache\PreparedLists;
+use WP_Block_Type_Registry;
 use WP_Post;
 use WP_Query;
 use WP_Term;
@@ -98,6 +99,19 @@ final class ReaderLists {
 			10,
 			2
 		);
+		add_filter(
+			'pre_get_lastpostmodified',
+			static function ( mixed $moment, string $timezone, string $type ) use ( $container ): mixed {
+				$last = false === $moment && in_array( $type, array( 'any', 'post' ), true ) ? $container->get( ArticleDetailsRepository::class )->find_last_change() : '';
+				if ( '' === $last ) {
+					return $moment;
+				}
+				return 'blog' === strtolower( $timezone ) ? get_date_from_gmt( $last ) : $last;
+			},
+			10,
+			3
+		);
+		add_filter( 'pre_render_block', self::remember_months( ... ), 10, 2 );
 		add_filter( 'pre_handle_404', static fn( mixed $is_handled ): bool => true === $is_handled || ( is_author() && null !== $container->get( self::class )->get_author() ) );
 		add_filter( 'wp_get_attachment_image_attributes', static fn( array $attributes, WP_Post $picture ): array => $container->get( PublicArticles::class )->add_focal_point( $attributes, $picture ), 10, 2 );
 		add_filter( 'author_link', static fn( string $url, mixed $user_id ): string => $container->get( PublicAuthors::class )->replace_url( $url, (int) $user_id ), 10, 2 );
@@ -108,6 +122,35 @@ final class ReaderLists {
 				return $author ? array( 'title' => $author['name'] ) + $parts : $parts;
 			}
 		);
+	}
+
+	/**
+	 * The block "Archives" lists all months. WordPress reads every article for
+	 * it, on each page that has it. New is at most one month, so one hour is
+	 * early enough.
+	 *
+	 * @param mixed                $html  What another plugin shows, or null.
+	 * @param array<string, mixed> $block The block.
+	 */
+	private static function remember_months( mixed $html, array $block ): mixed {
+		static $is_making = false;
+		if ( null !== $html || $is_making || 'core/archives' !== ( $block['blockName'] ?? '' ) ) {
+			return $html;
+		}
+		$key   = 'pressylo_months_' . md5( (string) wp_json_encode( $block['attrs'] ?? array() ) . determine_locale() );
+		$saved = get_transient( $key );
+		if ( is_string( $saved ) ) {
+			// WordPress loads the styles of a block only when it makes the block itself.
+			foreach ( WP_Block_Type_Registry::get_instance()->get_registered( 'core/archives' )->style_handles ?? array() as $style ) {
+				wp_enqueue_style( $style );
+			}
+			return $saved;
+		}
+		$is_making = true;
+		$html      = render_block( $block );
+		$is_making = false;
+		set_transient( $key, $html, HOUR_IN_SECONDS );
+		return $html;
 	}
 
 	/**
@@ -246,7 +289,7 @@ final class ReaderLists {
 		if ( ! in_array( $type, array( '', 'post', array( 'post' ) ), true ) && ! ( 'any' === $type && $query->is_search() ) ) {
 			return false;
 		}
-		return ( $query->is_home() && ! $query->is_posts_page && 'page' !== get_option( 'show_on_front' ) ) || $query->is_posts_page || $query->is_category() || $query->is_tag() || $query->is_author() || $query->is_date() || $query->is_search();
+		return ( $query->is_home() && ! $query->is_posts_page && 'page' !== get_option( 'show_on_front' ) ) || $query->is_posts_page || ( $query->is_feed() && ! $query->is_archive() ) || $query->is_category() || $query->is_tag() || $query->is_author() || $query->is_date() || $query->is_search();
 	}
 
 	/**

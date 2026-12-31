@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Articles;
 
 use Pressylo\Platform\Access\AccessScope;
+use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Data\Repository;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,9 +24,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ArticleDetailsRepository extends Repository {
 
 	/**
-	 * How far back headlines of drafts are searched, counted in ids.
+	 * How far back all headlines are searched, counted in ids. Older articles
+	 * are found by the words that readers find, or as drafts.
 	 */
-	private const NEWEST = 100000;
+	private const NEWEST = 5000;
+
+	/**
+	 * Most headlines that a search takes from drafts, and from the newest.
+	 */
+	private const MOST_RESULTS = 500;
+
+	/**
+	 * A topic with more articles is looked up article by article.
+	 */
+	private const LARGE_TOPIC = 2000;
 
 	/**
 	 * Changes copies without counting it as somebody's edit.
@@ -39,6 +51,15 @@ final class ArticleDetailsRepository extends Repository {
 		if ( $is_edit ) {
 			$this->database->execute( 'UPDATE %i SET lock_version = lock_version + 1 WHERE id = %d', array( $this->get_full_table_name(), $id ) );
 		}
+	}
+
+	/**
+	 * When an article was changed for the last time.
+	 *
+	 * @return string In UTC. Empty when there is none.
+	 */
+	public function find_last_change(): string {
+		return (string) $this->database->select_value( 'SELECT MAX( updated_at ) FROM %i', array( $this->get_full_table_name() ) );
 	}
 
 	/**
@@ -163,8 +184,7 @@ final class ArticleDetailsRepository extends Repository {
 	protected function add_special_filter( string $filter, mixed $wanted, array &$conditions, array &$values ): bool {
 		global $wpdb;
 		if ( 'topic_id' === $filter ) {
-			$conditions[] = 'id IN ( SELECT r.object_id FROM %i r JOIN %i t ON t.term_taxonomy_id = r.term_taxonomy_id WHERE t.term_id = %d )';
-			array_push( $values, $wpdb->term_relationships, $wpdb->term_taxonomy, $wanted );
+			$this->add_topic( (int) $wanted, $conditions, $values );
 			return true;
 		}
 		$comparisons = array(
@@ -191,8 +211,41 @@ final class ArticleDetailsRepository extends Repository {
 	}
 
 	/**
-	 * Finds a number, words of the newest headlines, and words of all published
-	 * articles.
+	 * Articles of a topic. The numbers of a small one are read first. For a
+	 * large one the newest articles are looked through, because one in some
+	 * hundred has it. One query for both would read the whole table.
+	 *
+	 * @param int          $topic_id   The topic.
+	 * @param list<string> $conditions Conditions so far.
+	 * @param list<mixed>  $values     Values so far.
+	 */
+	private function add_topic( int $topic_id, array &$conditions, array &$values ): void {
+		global $wpdb;
+		$key  = (int) $this->database->select_value( 'SELECT term_taxonomy_id FROM %i WHERE term_id = %d', array( $wpdb->term_taxonomy, $topic_id ) );
+		$rows = $this->database->select_rows( 'SELECT object_id FROM %i WHERE term_taxonomy_id = %d ORDER BY object_id DESC LIMIT %d', array( $wpdb->term_relationships, $key, self::LARGE_TOPIC + 1 ) );
+		if ( count( $rows ) <= self::LARGE_TOPIC ) {
+			self::add_ids( array_map( intval( ... ), array_column( $rows, 'object_id' ) ), $conditions, $values );
+			return;
+		}
+		$conditions[] = '( SELECT COUNT(*) FROM %i r WHERE r.object_id = %i.id AND r.term_taxonomy_id = %d ) > 0';
+		array_push( $values, $wpdb->term_relationships, $this->get_full_table_name(), $key );
+	}
+
+	/**
+	 * Only these articles.
+	 *
+	 * @param list<int>    $ids        Their numbers.
+	 * @param list<string> $conditions Conditions so far.
+	 * @param list<mixed>  $values     Values so far.
+	 */
+	private static function add_ids( array $ids, array &$conditions, array &$values ): void {
+		$conditions[] = $ids ? 'id IN (' . Database::list_placeholders( count( $ids ) ) . ')' : '1 = 0';
+		array_push( $values, ...$ids );
+	}
+
+	/**
+	 * Finds a number, words in headlines of drafts and of the newest articles,
+	 * and words of all published articles. Each question has its own index.
 	 *
 	 * @param string       $text       What was typed.
 	 * @param list<string> $conditions Conditions so far.
@@ -200,20 +253,22 @@ final class ArticleDetailsRepository extends Repository {
 	 */
 	private function add_search( string $text, array &$conditions, array &$values ): void {
 		global $wpdb;
-		$choices = array( "id IN ( SELECT ID FROM %i WHERE post_type = 'post' AND ID > %d AND post_title LIKE %s )" );
-		$newest  = (int) $this->database->select_value( 'SELECT MAX( ID ) FROM %i', array( $wpdb->posts ) );
-		array_push( $values, $wpdb->posts, $newest - self::NEWEST, '%' . $wpdb->esc_like( $text ) . '%' );
+		$newest = (int) $this->database->select_value( 'SELECT MAX( ID ) FROM %i', array( $wpdb->posts ) );
+		$part   = '%' . $wpdb->esc_like( $text ) . '%';
+		$rows   = $this->database->select_rows(
+			"( SELECT ID FROM %i WHERE post_type = 'post' AND post_status IN ( 'draft', 'pending', 'future', 'private', 'trash' ) AND post_title LIKE %s ORDER BY ID DESC LIMIT %d ) UNION ( SELECT ID FROM %i WHERE post_type = 'post' AND ID > %d AND post_title LIKE %s ORDER BY ID DESC LIMIT %d )",
+			array( $wpdb->posts, $part, self::MOST_RESULTS, $wpdb->posts, $newest - self::NEWEST, $part, self::MOST_RESULTS )
+		);
+		$ids    = array_map( intval( ... ), array_column( $rows, 'ID' ) );
 		// The index has no words with less than three letters.
-		$words = array_filter( preg_split( '/[^\p{L}\p{M}\p{N}]+/u', $text ) ?: array(), static fn( string $word ): bool => mb_strlen( $word ) > 2 ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short and clear.
+		$words = array_values( array_filter( preg_split( '/[^\p{L}\p{M}\p{N}]+/u', $text ) ?: array(), static fn( string $word ): bool => mb_strlen( $word ) > 2 ) ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short and clear.
 		if ( $words ) {
-			$choices[] = 'id IN ( SELECT article_id FROM %i WHERE MATCH(search_text) AGAINST (%s IN BOOLEAN MODE) )';
-			array_push( $values, $this->database->get_table( 'article_search' ), implode( ' ', array_map( static fn( string $word ): string => "+{$word}*", $words ) ) );
+			array_push( $ids, ...( new ReaderListRepository( $this->database ) )->search( $words ) );
 		}
 		if ( ctype_digit( $text ) ) {
-			$choices[] = 'id = %d';
-			$values[]  = (int) $text;
+			$ids[] = (int) $text;
 		}
-		$conditions[] = '( ' . implode( ' OR ', $choices ) . ' )';
+		self::add_ids( array_values( array_unique( $ids ) ), $conditions, $values );
 	}
 
 	/**

@@ -88,6 +88,20 @@ final class Workflows {
 	}
 
 	/**
+	 * Reads the choices of many sections in one query.
+	 *
+	 * @param list<int> $section_ids Sections.
+	 */
+	public function prime( array $section_ids ): void {
+		$ids = array_values( array_unique( array_filter( $section_ids ) ) );
+		_prime_term_caches( $ids, false );
+		foreach ( $ids as $id ) {
+			$ids = array( ...$ids, ...get_ancestors( $id, Terms::SECTION, 'taxonomy' ) );
+		}
+		update_termmeta_cache( array_values( array_unique( $ids ) ) );
+	}
+
+	/**
 	 * Sections that have chosen, by workflow.
 	 *
 	 * @return array<string, list<int>>

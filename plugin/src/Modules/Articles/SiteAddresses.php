@@ -324,12 +324,22 @@ final class SiteAddresses {
 	}
 
 	/**
-	 * Section and words of an address may be old or wrong.
+	 * Section and words of an address may be old or wrong. And WordPress takes
+	 * "/country/page/2/" for article 2 in the section "country/page".
 	 *
 	 * @param array<string, mixed> $wanted What the address says.
 	 * @return array<string, mixed>
 	 */
 	private static function use_only_the_number( array $wanted ): array {
+		global $wp_rewrite;
+		$ending = "/{$wp_rewrite->pagination_base}";
+		$path   = (string) ( $wanted['category_name'] ?? '' );
+		if ( ! empty( $wanted['p'] ) && empty( $wanted['name'] ) && str_ends_with( $path, $ending ) ) {
+			return array(
+				'category_name' => substr( $path, 0, -strlen( $ending ) ),
+				'paged'         => $wanted['p'],
+			) + array_diff_key( $wanted, array( 'p' => '' ) );
+		}
 		if ( ! empty( $wanted['p'] ) && isset( $wanted['category_name'] ) ) {
 			unset( $wanted['category_name'], $wanted['name'] );
 		}

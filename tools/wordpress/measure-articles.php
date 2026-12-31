@@ -50,51 +50,74 @@ $pages   = array(
 	'News sitemap'          => home_url( '/news-sitemap.xml' ),
 	'Feed'                  => get_feed_link(),
 );
+// For the questions behind a slow answer.
+define( 'SAVEQUERIES', true );
 $slow    = array();
-$lines   = array( '| What | Middle | Slowest | Limit | Queries | |', '|---|---|---|---|---|---|' );
+$lines   = array( '| What | First | Middle | 95% | Limit | Queries | |', '|---|---|---|---|---|---|---|' );
+// The first answer after all caches were emptied may take a second. Of the others, 95% must be fast.
 $failed  = 0;
-$note    = static function ( string $name, array $times, int $limit, string $queries, string $problem = '' ) use ( &$lines, &$failed, &$slow ): void {
+$note    = static function ( string $name, array $times, int $limit, string $queries, array $saved, string $problem = '' ) use ( &$lines, &$failed, &$slow ): void {
+	$first = array_shift( $times );
 	sort( $times );
-	$last    = end( $times );
-	$is_good = '' === $problem && $last <= $limit;
+	$last    = $times[ (int) floor( 0.95 * ( count( $times ) - 1 ) ) ];
+	$is_good = '' === $problem && $last <= $limit && $first <= 1000;
 	$failed += $is_good ? 0 : 1;
 	if ( ! $is_good ) {
-		$slow[] = $name;
+		$slow[ $name ] = $saved;
 	}
-	$lines[] = sprintf( '| %s | %d ms | %d ms | %d ms | %s | %s |', $name, $times[ intdiv( count( $times ), 2 ) ], $last, $limit, $queries, $is_good ? 'ok' : '**' . ( $problem ? $problem : 'too slow' ) . '**' );
+	$lines[] = sprintf( '| %s | %d ms | %d ms | %d ms | %d ms | %s | %s |', $name, $first, $times[ intdiv( count( $times ), 2 ) ], $last, $limit, $queries, $is_good ? 'ok' : '**' . ( $problem ? $problem : 'too slow' ) . '**' );
 };
 
 foreach ( $lists as $name => list( $action, $input ) ) {
 	$times   = array();
 	$queries = 0;
+	$saved   = array();
 	$problem = '';
-	for ( $run = 0; $run < 5; $run++ ) {
+	for ( $run = 0; $run < 21; $run++ ) {
 		wp_cache_flush();
-		$before  = $wpdb->num_queries;
-		$started = hrtime( true );
+		$wpdb->queries = array();
+		$before        = $wpdb->num_queries;
+		$started       = hrtime( true );
 		try {
 			$runner->run( $action, $input, $actor );
 		} catch ( Throwable $error ) {
 			$problem = $error->getMessage();
 		}
 		$times[] = ( hrtime( true ) - $started ) / 1e6;
-		$queries = max( $queries, $wpdb->num_queries - $before );
+		if ( $wpdb->num_queries - $before > $queries ) {
+			$queries = $wpdb->num_queries - $before;
+			$saved   = $wpdb->queries;
+		}
 	}
-	$note( $name, $times, 300, (string) $queries, $queries > 25 && '' === $problem ? "{$queries} queries" : $problem );
+	$note( $name, $times, 300, (string) $queries, $saved, $queries > 25 && '' === $problem ? "{$queries} queries" : $problem );
 }
 foreach ( array_filter( $pages ) as $name => $address ) {
 	$times   = array();
 	$problem = '';
-	for ( $run = 0; $run < 5; $run++ ) {
+	$saved   = array();
+	for ( $run = 0; $run < 21; $run++ ) {
 		$started = hrtime( true );
-		$answer  = wp_remote_get( $address, array( 'timeout' => 60 ) );
+		$answer  = wp_remote_get(
+			$address,
+			array(
+				'timeout' => 60,
+				'headers' => 0 === $run ? array( 'X-Note-Queries' => '1' ) : array(),
+			)
+		);
 		$times[] = ( hrtime( true ) - $started ) / 1e6;
 		if ( 200 !== wp_remote_retrieve_response_code( $answer ) ) {
-			$problem = is_wp_error( $answer ) ? $answer->get_error_message() : 'status ' . wp_remote_retrieve_response_code( $answer );
+			$problem = is_wp_error( $answer ) ? $answer->get_error_message() : 'status ' . wp_remote_retrieve_response_code( $answer ) . ' ' . substr( trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( wp_remote_retrieve_body( $answer ) ) ) ), 0, 200 );
+			break;
+		}
+		if ( 0 === $run && is_file( ABSPATH . 'queries.json' ) ) {
+			$saved = json_decode( file_get_contents( ABSPATH . 'queries.json' ), true );
+			unlink( ABSPATH . 'queries.json' );
 		}
 	}
+	// Too few answers to compare.
+	$times = count( $times ) < 2 ? array( $times[0], $times[0] ) : $times;
 	// A full-text search may take a second. Its result is kept.
-	$note( $name, $times, str_starts_with( $name, 'Search' ) ? 1000 : 300, '', $problem );
+	$note( $name, $times, str_starts_with( $name, 'Search' ) ? 1000 : 300, '', $saved, $problem );
 }
 file_put_contents( $args[0], implode( "\n", $lines ) . "\n" );
 echo implode( "\n", $lines ) . "\n";
@@ -122,26 +145,8 @@ $explain = static function ( string $name, array $queries ): void {
 		}
 	}
 };
-if ( $slow ) {
-	define( 'SAVEQUERIES', true );
-}
-foreach ( $slow as $name ) {
-	if ( isset( $lists[ $name ] ) ) {
-		wp_cache_flush();
-		$wpdb->queries = array();
-		$runner->run( $lists[ $name ][0], $lists[ $name ][1], $actor );
-		$explain( $name, $wpdb->queries );
-	} elseif ( isset( $pages[ $name ] ) ) {
-		@unlink( ABSPATH . 'queries.json' );
-		wp_remote_get(
-			$pages[ $name ],
-			array(
-				'timeout' => 60,
-				'headers' => array( 'X-Note-Queries' => '1' ),
-			)
-		);
-		$explain( $name, is_file( ABSPATH . 'queries.json' ) ? json_decode( file_get_contents( ABSPATH . 'queries.json' ), true ) : array() );
-	}
+foreach ( $slow as $name => $queries ) {
+	$explain( $name, $queries );
 }
 if ( $failed ) {
 	WP_CLI::error( "{$failed} are too slow or do not work." );

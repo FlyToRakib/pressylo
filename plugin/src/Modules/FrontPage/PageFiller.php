@@ -15,6 +15,7 @@ use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Modules\Articles\ReaderListRepository;
 use Pressylo\Modules\Articles\ReaderLists;
 use Pressylo\Modules\Taxonomy\Terms;
+use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -285,16 +286,31 @@ final class PageFiller {
 	 * @return list<int>
 	 */
 	private function find_largest_sections(): array {
-		$ids = get_terms(
+		$sections = get_terms(
 			array(
 				'taxonomy'   => Terms::SECTION,
-				'parent'     => 0,
 				'hide_empty' => false,
-				'fields'     => 'ids',
-				'number'     => 100,
+				'orderby'    => 'term_id',
 			)
 		);
-		$ids = array_values( array_map( intval( ... ), is_array( $ids ) ? array_filter( $ids, is_numeric( ... ) ) : array() ) );
-		return array_keys( $this->lists->count_in_terms( $ids ) );
+		$parents  = array();
+		$numbers  = array();
+		foreach ( is_array( $sections ) ? $sections : array() as $section ) {
+			if ( $section instanceof WP_Term ) {
+				$parents[ $section->term_id ] = $section->parent;
+				$numbers[ $section->term_id ] = $section->count;
+			}
+		}
+		// WordPress keeps these numbers. Counting a million articles would take two seconds.
+		$totals = array();
+		foreach ( $numbers as $id => $number ) {
+			for ( $top = $id, $level = 0; $level < 10 && isset( $parents[ $parents[ $top ] ] ); $level++ ) {
+				$top = $parents[ $top ];
+			}
+			$totals[ $top ] = ( $totals[ $top ] ?? 0 ) + $number;
+		}
+		$totals = array_filter( $totals );
+		arsort( $totals );
+		return array_keys( $totals );
 	}
 }

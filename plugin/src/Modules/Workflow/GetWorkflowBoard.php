@@ -17,6 +17,7 @@ use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Data\ListPage;
 use Pressylo\Platform\Data\ListQuery;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -98,7 +99,7 @@ final class GetWorkflowBoard extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$filters = array_filter( array_intersect_key( $input, array_flip( array( 'section_id', 'desk_id', 'author_id' ) ) ) );
-		$columns = array();
+		$pages   = array();
 		$used    = $this->list_used_stages();
 		foreach ( ArticleStage::cases() as $stage ) {
 			if ( ArticleStage::Published === $stage ) {
@@ -119,10 +120,16 @@ final class GetWorkflowBoard extends Action {
 			if ( ! $page->rows && ! in_array( $stage, $used, true ) ) {
 				continue;
 			}
+			$pages[ $stage->value ] = $page;
+		}
+		// All together, so nine columns need no more queries than one.
+		$cards   = array_column( $this->describe_cards( array_merge( array(), ...array_values( array_map( static fn( ListPage $page ): array => $page->rows, $pages ) ) ), $context->actor ), null, 'id' );
+		$columns = array();
+		foreach ( $pages as $stage => $page ) {
 			$columns[] = array(
-				'stage'    => $stage->value,
+				'stage'    => $stage,
 				'has_more' => null !== $page->next_cursor,
-				'items'    => $this->describe_cards( $page->rows, $context->actor ),
+				'items'    => array_values( array_intersect_key( $cards, array_column( $page->rows, 'id', 'id' ) ) ),
 			);
 		}
 		return array( 'columns' => $columns );
@@ -152,6 +159,7 @@ final class GetWorkflowBoard extends Action {
 	private function describe_cards( array $rows, Actor $actor ): array {
 		$moments = $this->changes->get_moments( array_column( $rows, 'id' ) );
 		$by_id   = array_column( $rows, null, 'id' );
+		$this->workflows->prime( array_column( $rows, 'main_section_id' ) );
 		return array_map(
 			function ( array $card ) use ( $by_id, $moments, $actor ): array {
 				$row  = $by_id[ $card['id'] ];

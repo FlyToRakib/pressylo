@@ -32,6 +32,28 @@ final class ReaderListRepository {
 	private const NEWEST = 5000;
 
 	/**
+	 * The second step for a word that is not frequent and not rare.
+	 */
+	private const NEWEST_MORE = 20000;
+
+	/**
+	 * With so many results nobody needs the older ones.
+	 */
+	private const ENOUGH_RESULTS = 200;
+
+	/**
+	 * With fewer results in the newest articles a word is rare, and the index
+	 * answers fast.
+	 */
+	private const RARE = 25;
+
+	/**
+	 * Lists are counted up to here. Readers only see whether there is an older
+	 * page, and counting a million articles takes half a second.
+	 */
+	private const MOST_COUNTED = 10000;
+
+	/**
 	 * What is needed.
 	 *
 	 * @param Database $database The database.
@@ -54,14 +76,14 @@ final class ReaderListRepository {
 	}
 
 	/**
-	 * How many articles there are in a period.
+	 * How many articles there are in a period, up to 10,000.
 	 *
 	 * @param string $from  Published at this moment or later. Empty for all.
 	 * @param string $until Published before this moment. Empty for all.
 	 */
 	public function count_all( string $from = '', string $until = '' ): int {
 		list( $condition, $values ) = self::write_period( $from, $until );
-		return (int) $this->database->select_value( "SELECT COUNT(*) FROM %i WHERE {$condition}", array( $this->database->get_table( 'article_search' ), ...$values ) );
+		return (int) $this->database->select_value( "SELECT COUNT(*) FROM ( SELECT article_id FROM %i WHERE {$condition} LIMIT %d ) AS counted", array( $this->database->get_table( 'article_search' ), ...$values, self::MOST_COUNTED ) );
 	}
 
 	/**
@@ -77,12 +99,12 @@ final class ReaderListRepository {
 	}
 
 	/**
-	 * How many articles a section or topic has.
+	 * How many articles a section or topic has, up to 10,000.
 	 *
 	 * @param int $term_id Section or topic.
 	 */
 	public function count_in_term( int $term_id ): int {
-		return (int) $this->database->select_value( 'SELECT COUNT(*) FROM %i WHERE term_id = %d', array( $this->database->get_table( 'article_terms' ), $term_id ) );
+		return (int) $this->database->select_value( 'SELECT COUNT(*) FROM ( SELECT article_id FROM %i WHERE term_id = %d LIMIT %d ) AS counted', array( $this->database->get_table( 'article_terms' ), $term_id, self::MOST_COUNTED ) );
 	}
 
 	/**
@@ -101,12 +123,12 @@ final class ReaderListRepository {
 	}
 
 	/**
-	 * How many articles there are in some formats.
+	 * How many articles there are in some formats, up to 10,000.
 	 *
 	 * @param list<string> $formats Formats.
 	 */
 	public function count_by_format( array $formats ): int {
-		return (int) $this->database->select_value( 'SELECT COUNT(*) FROM %i WHERE story_format IN (' . Database::list_placeholders( count( $formats ), '%s' ) . ") AND post_status = 'publish'", array( $this->database->get_table( 'article_details' ), ...$formats ) );
+		return (int) $this->database->select_value( 'SELECT COUNT(*) FROM ( SELECT id FROM %i WHERE story_format IN (' . Database::list_placeholders( count( $formats ), '%s' ) . ") AND post_status = 'publish' LIMIT %d ) AS counted", array( $this->database->get_table( 'article_details' ), ...$formats, self::MOST_COUNTED ) );
 	}
 
 	/**
@@ -155,7 +177,8 @@ final class ReaderListRepository {
 	}
 
 	/**
-	 * Articles with all words, newest first.
+	 * Articles with all words, newest first. A frequent word is slow in every
+	 * full-text index, but the newest articles already have enough results.
 	 *
 	 * @param list<string> $words      Words with three letters or more.
 	 * @param int          $section_id Only in this section. 0 for all.
@@ -164,6 +187,15 @@ final class ReaderListRepository {
 	 * @return list<int>
 	 */
 	public function search( array $words, int $section_id = 0, string $from = '', string $until = '' ): array {
+		foreach ( array( self::NEWEST, self::NEWEST_MORE ) as $newest ) {
+			$found = $this->search_in_newest( $words, $section_id, $from, $until, $newest, true );
+			if ( count( $found ) >= self::ENOUGH_RESULTS ) {
+				return $found;
+			}
+			if ( count( $found ) < self::RARE ) {
+				break;
+			}
+		}
 		list( $condition, $values ) = self::write_period( $from, $until );
 		$query                      = implode( ' ', array_map( static fn( string $word ): string => "+{$word}*", $words ) );
 		$tables                     = array( $this->database->get_table( 'article_search' ) );
@@ -178,16 +210,20 @@ final class ReaderListRepository {
 	}
 
 	/**
-	 * Short words, which the index does not know, in the newest articles.
+	 * Words in the newest articles, read one by one. For short words, which the
+	 * index does not know, and for frequent ones.
 	 *
 	 * @param list<string> $words      Words.
 	 * @param int          $section_id Only in this section. 0 for all.
 	 * @param string       $from       Published at this moment or later. Empty for all.
+	 * @param string       $until      Published before this moment. Empty for all.
+	 * @param int          $newest     How many articles are read.
+	 * @param bool         $is_start   Whether a word of the article must begin with it.
 	 * @return list<int>
 	 */
-	public function search_in_newest( array $words, int $section_id = 0, string $from = '' ): array {
+	public function search_in_newest( array $words, int $section_id = 0, string $from = '', string $until = '', int $newest = self::NEWEST, bool $is_start = false ): array {
 		global $wpdb;
-		list( $condition, $values ) = self::write_period( $from, '' );
+		list( $condition, $values ) = self::write_period( $from, $until );
 		$join                       = '';
 		$tables                     = array( $this->database->get_table( 'article_search' ) );
 		if ( $section_id > 0 ) {
@@ -196,27 +232,9 @@ final class ReaderListRepository {
 			$tables[]  = $section_id;
 			$condition = str_replace( 'published_at', 's.published_at', $condition );
 		}
-		$likes  = implode( ' AND ', array_fill( 0, count( $words ), 'search_text LIKE %s' ) );
-		$values = array( ...$tables, ...$values, self::NEWEST, ...array_map( static fn( string $word ): string => '%' . $wpdb->esc_like( $word ) . '%', $words ), self::MOST_RESULTS );
+		$likes  = implode( ' AND ', array_fill( 0, count( $words ), $is_start ? "CONCAT( ' ', search_text ) LIKE %s" : 'search_text LIKE %s' ) );
+		$values = array( ...$tables, ...$values, $newest, ...array_map( static fn( string $word ): string => ( $is_start ? '% ' : '%' ) . $wpdb->esc_like( $word ) . '%', $words ), self::MOST_RESULTS );
 		return $this->select( "SELECT article_id FROM ( SELECT s.article_id, s.published_at, s.search_text FROM %i s{$join} WHERE {$condition} ORDER BY s.published_at DESC LIMIT %d ) AS newest WHERE {$likes} ORDER BY published_at DESC, article_id DESC LIMIT %d", $values );
-	}
-
-	/**
-	 * How many articles each of some sections has.
-	 *
-	 * @param list<int> $term_ids Sections.
-	 * @return array<int, int> By section, the largest first.
-	 */
-	public function count_in_terms( array $term_ids ): array {
-		if ( ! $term_ids ) {
-			return array();
-		}
-		$rows   = $this->database->select_rows( 'SELECT term_id, COUNT(*) AS number FROM %i WHERE term_id IN (' . Database::list_placeholders( count( $term_ids ) ) . ') GROUP BY term_id ORDER BY number DESC, term_id', array( $this->database->get_table( 'article_terms' ), ...$term_ids ) );
-		$counts = array();
-		foreach ( $rows as $row ) {
-			$counts[ (int) $row['term_id'] ] = (int) $row['number'];
-		}
-		return $counts;
 	}
 
 	/**

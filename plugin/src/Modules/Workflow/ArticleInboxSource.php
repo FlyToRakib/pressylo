@@ -59,6 +59,7 @@ abstract class ArticleInboxSource implements InboxSource {
 	 */
 	protected function get_notes( array $rows ): array {
 		$notes = array();
+		_prime_term_caches( array_values( array_unique( array_filter( array_column( $rows, 'main_section_id' ) ) ) ), false );
 		foreach ( $rows as $row ) {
 			$section             = $row['main_section_id'] ? get_term( $row['main_section_id'], Terms::SECTION ) : null;
 			$notes[ $row['id'] ] = $section instanceof WP_Term ? Terms::get_name( $section ) : '';

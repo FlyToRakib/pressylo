@@ -86,6 +86,51 @@ final class WebsiteTest extends NewsroomTestCase {
 		self::assertSame( home_url( "/{$section->slug}/{$id}/{$words}/" ), pressylo_get_article( $id )['url'] );
 	}
 
+	public function test_the_second_page_of_a_section_is_not_an_article(): void {
+		$addresses = self::get( SiteAddresses::class );
+		$addresses->change_style( AddressStyle::SectionNumberWords );
+		$addresses->register();
+		$ask = static fn( array $wanted ): array => apply_filters( 'request', $wanted );
+		self::assertEquals(
+			array(
+				'category_name' => 'country/north',
+				'paged'         => '2',
+			),
+			$ask(
+				array(
+					'category_name' => 'country/north/page',
+					'p'             => '2',
+				)
+			)
+		);
+		self::assertSame(
+			array( 'p' => '2' ),
+			$ask(
+				array(
+					'category_name' => 'country/north',
+					'p'             => '2',
+					'name'          => 'new-bridge',
+				)
+			)
+		);
+	}
+
+	public function test_the_months_of_all_articles_are_remembered(): void {
+		$this->publish();
+		$block = array(
+			'blockName'    => 'core/archives',
+			'attrs'        => array(),
+			'innerBlocks'  => array(),
+			'innerHTML'    => '',
+			'innerContent' => array(),
+		);
+		$first = render_block( $block );
+		self::assertStringContainsString( '<li>', $first );
+		$before = $GLOBALS['wpdb']->num_queries;
+		self::assertSame( $first, render_block( $block ) );
+		self::assertLessThanOrEqual( $before + 2, $GLOBALS['wpdb']->num_queries );
+	}
+
 	public function test_readers_get_only_what_is_public(): void {
 		$id = $this->publish();
 		self::assertSame( array( $id ), pressylo_get_latest_articles() );
