@@ -35,9 +35,12 @@ const read = ( quoted ) => {
  */
 export const findTexts = ( patterns ) => {
 	const found = new Map();
-	for ( const file of patterns.flatMap( ( pattern ) =>
-		globSync( pattern )
-	) ) {
+	// The same order on every computer.
+	const files = patterns
+		.flatMap( ( pattern ) => globSync( pattern ) )
+		.map( ( file ) => file.replaceAll( '\\', '/' ) )
+		.sort();
+	for ( const file of files ) {
 		const source = readFileSync( file, 'utf8' );
 		for ( const match of source.matchAll( CALL ) ) {
 			const [ , kind, first, second ] = match;
