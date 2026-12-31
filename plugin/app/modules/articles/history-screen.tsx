@@ -1,7 +1,7 @@
 /**
  * Earlier versions of an article, and what is different.
  */
-import { Loaded, NotFound, Question } from '@pressylo/app';
+import { Loaded, NotFound, Question, RecordHistory } from '@pressylo/app';
 import {
 	formatDateTime,
 	formatNumber,
@@ -131,6 +131,13 @@ export default function HistoryScreen() {
 				<>
 					<PageHeader
 						title={ nameArticle( article.data!.headline ) }
+						history={
+							<RecordHistory
+								type="post"
+								id={ id }
+								permission="access_newsroom"
+							/>
+						}
 						description={ __( 'Earlier versions', 'pressylo' ) }
 						actions={
 							<Link

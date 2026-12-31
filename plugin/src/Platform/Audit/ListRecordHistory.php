@@ -79,10 +79,13 @@ final class ListRecordHistory extends Action {
 	 * Where the record belongs.
 	 *
 	 * @param array<string, mixed> $input Checked input.
-	 * @return array<string, int>
+	 * @return array<string, int>|null
 	 */
-	public function get_record_scope( array $input ): array {
+	public function get_record_scope( array $input ): ?array {
 		$type = $this->registries->record_types->find( $input['record_type'] );
+		if ( $type && ! $type->find_scope ) {
+			return null;
+		}
 		return $type ? ( $type->find_scope )( $input['record_id'] ) ?? array() : array();
 	}
 

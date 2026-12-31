@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Tests\Integration\Modules;
 
 use Pressylo\Modules\Authors\ArticleBylineRepository;
+use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Modules\Authors\AuthorProfiles;
 use Pressylo\Tests\Integration\IntegrationTestCase;
 
@@ -53,6 +54,29 @@ final class AuthorsTest extends IntegrationTestCase {
 			)
 		);
 		self::assertArrayHasKey( 'slug', $error->details['field_errors'] );
+	}
+
+	public function test_an_author_belongs_to_a_desk(): void {
+		$desk   = $this->run_action( 'taxonomy.create_desk', array( 'name' => 'Sport' ) );
+		$author = $this->run_action(
+			'authors.create_author_profile',
+			array(
+				'display_name' => 'Rina Das',
+				'desk_id'      => $desk['id'],
+			)
+		);
+		self::assertSame( $desk['id'], $author['desk_id'] );
+		self::assertSame( 'Sport', self::get( PublicAuthors::class )->find( $author['id'] )['desk'] );
+		self::assertArrayHasKey(
+			'desk_id',
+			$this->run_refused(
+				'authors.create_author_profile',
+				array(
+					'display_name' => 'Karim',
+					'desk_id'      => 999999,
+				)
+			)->details['field_errors']
+		);
 	}
 
 	public function test_a_wrong_link_is_refused(): void {

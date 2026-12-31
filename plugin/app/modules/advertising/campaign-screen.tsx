@@ -9,6 +9,7 @@ import {
 	SeveralChoices,
 	useLeaveWarning,
 	useOpened,
+	RecordHistory,
 } from '@pressylo/app';
 import {
 	ActionError,
@@ -625,6 +626,13 @@ export default function CampaignScreen() {
 					<>
 						<PageHeader
 							title={ campaign.data!.name ?? '' }
+							history={
+								<RecordHistory
+									type="ad_campaign"
+									id={ campaign.data!.id! }
+									permission="view_own_campaigns"
+								/>
+							}
 							description={ campaign.data!.advertiser_name }
 						/>
 						{ can( 'manage_own_orders' ) &&

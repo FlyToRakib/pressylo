@@ -9,6 +9,7 @@ import {
 	useLeaveWarning,
 	useOpened,
 	WebsiteLink,
+	RecordHistory,
 } from '@pressylo/app';
 import { ActionError, useAction, useChange } from '@pressylo/data';
 import {
@@ -25,7 +26,7 @@ import {
 } from '@pressylo/ui';
 import { useParams } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
-import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import {
 	archivePackage,
@@ -37,6 +38,113 @@ import {
 import { getStates } from './coverage-names';
 
 const MOST = 200;
+const MOST_MOMENTS = 60;
+
+/** What happened when. It stands above the articles. */
+function Timeline( {
+	moments,
+	error,
+	onChange,
+}: {
+	moments: Package[ 'timeline' ];
+	error: string | undefined;
+	onChange: ( moments: Package[ 'timeline' ] ) => void;
+} ) {
+	const change = (
+		place: number,
+		changes: Partial< Package[ 'timeline' ][ number ] >
+	) =>
+		onChange(
+			moments.map( ( one, other ) =>
+				other === place ? { ...one, ...changes } : one
+			)
+		);
+	const move = ( from: number, step: number ) => {
+		const moved = [ ...moments ];
+		moved.splice( from + step, 0, ...moved.splice( from, 1 ) );
+		onChange( moved );
+	};
+	return (
+		<div className="grid gap-3">
+			{ error && <Notice tone="danger">{ error }</Notice> }
+			{ moments.map( ( { moment, text }, place ) => (
+				<div
+					key={ place }
+					role="group"
+					aria-label={ moment || String( place + 1 ) }
+					className="flex flex-wrap items-end gap-2"
+				>
+					<TextField
+						label={ __( 'Day or time', 'pressylo' ) }
+						value={ moment }
+						maxLength={ 60 }
+						isRequired
+						className="w-44 max-sm:w-full"
+						onChange={ ( value ) =>
+							change( place, { moment: value } )
+						}
+					/>
+					<TextField
+						label={ __( 'What happened', 'pressylo' ) }
+						value={ text }
+						maxLength={ 500 }
+						isRequired
+						className="min-w-0 flex-[1_1_14rem]"
+						onChange={ ( value ) =>
+							change( place, { text: value } )
+						}
+					/>
+					<IconButton
+						icon={ ArrowUp }
+						label={ sprintf(
+							/* translators: %s: headline. */
+							__( 'Up: %s', 'pressylo' ),
+							moment
+						) }
+						isDisabled={ place === 0 }
+						onPress={ () => move( place, -1 ) }
+					/>
+					<IconButton
+						icon={ ArrowDown }
+						label={ sprintf(
+							/* translators: %s: headline. */
+							__( 'Down: %s', 'pressylo' ),
+							moment
+						) }
+						isDisabled={ place === moments.length - 1 }
+						onPress={ () => move( place, 1 ) }
+					/>
+					<IconButton
+						icon={ X }
+						label={ sprintf(
+							/* translators: %s: headline. */
+							__( 'Take away: %s', 'pressylo' ),
+							moment
+						) }
+						onPress={ () =>
+							onChange(
+								moments.filter(
+									( _, other ) => other !== place
+								)
+							)
+						}
+					/>
+				</div>
+			) ) }
+			<div>
+				<Button
+					icon={ Plus }
+					isDisabled={ moments.length >= MOST_MOMENTS }
+					onPress={ () =>
+						onChange( [ ...moments, { moment: '', text: '' } ] )
+					}
+				>
+					{ __( 'Add a moment', 'pressylo' ) }
+				</Button>
+			</div>
+		</div>
+	);
+}
 
 function PackageForm( { coverage }: { coverage: Package } ) {
 	const first = useOpened( coverage );
@@ -232,6 +340,13 @@ function PackageForm( { coverage }: { coverage: Package } ) {
 					) ) }
 				</div>
 			</Card>
+			<Card title={ __( 'Timeline', 'pressylo' ) }>
+				<Timeline
+					moments={ values.timeline }
+					error={ errors.timeline }
+					onChange={ ( timeline ) => change( { timeline } ) }
+				/>
+			</Card>
 			<UnsavedChanges
 				isVisible={ isChanged }
 				isPending={ save.isPending }
@@ -245,6 +360,9 @@ function PackageForm( { coverage }: { coverage: Package } ) {
 						cover_id: values.cover_id,
 						live_article_id: values.live_article_id,
 						article_ids: articles.map( ( { id } ) => id ),
+						timeline: values.timeline.filter(
+							( { moment, text } ) => moment.trim() || text.trim()
+						),
 					} )
 				}
 			/>
@@ -275,7 +393,16 @@ export default function PackageScreen() {
 		<Loaded questions={ [ coverage ] }>
 			{ () => (
 				<>
-					<PageHeader title={ coverage.data!.title } />
+					<PageHeader
+						title={ coverage.data!.title }
+						history={
+							<RecordHistory
+								type="coverage_package"
+								id={ coverage.data!.id }
+								permission="manage_coverage"
+							/>
+						}
+					/>
 					<PackageForm
 						key={ coverage.data!.version }
 						coverage={ coverage.data! }

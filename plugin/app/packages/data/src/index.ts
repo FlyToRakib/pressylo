@@ -26,6 +26,7 @@ export {
 	readMoment,
 	splitMoment,
 } from './formats';
+export { keepOnDevice } from './keep-on-device';
 export { leaveNewsroom } from './leave-newsroom';
 export { createPasskey, hasPasskeys, isCanceled } from './passkeys';
 export {

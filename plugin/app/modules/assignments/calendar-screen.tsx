@@ -32,6 +32,7 @@ import {
 	SelectField,
 	showError,
 	showMessage,
+	useScreenWidth,
 } from '@pressylo/ui';
 import { Link } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
@@ -53,6 +54,7 @@ import {
 	moveCalendarItem,
 } from './assignment-actions';
 import { AssignmentForm } from './assignment-form';
+import { SmallMonth } from './small-month';
 import {
 	addDays,
 	type CalendarView,
@@ -364,20 +366,27 @@ export default function CalendarScreen() {
 	const [ added, setAdded ] = useState( '' );
 	const sections = useSectionChoices();
 	const desks = useDeskChoices();
+	const isWide = useScreenWidth( 1024 );
+	const usualView = isWide ? 'week' : 'day';
 	const view = (
 		[ 'day', 'week', 'month' ].includes( state.view ?? '' )
 			? state.view
-			: 'week'
+			: usualView
 	) as CalendarView;
 	const day = /^\d{4}-\d\d-\d\d$/.test( state.day ?? '' )
 		? state.day!
 		: getToday();
 	const days = getShownDays( view, day, getStart().first_day_of_week );
+	// The small month on a phone needs to know which days have something.
+	const asked =
+		! isWide && view === 'day'
+			? getShownDays( 'month', day, getStart().first_day_of_week )
+			: days;
 	const calendar = useAction(
 		getCalendar,
 		{
-			from: joinMoment( days[ 0 ]!, '00:00' ),
-			until: joinMoment( addDays( days.at( -1 )!, 1 ), '00:00' ),
+			from: joinMoment( asked[ 0 ]!, '00:00' ),
+			until: joinMoment( addDays( asked.at( -1 )!, 1 ), '00:00' ),
 			section_id: Number( state.section_id ?? 0 ),
 			desk_id: Number( state.desk_id ?? 0 ),
 		},
@@ -485,6 +494,15 @@ export default function CalendarScreen() {
 									'pressylo'
 								) }
 							</Notice>
+						) }
+						{ view === 'day' && ! isWide && (
+							<SmallMonth
+								day={ day }
+								items={ calendar.data!.items }
+								onChoose={ ( chosen ) =>
+									change( { day: chosen } )
+								}
+							/>
 						) }
 						<Days
 							view={ view }

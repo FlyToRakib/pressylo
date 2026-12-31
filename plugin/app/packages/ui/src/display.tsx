@@ -148,9 +148,12 @@ export function PageHeader( {
 	title,
 	description,
 	start,
+	history,
 	actions,
 }: {
 	title: string;
+	/** Button that shows what happened to the record. */
+	history?: ReactNode;
 	description?: ReactNode;
 	start?: ReactNode;
 	actions?: ReactNode;
@@ -171,8 +174,9 @@ export function PageHeader( {
 					) }
 				</div>
 			</div>
-			{ actions && (
+			{ ( actions || history ) && (
 				<div className="flex w-full flex-wrap gap-2 empty:hidden *:flex-auto has-[>.size-11:only-child]:w-auto sm:w-auto sm:*:flex-none">
+					{ history }
 					{ actions }
 				</div>
 			) }

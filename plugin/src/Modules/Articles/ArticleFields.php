@@ -69,7 +69,7 @@ final class ArticleFields {
 				'maxItems' => 20,
 			),
 			'has_comments'    => $flag,
-			'story_format'    => InputFields::choice( array_column( StoryFormat::cases(), 'value' ) ),
+			'story_format'    => InputFields::choice( StoryFormat::list_keys() ),
 			'desk_id'         => $id,
 			'priority'        => array(
 				'type'    => 'integer',

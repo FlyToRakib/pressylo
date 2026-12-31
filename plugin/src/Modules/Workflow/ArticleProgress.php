@@ -71,7 +71,7 @@ final class ArticleProgress {
 				$problems[] = sprintf( __( 'Somebody else must do this, not the writer: %s.', 'pressylo' ), $stage->stage->get_label() );
 			}
 		}
-		foreach ( $this->checklist->get( $row['id'] ?? 0, $stages ) as $item ) {
+		foreach ( $this->checklist->get( $row['id'] ?? 0, $stages, $row['story_format'] ?? '' ) as $item ) {
 			if ( $item['is_required'] && ! $item['is_done'] ) {
 				/* translators: %s: something on the checklist, e.g. "Two sources confirm it". */
 				$problems[] = sprintf( __( 'Not done yet: %s.', 'pressylo' ), $item['label'] );
@@ -216,6 +216,6 @@ final class ArticleProgress {
 	 */
 	public function describe( array $row ): array {
 		$workflow = $this->workflows->find_for_section( $row['main_section_id'] );
-		return array( $workflow, $this->checklist->get( $row['id'], $workflow->is_free() ? array() : $workflow->get_stages_from( ArticleStage::from( $row['stage'] ) ) ) );
+		return array( $workflow, $this->checklist->get( $row['id'], $workflow->is_free() ? array() : $workflow->get_stages_from( ArticleStage::from( $row['stage'] ) ), $row['story_format'] ) );
 	}
 }

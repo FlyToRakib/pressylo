@@ -35,6 +35,7 @@ final readonly class UserSession {
 	 * @param int    $confirmed_at      When the person last proved who they are.
 	 * @param int    $last_active_at    Last request, a few minutes exact.
 	 * @param int    $started_at        Sign-in.
+	 * @param int    $ends_at           When it is over.
 	 * @param string $ip_address        Address at the sign-in.
 	 * @param string $user_agent        Browser at the sign-in.
 	 */
@@ -44,6 +45,7 @@ final readonly class UserSession {
 		public int $confirmed_at,
 		public int $last_active_at,
 		public int $started_at,
+		public int $ends_at,
 		public string $ip_address,
 		public string $user_agent,
 	) {
@@ -72,6 +74,7 @@ final readonly class UserSession {
 			(int) ( $own['confirmed_at'] ?? 0 ),
 			(int) ( $own['last_active_at'] ?? $row['login'] ?? 0 ),
 			(int) ( $row['login'] ?? 0 ),
+			(int) ( $row['expiration'] ?? 0 ),
 			(string) ( $row['ip'] ?? '' ),
 			(string) ( $row['ua'] ?? '' )
 		);

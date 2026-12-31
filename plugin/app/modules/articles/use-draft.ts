@@ -14,6 +14,7 @@ import {
 	autosaveArticle,
 	updateArticle,
 } from './article-actions';
+import { forgetKeptText, keepText } from './kept-text';
 
 const WAIT = 3_000;
 const WAIT_OFFLINE = 10_000;
@@ -55,6 +56,8 @@ export function useDraft(
 	const version = useRef( first.version );
 	const status = useRef( first.status );
 	const timer = useRef( 0 );
+	/** Whether the server does not have the newest text yet. */
+	const isUnsent = useRef( false );
 	/** One request after the other. */
 	const queue = useRef< Promise< unknown > >( Promise.resolve() );
 
@@ -79,7 +82,16 @@ export function useDraft(
 		};
 	};
 
+	/** When the connection is gone, or the page is closed too early. */
+	const keepHere = () => {
+		if ( canWrite && isUnsent.current ) {
+			keepText( first.id, take( TEXT_FIELDS ).changes );
+		}
+	};
+
 	const refuse = ( problem: unknown ) => {
+		isUnsent.current = true;
+		keepHere();
 		const isKnown = problem instanceof ActionError;
 		setError( problem as Error );
 		if ( isKnown && problem.code === 'edit_conflict' ) {
@@ -119,6 +131,7 @@ export function useDraft(
 			};
 			setState( 'saving' );
 			setError( null );
+			isUnsent.current = false;
 			try {
 				if ( isByHand ) {
 					const saved = await runAction( updateArticle, {
@@ -145,6 +158,9 @@ export function useDraft(
 			if ( isByHand || ! isPublic ) {
 				settle();
 			}
+			if ( ! isUnsent.current ) {
+				forgetKeptText( first.id );
+			}
 			const isDone = ! Object.keys( waiting.current ).length;
 			setState( isDone ? 'saved' : 'changed' );
 			return isDone;
@@ -163,6 +179,9 @@ export function useDraft(
 	const change = useCallback(
 		( changes: Waiting ) => {
 			Object.assign( waiting.current, changes );
+			isUnsent.current ||= TEXT_FIELDS.some(
+				( name ) => name in changes
+			);
 			setState( ( old ) => ( old === 'conflict' ? old : 'changed' ) );
 			if ( ! isSuggesting ) {
 				startTimer( WAIT );
@@ -188,6 +207,12 @@ export function useDraft(
 		},
 		[]
 	);
+
+	useEffect( () => {
+		window.addEventListener( 'pagehide', keepHere );
+		return () => window.removeEventListener( 'pagehide', keepHere );
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- As above.
+	}, [] );
 
 	const hasWork = () => canWrite && Object.keys( waiting.current ).length > 0;
 	useBlocker( {
@@ -225,6 +250,8 @@ export function useDraft(
 		/** What was written is somewhere else now. */
 		forget: () => {
 			waiting.current = {};
+			isUnsent.current = false;
+			forgetKeptText( first.id );
 			setState( 'saved' );
 		},
 		/** Goes on with the own text after somebody else has saved. */

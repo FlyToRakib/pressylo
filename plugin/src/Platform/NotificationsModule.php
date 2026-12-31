@@ -20,6 +20,7 @@ use Pressylo\Platform\Accounts\AccountLocked;
 use Pressylo\Platform\Accounts\NewDeviceUsed;
 use Pressylo\Platform\Accounts\RoleChanged;
 use Pressylo\Platform\Accounts\SecurityChanged;
+use Pressylo\Platform\Accounts\WorkHandedOver;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Health\ProblemWatch;
@@ -112,7 +113,7 @@ final class NotificationsModule extends Module {
 	 */
 	public function register( ExtensionRegistries $registries, Container $container ): void {
 		$registries->settings_sections->add( new SettingsSection( NotificationSettings::SECTION, __( 'Notifications', 'pressylo' ), 'notifications', 'manage_settings', NotificationSettings::get_schema() ) );
-		$registries->notification_types->add( new SecurityChanged(), new NewDeviceUsed(), new RoleChanged() );
+		$registries->notification_types->add( new SecurityChanged(), new NewDeviceUsed(), new RoleChanged(), new WorkHandedOver() );
 		$registries->notification_types->add( $container->get( AccountLocked::class ), $container->get( ServiceNeedsHelp::class ) );
 		$registries->background_jobs->add( $container->get( DeliverNotificationsJob::class ) );
 		$registries->recurring_tasks->add(

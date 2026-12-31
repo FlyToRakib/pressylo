@@ -10,6 +10,7 @@ import {
 	useLeaveWarning,
 	useOpened,
 	WebsiteLink,
+	RecordHistory,
 } from '@pressylo/app';
 import { ActionError, useAction, useChange } from '@pressylo/data';
 import {
@@ -358,7 +359,16 @@ export default function EditionScreen() {
 		<Loaded questions={ [ edition ] }>
 			{ () => (
 				<>
-					<PageHeader title={ edition.data!.title } />
+					<PageHeader
+						title={ edition.data!.title }
+						history={
+							<RecordHistory
+								type="epaper_edition"
+								id={ edition.data!.id }
+								permission="manage_epaper"
+							/>
+						}
+					/>
 					<EditionForm
 						key={ edition.data!.version }
 						edition={ edition.data! }

@@ -212,6 +212,15 @@ final class NotificationsTest extends IntegrationTestCase {
 		self::assertCount( 0, self::read_rows( 'push_subscriptions' ) );
 	}
 
+	public function test_a_session_begins_again_after_a_confirmation(): void {
+		self::assertLessThanOrEqual( HOUR_IN_SECONDS, $this->run_action( 'platform.get_updates' )['session_seconds'] );
+		$this->change_session( array( 'confirmed_at' => 0 ) );
+		self::assertSame( 'step_up_required', $this->run_refused( 'accounts.extend_own_session' )->error_code );
+		$this->change_session( array( 'confirmed_at' => time() ) );
+		$this->run_action( 'accounts.extend_own_session' );
+		self::assertGreaterThan( 11 * HOUR_IN_SECONDS, $this->run_action( 'platform.get_updates' )['session_seconds'] );
+	}
+
 	public function test_a_device_that_is_gone_is_forgotten(): void {
 		$this->add_device();
 		$this->push_status = 410;

@@ -1,7 +1,13 @@
 /**
  * One invoice, as it is printed, with its payments.
  */
-import { Form, type FormField, Loaded, Question } from '@pressylo/app';
+import {
+	Form,
+	type FormField,
+	Loaded,
+	Question,
+	RecordHistory,
+} from '@pressylo/app';
 import {
 	can,
 	formatDate,
@@ -457,6 +463,13 @@ export default function InvoiceScreen() {
 					<div className="print:hidden">
 						<PageHeader
 							title={ invoice.data!.invoice_number }
+							history={
+								<RecordHistory
+									type="ad_invoice"
+									id={ invoice.data!.id! }
+									permission="view_own_campaigns"
+								/>
+							}
 							description={ invoice.data!.advertiser_name }
 						/>
 					</div>

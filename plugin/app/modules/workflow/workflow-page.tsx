@@ -2,7 +2,7 @@
  * Who has to look at an article before it is published.
  */
 import { Loaded, SeveralChoices, useSectionChoices } from '@pressylo/app';
-import { useAction, useChange } from '@pressylo/data';
+import { getStart, useAction, useChange } from '@pressylo/data';
 import {
 	ActionRow,
 	Badge,
@@ -22,6 +22,7 @@ import {
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
+import { getStoryFormats } from '../articles/article-names';
 import { nameStage } from './use-stage-steps';
 import {
 	listWorkflows,
@@ -40,6 +41,60 @@ const STAGES = [
 ] as const;
 
 type ChecklistItem = WorkflowStage[ 'checklist' ][ number ];
+type StoryFormatKey = NonNullable< ChecklistItem[ 'story_formats' ] >[ number ];
+
+/** Something is asked of every kind of story, or only of some. */
+function ItemFormats( {
+	name,
+	formats,
+	onChange,
+}: {
+	name: string;
+	formats: string[];
+	onChange: ( formats: StoryFormatKey[] ) => void;
+} ) {
+	const [ isOpen, setOpen ] = useState( false );
+	const choices = getStoryFormats();
+	const chosen = choices
+		.filter( ( { value } ) => formats.includes( value ) )
+		.map( ( { label } ) => label );
+	return (
+		<>
+			<Button kind="quiet" onPress={ () => setOpen( true ) }>
+				{ chosen.length
+					? new Intl.ListFormat(
+							getStart().locale.replaceAll( '_', '-' )
+						).format( chosen )
+					: __( 'All kinds of stories', 'pressylo' ) }
+				<span className="sr-only">: { name }</span>
+			</Button>
+			{ isOpen && (
+				<Dialog
+					title={ name || __( 'Something else', 'pressylo' ) }
+					isOpen
+					onClose={ () => setOpen( false ) }
+				>
+					<SeveralChoices
+						label={ __( 'Only for these kinds', 'pressylo' ) }
+						choices={ choices }
+						value={ formats }
+						onChange={ ( value ) =>
+							onChange( value as StoryFormatKey[] )
+						}
+					/>
+					<p className="text-muted">
+						{ __( 'Without a choice it is for all.', 'pressylo' ) }
+					</p>
+					<ActionRow>
+						<Button kind="main" onPress={ () => setOpen( false ) }>
+							{ __( 'Done', 'pressylo' ) }
+						</Button>
+					</ActionRow>
+				</Dialog>
+			) }
+		</>
+	);
+}
 
 /** The checklist of one stage: known rules, and own words. */
 function ChecklistFields( {
@@ -59,16 +114,25 @@ function ChecklistFields( {
 				item.key === key ? { ...item, ...changes } : item
 			)
 		);
-	const required = ( item: ChecklistItem, name: string ) => (
-		<Checkbox
-			isSelected={ item.is_required }
-			onChange={ ( isRequired ) =>
-				change( item.key, { is_required: isRequired } )
-			}
-		>
-			{ __( 'Required', 'pressylo' ) }
-			<span className="sr-only">: { name }</span>
-		</Checkbox>
+	const describe = ( item: ChecklistItem, name: string ) => (
+		<span className="flex flex-wrap items-center gap-x-3">
+			<ItemFormats
+				name={ name }
+				formats={ item.story_formats ?? [] }
+				onChange={ ( formats ) =>
+					change( item.key, { story_formats: formats } )
+				}
+			/>
+			<Checkbox
+				isSelected={ item.is_required }
+				onChange={ ( isRequired ) =>
+					change( item.key, { is_required: isRequired } )
+				}
+			>
+				{ __( 'Required', 'pressylo' ) }
+				<span className="sr-only">: { name }</span>
+			</Checkbox>
+		</span>
 	);
 	return (
 		<fieldset className="grid min-w-0 gap-1">
@@ -103,7 +167,7 @@ function ChecklistFields( {
 						>
 							{ rule.label }
 						</Checkbox>
-						{ item && required( item, rule.label ) }
+						{ item && describe( item, rule.label ) }
 					</div>
 				);
 			} ) }
@@ -124,7 +188,7 @@ function ChecklistFields( {
 								change( item.key, { label } )
 							}
 						/>
-						{ required( item, item.label ) }
+						{ describe( item, item.label ) }
 						<IconButton
 							icon={ X }
 							label={ __( 'Remove', 'pressylo' ) }

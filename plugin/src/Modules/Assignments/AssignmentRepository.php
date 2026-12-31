@@ -34,6 +34,20 @@ final class AssignmentRepository extends Repository {
 	}
 
 	/**
+	 * Gives everything that is not finished to another person.
+	 *
+	 * @param int $user_id     Who had it.
+	 * @param int $new_user_id Who gets it.
+	 * @return int How many.
+	 */
+	public function give_open_to( int $user_id, int $new_user_id ): int {
+		return $this->database->execute(
+			'UPDATE %i SET assignee_id = IF( assignee_id = %d, %d, assignee_id ), photographer_id = IF( photographer_id = %d, %d, photographer_id ), lock_version = lock_version + 1 WHERE status IN ( %s, %s ) AND ( assignee_id = %d OR photographer_id = %d )',
+			array( $this->get_full_table_name(), $user_id, $new_user_id, $user_id, $new_user_id, AssignmentStatus::Offered->value, AssignmentStatus::Accepted->value, $user_id, $user_id )
+		);
+	}
+
+	/**
 	 * An article was deleted. The assignment stays.
 	 *
 	 * @param int $article_id The article.

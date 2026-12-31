@@ -4,6 +4,7 @@
 import { Loaded, NotFound } from '@pressylo/app';
 import {
 	can,
+	formatDateTime,
 	getStart,
 	isModuleOn,
 	runAction,
@@ -22,6 +23,7 @@ import {
 	showError,
 	showMessage,
 	Skeleton,
+	useScreenWidth,
 } from '@pressylo/ui';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
@@ -57,7 +59,10 @@ import { ArticleAi } from '../ai/article-ai';
 import { ImproveText } from '../ai/improve-text';
 import { useAi } from '../ai/use-ai';
 import { ArticlePhotocards } from '../photocards/article-photocards';
+import { ArticleCoverage } from '../coverage/article-coverage';
 import { ArticleSocial } from '../social-publishing/article-social';
+import { BothVersions } from './both-versions';
+import { forgetKeptText, type KeptText, readKeptText } from './kept-text';
 import { ArticleSearch } from './article-search';
 import { ArticleSettings, type Fields, Group } from './article-settings';
 import { hasBlockEditor } from './block-editor';
@@ -69,7 +74,6 @@ import { SuggestDialog } from './suggest-dialog';
 import { useArticleLock } from './use-article-lock';
 import { useArticleSteps } from './use-article-steps';
 import { type Draft, isOnWebsite, useDraft } from './use-draft';
-import { useIsWide } from './use-is-wide';
 import { WritingArea } from './writing-area';
 
 function SavingSign( {
@@ -115,9 +119,16 @@ function Notices( {
 	lock,
 	progress,
 	isSuggesting,
+	kept,
+	onTakeKept,
+	onForgetKept,
 	onReload,
 	onShowAutosave,
 }: {
+	/** Text of an earlier visit that never reached the server. */
+	kept: KeptText | null;
+	onTakeKept: () => void;
+	onForgetKept: () => void;
 	draft: Draft;
 	progress: Progress | undefined;
 	isSuggesting: boolean;
@@ -128,8 +139,43 @@ function Notices( {
 } ) {
 	const { article, state, error } = draft;
 	const review = useChange( markAsReviewed, { onFinished: draft.accept } );
+	const [ isComparing, setComparing ] = useState( false );
 	return (
 		<div className="grid gap-2 empty:hidden [&:not(:empty)]:p-3">
+			{ isComparing && (
+				<BothVersions
+					draft={ draft }
+					onTakeOther={ () => {
+						draft.forget();
+						onReload();
+					} }
+					onClose={ () => setComparing( false ) }
+				/>
+			) }
+			{ kept && (
+				<Notice
+					tone="warning"
+					action={
+						<span className="flex flex-wrap gap-2">
+							<Button onPress={ onTakeKept }>
+								{ __( 'Go on with it', 'pressylo' ) }
+							</Button>
+							<Button onPress={ onForgetKept }>
+								{ __( 'Throw it away', 'pressylo' ) }
+							</Button>
+						</span>
+					}
+				>
+					{ sprintf(
+						/* translators: %s: date and time. */
+						__(
+							'Text from %s could not be sent. It is still on this device.',
+							'pressylo'
+						),
+						formatDateTime( kept.saved_at )
+					) }
+				</Notice>
+			) }
 			{ isSuggesting && (
 				<Notice>
 					{ __(
@@ -195,8 +241,8 @@ function Notices( {
 					tone="danger"
 					action={
 						<span className="flex flex-wrap gap-2">
-							<Button onPress={ onReload }>
-								{ __( 'Show the other', 'pressylo' ) }
+							<Button onPress={ () => setComparing( true ) }>
+								{ __( 'Show both', 'pressylo' ) }
 							</Button>
 							<Button onPress={ draft.keepOwn }>
 								{ __( 'Keep mine', 'pressylo' ) }
@@ -350,6 +396,9 @@ function Editor( {
 	const canWrite = isSuggesting || ( canEdit && ! lock.holder );
 	const draft = useDraft( first, canWrite, isSuggesting );
 	const { article, save } = draft;
+	const [ kept, setKept ] = useState( () =>
+		canWrite && ! hasNewerText ? readKeptText( first.id ) : null
+	);
 	const isPublic = isOnWebsite( article.status );
 	const [ isPublishing, setPublishing ] = useState( false );
 	const [ isPanelOpen, setPanelOpen ] = useState( false );
@@ -365,7 +414,7 @@ function Editor( {
 	const stageSteps = useStageSteps( () => onReload() );
 	/** On a phone the panel comes and goes, what was chosen stays. */
 	const [ fields, setFields ] = useState< Fields >( first );
-	const isWide = useIsWide();
+	const isWide = useScreenWidth( 1100 );
 	const ai = useAi();
 	/** Readers can be told about it. A person can still change it. */
 	const noteHelp = () => {
@@ -520,6 +569,12 @@ function Editor( {
 			<ArticlePhotocards articleId={ first.id } />
 		</Group>
 	);
+	const coverageGroup = isModuleOn( 'coverage' ) &&
+		can( 'manage_coverage' ) && (
+			<Group title={ __( 'Special coverage', 'pressylo' ) }>
+				<ArticleCoverage articleId={ first.id } />
+			</Group>
+		);
 	const socialGroup = isModuleOn( 'social_publishing' ) &&
 		can( 'publish_social' ) && (
 			<Group title={ __( 'Social networks', 'pressylo' ) }>
@@ -693,6 +748,16 @@ function Editor( {
 				lock={ lock }
 				progress={ progress }
 				isSuggesting={ isSuggesting }
+				kept={ kept }
+				onTakeKept={ () => {
+					const { saved_at: savedAt, ...text } = kept!;
+					void savedAt;
+					onReload( { text } );
+				} }
+				onForgetKept={ () => {
+					forgetKeptText( first.id );
+					setKept( null );
+				} }
 				onReload={ () => onReload() }
 				onShowAutosave={
 					first.autosave_id && ! hasNewerText && canWrite
@@ -726,6 +791,7 @@ function Editor( {
 										{ settings }
 										{ searchGroup }
 										{ cardsGroup }
+										{ coverageGroup }
 										{ socialGroup }
 									</>
 								}

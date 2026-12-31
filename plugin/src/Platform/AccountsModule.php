@@ -17,6 +17,7 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\SettingsSection;
 use Pressylo\Platform\Access\AssignRole;
@@ -35,8 +36,10 @@ use Pressylo\Platform\Accounts\CreateRecoveryCodes;
 use Pressylo\Platform\Accounts\CreateStaffAccount;
 use Pressylo\Platform\Accounts\EndOtherSessions;
 use Pressylo\Platform\Accounts\EndOwnSession;
+use Pressylo\Platform\Accounts\ExtendOwnSession;
 use Pressylo\Platform\Accounts\GetOwnAccount;
 use Pressylo\Platform\Accounts\GetStaffAccount;
+use Pressylo\Platform\Accounts\HandOverWork;
 use Pressylo\Platform\Accounts\InviteStaff;
 use Pressylo\Platform\Accounts\ListOwnSessions;
 use Pressylo\Platform\Accounts\ListColleagues;
@@ -130,6 +133,7 @@ final class AccountsModule extends Module {
 			new Permission( 'manage_people', __( 'Manage people', 'pressylo' ), 'accounts', true ),
 			new Permission( 'manage_roles', __( 'Change roles', 'pressylo' ), 'accounts', true ),
 		);
+		$registries->record_types->add( new RecordType( 'user', __( 'People', 'pressylo' ), 'accounts', 'manage_people' ) );
 		$registries->search_providers->add( $container->get( StaffSearch::class ) );
 		$registries->settings_sections->add( new SettingsSection( SecuritySettings::SECTION, __( 'Security', 'pressylo' ), 'accounts', 'manage_settings', SecuritySettings::get_schema(), null, true ) );
 		$registries->background_jobs->add( $container->get( SendAccountEmailJob::class ) );
@@ -151,6 +155,7 @@ final class AccountsModule extends Module {
 			ListOwnSessions::class,
 			EndOwnSession::class,
 			EndOtherSessions::class,
+			ExtendOwnSession::class,
 			ListColleagues::class,
 			ListStaffAccounts::class,
 			GetStaffAccount::class,
@@ -159,6 +164,7 @@ final class AccountsModule extends Module {
 			InviteStaff::class,
 			SuspendStaffAccount::class,
 			ReactivateStaffAccount::class,
+			HandOverWork::class,
 			ResetSecondStep::class,
 			ListRoles::class,
 			CreateRole::class,

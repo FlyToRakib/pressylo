@@ -3,7 +3,7 @@
  * says that somebody is signed in, one request asks what is saved and followed.
  */
 {
-	const { cookie, marks, actions, failed } = window.pressyloReader;
+	const { cookie, marks, actions, failed, article } = window.pressyloReader;
 	const all = '[data-pressylo-mark]';
 	const isSignedIn = document.cookie
 		.split( '; ' )
@@ -93,6 +93,66 @@
 			window.alert( message || failed ); // eslint-disable-line no-alert
 		}
 	};
+
+	/**
+	 * What somebody has read. It is there only after the reader has asked for
+	 * it, and it never leaves the device.
+	 */
+	const HISTORY = 'pressylo-read-lately';
+	const MOST_READ = 50;
+	const readHistory = () => {
+		try {
+			const list = JSON.parse( window.localStorage.getItem( HISTORY ) );
+			return Array.isArray( list ) ? list : null;
+		} catch {
+			return null;
+		}
+	};
+	const writeHistory = ( list ) => {
+		try {
+			if ( list ) {
+				window.localStorage.setItem( HISTORY, JSON.stringify( list ) );
+			} else {
+				window.localStorage.removeItem( HISTORY );
+			}
+		} catch {
+			// The browser keeps nothing. Then there is no history.
+		}
+	};
+	const showHistory = () => {
+		const place = document.querySelector( '[data-pressylo-history-list]' );
+		place?.replaceChildren(
+			...( readHistory() ?? [] ).map( ( { url, title } ) => {
+				const line = document.createElement( 'li' );
+				const link = document.createElement( 'a' );
+				link.href = url;
+				link.textContent = title;
+				line.append( link );
+				return line;
+			} )
+		);
+	};
+	const historySwitch = document.querySelector( '[data-pressylo-history]' );
+	if ( historySwitch ) {
+		historySwitch.checked = readHistory() !== null;
+		showHistory();
+		historySwitch.addEventListener( 'change', () => {
+			writeHistory( historySwitch.checked ? [] : null );
+			showHistory();
+		} );
+	}
+	document
+		.querySelector( '[data-pressylo-sign-out]' )
+		?.addEventListener( 'click', () => writeHistory( null ) );
+	const history = article && isSignedIn ? readHistory() : null;
+	if ( history ) {
+		writeHistory(
+			[
+				article,
+				...history.filter( ( { url } ) => url !== article.url ),
+			].slice( 0, MOST_READ )
+		);
+	}
 
 	if ( isSignedIn ) {
 		state = load().catch( () => null );

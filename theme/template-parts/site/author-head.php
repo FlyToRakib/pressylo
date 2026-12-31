@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $pressylo_daily_author = $args['author'];
-$pressylo_daily_about  = implode( ' · ', array_filter( array( $pressylo_daily_author['job_title'], $pressylo_daily_author['expertise'] ) ) );
+$pressylo_daily_about  = implode( ' · ', array_filter( array( $pressylo_daily_author['job_title'], $pressylo_daily_author['desk'] ?? '', $pressylo_daily_author['expertise'] ) ) );
 $pressylo_daily_names  = array(
 	'x'         => 'X',
 	'facebook'  => 'Facebook',

@@ -49,6 +49,7 @@ final class ListMedia extends Action {
 					ListQuery::get_schema_fields(
 						array(
 							'search'        => InputFields::text( 100 ),
+							'ids'           => InputFields::ids( 200, 1 ),
 							'media_type'    => InputFields::choice( array( 'image', 'video', 'audio', 'document' ) ),
 							'uploaded_by'   => InputFields::id(),
 							'licence'       => InputFields::choice( array_column( MediaLicence::cases(), 'value' ) ),

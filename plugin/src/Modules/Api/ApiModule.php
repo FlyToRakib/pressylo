@@ -13,6 +13,7 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Platform\Data\Migration;
@@ -117,6 +118,7 @@ final class ApiModule extends Module {
 	 */
 	public function register( ExtensionRegistries $registries, Container $container ): void {
 		$registries->permissions->add( new Permission( 'manage_api', __( 'Look after API keys and webhooks', 'pressylo' ), 'api' ) );
+		$registries->record_types->add( new RecordType( 'webhook', __( 'Webhooks', 'pressylo' ), 'api', 'manage_api' ) );
 		$registries->settings_sections->add( ApiSettings::describe_section() );
 		$registries->background_jobs->add( $container->get( SendWebhooksJob::class ) );
 		$registries->recurring_tasks->add( new RecurringTask( 'api.send_due_webhooks', __( 'Try webhooks again', 'pressylo' ), 'api', 'minute', static fn() => $container->get( WebhookSender::class )->run_minute() ) );

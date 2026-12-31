@@ -1,7 +1,7 @@
 /**
  * Writes a live blog: the form at the top, all entries below it.
  */
-import { Loaded, Question, WebsiteLink } from '@pressylo/app';
+import { Loaded, Question, WebsiteLink, RecordHistory } from '@pressylo/app';
 import {
 	formatDateTime,
 	formatNumber,
@@ -265,6 +265,13 @@ export default function LiveBlogScreen() {
 					<>
 						<PageHeader
 							title={ headline || __( 'Live blog', 'pressylo' ) }
+							history={
+								<RecordHistory
+									type="live_blog"
+									id={ id }
+									permission="manage_live_blogs"
+								/>
+							}
 						/>
 						<div className="grid gap-4">
 							<StateCard blog={ blog.data! } />

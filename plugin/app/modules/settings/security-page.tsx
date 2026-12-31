@@ -1,5 +1,11 @@
 import { SettingsForm } from '@pressylo/app';
-import { Card, NumberField, PageHeader, RadioField } from '@pressylo/ui';
+import {
+	Card,
+	NumberField,
+	PageHeader,
+	RadioField,
+	Switch,
+} from '@pressylo/ui';
 import { __ } from '@wordpress/i18n';
 
 interface Security {
@@ -8,9 +14,11 @@ interface Security {
 	remember_days: number;
 	idle_hours: number;
 	password_length: number;
+	only_newsroom: boolean;
 }
 
 export default function SecurityPage() {
+	const staffLabel = __( 'The staff works only in the Newsroom', 'pressylo' );
 	return (
 		<>
 			<PageHeader title={ __( 'Sign-in and security', 'pressylo' ) } />
@@ -121,6 +129,22 @@ export default function SecurityPage() {
 									change( { password_length: length } )
 								}
 							/>
+						</Card>
+						<Card title={ __( 'WordPress admin', 'pressylo' ) }>
+							<Switch
+								isSelected={ values.only_newsroom }
+								onChange={ ( isOnly ) =>
+									change( { only_newsroom: isOnly } )
+								}
+							>
+								{ staffLabel }
+								<small className="block text-muted">
+									{ __(
+										'Whoever opens the WordPress admin comes to the Newsroom. Administrators can always open both.',
+										'pressylo'
+									) }
+								</small>
+							</Switch>
 						</Card>
 					</>
 				) }

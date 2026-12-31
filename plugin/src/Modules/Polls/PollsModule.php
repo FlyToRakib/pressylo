@@ -13,6 +13,7 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Platform\Data\Migration;
 
@@ -79,6 +80,7 @@ final class PollsModule extends Module {
 	 */
 	public function register( ExtensionRegistries $registries, Container $container ): void {
 		$registries->permissions->add( new Permission( 'manage_polls', __( 'Manage polls', 'pressylo' ), 'polls' ) );
+		$registries->record_types->add( new RecordType( 'poll', __( 'Polls', 'pressylo' ), 'polls', 'manage_polls' ) );
 		$registries->retention_rules->add(
 			new RetentionRule(
 				'polls.votes',

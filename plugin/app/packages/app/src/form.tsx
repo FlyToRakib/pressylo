@@ -103,6 +103,9 @@ interface FormProps< Name extends ActionName > {
 	children?: ReactNode;
 }
 
+/** More fields than fit on a screen: then a summary stands on top. */
+const LONG_FORM = 6;
+
 const EMPTY = { number: 0, switch: false } as const;
 
 function getFirstValues( fields: FormField[], values: Values = {} ): Values {
@@ -377,6 +380,9 @@ export function Form< Name extends ActionName >( {
 	);
 	const hasDifferences = Object.keys( versions.differences ).length > 0;
 	const hasExtra = shown.some( ( { isExtra } ) => isExtra );
+	const wrongFields = shown.filter(
+		( { name } ) => name in form.formState.errors
+	);
 
 	/** What the server found wrong in fields that this form does not show. */
 	const hidden = Object.entries(
@@ -461,6 +467,26 @@ export function Form< Name extends ActionName >( {
 			onSubmit={ ( event ) => void submit( event ) }
 			className="grid gap-4"
 		>
+			{ wrongFields.length > 1 && shown.length > LONG_FORM && (
+				<Notice tone="danger">
+					<p className="font-semibold">
+						{ __( 'Please look at these fields:', 'pressylo' ) }
+					</p>
+					<ul>
+						{ wrongFields.map( ( { name, label } ) => (
+							<li key={ name }>
+								<button
+									type="button"
+									className="min-h-8 text-start underline"
+									onClick={ () => form.setFocus( name ) }
+								>
+									{ label }
+								</button>
+							</li>
+						) ) }
+					</ul>
+				</Notice>
+			) }
 			<div className="grid gap-4 sm:grid-cols-2">
 				{ shown
 					.filter( ( { isExtra } ) => isComplete || ! isExtra )

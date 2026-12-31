@@ -50,3 +50,4 @@ export type { MenuItem } from './menu';
 export { MessageRegion } from './message-region';
 export { loadLater, loadWaitingParts } from './load-later';
 export { type Column, Table } from './table';
+export { useScreenWidth } from './use-screen-width';

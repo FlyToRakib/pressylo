@@ -14,6 +14,7 @@ use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\PublicEvent;
+use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Cache\PreparedLists;
 use Pressylo\Platform\Data\Migration;
@@ -127,6 +128,7 @@ final class FrontPageModule extends Module {
 			new Permission( 'manage_pages', __( 'Write pages such as “About us”', 'pressylo' ), 'front_page' ),
 			new Permission( 'manage_menus', __( 'Change the menus of the website', 'pressylo' ), 'front_page' ),
 		);
+		$registries->record_types->add( new RecordType( 'page', __( 'Pages', 'pressylo' ), 'front_page', 'manage_pages' ) );
 		$registries->recurring_tasks->add( new RecurringTask( 'front_page.do_what_is_due', __( 'Publish planned front pages in time', 'pressylo' ), 'front_page', 'minute', static fn() => $container->get( PagePlans::class )->do_what_is_due() ) );
 		$registries->background_jobs->add( $container->get( AddSampleArticlesJob::class ), $container->get( RemoveSampleArticlesJob::class ) );
 		$registries->public_events->add(

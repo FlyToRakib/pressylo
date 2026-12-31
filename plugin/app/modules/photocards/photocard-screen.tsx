@@ -8,6 +8,7 @@ import {
 	Question,
 	useLeaveWarning,
 	useOpened,
+	RecordHistory,
 } from '@pressylo/app';
 import { ActionError, can, useAction, useChange } from '@pressylo/data';
 import {
@@ -285,7 +286,16 @@ export default function PhotocardScreen() {
 		<Loaded questions={ [ card, templates ] }>
 			{ () => (
 				<>
-					<PageHeader title={ card.data!.headline } />
+					<PageHeader
+						title={ card.data!.headline }
+						history={
+							<RecordHistory
+								type="photocard"
+								id={ card.data!.id }
+								permission="create_photocards"
+							/>
+						}
+					/>
 					{ can( 'create_photocards' ) && (
 						<PhotocardForm
 							key={ card.data!.version }

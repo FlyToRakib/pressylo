@@ -64,7 +64,7 @@ final class WriteArticle extends Action {
 						'default'  => array(),
 					),
 					'section_id'            => InputFields::id( 0 ),
-					'story_format'          => InputFields::choice( array_column( StoryFormat::cases(), 'value' ) ),
+					'story_format'          => InputFields::choice( StoryFormat::list_keys() ),
 					'length'                => array(
 						'type'    => 'integer',
 						'minimum' => 100,

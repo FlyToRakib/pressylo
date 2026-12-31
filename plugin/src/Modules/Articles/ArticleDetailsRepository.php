@@ -54,6 +54,28 @@ final class ArticleDetailsRepository extends Repository {
 	}
 
 	/**
+	 * Gives everything that is not published to another person. The names above
+	 * the articles stay.
+	 *
+	 * @param int $user_id     Who had it.
+	 * @param int $new_user_id Who gets it.
+	 * @return int How many.
+	 */
+	public function give_open_to( int $user_id, int $new_user_id ): int {
+		global $wpdb;
+		$rows = $this->database->select_rows(
+			"SELECT id FROM %i WHERE author_id = %d AND post_status IN ( 'draft', 'pending', 'auto-draft' )",
+			array( $this->get_full_table_name(), $user_id )
+		);
+		foreach ( $rows as $row ) {
+			$this->database->execute( 'UPDATE %i SET post_author = %d WHERE ID = %d', array( $wpdb->posts, $new_user_id, $row['id'] ) );
+			$this->database->execute( 'UPDATE %i SET author_id = %d WHERE id = %d', array( $this->get_full_table_name(), $new_user_id, $row['id'] ) );
+			clean_post_cache( (int) $row['id'] );
+		}
+		return count( $rows );
+	}
+
+	/**
 	 * When an article was changed for the last time.
 	 *
 	 * @return string In UTC. Empty when there is none.

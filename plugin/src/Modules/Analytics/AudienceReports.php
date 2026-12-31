@@ -226,7 +226,7 @@ final class AudienceReports {
 					'article' => wp_specialchars_decode( (string) get_post_field( 'post_title', $id ), ENT_QUOTES ),
 					'section' => $id ? self::name_section( $id ) : '',
 					'author'  => get_userdata( $id )->display_name ?? '',
-					default   => StoryFormat::tryFrom( $line['key'] )?->get_label() ?? '',
+					default   => StoryFormat::name( (string) $line['key'] ),
 				};
 				return array( 'label' => '' === $name ? __( 'Without name', 'pressylo' ) : $name ) + $line;
 			},

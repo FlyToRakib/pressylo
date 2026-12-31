@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Authors;
 
 use Pressylo\Modules\Articles\Articles;
+use Pressylo\Modules\Taxonomy\DeskRepository;
 use Pressylo\Platform\Access\AccessScope;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -29,14 +30,23 @@ final class PublicAuthors {
 	private array $rows = array();
 
 	/**
+	 * Names of all desks, once one is needed.
+	 *
+	 * @var array<int, string>|null
+	 */
+	private ?array $desk_names = null;
+
+	/**
 	 * What is needed.
 	 *
 	 * @param AuthorProfileRepository $profiles All profiles.
 	 * @param ArticleBylineRepository $bylines  Who made what.
+	 * @param DeskRepository          $desks    Names of desks.
 	 */
 	public function __construct(
 		private readonly AuthorProfileRepository $profiles,
 		private readonly ArticleBylineRepository $bylines,
+		private readonly DeskRepository $desks,
 	) {
 	}
 
@@ -63,7 +73,7 @@ final class PublicAuthors {
 	public function find( int $id ): ?array {
 		$this->prime( array( $id ) );
 		$row = $this->rows[ $id ] ?? null;
-		return $row && $row['is_public'] ? self::describe( $row ) : null;
+		return $row && $row['is_public'] ? $this->describe( $row ) : null;
 	}
 
 	/**
@@ -73,7 +83,7 @@ final class PublicAuthors {
 	 * @return list<array<string, mixed>>
 	 */
 	public function find_all( int $limit ): array {
-		return array_map( self::describe( ... ), $this->profiles->find_public( $limit ) );
+		return array_map( $this->describe( ... ), $this->profiles->find_public( $limit ) );
 	}
 
 	/**
@@ -89,7 +99,7 @@ final class PublicAuthors {
 			$user = get_user_by( 'slug', $slug );
 			$row  = $user ? $this->profiles->find_by_user( $user->ID ) : null;
 		}
-		return $row && $row['is_public'] ? self::describe( $row ) : null;
+		return $row && $row['is_public'] ? $this->describe( $row ) : null;
 	}
 
 	/**
@@ -153,16 +163,20 @@ final class PublicAuthors {
 	 * @param array<string, mixed> $row A profile.
 	 * @return array<string, mixed>
 	 */
-	private static function describe( array $row ): array {
+	private function describe( array $row ): array {
 		$links = is_array( $row['links'] ) ? $row['links'] : array();
 		$email = (string) ( $links['email'] ?? '' );
 		unset( $links['email'] );
+		if ( $row['desk_id'] ) {
+			$this->desk_names ??= array_column( $this->desks->get_all(), 'name', 'id' );
+		}
 		return array(
 			'id'        => $row['id'],
 			'name'      => $row['display_name'],
 			'slug'      => $row['slug'],
 			'url'       => self::get_url( $row['slug'] ),
 			'job_title' => $row['job_title'],
+			'desk'      => $this->desk_names[ $row['desk_id'] ] ?? '',
 			'biography' => $row['biography'],
 			'expertise' => $row['expertise'],
 			'photo_id'  => $row['photo_id'],

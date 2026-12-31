@@ -13,6 +13,7 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Platform\Admin\AdminMenu;
+use Pressylo\Platform\Auth\SecuritySettings;
 use Pressylo\Platform\Brand\Brand;
 use Pressylo\Platform\Brand\GetBrand;
 use Pressylo\Platform\Brand\Publication;
@@ -84,6 +85,7 @@ final class NewsroomModule extends Module {
 			add_action( 'wp_loaded', static fn() => $container->get( NewsroomPage::class )->answer( $request ), PHP_INT_MAX );
 		}
 		add_action( 'admin_init', array( $address, 'choose_free_base' ) );
+		add_action( 'admin_init', static fn() => self::lead_to_newsroom( $container ), 1 );
 		add_action( 'admin_menu', static fn() => $container->get( AdminMenu::class )->register() );
 		add_action( 'admin_notices', static fn() => $container->get( AdminMenu::class )->print_start_notice() );
 		add_filter( 'plugin_action_links_' . plugin_basename( PRESSYLO_FILE ), static fn( array $links ): array => $container->get( AdminMenu::class )->add_plugin_link( $links ) );
@@ -91,6 +93,21 @@ final class NewsroomModule extends Module {
 		add_action( 'after_switch_theme', array( Brand::class, 'keep_logo' ), 10, 2 );
 		add_filter( 'site_icon_meta_tags', static fn( mixed $tags ): array => $container->get( Brand::class )->add_dark_icon( (array) $tags ) );
 		add_action( 'deleted_user', static fn( int $user_id ) => $container->get( SavedViewRepository::class )->forget_user( $user_id ) );
+	}
+
+	/**
+	 * Leads the staff from wp-admin to the Newsroom, when the newspaper wants it.
+	 * Requests of programs go on.
+	 *
+	 * @param Container $container Services.
+	 */
+	private static function lead_to_newsroom( Container $container ): void {
+		$user = wp_get_current_user();
+		if ( ! $user->exists() || wp_doing_ajax() || wp_doing_cron() || 'admin-post.php' === ( $GLOBALS['pagenow'] ?? '' ) || ! $container->get( SecuritySettings::class )->is_only_for_newsroom( $user ) ) {
+			return;
+		}
+		wp_safe_redirect( $container->get( NewsroomAddress::class )->get_url() );
+		exit;
 	}
 
 	/**

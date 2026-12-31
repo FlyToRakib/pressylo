@@ -83,6 +83,16 @@ final class SecuritySettings {
 	}
 
 	/**
+	 * Whether this person works in the Newsroom only. An administrator never
+	 * loses wp-admin.
+	 *
+	 * @param WP_User $user A user.
+	 */
+	public function is_only_for_newsroom( WP_User $user ): bool {
+		return $this->settings->get( self::SECTION )['only_newsroom'] && ! user_can( $user, 'manage_options' ) && $this->policy->is_staff( $user );
+	}
+
+	/**
 	 * Schema of the section.
 	 *
 	 * @return array<string, mixed>
@@ -96,6 +106,10 @@ final class SecuritySettings {
 				'remember_days'   => self::describe_number( 1, 90, 14 ),
 				'idle_hours'      => self::describe_number( 0, 720, 72 ),
 				'password_length' => self::describe_number( 8, 64, 12 ),
+				'only_newsroom'   => array(
+					'type'    => 'boolean',
+					'default' => false,
+				),
 			),
 		);
 	}

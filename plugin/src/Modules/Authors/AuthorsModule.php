@@ -59,6 +59,8 @@ final class AuthorsModule extends Module {
 					'article_bylines' => ArticleBylineRepository::get_table_definition(),
 				)
 			),
+			// The desk came later.
+			new Migration( 'authors_0002', array( 'author_profiles' => AuthorProfileRepository::get_table_definition() ) ),
 		);
 	}
 

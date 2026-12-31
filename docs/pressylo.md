@@ -350,7 +350,7 @@ pressylo/
 
 ### 6.5 Extension points
 
-Documented hooks and registries for modules, actions, story formats, workflow stages, notification types, email providers, AI features, import sources, ad networks, social networks and front page zones. Only real points, no speculative ones.
+Documented hooks and registries for modules, actions, story formats, notification types, email providers, AI features, ad networks, social networks and front page zones. Another source of news sends its items with the action `content_import.submit_item`. Only real points, no speculative ones.
 
 ---
 
@@ -382,7 +382,7 @@ All begin with `{prefix}pressylo_`. Columns are fixed in the plugin architecture
 | **Audience** | `newsletters`, `newsletter_issues`, `subscribers`, `subscriptions`, `saved_articles`, `reader_follows`, `push_subscriptions`, `push_subscription_topics`, `push_messages`, `photocard_templates`, `photocards`, `social_posts`, `news_tips` |
 | **Growth** | `metric_events` (short-lived buffer), `article_daily_stats`, `referrer_daily_stats`, `redirects` |
 | **Automation** | `ai_usage`, `api_keys`, `webhooks`, `webhook_deliveries`, `mcp_connections`, `change_requests`, `connected_accounts`, `import_sources`, `imported_items` |
-| **Platform** | `automations`, `automation_runs`, `audit_log_entries`, `notifications`, `notification_preferences`, `email_log_entries`, `email_suppressions`, `access_scopes`, `two_factor_methods`, `passkeys`, `access_tokens`, `rate_limits`, `idempotency_keys`, `background_jobs`, `stored_files`, `message_templates`, `saved_views`, `database_migrations` |
+| **Platform** | `automations`, `automation_runs`, `audit_log_entries`, `notifications`, `notification_preferences`, `email_log_entries`, `email_suppressions`, `access_scopes`, `two_factor_methods`, `passkeys`, `access_tokens`, `rate_limits`, `idempotency_keys`, `background_jobs`, `message_templates`, `saved_views`, `database_migrations` |
 
 A table is created only when its module is first switched on.
 
@@ -760,7 +760,7 @@ A format sets the suitable fields, checklist, theme layout and structured data.
 
 ### 12.3 Blocks
 
-News blocks for the editor, usable in any theme: key points, fact box, pull quote with speaker, timeline, related story, live updates, document viewer, before and after image, poll, correction, article list, ad slot. Everything else is a core block.
+News blocks for the editor, usable in any theme: key points, fact box, pull quote with speaker, timeline, related story, live updates, before and after image, poll, correction, article list, ad slot. Everything else is a core block, also documents: the file block shows a PDF inside the page.
 
 Outside embeds (YouTube, X, Facebook) load only when the reader clicks, if the publication chooses that.
 

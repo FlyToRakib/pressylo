@@ -14,6 +14,7 @@ use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\PublicEvent;
+use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Modules\Articles\Articles;
@@ -122,6 +123,7 @@ final class ContentImportModule extends Module {
 			new Permission( 'trust_import_sources', __( 'Let sources publish without a person', 'pressylo' ), 'content_import' ),
 			new Permission( 'submit_items', __( 'Send articles from another program', 'pressylo' ), 'content_import' )
 		);
+		$registries->record_types->add( new RecordType( 'import_source', __( 'Sources of articles', 'pressylo' ), 'content_import', 'manage_imports' ) );
 		$registries->background_jobs->add( $container->get( ProcessItemsJob::class ), $container->get( VisitSourceJob::class ) );
 		$registries->recurring_tasks->add(
 			new RecurringTask(

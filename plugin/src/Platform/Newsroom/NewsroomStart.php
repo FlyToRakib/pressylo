@@ -94,6 +94,14 @@ final class NewsroomStart {
 			'admin_url'         => current_user_can( 'edit_posts' ) ? admin_url() : '',
 			'website_url'       => home_url( '/' ),
 			'sign_out_url'      => $this->address->get_url( 'login' ),
+			/**
+			 * More that the Newsroom needs from its first moment on.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param array<string, mixed> $values By name. Small, because it stands in every page.
+			 */
+			...apply_filters( 'pressylo_newsroom_start', array() ),
 		);
 	}
 

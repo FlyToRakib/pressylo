@@ -136,6 +136,7 @@ final class MediaDetailsRepository extends Repository {
 	 */
 	protected function get_filters(): array {
 		return array(
+			'ids'         => 'attachment_id',
 			'media_type'  => 'media_type',
 			'uploaded_by' => 'uploaded_by',
 			'licence'     => 'licence',

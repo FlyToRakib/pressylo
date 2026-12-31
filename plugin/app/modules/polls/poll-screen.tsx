@@ -7,6 +7,7 @@ import {
 	Question,
 	useLeaveWarning,
 	useOpened,
+	RecordHistory,
 } from '@pressylo/app';
 import {
 	ActionError,
@@ -118,6 +119,15 @@ function PollForm( { poll: current }: { poll?: Poll } ) {
 		<>
 			<PageHeader
 				title={ poll?.question ?? __( 'New poll', 'pressylo' ) }
+				history={
+					poll && (
+						<RecordHistory
+							type="poll"
+							id={ poll.id }
+							permission="manage_polls"
+						/>
+					)
+				}
 				actions={
 					<>
 						{ poll?.status === 'published' && (

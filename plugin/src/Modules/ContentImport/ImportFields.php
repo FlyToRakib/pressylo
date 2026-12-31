@@ -49,7 +49,7 @@ final class ImportFields {
 				'maxItems' => 20,
 				'items'    => InputFields::text( 100, 1 ),
 			),
-			'story_format'  => InputFields::choice( array_column( StoryFormat::cases(), 'value' ) ),
+			'story_format'  => InputFields::choice( StoryFormat::list_keys() ),
 			'author_name'   => InputFields::text( 190 ),
 			'original_url'  => InputFields::text( 1000 ),
 			// In the past: when it was published before. In the future: when it shall be.

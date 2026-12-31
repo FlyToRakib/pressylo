@@ -11,6 +11,7 @@ namespace Pressylo\Modules\Workflow;
 
 use Pressylo\Extension\SettingsSection;
 use Pressylo\Modules\Articles\ArticleStage;
+use Pressylo\Modules\Articles\StoryFormat;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 
@@ -54,7 +55,14 @@ final class WorkflowSettings {
 								'key'         => array( 'pattern' => '^[a-z0-9_]+$' ) + InputFields::text( 40, 1 ),
 								'label'       => InputFields::text( 200 ),
 								'is_required' => array( 'type' => 'boolean' ),
-							)
+								// Empty means: for every kind of story.
+								'story_formats' => array(
+									'type'        => 'array',
+									'items'       => InputFields::choice( StoryFormat::list_keys() ),
+									'uniqueItems' => true,
+								),
+							),
+							array( 'key', 'label', 'is_required' )
 						),
 						'maxItems' => 20,
 					),

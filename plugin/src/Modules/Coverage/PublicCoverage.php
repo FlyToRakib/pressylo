@@ -151,6 +151,7 @@ final class PublicCoverage {
 			'cover_id'        => $row['cover_id'],
 			'is_running'      => CoverageStatus::Published->value === $row['status'],
 			'published_at'    => Moment::format( $row['published_at'] ),
+			'timeline'        => $row['timeline'] ?? array(),
 			'live_article_id' => $row['live_article_id'] && $this->public_articles->keep_listed( array( $row['live_article_id'] ) ) ? $row['live_article_id'] : 0,
 			'articles'        => $this->public_articles->keep_listed( $this->articles->find_articles( $row['id'] ) ),
 		);

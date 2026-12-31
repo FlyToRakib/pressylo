@@ -46,6 +46,21 @@ if ( $pressylo_daily_package ) :
 			)
 		);
 	}
+	if ( ! empty( $pressylo_daily_package['timeline'] ) ) :
+		?>
+		<section class="pressylo-daily-wide pressylo-daily-block" aria-labelledby="pressylo-daily-timeline">
+			<h2 id="pressylo-daily-timeline"><?php esc_html_e( 'Timeline', 'pressylo-daily' ); ?></h2>
+			<ol class="pressylo-daily-timeline pressylo-daily-plain-list">
+				<?php foreach ( $pressylo_daily_package['timeline'] as $pressylo_daily_moment ) : ?>
+					<li>
+						<h3><?php echo esc_html( $pressylo_daily_moment['moment'] ); ?></h3>
+						<p><?php echo esc_html( $pressylo_daily_moment['text'] ); ?></p>
+					</li>
+				<?php endforeach; ?>
+			</ol>
+		</section>
+		<?php
+	endif;
 	?>
 	<ol class="pressylo-daily-wide pressylo-daily-block pressylo-daily-plain-list pressylo-daily-ruled">
 		<?php foreach ( $pressylo_daily_ids as $pressylo_daily_id ) : ?>

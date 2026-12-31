@@ -70,6 +70,7 @@ final class CreateCoveragePackage extends Action {
 				'introduction'    => '',
 				'cover_id'        => 0,
 				'live_article_id' => 0,
+				'timeline'        => array(),
 				'status'          => CoverageStatus::Draft->value,
 			),
 			$context->actor->user_id

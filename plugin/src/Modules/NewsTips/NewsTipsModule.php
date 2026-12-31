@@ -14,6 +14,9 @@ use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\RetentionRule;
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Privacy\PersonalData;
 use Pressylo\Theme\PublicPage;
@@ -97,6 +100,17 @@ final class NewsTipsModule extends Module {
 				$tips = $container->get( NewsTips::class );
 				$tips->delete( $tips->find( $id ) );
 			}
+		);
+		add_filter(
+			'pressylo_hand_over_work',
+			static function ( mixed $count, int $user_id, int $new_user_id ) use ( $container ): int {
+				// Tips are confidential.
+				$may_see = $container->get( Policy::class )->can( Actor::for_user( $new_user_id, Surface::Newsroom ), 'view_news_tips' );
+				$given   = $container->get( NewsTipRepository::class )->give_open_to( $user_id, $may_see ? $new_user_id : 0 );
+				return (int) $count + ( $may_see ? $given : 0 );
+			},
+			10,
+			3
 		);
 		add_filter( 'pressylo_may_count_visit', static fn( mixed $may_count ): bool => true === $may_count && ! $container->get( NewsTipsPage::class )->is_open() );
 	}

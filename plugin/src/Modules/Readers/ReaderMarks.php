@@ -142,7 +142,7 @@ final class ReaderMarks {
 	/**
 	 * Loads the script.
 	 */
-	private function enqueue(): void {
+	public function enqueue(): void {
 		if ( wp_script_is( self::REQUEST ) ) {
 			return;
 		}
@@ -161,6 +161,11 @@ final class ReaderMarks {
 			'marks'   => add_query_arg( 'action', self::REQUEST, admin_url( 'admin-ajax.php' ) ),
 			'actions' => rest_url( ActionRoutes::REST_NAMESPACE . '/readers/' ),
 			'failed'  => __( 'This did not work. Please try again.', 'pressylo' ),
+			// Only for the history on the device of the reader. Nothing of it comes back.
+			'article' => is_singular( 'post' ) ? array(
+				'url'   => (string) get_permalink( get_queried_object_id() ),
+				'title' => wp_specialchars_decode( get_the_title( get_queried_object_id() ), ENT_QUOTES ),
+			) : null,
 		);
 		wp_add_inline_script( self::REQUEST, 'window.pressyloReader=' . wp_json_encode( $data, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';', 'before' );
 	}

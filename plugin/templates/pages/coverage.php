@@ -19,6 +19,15 @@ Pressylo\Theme\PageFrame::open();
 	<h1><?php echo esc_html( $pressylo_page['title'] ); ?></h1>
 	<?php if ( $pressylo_package ) : ?>
 		<?php echo wp_kses_post( wpautop( esc_html( $pressylo_package['introduction'] ) ) ); ?>
+		<?php if ( $pressylo_package['timeline'] ) : ?>
+			<h2><?php esc_html_e( 'Timeline', 'pressylo' ); ?></h2>
+			<dl>
+				<?php foreach ( $pressylo_package['timeline'] as $pressylo_moment ) : ?>
+					<dt><?php echo esc_html( $pressylo_moment['moment'] ); ?></dt>
+					<dd><?php echo esc_html( $pressylo_moment['text'] ); ?></dd>
+				<?php endforeach; ?>
+			</dl>
+		<?php endif; ?>
 		<ol>
 			<?php while ( have_posts() ) : ?>
 				<?php the_post(); ?>

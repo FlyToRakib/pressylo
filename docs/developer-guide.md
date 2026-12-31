@@ -304,6 +304,7 @@ Functions belong in a small own plugin, not in a theme. Otherwise they are gone 
 | Another ad network | `pressylo_register_ad_networks`: [plugin-architecture.md](plugin-architecture.md), Section 14.4 |
 | Use the counted visits | `pressylo_visits_counted` |
 | Decide whether a visit may be counted, for example with an own question for consent | Filter `pressylo_may_count_visit` |
+| Another kind of story | Filter `pressylo_story_formats`: name by key. It works like a standard article with its own word above the headline |
 | Another list of the most read articles | Filter `pressylo_most_read`, with `period`, `section_id` and `limit` |
 | Change the data for search engines | Filters `pressylo_page_data` for the whole page and `pressylo_article_data` for one article |
 | Another check for search engines | Filter `pressylo_search_checks`, a list of `SearchCheck` |

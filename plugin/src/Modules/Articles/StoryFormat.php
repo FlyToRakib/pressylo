@@ -34,6 +34,42 @@ enum StoryFormat: string {
 	case Sponsored    = 'sponsored';
 
 	/**
+	 * Formats that add-ons have added. For readers and search engines they are
+	 * like a standard article with another word above the headline.
+	 *
+	 * @return array<string, string> Name by key.
+	 */
+	public static function get_own(): array {
+		/**
+		 * More kinds of stories.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param array<string, string> $formats Name by key. A key has at most 20 small letters, digits and "_".
+		 */
+		$formats = apply_filters( 'pressylo_story_formats', array() );
+		return array_filter( is_array( $formats ) ? $formats : array(), static fn( mixed $name, mixed $key ): bool => is_string( $name ) && 1 === preg_match( '/^[a-z][a-z0-9_]{0,19}$/', (string) $key ) && ! self::tryFrom( (string) $key ), ARRAY_FILTER_USE_BOTH );
+	}
+
+	/**
+	 * All keys that can be chosen.
+	 *
+	 * @return list<string>
+	 */
+	public static function list_keys(): array {
+		return array( ...array_column( self::cases(), 'value' ), ...array_keys( self::get_own() ) );
+	}
+
+	/**
+	 * Name of any format, also of an add-on.
+	 *
+	 * @param string $key Its key.
+	 */
+	public static function name( string $key ): string {
+		return self::tryFrom( $key )?->get_label() ?? self::get_own()[ $key ] ?? '';
+	}
+
+	/**
 	 * Name that people see.
 	 */
 	public function get_label(): string {

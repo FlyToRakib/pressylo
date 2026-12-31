@@ -1,10 +1,16 @@
 /**
  * Narrow bars below the top bar. They appear only when something is unusual.
  */
-import { getStart } from '@pressylo/data';
-import { Button, getButtonClasses, Notice } from '@pressylo/ui';
+import { defineAction, formatTime, getStart, useChange } from '@pressylo/data';
+import {
+	Button,
+	getButtonClasses,
+	Notice,
+	showError,
+	showMessage,
+} from '@pressylo/ui';
 import { Link } from '@tanstack/react-router';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { lazy, Suspense, useSyncExternalStore } from 'react';
 
 const CopyNotice = lazy(
@@ -20,7 +26,50 @@ const watchConnection = ( listener: () => void ) => {
 	};
 };
 
-export function StateNotices( { version }: { version: string | undefined } ) {
+/** From when on people are told that they will be signed out. */
+const WARNING_MINUTES = 15;
+const extendSession = defineAction( 'accounts.extend_own_session', 'POST' );
+
+/** The password is asked, so it is as good as a new sign-in. */
+function SessionNotice( { seconds }: { seconds: number } ) {
+	const extend = useChange( extendSession, {
+		refreshes: [ 'platform' ],
+		onFinished: () =>
+			showMessage( __( 'You stay signed in.', 'pressylo' ) ),
+	} );
+	return (
+		<Notice
+			tone="warning"
+			action={
+				<Button
+					isPending={ extend.isPending }
+					onPress={ () =>
+						extend.mutate( {}, { onError: showError } )
+					}
+				>
+					{ __( 'Stay signed in', 'pressylo' ) }
+				</Button>
+			}
+		>
+			{ sprintf(
+				/* translators: %s: time of the day. */
+				__( 'You are signed out at %s.', 'pressylo' ),
+				formatTime(
+					new Date( Date.now() + seconds * 1000 ).toISOString()
+				)
+			) }
+		</Notice>
+	);
+}
+
+export function StateNotices( {
+	version,
+	sessionSeconds = 0,
+}: {
+	version: string | undefined;
+	/** How long the session still lasts. */
+	sessionSeconds: number | undefined;
+} ) {
 	const start = getStart();
 	const isOnline = useSyncExternalStore(
 		watchConnection,
@@ -39,6 +88,9 @@ export function StateNotices( { version }: { version: string | undefined } ) {
 						'pressylo'
 					) }
 				</Notice>
+			) }
+			{ sessionSeconds > 0 && sessionSeconds < WARNING_MINUTES * 60 && (
+				<SessionNotice seconds={ sessionSeconds } />
 			) }
 			{ start.account.must_set_up_second_step && (
 				<Notice

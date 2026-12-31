@@ -14,6 +14,7 @@ use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\PublicEvent;
+use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Modules\Analytics\CampaignVisits;
@@ -151,6 +152,10 @@ final class NewslettersModule extends Module {
 			new Permission( 'manage_newsletters', __( 'Make newsletters', 'pressylo' ), 'newsletters' ),
 			new Permission( 'send_newsletters', __( 'Send newsletters', 'pressylo' ), 'newsletters' ),
 			new Permission( 'view_subscribers', __( 'See subscribers', 'pressylo' ), 'newsletters' )
+		);
+		$registries->record_types->add(
+			new RecordType( 'newsletter', __( 'Newsletters', 'pressylo' ), 'newsletters', 'manage_newsletters' ),
+			new RecordType( 'newsletter_issue', __( 'Issues of newsletters', 'pressylo' ), 'newsletters', 'manage_newsletters' )
 		);
 		$registries->background_jobs->add( $container->get( SendNewslettersJob::class ) );
 		$registries->recurring_tasks->add( new RecurringTask( 'newsletters.run_minute', __( 'Make and send newsletters in time', 'pressylo' ), 'newsletters', 'minute', static fn() => $container->get( NewsletterClock::class )->run_minute() ) );

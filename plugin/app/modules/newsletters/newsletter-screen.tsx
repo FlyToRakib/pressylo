@@ -8,6 +8,7 @@ import {
 	useLeaveWarning,
 	useSectionChoices,
 	WeekPlanFields,
+	RecordHistory,
 } from '@pressylo/app';
 import { ActionError, useAction, useChange } from '@pressylo/data';
 import {
@@ -107,6 +108,15 @@ function NewsletterForm( {
 		>
 			<PageHeader
 				title={ newsletter?.name ?? __( 'New newsletter', 'pressylo' ) }
+				history={
+					newsletter && (
+						<RecordHistory
+							type="newsletter"
+							id={ newsletter.id }
+							permission="manage_newsletters"
+						/>
+					)
+				}
 				actions={
 					<>
 						{ newsletter && (

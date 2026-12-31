@@ -13,6 +13,7 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Platform\Data\Migration;
@@ -102,6 +103,7 @@ final class AutomationsModule extends Module {
 	 */
 	public function register( ExtensionRegistries $registries, Container $container ): void {
 		$registries->permissions->add( new Permission( 'manage_automations', __( 'Look after automations', 'pressylo' ), 'automations' ) );
+		$registries->record_types->add( new RecordType( 'automation', __( 'Automations', 'pressylo' ), 'automations', 'manage_automations' ) );
 		$registries->background_jobs->add( $container->get( RunAutomationsJob::class ) );
 		$registries->recurring_tasks->add( new RecurringTask( 'automations.run_due', __( 'Begin automations in time', 'pressylo' ), 'automations', 'minute', static fn() => $container->get( AutomationRunner::class )->run_minute() ) );
 		$registries->retention_rules->add(

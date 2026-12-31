@@ -40,13 +40,17 @@ final class ArticleChecklist {
 	 *
 	 * @param int                 $article_id The article. 0 for one that is not saved yet.
 	 * @param list<WorkflowStage> $stages     Stages.
+	 * @param string              $format     Kind of the story.
 	 * @return list<array{key: string, label: string, stage: string, is_required: bool, is_automatic: bool, is_done: bool, checked_by: int}>
 	 */
-	public function get( int $article_id, array $stages ): array {
+	public function get( int $article_id, array $stages, string $format ): array {
 		$ticks = null;
 		$items = array();
 		foreach ( $stages as $stage ) {
 			foreach ( $stage->checklist as $item ) {
+				if ( ! empty( $item['story_formats'] ) && ! in_array( $format, $item['story_formats'], true ) ) {
+					continue;
+				}
 				$key = $item['key'];
 				if ( isset( $items[ $key ] ) ) {
 					$items[ $key ]['is_required'] = $items[ $key ]['is_required'] || $item['is_required'];

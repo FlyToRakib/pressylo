@@ -13,6 +13,7 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\RecordType;
 use Pressylo\Modules\Articles\Articles;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Theme\PublicPage;
@@ -70,6 +71,8 @@ final class CoverageModule extends Module {
 					'coverage_articles' => CoverageArticleRepository::get_table_definition(),
 				)
 			),
+			// The timeline came later.
+			new Migration( 'coverage_0002', array( 'coverage_packages' => CoveragePackageRepository::get_table_definition() ) ),
 		);
 	}
 
@@ -102,6 +105,7 @@ final class CoverageModule extends Module {
 	 */
 	public function register( ExtensionRegistries $registries, Container $container ): void {
 		$registries->permissions->add( new Permission( 'manage_coverage', __( 'Manage special coverage', 'pressylo' ), 'coverage', ignores_scope: true ) );
+		$registries->record_types->add( new RecordType( 'coverage_package', __( 'Special coverage', 'pressylo' ), 'coverage', 'manage_coverage' ) );
 		$registries->actions->add_classes(
 			$container,
 			ListCoveragePackages::class,
@@ -109,7 +113,9 @@ final class CoverageModule extends Module {
 			CreateCoveragePackage::class,
 			UpdateCoveragePackage::class,
 			PublishCoveragePackage::class,
-			ArchiveCoveragePackage::class
+			ArchiveCoveragePackage::class,
+			GetArticleCoverage::class,
+			UpdateArticleCoverage::class
 		);
 	}
 }

@@ -51,7 +51,7 @@ final class ListArticles extends Action {
 							'stage'           => InputFields::choice( array_column( ArticleStage::cases(), 'value' ) ),
 							'post_status'     => InputFields::choice( array( 'draft', 'pending', 'future', 'publish', 'private' ) ),
 							'is_in_trash'     => array( 'type' => 'boolean' ),
-							'story_format'    => InputFields::choice( array_column( StoryFormat::cases(), 'value' ) ),
+							'story_format'    => InputFields::choice( StoryFormat::list_keys() ),
 							'section_id'      => InputFields::id(),
 							'topic_id'        => InputFields::id(),
 							'desk_id'         => InputFields::id(),

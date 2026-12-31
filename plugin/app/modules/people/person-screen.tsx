@@ -1,8 +1,16 @@
-import { Form, Loaded, Question } from '@pressylo/app';
+import {
+	ColleagueChoice,
+	type Found,
+	Form,
+	Loaded,
+	Question,
+	RecordHistory,
+} from '@pressylo/app';
 import {
 	ActionError,
 	can,
 	formatDate,
+	formatNumber,
 	getStart,
 	useAction,
 	useChange,
@@ -23,8 +31,9 @@ import {
 	showMessage,
 } from '@pressylo/ui';
 import { Link, useParams } from '@tanstack/react-router';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import {
+	ArrowRightLeft,
 	ChevronDown,
 	History,
 	LockKeyhole,
@@ -36,6 +45,7 @@ import { useState } from 'react';
 import {
 	assignRoles,
 	getPerson,
+	handOverWork,
 	invitePerson,
 	type Person,
 	reactivatePerson,
@@ -103,7 +113,88 @@ function RolesDialog( {
 	);
 }
 
-type Step = 'roles' | 'block' | 'second-step' | null;
+/** Also comes after blocking, because somebody has to go on with the work. */
+function HandOverDialog( {
+	person,
+	onClose,
+}: {
+	person: Person;
+	onClose: () => void;
+} ) {
+	const [ chosen, setChosen ] = useState< Found[] >( [] );
+	const handOver = useChange( handOverWork, {
+		refreshes: [ 'articles', 'assignments', 'news_tips', 'platform' ],
+		onFinished: ( { count } ) => {
+			showMessage(
+				count
+					? sprintf(
+							/* translators: 1: number of things, 2: name of a person. */
+							_n(
+								'%1$s thing belongs to %2$s now.',
+								'%1$s things belong to %2$s now.',
+								count,
+								'pressylo'
+							),
+							formatNumber( count ),
+							chosen[ 0 ]?.name ?? ''
+						)
+					: __( 'There was no open work.', 'pressylo' )
+			);
+			onClose();
+		},
+	} );
+	return (
+		<Dialog
+			title={ __( 'Who goes on with the open work?', 'pressylo' ) }
+			isOpen
+			onClose={ onClose }
+		>
+			<p>
+				{ sprintf(
+					/* translators: %s: name of a person. */
+					__(
+						'Articles that are not published, open assignments and news tips of %s go to another person. Names above articles stay.',
+						'pressylo'
+					),
+					person.display_name
+				) }
+			</p>
+			<ColleagueChoice
+				label={ __( 'New person', 'pressylo' ) }
+				chosen={ chosen }
+				onChange={ setChosen }
+				error={
+					handOver.error instanceof ActionError
+						? handOver.error.fields.new_user_id
+						: undefined
+				}
+			/>
+			{ handOver.error && (
+				<Notice tone="danger">{ handOver.error.message }</Notice>
+			) }
+			<ActionRow>
+				<Button onPress={ onClose }>
+					{ __( 'Not now', 'pressylo' ) }
+				</Button>
+				<Button
+					kind="main"
+					isDisabled={ ! chosen.length }
+					isPending={ handOver.isPending }
+					onPress={ () =>
+						handOver.mutate( {
+							user_id: person.id,
+							new_user_id: chosen[ 0 ]!.id,
+						} )
+					}
+				>
+					{ __( 'Hand over', 'pressylo' ) }
+				</Button>
+			</ActionRow>
+		</Dialog>
+	);
+}
+
+type Step = 'roles' | 'block' | 'hand-over' | 'second-step' | null;
 
 function PersonPage( { person }: { person: Person } ) {
 	const [ step, setStep ] = useState< Step >( null );
@@ -112,7 +203,9 @@ function PersonPage( { person }: { person: Person } ) {
 		onFinished: () =>
 			showMessage( __( 'The invitation is on its way.', 'pressylo' ) ),
 	} );
-	const suspend = useChange( suspendPerson, { onFinished: close } );
+	const suspend = useChange( suspendPerson, {
+		onFinished: () => setStep( 'hand-over' ),
+	} );
 	const reactivate = useChange( reactivatePerson );
 	const reset = useChange( resetSecondStep, {
 		onFinished: () => {
@@ -128,6 +221,13 @@ function PersonPage( { person }: { person: Person } ) {
 		<div className="mx-auto max-w-180">
 			<PageHeader
 				title={ person.display_name }
+				history={
+					<RecordHistory
+						type="user"
+						id={ person.id }
+						permission="manage_people"
+					/>
+				}
 				description={
 					<span className="flex flex-wrap items-center gap-2">
 						{ nameRoles( person ) }
@@ -171,6 +271,15 @@ function PersonPage( { person }: { person: Person } ) {
 									),
 									icon: ShieldOff,
 									onSelect: () => setStep( 'second-step' ),
+								},
+								{
+									key: 'hand-over',
+									label: __(
+										'Hand over open work',
+										'pressylo'
+									),
+									icon: ArrowRightLeft,
+									onSelect: () => setStep( 'hand-over' ),
 								},
 								isActive
 									? {
@@ -338,6 +447,9 @@ function PersonPage( { person }: { person: Person } ) {
 			</div>
 			{ step === 'roles' && (
 				<RolesDialog person={ person } onClose={ close } />
+			) }
+			{ step === 'hand-over' && (
+				<HandOverDialog person={ person } onClose={ close } />
 			) }
 			{ step === 'block' && (
 				<Question

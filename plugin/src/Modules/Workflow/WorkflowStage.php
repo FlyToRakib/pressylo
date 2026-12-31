@@ -26,7 +26,7 @@ final readonly class WorkflowStage {
 	 * What it is.
 	 *
 	 * @param ArticleStage                                               $stage              Which one.
-	 * @param list<array{key: string, label: string, is_required: bool}> $checklist          What must be done before it goes on.
+	 * @param list<array{key: string, label: string, is_required: bool, story_formats?: list<string>}> $checklist          What must be done before it goes on.
 	 * @param int                                                        $time_limit_hours   After how long somebody is told. 0 for never.
 	 * @param bool                                                       $needs_other_person The writer cannot approve it.
 	 */

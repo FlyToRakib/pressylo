@@ -8,6 +8,7 @@ import {
 	MediaField,
 	Question,
 	SearchChoice,
+	useDeskChoices,
 	useListState,
 } from '@pressylo/app';
 import {
@@ -169,6 +170,7 @@ function AuthorDialog( {
 		url: author?.photo_url ?? '',
 	} );
 	const [ isMerging, setMerging ] = useState( false );
+	const desks = useDeskChoices();
 	const links = getLinkNames();
 	if ( isMerging && author ) {
 		return <MergeQuestion author={ author } onClose={ onClose } />;
@@ -180,6 +182,7 @@ function AuthorDialog( {
 			biography: author?.biography ?? '',
 			expertise: author?.expertise ?? '',
 			slug: author?.slug ?? '',
+			desk_id: String( author?.desk_id ?? 0 ),
 			is_public: author?.is_public ?? true,
 			...Object.fromEntries(
 				Object.keys( links ).map( ( key ) => [
@@ -204,6 +207,22 @@ function AuthorDialog( {
 				maxLength: 150,
 				isHalf: true,
 			},
+			...( desks.length
+				? [
+						{
+							name: 'desk_id',
+							label: __( 'Desk', 'pressylo' ),
+							kind: 'choice' as const,
+							choices: [
+								{
+									value: '0',
+									label: __( 'No desk', 'pressylo' ),
+								},
+								...desks,
+							],
+						},
+					]
+				: [] ),
 			{
 				name: 'biography',
 				label: __( 'About the author', 'pressylo' ),
@@ -248,6 +267,7 @@ function AuthorDialog( {
 				)
 			),
 			photo_id: photo.id,
+			...( 'desk_id' in values && { desk_id: Number( values.desk_id ) } ),
 			links: Object.fromEntries(
 				Object.keys( links ).map( ( key ) => [
 					key,

@@ -14,6 +14,7 @@ use Pressylo\Platform\Access\RoleAssignmentRepository;
 use Pressylo\Platform\Access\ScopeType;
 use Pressylo\Platform\Access\VisitorAddress;
 use Pressylo\Platform\Accounts\AccountStatus;
+use Pressylo\Platform\Auth\SecuritySettings;
 use Pressylo\Platform\Auth\SignIn;
 use Pressylo\Platform\Auth\SignInLimiter;
 use Pressylo\Platform\Auth\TimeBasedCode;
@@ -399,6 +400,18 @@ final class SignInTest extends IntegrationTestCase {
 		$this->change_session( array( 'last_active_at' => time() - 3700 ) );
 		self::assertSame( 401, $this->request( 'GET', 'accounts/get-own-account' )->get_status() );
 		self::assertSame( 0, $this->count_sessions() );
+	}
+
+	public function test_the_staff_can_be_kept_out_of_wp_admin(): void {
+		$settings = self::get( SecuritySettings::class );
+		$reporter = $this->create_person( 'reporter' );
+		$admin    = get_userdata( 1 );
+		self::assertInstanceOf( WP_User::class, $admin );
+		self::assertFalse( $settings->is_only_for_newsroom( $reporter ) );
+		$this->set_security( array( 'only_newsroom' => true ) );
+		self::assertTrue( $settings->is_only_for_newsroom( $reporter ) );
+		self::assertFalse( $settings->is_only_for_newsroom( $admin ) );
+		self::assertFalse( $settings->is_only_for_newsroom( $this->create_person( 'reader' ) ) );
 	}
 
 	public function test_a_lost_password_tells_nothing_to_strangers(): void {

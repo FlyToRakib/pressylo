@@ -168,7 +168,10 @@ export function Frame() {
 							unreadCount={ updates?.counters.notifications ?? 0 }
 							onOpen={ setLayer }
 						/>
-						<StateNotices version={ updates?.version } />
+						<StateNotices
+							version={ updates?.version }
+							sessionSeconds={ updates?.session_seconds }
+						/>
 					</div>
 					<main
 						id="content"

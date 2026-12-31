@@ -26,6 +26,7 @@ export {
 	useDeskChoices,
 	useSectionChoices,
 } from './section-choices';
+export { ChangeList, RecordHistory } from './record-history';
 export { SeveralChoices } from './several-choices';
 export { UploadButton } from './upload-button';
 export {

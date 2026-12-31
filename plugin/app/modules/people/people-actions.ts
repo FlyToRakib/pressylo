@@ -15,6 +15,7 @@ export const suspendPerson = defineAction(
 	'accounts.suspend_staff_account',
 	'POST'
 );
+export const handOverWork = defineAction( 'accounts.hand_over_work', 'POST' );
 export const reactivatePerson = defineAction(
 	'accounts.reactivate_staff_account',
 	'POST'

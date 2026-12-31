@@ -84,7 +84,7 @@ final class PublicRoutes {
 				'author'  => $id,
 				'format'  => array(
 					'type'    => 'string',
-					'enum'    => array( '', ...array_column( StoryFormat::cases(), 'value' ) ),
+					'enum'    => array( '', ...StoryFormat::list_keys() ),
 					'default' => '',
 				),
 			),

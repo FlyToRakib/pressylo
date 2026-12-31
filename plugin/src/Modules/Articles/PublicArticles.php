@@ -254,7 +254,7 @@ final class PublicArticles {
 			$row['is_sponsored']                       => StoryFormat::Sponsored->get_label(),
 			'' !== $row['label']                       => $row['label'],
 			in_array( $format, self::LABELLED, true ) => $format->get_label(),
-			default                                    => '',
+			default                                    => StoryFormat::get_own()[ $row['story_format'] ] ?? '',
 		};
 	}
 

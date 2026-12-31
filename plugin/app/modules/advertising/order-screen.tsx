@@ -7,6 +7,7 @@ import {
 	Question,
 	useLeaveWarning,
 	useOpened,
+	RecordHistory,
 } from '@pressylo/app';
 import {
 	ActionError,
@@ -488,6 +489,13 @@ export default function OrderScreen() {
 				<>
 					<PageHeader
 						title={ order.data!.order_number }
+						history={
+							<RecordHistory
+								type="ad_order"
+								id={ order.data!.id! }
+								permission="view_own_campaigns"
+							/>
+						}
 						description={ `${ order.data!.advertiser_name } · ${ formatDate( order.data!.created_at ) }` }
 					/>
 					{ can( 'manage_own_orders' ) &&

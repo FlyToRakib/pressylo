@@ -16,13 +16,13 @@ import {
 	showMessage,
 	Skeleton,
 	TextField,
+	useScreenWidth,
 } from '@pressylo/ui';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { __ } from '@wordpress/i18n';
 import { ArrowLeft, PanelRight, Trash2 } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { hasBlockEditor } from '../articles/block-editor';
-import { useIsWide } from '../articles/use-is-wide';
 import { WritingArea } from '../articles/writing-area';
 import {
 	getSitePage,
@@ -41,7 +41,7 @@ function PageEditor( { page: first }: { page: SitePage } ) {
 	const [ page, setPage ] = useState( first );
 	const [ waiting, setWaiting ] = useState< Waiting >( {} );
 	const [ opened, setOpened ] = useState< 'panel' | 'trash' | '' >( '' );
-	const isWide = useIsWide();
+	const isWide = useScreenWidth( 1100 );
 	const navigate = useNavigate();
 	const pages = useAction( listPages, {} );
 	const save = useChange( updatePage );

@@ -93,6 +93,10 @@ $pressylo_password = array(
 		<?php else : ?>
 			<p><?php esc_html_e( 'You follow nothing yet. Press "Follow" on a section, a topic or an author.', 'pressylo' ); ?></p>
 		<?php endif; ?>
+	<?php elseif ( 'history' === $account['part'] ) : ?>
+		<p><label><input type="checkbox" data-pressylo-history> <?php esc_html_e( 'Remember what I read, only on this device', 'pressylo' ); ?></label></p>
+		<p class="pressylo-form-hint"><?php esc_html_e( 'We do not get this list. It is deleted when you switch this off or sign out.', 'pressylo' ); ?></p>
+		<ul class="pressylo-panel-list" data-pressylo-history-list></ul>
 	<?php elseif ( 'messages' === $account['part'] ) : ?>
 		<?php if ( $account['messages'] ) : ?>
 			<ul class="pressylo-panel-list">
@@ -211,7 +215,7 @@ $pressylo_password = array(
 			<h2><?php esc_html_e( 'Sign-in', 'pressylo' ); ?></h2>
 			<ul>
 				<li><a href="<?php echo esc_url( $account['security_url'] ); ?>"><?php esc_html_e( 'Password, passkeys and devices', 'pressylo' ); ?></a></li>
-				<li><a href="<?php echo esc_url( $account['sign_out_url'] ); ?>"><?php esc_html_e( 'Sign out', 'pressylo' ); ?></a></li>
+				<li><a href="<?php echo esc_url( $account['sign_out_url'] ); ?>" data-pressylo-sign-out><?php esc_html_e( 'Sign out', 'pressylo' ); ?></a></li>
 			</ul>
 		</section>
 		<section>

@@ -39,6 +39,7 @@ final class ReadersPage implements PublicPage {
 	 * @param PublicPages      $pages    Addresses.
 	 * @param NewsroomAddress  $newsroom Address of the sign-in page.
 	 * @param ReaderMessages   $messages What readers are told.
+	 * @param ReaderMarks      $marks    Script for readers.
 	 */
 	public function __construct(
 		private readonly ReaderShelf $shelf,
@@ -46,6 +47,7 @@ final class ReadersPage implements PublicPage {
 		private readonly PublicPages $pages,
 		private readonly NewsroomAddress $newsroom,
 		private readonly ReaderMessages $messages,
+		private readonly ReaderMarks $marks,
 	) {
 	}
 
@@ -74,6 +76,7 @@ final class ReadersPage implements PublicPage {
 			'for-you'   => __( 'For you', 'pressylo' ),
 			'saved'     => __( 'Saved', 'pressylo' ),
 			'following' => __( 'Following', 'pressylo' ),
+			'history'   => __( 'Read lately', 'pressylo' ),
 			'messages'  => __( 'Messages', 'pressylo' ),
 			'comments'  => __( 'My comments', 'pressylo' ),
 			'profile'   => __( 'My data', 'pressylo' ),
@@ -167,6 +170,7 @@ final class ReadersPage implements PublicPage {
 			'sign_out_url' => wp_logout_url( home_url( '/' ) ),
 		);
 		PublicForms::enqueue();
+		$this->marks->enqueue();
 		require dirname( PRESSYLO_FILE ) . '/templates/forms/account.php';
 	}
 

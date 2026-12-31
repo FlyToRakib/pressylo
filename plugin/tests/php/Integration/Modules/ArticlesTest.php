@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Tests\Integration\Modules;
 
 use Pressylo\Modules\Articles\ArticleClock;
+use Pressylo\Modules\Articles\StoryFormat;
 use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Jobs\JobRunner;
 use Pressylo\Tests\Integration\IntegrationTestCase;
@@ -258,8 +259,17 @@ final class ArticlesTest extends IntegrationTestCase {
 		self::assertSame( array(), $list( array( 'is_own' => true ) ) );
 	}
 
+	public function test_an_add_on_adds_a_kind_of_story(): void {
+		add_filter( 'pressylo_story_formats', static fn(): array => array( 'obituary' => 'Obituary' ) );
+		self::assertContains( 'obituary', StoryFormat::list_keys() );
+		self::assertSame( 'Obituary', StoryFormat::name( 'obituary' ) );
+		self::assertSame( 'Interview', StoryFormat::name( 'interview' ) );
+		remove_all_filters( 'pressylo_story_formats' );
+		self::assertSame( '', StoryFormat::name( 'obituary' ) );
+	}
+
 	public function test_breaking_news_in_one_step(): void {
-		$section = $this->create_other_section();
+		$section = (int) wp_insert_term( 'Traffic', 'category' )['term_id'];
 		$article = $this->run_action(
 			'articles.publish_breaking_news',
 			array(

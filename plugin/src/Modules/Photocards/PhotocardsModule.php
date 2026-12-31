@@ -15,6 +15,7 @@ use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\PublicEvent;
+use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Modules\MediaLibrary\MediaDetailsRepository;
 use Pressylo\Platform\Data\Migration;
@@ -228,6 +229,7 @@ final class PhotocardsModule extends Module {
 			new Permission( 'create_photocards', __( 'Make photocards', 'pressylo' ), 'photocards' ),
 			new Permission( 'manage_photocard_templates', __( 'Change templates of photocards', 'pressylo' ), 'photocards' )
 		);
+		$registries->record_types->add( new RecordType( 'photocard', __( 'Photocards', 'pressylo' ), 'photocards', 'create_photocards' ) );
 		$registries->settings_sections->add( PhotocardSettings::describe_section() );
 		$registries->background_jobs->add( $container->get( DrawPhotocardsJob::class ), $container->get( MarkPhotosJob::class ) );
 		$registries->retention_rules->add(

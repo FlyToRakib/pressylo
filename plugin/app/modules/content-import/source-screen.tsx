@@ -8,6 +8,7 @@ import {
 	NotFound,
 	Question,
 	useSectionChoices,
+	RecordHistory,
 } from '@pressylo/app';
 import { can, useAction, useChange } from '@pressylo/data';
 import {
@@ -405,6 +406,13 @@ function OneSource( { source }: { source: Source } ) {
 		<>
 			<PageHeader
 				title={ source.name }
+				history={
+					<RecordHistory
+						type="import_source"
+						id={ source.id }
+						permission="manage_imports"
+					/>
+				}
 				actions={
 					<>
 						{ ( type === 'feed' || type === 'api' ) && (

@@ -48,6 +48,41 @@ final class AssignmentsTest extends NewsroomTestCase {
 		self::assertSame( 'completed', self::read_rows( 'assignments' )[0]['status'] );
 	}
 
+	public function test_the_open_work_of_somebody_who_leaves_goes_on(): void {
+		$this->open_session( $this->reporter );
+		$open   = $this->write();
+		$public = $this->publish();
+		$this->open_session( $this->editor );
+		$this->run_action(
+			'assignments.create_assignment',
+			array(
+				'title'       => 'The new market',
+				'section_id'  => $this->section_id,
+				'assignee_id' => $this->reporter->ID,
+			)
+		);
+		$colleague = $this->create_person( 'reporter' );
+		$this->open_session( $this->create_person( 'owner' ), true );
+		$people = array(
+			'user_id'     => $this->reporter->ID,
+			'new_user_id' => $this->reporter->ID,
+		);
+		self::assertSame( 'invalid_input', $this->run_refused( 'accounts.hand_over_work', $people )->error_code );
+		self::assertSame( array( 'count' => 2 ), $this->run_action( 'accounts.hand_over_work', array( 'new_user_id' => $colleague->ID ) + $people ) );
+		self::assertSame( $colleague->ID, (int) get_post_field( 'post_author', $open['id'] ) );
+		self::assertSame( $this->reporter->ID, (int) get_post_field( 'post_author', $public ) );
+		self::assertSame( $colleague->ID, (int) self::read_rows( 'assignments' )[0]['assignee_id'] );
+		self::assertContains( 'accounts.work_handed_over', self::list_messages( $colleague ) );
+		$history = $this->run_action(
+			'platform.list_record_history',
+			array(
+				'record_type' => 'user',
+				'record_id'   => $this->reporter->ID,
+			)
+		)['items'];
+		self::assertSame( 'accounts.hand_over_work', $history[0]['action'] );
+	}
+
 	public function test_a_person_is_asked_and_may_say_no(): void {
 		$this->open_session( $this->editor );
 		$assignment = $this->run_action(

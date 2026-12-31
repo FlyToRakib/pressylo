@@ -591,7 +591,7 @@ test( 'breaking news is public in one step, and several articles change at once'
 	await page
 		.getByLabel( 'What has happened?' )
 		.fill( 'Nobody is hurt. Ferries wait outside the harbour.' );
-	await page.getByRole( 'button', { name: /Please choose/ } ).click();
+	await page.getByRole( 'button', { name: /Section/ } ).click();
 	await page.getByRole( 'option' ).nth( 1 ).click();
 	await page.getByRole( 'button', { name: 'Publish now' } ).click();
 	await expect(
@@ -611,6 +611,24 @@ test( 'breaking news is public in one step, and several articles change at once'
 		.getByRole( 'button', { name: 'Take off the website' } )
 		.click();
 	await expect( page.getByText( '1 entry is done.' ) ).toBeVisible();
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'a reader keeps a list of what was read, only on the device', async ( {
+	page,
+} ) => {
+	const id = await publishArticle( page, 'The library opens on Sundays' );
+	const problems = watchProblems( page );
+	await page.goto( '/account/history/' );
+	await page.getByLabel( /Remember what I read/ ).check();
+	await page.goto( `/?p=${ id }` );
+	await page.goto( '/account/history/' );
+	const line = page
+		.locator( '[data-pressylo-history-list]' )
+		.getByRole( 'link', { name: 'The library opens on Sundays' } );
+	await expect( line ).toBeVisible();
+	await page.getByLabel( /Remember what I read/ ).uncheck();
+	await expect( line ).toHaveCount( 0 );
 	expect( problems ).toEqual( [] );
 } );
 

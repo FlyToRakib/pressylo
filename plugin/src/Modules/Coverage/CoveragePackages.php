@@ -30,6 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class CoveragePackages {
 
 	public const MOST_ARTICLES = 200;
+	private const MOST_MOMENTS = 60;
 
 	/**
 	 * What is needed.
@@ -73,6 +74,16 @@ final class CoveragePackages {
 			'cover_id'        => array_diff_key( InputFields::id( 0 ), array( 'default' => true ) ),
 			'live_article_id' => array_diff_key( InputFields::id( 0 ), array( 'default' => true ) ),
 			'article_ids'     => array_diff_key( InputFields::ids( self::MOST_ARTICLES ), array( 'default' => true ) ),
+			'timeline'        => array(
+				'type'     => 'array',
+				'items'    => InputFields::describe(
+					array(
+						'moment' => InputFields::text( 60, 1 ),
+						'text'   => InputFields::text( 500, 1 ),
+					)
+				),
+				'maxItems' => self::MOST_MOMENTS,
+			),
 		);
 	}
 
@@ -118,6 +129,15 @@ final class CoveragePackages {
 		if ( isset( $input['live_article_id'] ) ) {
 			$this->check_articles( array_filter( array( $input['live_article_id'] ) ), array( $row['live_article_id'] ?? 0 ), 'live_article_id', $actor );
 			$values['live_article_id'] = $input['live_article_id'];
+		}
+		if ( isset( $input['timeline'] ) ) {
+			$values['timeline'] = array_map(
+				static fn( array $moment ): array => array(
+					'moment' => sanitize_text_field( $moment['moment'] ),
+					'text'   => sanitize_textarea_field( $moment['text'] ),
+				),
+				$input['timeline']
+			);
 		}
 		return $values;
 	}
@@ -212,6 +232,12 @@ final class CoveragePackages {
 			'live_headline'   => $text,
 			'article_count'   => $number,
 			'published_at'    => array( 'type' => array( 'string', 'null' ) ),
+			'timeline'        => InputFields::describe_list(
+				array(
+					'moment' => $text,
+					'text'   => $text,
+				)
+			),
 			'articles'        => InputFields::describe_list(
 				array(
 					'id'       => $number,
@@ -270,6 +296,7 @@ final class CoveragePackages {
 			'live_headline'   => $this->all->read_headline( $row['live_article_id'], $actor ),
 			'article_count'   => $count,
 			'published_at'    => $row['published_at'],
+			'timeline'        => $row['timeline'] ?? array(),
 		);
 	}
 }

@@ -68,7 +68,40 @@ final class UserSessionRepository {
 				}
 			}
 		);
-		wp_set_auth_cookie( $user->ID, $is_remembered, '', $token );
+		$this->set_cookie( $user->ID, $is_remembered, $token );
+	}
+
+	/**
+	 * Lets the session of this browser begin again. The person has just proved
+	 * who they are.
+	 *
+	 * @param int $user_id The person at this browser.
+	 * @return int When it is over now.
+	 */
+	public function extend_current( int $user_id ): int {
+		$session = UserSession::find_current();
+		if ( ! $session ) {
+			return 0;
+		}
+		$is_remembered = $session->ends_at - $session->started_at > $this->settings->get_session_seconds( false );
+		$ends_at       = time() + $this->settings->get_session_seconds( $is_remembered );
+		$this->change(
+			$user_id,
+			static function ( array $sessions ) use ( $ends_at ): array {
+				$key = hash( 'sha256', wp_get_session_token() );
+				if ( isset( $sessions[ $key ] ) ) {
+					$sessions[ $key ] = array(
+						'expiration' => $ends_at,
+						'login'      => time(),
+					) + $sessions[ $key ];
+				}
+				return $sessions;
+			}
+		);
+		if ( ! headers_sent() ) {
+			$this->set_cookie( $user_id, $is_remembered, wp_get_session_token() );
+		}
+		return $ends_at;
 	}
 
 	/**
@@ -82,7 +115,22 @@ final class UserSessionRepository {
 		$cookie        = wp_parse_auth_cookie( '', 'logged_in' );
 		$seconds       = $cookie ? (int) $cookie['expiration'] - time() : 0;
 		$is_remembered = $seconds > $this->settings->get_session_seconds( false );
-		wp_set_auth_cookie( $user_id, $is_remembered, '', wp_get_session_token() );
+		$this->set_cookie( $user_id, $is_remembered, wp_get_session_token() );
+	}
+
+	/**
+	 * The cookie lasts as long as our settings say, not two weeks as in
+	 * WordPress.
+	 *
+	 * @param int    $user_id       The person at this browser.
+	 * @param bool   $is_remembered The person asked to stay signed in.
+	 * @param string $token         Token of the session.
+	 */
+	private function set_cookie( int $user_id, bool $is_remembered, string $token ): void {
+		$choose = fn(): int => $this->settings->get_session_seconds( $is_remembered );
+		add_filter( 'auth_cookie_expiration', $choose, 1 );
+		wp_set_auth_cookie( $user_id, $is_remembered, '', $token );
+		remove_filter( 'auth_cookie_expiration', $choose, 1 );
 	}
 
 	/**

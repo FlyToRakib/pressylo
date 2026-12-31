@@ -9,6 +9,7 @@ import {
 	useLeaveWarning,
 	useListState,
 	WeekPlanFields,
+	RecordHistory,
 } from '@pressylo/app';
 import { ActionError, useAction, useChange } from '@pressylo/data';
 import {
@@ -179,6 +180,15 @@ function AutomationForm( {
 		>
 			<PageHeader
 				title={ automation?.name ?? __( 'New automation', 'pressylo' ) }
+				history={
+					automation && (
+						<RecordHistory
+							type="automation"
+							id={ automation.id }
+							permission="manage_automations"
+						/>
+					)
+				}
 				actions={
 					<>
 						{ automation && (

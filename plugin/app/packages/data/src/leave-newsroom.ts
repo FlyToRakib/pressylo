@@ -1,4 +1,5 @@
 import { setRequestQuestions } from './client';
+import { keepOnDevice } from './keep-on-device';
 import { forgetPushDevice } from './push-device';
 import { getStart } from './start';
 
@@ -11,6 +12,7 @@ const MOST_WAIT = 2_000;
  */
 export const leaveNewsroom = () => {
 	setRequestQuestions( null );
+	keepOnDevice.removeAll();
 	void Promise.race( [
 		forgetPushDevice().catch( () => undefined ),
 		new Promise( ( resolve ) => setTimeout( resolve, MOST_WAIT ) ),

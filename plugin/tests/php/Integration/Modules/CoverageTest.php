@@ -47,6 +47,37 @@ final class CoverageTest extends NewsroomTestCase {
 		self::assertSame( 'archived', $package['status'] );
 	}
 
+	public function test_a_package_has_a_timeline(): void {
+		$this->open_session( $this->editor );
+		$package = $this->run_action( 'coverage.create_coverage_package', array( 'title' => 'Election' ) );
+		self::assertSame( array(), $package['timeline'] );
+		$moment  = array(
+			'moment' => '12 January',
+			'text'   => 'The date is known.',
+		);
+		$package = $this->change( 'publish_coverage_package', $this->change( 'update_coverage_package', $package, array( 'timeline' => array( $moment ) ) ) );
+		self::assertSame( array( $moment ), $package['timeline'] );
+		self::assertSame( array( $moment ), self::get( PublicCoverage::class )->find( $package['slug'] )['timeline'] );
+	}
+
+	public function test_an_article_chooses_its_packages(): void {
+		$first  = $this->publish( array( 'headline' => 'Who may vote' ) );
+		$second = $this->publish( array( 'headline' => 'Where to vote' ) );
+		$old    = $this->change( 'update_coverage_package', $this->run_action( 'coverage.create_coverage_package', array( 'title' => 'Election' ) ), array( 'article_ids' => array( $first ) ) );
+		$new    = $this->run_action( 'coverage.create_coverage_package', array( 'title' => 'Budget' ) );
+		$choose = fn( int ...$ids ): array => $this->run_action(
+			'coverage.update_article_coverage',
+			array(
+				'article_id'   => $second,
+				'coverage_ids' => array_values( $ids ),
+			)
+		)['packages'];
+		self::assertCount( 2, $choose( $old['id'], $new['id'] ) );
+		self::assertSame( array( $second, $first ), array_column( $this->run_action( 'coverage.get_coverage_package', array( 'coverage_id' => $old['id'] ) )['articles'], 'id' ) );
+		self::assertSame( array( 'Budget' ), array_column( $choose( $new['id'] ), 'title' ) );
+		self::assertSame( array( $first ), array_column( $this->run_action( 'coverage.get_coverage_package', array( 'coverage_id' => $old['id'] ) )['articles'], 'id' ) );
+	}
+
 	public function test_packages_are_found_by_their_name(): void {
 		$this->open_session( $this->editor );
 		foreach ( array( 'Election', 'World Cup' ) as $title ) {

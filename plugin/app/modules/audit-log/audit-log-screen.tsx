@@ -1,4 +1,4 @@
-import { ListPage } from '@pressylo/app';
+import { ChangeList, ListPage } from '@pressylo/app';
 import { defineAction, formatDateTime, type ListItem } from '@pressylo/data';
 import { Badge, Button, Dialog, Facts } from '@pressylo/ui';
 import { __ } from '@wordpress/i18n';
@@ -30,19 +30,6 @@ const toChoices = ( labels: Record< string, string > ) =>
 		label,
 	} ) );
 
-/** A saved value as people read it. */
-function writeValue( value: unknown ) {
-	if ( value === null || value === undefined || value === '' ) {
-		return '–';
-	}
-	if ( typeof value === 'boolean' ) {
-		return value ? __( 'Yes', 'pressylo' ) : __( 'No', 'pressylo' );
-	}
-	return typeof value === 'object'
-		? JSON.stringify( value )
-		: String( value );
-}
-
 function EntryDialog( {
 	entry,
 	onClose,
@@ -50,7 +37,7 @@ function EntryDialog( {
 	entry: Entry;
 	onClose: () => void;
 } ) {
-	const changes = Object.entries( entry.changes ?? {} );
+	const changes = Object.keys( entry.changes ?? {} );
 	return (
 		<Dialog
 			title={ entry.action_label ?? '' }
@@ -88,23 +75,7 @@ function EntryDialog( {
 					<h3 className="mb-2 font-semibold">
 						{ __( 'Changes', 'pressylo' ) }
 					</h3>
-					<dl className="grid gap-3">
-						{ changes.map( ( [ name, [ before, after ] ] ) => (
-							<div key={ name }>
-								<dt className="text-muted">
-									{ name.replaceAll( '_', ' ' ) }
-								</dt>
-								<dd className="grid gap-1 break-words">
-									<del className="text-danger">
-										{ writeValue( before ) }
-									</del>
-									<ins className="text-success no-underline">
-										{ writeValue( after ) }
-									</ins>
-								</dd>
-							</div>
-						) ) }
-					</dl>
+					<ChangeList changes={ entry.changes } />
 				</section>
 			) }
 		</Dialog>

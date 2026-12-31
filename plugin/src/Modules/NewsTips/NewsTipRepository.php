@@ -83,6 +83,20 @@ final class NewsTipRepository extends Repository {
 	}
 
 	/**
+	 * Gives everything that is not finished to another person.
+	 *
+	 * @param int $user_id     Who had it.
+	 * @param int $new_user_id Who gets it, or 0 for everybody who may see tips.
+	 * @return int How many.
+	 */
+	public function give_open_to( int $user_id, int $new_user_id ): int {
+		return $this->database->execute(
+			'UPDATE %i SET assigned_to = %d, lock_version = lock_version + 1 WHERE assigned_to = %d AND status IN ( %s, %s )',
+			array( $this->get_full_table_name(), $new_user_id, $user_id, 'new', 'open' )
+		);
+	}
+
+	/**
 	 * Name of the table.
 	 */
 	protected function get_table_name(): string {

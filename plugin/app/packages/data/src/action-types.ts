@@ -249,6 +249,16 @@ export interface ActionTypes {
 			created_at: string;
 		};
 	};
+	'accounts.extend_own_session': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: { ends_at: number };
+	};
+	'accounts.hand_over_work': {
+		method: 'POST';
+		input: { user_id: number; new_user_id: number };
+		output: { count: number };
+	};
 	'accounts.invite_staff': {
 		method: 'POST';
 		input: {
@@ -5590,6 +5600,7 @@ export interface ActionTypes {
 			biography?: string;
 			expertise?: string;
 			photo_id?: number;
+			desk_id?: number;
 			links?: {
 				website?: string;
 				facebook?: string;
@@ -5615,6 +5626,7 @@ export interface ActionTypes {
 			expertise: string;
 			photo_id: number;
 			photo_url: string;
+			desk_id: number;
 			links: Record< string, string >;
 			is_public: boolean;
 			article_count: number;
@@ -5636,6 +5648,7 @@ export interface ActionTypes {
 			expertise: string;
 			photo_id: number;
 			photo_url: string;
+			desk_id: number;
 			links: Record< string, string >;
 			is_public: boolean;
 			article_count: number;
@@ -5675,6 +5688,7 @@ export interface ActionTypes {
 				expertise: string;
 				photo_id: number;
 				photo_url: string;
+				desk_id: number;
 				links: Record< string, string >;
 				is_public: boolean;
 				article_count: number;
@@ -5699,6 +5713,7 @@ export interface ActionTypes {
 			expertise: string;
 			photo_id: number;
 			photo_url: string;
+			desk_id: number;
 			links: Record< string, string >;
 			is_public: boolean;
 			article_count: number;
@@ -5725,6 +5740,7 @@ export interface ActionTypes {
 			biography?: string;
 			expertise?: string;
 			photo_id?: number;
+			desk_id?: number;
 			links?: {
 				website?: string;
 				facebook?: string;
@@ -5750,6 +5766,7 @@ export interface ActionTypes {
 			expertise: string;
 			photo_id: number;
 			photo_url: string;
+			desk_id: number;
 			links: Record< string, string >;
 			is_public: boolean;
 			article_count: number;
@@ -6931,6 +6948,7 @@ export interface ActionTypes {
 			live_headline: string;
 			article_count: number;
 			published_at: string | null;
+			timeline: Array< { moment: string; text: string } >;
 			articles: Array< {
 				id: number;
 				headline: string;
@@ -6947,6 +6965,7 @@ export interface ActionTypes {
 			cover_id?: number;
 			live_article_id?: number;
 			article_ids?: Array< number >;
+			timeline?: Array< { moment: string; text: string } >;
 		};
 		output: {
 			id: number;
@@ -6962,10 +6981,22 @@ export interface ActionTypes {
 			live_headline: string;
 			article_count: number;
 			published_at: string | null;
+			timeline: Array< { moment: string; text: string } >;
 			articles: Array< {
 				id: number;
 				headline: string;
 				status: string;
+			} >;
+		};
+	};
+	'coverage.get_article_coverage': {
+		method: 'GET';
+		input: { article_id: number };
+		output: {
+			packages: Array< {
+				id: number;
+				title: string;
+				status: 'draft' | 'published' | 'archived';
 			} >;
 		};
 	};
@@ -6988,6 +7019,7 @@ export interface ActionTypes {
 			live_headline: string;
 			article_count: number;
 			published_at: string | null;
+			timeline: Array< { moment: string; text: string } >;
 			articles: Array< {
 				id: number;
 				headline: string;
@@ -7022,6 +7054,7 @@ export interface ActionTypes {
 				live_headline: string;
 				article_count: number;
 				published_at: string | null;
+				timeline: Array< { moment: string; text: string } >;
 			} >;
 			next_cursor: string | null;
 		};
@@ -7046,10 +7079,22 @@ export interface ActionTypes {
 			live_headline: string;
 			article_count: number;
 			published_at: string | null;
+			timeline: Array< { moment: string; text: string } >;
 			articles: Array< {
 				id: number;
 				headline: string;
 				status: string;
+			} >;
+		};
+	};
+	'coverage.update_article_coverage': {
+		method: 'POST';
+		input: { article_id: number; coverage_ids: Array< number > };
+		output: {
+			packages: Array< {
+				id: number;
+				title: string;
+				status: 'draft' | 'published' | 'archived';
 			} >;
 		};
 	};
@@ -7064,6 +7109,7 @@ export interface ActionTypes {
 			cover_id?: number;
 			live_article_id?: number;
 			article_ids?: Array< number >;
+			timeline?: Array< { moment: string; text: string } >;
 		};
 		output: {
 			id: number;
@@ -7079,6 +7125,7 @@ export interface ActionTypes {
 			live_headline: string;
 			article_count: number;
 			published_at: string | null;
+			timeline: Array< { moment: string; text: string } >;
 			articles: Array< {
 				id: number;
 				headline: string;
@@ -8183,6 +8230,7 @@ export interface ActionTypes {
 		method: 'GET';
 		input: {
 			filter?: {
+				ids?: Array< number >;
 				search?: string;
 				media_type?: 'image' | 'video' | 'audio' | 'document';
 				uploaded_by?: number;
@@ -9795,6 +9843,7 @@ export interface ActionTypes {
 		input: Record< string, never >;
 		output: {
 			version: string;
+			session_seconds: number;
 			counters: Record< string, number >;
 		};
 	};
@@ -11853,6 +11902,23 @@ export interface ActionTypes {
 						key: string;
 						label: string;
 						is_required: boolean;
+						story_formats?: Array<
+							| 'standard'
+							| 'breaking'
+							| 'live_blog'
+							| 'video'
+							| 'audio'
+							| 'gallery'
+							| 'opinion'
+							| 'editorial'
+							| 'analysis'
+							| 'interview'
+							| 'review'
+							| 'explainer'
+							| 'fact_check'
+							| 'press_release'
+							| 'sponsored'
+						>;
 					} >;
 					time_limit_hours: number;
 					needs_other_person: boolean;
@@ -12126,6 +12192,23 @@ export interface ActionTypes {
 					key: string;
 					label?: string;
 					is_required: boolean;
+					story_formats?: Array<
+						| 'standard'
+						| 'breaking'
+						| 'live_blog'
+						| 'video'
+						| 'audio'
+						| 'gallery'
+						| 'opinion'
+						| 'editorial'
+						| 'analysis'
+						| 'interview'
+						| 'review'
+						| 'explainer'
+						| 'fact_check'
+						| 'press_release'
+						| 'sponsored'
+					>;
 				} >;
 				time_limit_hours: number;
 				needs_other_person: boolean;
@@ -12150,6 +12233,23 @@ export interface ActionTypes {
 						key: string;
 						label: string;
 						is_required: boolean;
+						story_formats?: Array<
+							| 'standard'
+							| 'breaking'
+							| 'live_blog'
+							| 'video'
+							| 'audio'
+							| 'gallery'
+							| 'opinion'
+							| 'editorial'
+							| 'analysis'
+							| 'interview'
+							| 'review'
+							| 'explainer'
+							| 'fact_check'
+							| 'press_release'
+							| 'sponsored'
+						>;
 					} >;
 					time_limit_hours: number;
 					needs_other_person: boolean;

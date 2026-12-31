@@ -28,6 +28,7 @@ import {
 } from '@pressylo/ui';
 import { Link } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
+import { PictureSeries } from './picture-series';
 import { ChevronDown, Plus, X } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import {
@@ -308,8 +309,8 @@ function MediaGroup( { fields, errors, set }: GroupProps ) {
 		{ value: '', label: __( 'Only the picture', 'pressylo' ) },
 		{ value: 'video', label: __( 'A video', 'pressylo' ) },
 		{ value: 'audio', label: __( 'A recording', 'pressylo' ) },
+		{ value: 'gallery', label: __( 'Several pictures', 'pressylo' ) },
 	];
-	const isGallery = lead.kind === 'gallery';
 	return (
 		<Group title={ __( 'Picture and video', 'pressylo' ) } isOpen>
 			<MediaField
@@ -326,14 +327,26 @@ function MediaGroup( { fields, errors, set }: GroupProps ) {
 					)
 				}
 			/>
-			{ ! isGallery && (
-				<SelectField
-					label={ __( 'At the top of the article', 'pressylo' ) }
-					choices={ kinds }
-					value={ lead.kind ?? '' }
-					onChange={ ( kind ) =>
+			<SelectField
+				label={ __( 'At the top of the article', 'pressylo' ) }
+				choices={ kinds }
+				value={ lead.kind ?? '' }
+				onChange={ ( kind ) =>
+					set( {
+						lead_media: kind ? { kind: kind as 'video' } : {},
+					} )
+				}
+			/>
+			{ lead.kind === 'gallery' && (
+				<PictureSeries
+					ids={ lead.attachment_ids ?? [] }
+					error={ errors[ 'lead_media.attachment_ids' ] }
+					onChange={ ( ids ) =>
 						set( {
-							lead_media: kind ? { kind: kind as 'video' } : {},
+							lead_media: {
+								kind: 'gallery',
+								attachment_ids: ids,
+							},
 						} )
 					}
 				/>

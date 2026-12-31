@@ -232,6 +232,35 @@ final class WorkflowTest extends NewsroomTestCase {
 		self::assertSame( array(), $outside['stages'] );
 	}
 
+	public function test_something_is_asked_only_of_some_kinds_of_stories(): void {
+		$this->sign_in_again();
+		$this->run_action(
+			'workflow.update_workflow',
+			array(
+				'workflow' => 'simple',
+				'is_start' => true,
+				'stages'   => array(
+					array(
+						'key'                => 'ready',
+						'checklist'          => array(
+							array(
+								'key'           => 'own_law',
+								'label'         => 'A lawyer has read it',
+								'is_required'   => true,
+								'story_formats' => array( 'opinion' ),
+							),
+						),
+						'time_limit_hours'   => 0,
+						'needs_other_person' => false,
+					),
+				),
+			)
+		);
+		$list = fn( string $format ): array => array_column( $this->run_action( 'workflow.get_article_progress', array( 'article_id' => $this->write( array( 'story_format' => $format ) )['id'] ) )['checklist'], 'key' );
+		self::assertSame( array( 'own_law' ), $list( 'opinion' ) );
+		self::assertSame( array(), $list( 'standard' ) );
+	}
+
 	public function test_the_last_stage_cannot_be_taken_away(): void {
 		$this->sign_in_again();
 		$error = $this->run_refused(

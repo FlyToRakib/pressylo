@@ -98,6 +98,7 @@ final class AssignmentsModule extends Module {
 		foreach ( array( 'pitch_decided', 'assignment_answered', 'assignment_updated', 'assignment_completed' ) as $event ) {
 			add_action( "pressylo_{$event}", static fn( array $payload ) => $container->get( NotificationRepository::class )->close( 'assignment', $payload['assignment_id'] ) );
 		}
+		add_filter( 'pressylo_hand_over_work', static fn( mixed $count, int $user_id, int $new_user_id ): int => (int) $count + $container->get( AssignmentRepository::class )->give_open_to( $user_id, $new_user_id ), 10, 3 );
 		add_action( 'deleted_post', static fn( int $id ) => $container->get( AssignmentRepository::class )->forget_article( $id ) );
 	}
 

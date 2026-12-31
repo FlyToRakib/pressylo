@@ -1,6 +1,7 @@
 /**
  * What people call the values of an article.
  */
+import { getStart } from '@pressylo/data';
 import type { Tone } from '@pressylo/ui';
 import { __ } from '@wordpress/i18n';
 
@@ -20,6 +21,9 @@ export const getStoryFormats = () => [
 	{ value: 'fact_check', label: __( 'Fact check', 'pressylo' ) },
 	{ value: 'press_release', label: __( 'Press release', 'pressylo' ) },
 	{ value: 'sponsored', label: __( 'Paid content', 'pressylo' ) },
+	...Object.entries( getStart().story_formats ).map(
+		( [ value, label ] ) => ( { value, label } )
+	),
 ];
 
 export const getStages = (): Array< {

@@ -13,6 +13,7 @@ use Pressylo\Core\Container;
 use Pressylo\Core\Module;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
+use Pressylo\Extension\RecordType;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Access\Surface;
@@ -132,6 +133,7 @@ final class EPaperModule extends Module {
 	 */
 	public function register( ExtensionRegistries $registries, Container $container ): void {
 		$registries->permissions->add( new Permission( 'manage_epaper', __( 'Manage the e-paper', 'pressylo' ), 'epaper' ) );
+		$registries->record_types->add( new RecordType( 'epaper_edition', __( 'E-paper', 'pressylo' ), 'epaper', 'manage_epaper' ) );
 		$registries->background_jobs->add( $container->get( ReadPdfJob::class ) );
 		$registries->actions->add_classes(
 			$container,

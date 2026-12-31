@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Authors;
 
+use Pressylo\Modules\Taxonomy\DeskRepository;
 use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
@@ -36,10 +37,12 @@ final class AuthorProfiles {
 	 *
 	 * @param AuthorProfileRepository $profiles Profiles.
 	 * @param ArticleBylineRepository $bylines  Who made what.
+	 * @param DeskRepository          $desks    Desks of the newsroom.
 	 */
 	public function __construct(
 		private readonly AuthorProfileRepository $profiles,
 		private readonly ArticleBylineRepository $bylines,
+		private readonly DeskRepository $desks,
 	) {
 	}
 
@@ -61,6 +64,7 @@ final class AuthorProfiles {
 			'expertise'     => $text,
 			'photo_id'      => $number,
 			'photo_url'     => $text,
+			'desk_id'       => $number,
 			'links'         => array(
 				'type'                 => 'object',
 				'additionalProperties' => $text,
@@ -88,6 +92,10 @@ final class AuthorProfiles {
 			'biography'    => $text( 5000 ),
 			'expertise'    => $text( 500 ),
 			'photo_id'     => array(
+				'type'    => 'integer',
+				'minimum' => 0,
+			),
+			'desk_id'      => array(
 				'type'    => 'integer',
 				'minimum' => 0,
 			),
@@ -173,6 +181,7 @@ final class AuthorProfiles {
 			'biography'    => '',
 			'expertise'    => '',
 			'photo_id'     => 0,
+			'desk_id'      => 0,
 			'links'        => array(),
 			'is_public'    => true,
 		);
@@ -188,6 +197,7 @@ final class AuthorProfiles {
 			'biography'    => sanitize_textarea_field( $input['biography'] ?? $old['biography'] ),
 			'expertise'    => sanitize_text_field( $input['expertise'] ?? $old['expertise'] ),
 			'photo_id'     => isset( $input['photo_id'] ) ? self::read_photo( $input['photo_id'] ) : $old['photo_id'],
+			'desk_id'      => isset( $input['desk_id'] ) ? $this->read_desk( $input['desk_id'], $old['desk_id'] ) : $old['desk_id'],
 			'links'        => isset( $input['links'] ) ? self::read_links( $input['links'] ) : $old['links'],
 			'is_public'    => $input['is_public'] ?? $old['is_public'],
 		);
@@ -231,6 +241,7 @@ final class AuthorProfiles {
 				'expertise'     => $row['expertise'],
 				'photo_id'      => $row['photo_id'],
 				'photo_url'     => $row['photo_id'] ? (string) wp_get_attachment_image_url( $row['photo_id'], 'medium' ) : '',
+				'desk_id'       => $row['desk_id'],
 				'links'         => (object) $row['links'],
 				'is_public'     => $row['is_public'],
 				'article_count' => $counts[ $row['id'] ] ?? 0,
@@ -291,6 +302,20 @@ final class AuthorProfiles {
 	private static function read_photo( int $id ): int {
 		if ( $id && ! wp_attachment_is_image( $id ) ) {
 			throw ActionException::invalid_input( array( 'photo_id' => esc_html__( 'This picture does not exist any more.', 'pressylo' ) ) );
+		}
+		return $id;
+	}
+
+	/**
+	 * A desk of the newsroom.
+	 *
+	 * @param int $id  Its id. 0 for none.
+	 * @param int $old The former one. It may be deleted by now.
+	 * @throws ActionException When there is no such desk.
+	 */
+	private function read_desk( int $id, int $old ): int {
+		if ( $id && $id !== $old && ! $this->desks->find( $id, AccessScope::everything() ) ) {
+			throw ActionException::invalid_input( array( 'desk_id' => esc_html__( 'This desk does not exist any more.', 'pressylo' ) ) );
 		}
 		return $id;
 	}
