@@ -42,6 +42,7 @@ use Pressylo\Platform\Health\ServerHealth;
 use Pressylo\Platform\Jobs\JobRepository;
 use Pressylo\Platform\Jobs\JobRunner;
 use Pressylo\Platform\Jobs\RecurringJobs;
+use Pressylo\Platform\Jobs\RestartJob;
 use Pressylo\Platform\Limits\RateLimiter;
 use Pressylo\Platform\Modules\ListModules;
 use Pressylo\Platform\Modules\SetModuleState;
@@ -153,6 +154,7 @@ final class PlatformModule extends Module {
 			RecordExport::class,
 			ListRecordHistory::class,
 			GetHealth::class,
+			RestartJob::class,
 			GetSetupProgress::class,
 			SaveSetupStep::class,
 			FinishSetup::class,

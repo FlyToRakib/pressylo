@@ -59,7 +59,7 @@ final class BrandShareImage {
 		$source   = md5( (string) wp_json_encode( array( $this->brand->get_name(), $this->brand->get_accent_color(), $pictures['logo'], $pictures['share_image'] ) ) );
 		$kept     = get_option( self::OPTION );
 		$old      = is_array( $kept ) ? (string) ( $kept['file'] ?? '' ) : '';
-		if ( is_array( $kept ) && $source === ( $kept['source'] ?? '' ) ) {
+		if ( is_array( $kept ) && ( $kept['source'] ?? '' ) === $source ) {
 			return;
 		}
 		$bytes = $pictures['share_image'] ? '' : $this->draw( $pictures['logo'] );

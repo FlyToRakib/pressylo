@@ -68,6 +68,17 @@ final class JobRunnerTest extends IntegrationTestCase {
 		self::assertNotSame( '', $job['error_reference'] );
 		self::assertSame( $before + 1, SampleJob::$given_up );
 		self::assertCount( 2, self::read_rows( 'sample_notes' ), 'The first portion is saved once, the second never.' );
+
+		$this->sign_in();
+		$failed = $this->run_action( 'platform.get_health' )['jobs'];
+		self::assertSame( array( $id ), array_column( $failed, 'id' ) );
+		self::get( Database::class )->execute( 'UPDATE %i SET arguments = %s', array( self::get( Database::class )->get_table( 'background_jobs' ), '{"count":4}' ) );
+		$this->run_action( 'platform.restart_job', array( 'job_id' => $id ) );
+		self::assertSame( array( 'waiting', '0' ), array( self::read_job()['status'], self::read_job()['attempt_count'] ) );
+		$runner->run( $id );
+		self::assertSame( 'finished', self::read_job()['status'] );
+		self::assertCount( 4, self::read_rows( 'sample_notes' ), 'It goes on where it stopped.' );
+		self::assertSame( 'not_found', $this->run_refused( 'platform.restart_job', array( 'job_id' => $id ) )->error_code );
 	}
 
 	public function test_a_job_of_a_stopped_server_is_taken_over(): void {

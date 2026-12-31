@@ -64,7 +64,7 @@ module.exports = {
 				// What fields for numbers, days and searching have in common.
 				fields: share(
 					'form-fields',
-					/[\\/]@internationalized[\\/]number[\\/]|[\\/](spinbutton|searchfield)[\\/]|[\\/](SearchField|FieldError|Group)\./
+					/[\\/]@internationalized[\\/]number[\\/]|[\\/](spinbutton|searchfield|autocomplete)[\\/]|[\\/](SearchField|Autocomplete|FieldError|Group)\./
 				),
 				dates: share(
 					'form-dates',

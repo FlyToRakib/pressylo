@@ -1,12 +1,23 @@
 import { Loaded } from '@pressylo/app';
-import { formatDateTime, useAction } from '@pressylo/data';
-import { Badge, Button, Card, PageHeader, Row } from '@pressylo/ui';
+import { can, formatDateTime, useAction, useChange } from '@pressylo/data';
+import {
+	Badge,
+	Button,
+	Card,
+	PageHeader,
+	Row,
+	showMessage,
+} from '@pressylo/ui';
 import { __ } from '@wordpress/i18n';
 import { RefreshCw } from 'lucide-react';
-import { getHealth } from './health-actions';
+import { getHealth, restartJob } from './health-actions';
 
 export default function HealthScreen() {
 	const health = useAction( getHealth, {} );
+	const restart = useChange( restartJob, {
+		onFinished: () =>
+			showMessage( __( 'The work goes on in a moment.', 'pressylo' ) ),
+	} );
 	return (
 		<div className="mx-auto max-w-200">
 			<PageHeader
@@ -41,6 +52,46 @@ export default function HealthScreen() {
 								</Row>
 							) ) }
 						</Card>
+						{ health.data!.jobs.length > 0 && (
+							<Card
+								title={ __(
+									'Work that was given up',
+									'pressylo'
+								) }
+							>
+								{ health.data!.jobs.map( ( job ) => (
+									<Row
+										key={ job.id }
+										title={ job.label }
+										end={
+											can( 'manage_settings' ) && (
+												<Button
+													isPending={
+														restart.isPending &&
+														restart.variables
+															?.job_id === job.id
+													}
+													onPress={ () =>
+														restart.mutate( {
+															job_id: job.id,
+														} )
+													}
+												>
+													{ __(
+														'Start again',
+														'pressylo'
+													) }
+												</Button>
+											)
+										}
+									>
+										{ formatDateTime( job.failed_at ) }
+										{ ' · ' }
+										{ job.reference }
+									</Row>
+								) ) }
+							</Card>
+						) }
 						{ health.data!.errors.length > 0 && (
 							<Card title={ __( 'Last errors', 'pressylo' ) }>
 								{ health.data!.errors.map( ( error ) => (

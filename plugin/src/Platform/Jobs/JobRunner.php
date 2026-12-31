@@ -177,6 +177,16 @@ final class JobRunner {
 	}
 
 	/**
+	 * Runs a job when the present change is saved.
+	 *
+	 * @param int $id       Its id.
+	 * @param int $priority Smaller comes first.
+	 */
+	public function wake_later( int $id, int $priority ): void {
+		$this->database->after_commit( fn() => $this->wake( $id, time(), $priority ) );
+	}
+
+	/**
 	 * Asks Action Scheduler to run the job. When it is not loaded, the next
 	 * minute finds the job.
 	 *

@@ -153,7 +153,7 @@ final class AdSettings {
 		/**
 		 * As the schema above says.
 		 *
-		 * @var array{is_active: bool, label: string, refused_categories: list<string>, own_only_section_ids: list<int>, no_ads_section_ids: list<int>, network_consent: string, is_personal: bool, age_treatment: string, has_auto_ads: bool, image_kilobytes: int, paragraphs_before: int, words_before: int, words_between: int, most_in_article: int, currency: string, tax_name: string, tax_rate: int, invoice_prefix: string, days_to_pay: int, invoice_note: string, prices: list<array{line_type: string, label: string, price_model: string, unit_amount: int}>, discounts: list<array{from_amount: int, rate: int}>} $values
+		 * @var array{is_active: bool, label: string, refused_categories: list<string>, own_only_section_ids: list<int>, no_ads_section_ids: list<int>, network_consent: string, is_personal: bool, age_treatment: string, has_auto_ads: bool, image_kilobytes: int, paragraphs_before: int, words_before: int, words_between: int, most_in_article: int, currency: string, tax_name: string, tax_rate: int, invoice_prefix: string, days_to_pay: int, invoice_note: string, sends_invoices: bool, prices: list<array{line_type: string, label: string, price_model: string, unit_amount: int}>, discounts: list<array{from_amount: int, rate: int}>} $values
 		 */
 		$values = $this->settings->get( self::SECTION );
 		return $values;

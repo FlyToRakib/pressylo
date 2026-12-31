@@ -103,6 +103,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run build
+      - run: node tools/release/check-weight.mjs
+        if: ${{ ! cancelled() }}
       - run: sh tools/release/package.sh
       - run: sh tools/wordpress/install.sh latest
       - run: wp pressylo describe-actions --path=site > actions.json

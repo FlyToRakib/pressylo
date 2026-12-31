@@ -10024,6 +10024,12 @@ export interface ActionTypes {
 				is_advice: boolean;
 				problems: Array< string >;
 			} >;
+			jobs: Array< {
+				id: number;
+				label: string;
+				failed_at: string;
+				reference: string;
+			} >;
 			errors: Array< {
 				reference: string;
 				happened_at: string;
@@ -10450,6 +10456,15 @@ export interface ActionTypes {
 		};
 		output: {
 			status: string;
+		};
+	};
+	'platform.restart_job': {
+		method: 'POST';
+		input: {
+			job_id: number;
+		};
+		output: {
+			job_id: number;
 		};
 	};
 	'platform.save_setup_step': {

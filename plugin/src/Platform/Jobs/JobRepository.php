@@ -179,6 +179,26 @@ final class JobRepository extends Repository {
 	}
 
 	/**
+	 * Lets a job that was given up begin again, where it stopped.
+	 *
+	 * @param int $id Its id.
+	 * @return bool False when it was not given up.
+	 */
+	public function restart( int $id ): bool {
+		return 1 === $this->database->execute( "UPDATE %i SET status = 'waiting', attempt_count = 0, run_after = %s, updated_at = %s WHERE id = %d AND status = 'failed'", array( $this->get_full_table_name(), self::get_moment(), self::get_moment(), $id ) );
+	}
+
+	/**
+	 * The newest jobs that were given up.
+	 *
+	 * @param int $limit Most jobs.
+	 * @return list<array<string, mixed>>
+	 */
+	public function find_failed( int $limit ): array {
+		return array_map( $this->convert_row( ... ), $this->database->select_rows( "SELECT * FROM %i WHERE status = 'failed' ORDER BY id DESC LIMIT %d", array( $this->get_full_table_name(), $limit ) ) );
+	}
+
+	/**
 	 * How many jobs were given up.
 	 */
 	public function count_failed(): int {

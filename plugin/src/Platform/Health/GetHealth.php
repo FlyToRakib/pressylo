@@ -16,6 +16,7 @@ use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Errors\ErrorReporter;
+use Pressylo\Platform\Jobs\JobRepository;
 use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -32,10 +33,12 @@ final class GetHealth extends Action {
 	 *
 	 * @param ExtensionRegistries $registries All checks.
 	 * @param ErrorReporter       $errors     The latest errors.
+	 * @param JobRepository       $jobs       Work that was given up.
 	 */
 	public function __construct(
 		private readonly ExtensionRegistries $registries,
 		private readonly ErrorReporter $errors,
+		private readonly JobRepository $jobs,
 	) {
 	}
 
@@ -47,7 +50,7 @@ final class GetHealth extends Action {
 		return new ActionDefinition(
 			'platform.get_health',
 			__( 'Show health', 'pressylo' ),
-			__( 'Checks tables, jobs, keys and connections, and lists the latest errors.', 'pressylo' ),
+			__( 'Checks tables, jobs, keys and connections, and lists the latest errors and the work that was given up.', 'pressylo' ),
 			ActionEffect::Read,
 			'view_health',
 			array(
@@ -65,6 +68,14 @@ final class GetHealth extends Action {
 								'type'  => 'array',
 								'items' => $text,
 							),
+						)
+					),
+					'jobs'   => InputFields::describe_list(
+						array(
+							'id'        => InputFields::id(),
+							'label'     => $text,
+							'failed_at' => $text,
+							'reference' => $text,
 						)
 					),
 					'errors' => InputFields::describe_list(
@@ -107,6 +118,15 @@ final class GetHealth extends Action {
 		}
 		return array(
 			'checks' => $checks,
+			'jobs'   => array_map(
+				fn( array $job ): array => array(
+					'id'        => $job['id'],
+					'label'     => $this->registries->background_jobs->find( $job['job_type'] )?->get_label() ?? $job['job_type'],
+					'failed_at' => $job['updated_at'],
+					'reference' => $job['error_reference'],
+				),
+				$this->jobs->find_failed( 20 )
+			),
 			'errors' => $this->errors->get_recent(),
 		);
 	}

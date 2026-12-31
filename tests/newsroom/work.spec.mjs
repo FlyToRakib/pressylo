@@ -644,7 +644,7 @@ test( 'the breaking bar shows a message', async ( { page } ) => {
 	await page.getByRole( 'button', { name: 'Add a message' } ).click();
 	await page
 		.getByLabel( 'Text', { exact: true } )
-		.last()
+		.first()
 		.fill( 'Schools stay closed today' );
 	await takePicture( page, 'work-breaking' );
 	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
