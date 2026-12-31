@@ -46,7 +46,7 @@ final class LiveBlogRoute {
 			array(
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => $this->answer( ... ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => '__return_true', // Public endpoint: only published live blogs.
 				'args'                => array( 'key' => array( 'type' => 'string' ) ),
 			)
 		);

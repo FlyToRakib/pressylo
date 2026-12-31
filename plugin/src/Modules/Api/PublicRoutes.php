@@ -136,7 +136,7 @@ final class PublicRoutes {
 			self::BASE . $route,
 			array(
 				'methods'             => WP_REST_Server::READABLE,
-				'permission_callback' => '__return_true',
+				'permission_callback' => '__return_true', // Public endpoint: only published articles.
 				'args'                => $fields,
 				'callback'            => function ( WP_REST_Request $request ) use ( $work ): WP_REST_Response {
 					$wait = $this->limiter->count( 'public_api:' . RateLimiter::get_connection( Actor::for_visitor()->address ), self::CALLS, MINUTE_IN_SECONDS );

@@ -65,7 +65,7 @@ final class NewsletterAds {
 			array(
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => $this->follow( ... ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => '__return_true', // Public endpoint: the token belongs to one ad.
 				'args'                => array( 'token' => array( 'type' => 'string' ) ),
 			)
 		);

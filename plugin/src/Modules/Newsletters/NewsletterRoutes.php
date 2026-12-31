@@ -52,13 +52,13 @@ final class NewsletterRoutes {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => $this->leave( ... ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => '__return_true', // Public endpoint: the token belongs to one reader.
 					'args'                => $token,
 				),
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => $this->show_page( ... ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => '__return_true', // Public endpoint: the token belongs to one reader.
 					'args'                => $token,
 				),
 			)
@@ -69,7 +69,7 @@ final class NewsletterRoutes {
 			array(
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => $this->count( ... ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => '__return_true', // Public endpoint: the token belongs to one reader.
 				'args'                => $token,
 			)
 		);

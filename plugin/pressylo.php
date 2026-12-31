@@ -5,6 +5,7 @@
  * Description:       A complete newsroom inside WordPress: articles, editorial workflow, advertising, search, AI and automation for online newspapers.
  * Version:           0.1.0
  * Requires at least: 7.0
+ * Tested up to:      7.2
  * Requires PHP:      8.3
  * Author:            Degird
  * Author URI:        https://degird.com/

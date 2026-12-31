@@ -197,6 +197,8 @@ The finished plugin is then in `dist/pressylo.zip`.
 
 = Libraries and fonts =
 
+Fonts are files with the endings `.woff2` (for the screen) and `.ttf` (to draw photocards, share pictures and PDF files on the server). They come with the plugin, and no font is loaded from another website.
+
 * Action Scheduler 4.2.0, GPL-3.0-or-later, [source](https://github.com/woocommerce/action-scheduler)
 * MCP Adapter 0.7.4 and PHP MCP Schema 0.2.0 of WordPress, GPL-2.0-or-later, [adapter](https://github.com/WordPress/mcp-adapter), [schema](https://github.com/WordPress/php-mcp-schema)
 * React Aria Components 1.23.0 and `@internationalized/date` 3.12.4 of Adobe, Apache-2.0, [source](https://github.com/adobe/react-spectrum)

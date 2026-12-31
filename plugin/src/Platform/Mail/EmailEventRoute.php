@@ -59,7 +59,7 @@ final class EmailEventRoute {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => $this->answer( ... ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => '__return_true', // Public endpoint: the secret in the address and the signature are checked inside.
 				'args'                => array(
 					'provider' => array( 'type' => 'string' ),
 					'secret'   => array( 'type' => 'string' ),

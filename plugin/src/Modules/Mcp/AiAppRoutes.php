@@ -72,7 +72,7 @@ final class AiAppRoutes {
 			AiAppAddresses::BASE . $route,
 			array(
 				'methods'             => $method,
-				'permission_callback' => '__return_true',
+				'permission_callback' => '__return_true', // Public endpoint: sign-in of AI apps, limited and checked inside.
 				'callback'            => function ( WP_REST_Request $request ) use ( $route, $work ): WP_REST_Response {
 					$wait = $this->limiter->count( "ai_app{$route}:" . RateLimiter::get_connection( Actor::for_visitor()->address ), self::CALLS, MINUTE_IN_SECONDS );
 					return $wait > 0 ? self::answer( array( 'error' => 'temporarily_unavailable' ), 429, array( 'Retry-After' => (string) $wait ) ) : $work( $request );

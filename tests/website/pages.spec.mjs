@@ -201,9 +201,12 @@ test.describe( 'tools of the page', () => {
 			.getByRole( 'link', { name: say( 'Search' ) } )
 			.first()
 			.click();
-		await menu.getByRole( 'searchbox' ).fill( await chooseLetter( page ) );
+		const letter = await chooseLetter( page );
+		await menu.getByRole( 'searchbox' ).fill( letter );
 		await page.keyboard.press( 'Enter' );
-		await expect( page.locator( 'h1' ) ).toContainText( say( 'Search' ) );
+		await expect( page.locator( 'h1' ) ).toContainText(
+			say( 'Search: %s' ).replace( '%s', letter )
+		);
 	} );
 
 	test( 'light or dark is remembered', async ( { page } ) => {
