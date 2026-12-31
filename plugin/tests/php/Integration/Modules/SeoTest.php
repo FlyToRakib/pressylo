@@ -25,7 +25,7 @@ use Pressylo\Modules\Seo\RedirectRepository;
 use Pressylo\Modules\Seo\Redirects;
 use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Cache\PreparedLists;
-use Pressylo\Platform\Database\Database;
+use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Settings\SettingsRepository;
 
 /**

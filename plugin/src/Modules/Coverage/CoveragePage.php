@@ -61,7 +61,7 @@ final class CoveragePage implements PublicPage {
 					'packages' => $packages,
 					'has_more' => self::PER_PAGE === count( $packages ),
 				),
-				is_indexed: true
+				is_indexed: array() !== $packages
 			);
 		}
 		$package = 1 === $page ? $this->coverage->find( $path ) : null;

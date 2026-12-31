@@ -35,6 +35,13 @@ const NOT_INDEXED = [
 	'latest',
 	'place',
 	'account',
+	// Articles of the sample newspaper are no news.
+	'article',
+	'opinion',
+	'gallery',
+	'review',
+	'fact_check',
+	'live',
 ];
 const WORDS =
 	STATE === 'bangla'
@@ -290,6 +297,11 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 					page.locator( 'link[rel="canonical"]' )
 				).toHaveCount( 1 );
 			}
+		}
+		if ( STATE === 'both' && name === 'coverage' ) {
+			await expect(
+				page.locator( 'meta[name="description"]' )
+			).toHaveCount( 1 );
 		}
 		if ( STATE !== 'theme' && DATA[ name ] ) {
 			const data = await readData( page );

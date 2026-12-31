@@ -142,10 +142,13 @@ final class PageDescriber {
 		$key    = $this->pages->get_current_key();
 		$steps  = $this->breadcrumbs->get();
 		if ( $view ) {
-			$is_coverage = 'coverage' === $key;
+			// The list of all special coverage has no package.
+			$package     = 'coverage' === $key ? (array) ( $view->data['package'] ?? array() ) : array();
+			$facts       = $package ? $package : $view->data;
+			$is_coverage = array() !== $package;
 			$is_indexed  = $view->is_indexed && ( ! $is_coverage || $view->article_count >= self::LEAST_ARTICLES );
-			$text        = $view->data['introduction'] ?? '';
-			return new PageDescription( $is_coverage ? 'coverage' : 'list', $view->title, self::number_page( self::get_own_address() ), self::shorten( is_string( $text ) ? $text : '' ), $is_indexed, social_title: $view->title, image_id: (int) ( $view->data['cover_id'] ?? 0 ), steps: $steps );
+			$text        = $facts['introduction'] ?? '';
+			return new PageDescription( $is_coverage ? 'coverage' : 'list', $view->title, self::number_page( self::get_own_address() ), self::shorten( is_string( $text ) ? $text : '' ), $is_indexed, social_title: $view->title, image_id: (int) ( $facts['cover_id'] ?? 0 ), steps: $steps );
 		}
 		if ( is_front_page() || ( is_home() && 'page' !== get_option( 'show_on_front' ) ) ) {
 			$name = wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES );

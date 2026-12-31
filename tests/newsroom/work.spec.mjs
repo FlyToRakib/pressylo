@@ -1207,11 +1207,16 @@ test( 'a newsletter is written and sent', async ( { page } ) => {
 
 test( 'an article of another app is used', async ( { page } ) => {
 	const problems = watchProblems( page );
-	await page.goto( `${ NEWSROOM }/imports/items?search=Ferry` );
+	await page.goto( `${ NEWSROOM }/imports/items` );
 	const title = 'Ferry timetable changes in January';
 	await expect( page.getByText( title ).first() ).toBeVisible();
 	await takePicture( page, 'work-import' );
-	await page.getByRole( 'button', { name: 'Use it' } ).first().click();
+	await page
+		.locator( 'main tr, main li' )
+		.filter( { hasText: title } )
+		.getByRole( 'button', { name: 'Use it' } )
+		.first()
+		.click();
 	await expect( page ).toHaveURL( /articles\/\d+$/ );
 	await expect(
 		page
@@ -1239,7 +1244,7 @@ test( 'a reader saves, follows and leaves', async ( { page, browser } ) => {
 
 	for ( const [ kind, words, list, text ] of [
 		[ 'save', 'Saved', 'saved', headline ],
-		[ 'section', 'Following', 'following', 'Uncategorized' ],
+		[ 'section', 'Following', 'following', 'News' ],
 	] ) {
 		await reader.goto( `/?p=${ id }` );
 		const mark = reader

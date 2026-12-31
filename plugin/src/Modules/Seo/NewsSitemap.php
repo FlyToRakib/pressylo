@@ -70,7 +70,8 @@ final class NewsSitemap {
 	public function list_urls(): array {
 		$count = $this->prepared->get( 'news_sitemap_count', self::SECONDS, fn(): array => array( $this->lists->count_all( ...self::get_period() ) ) )[0] ?? 0;
 		$urls  = array( self::get_url() );
-		for ( $page = 2; $page <= min( self::MOST_FILES, (int) ceil( $count / self::MOST ) ); $page++ ) {
+		$files = min( self::MOST_FILES, (int) ceil( $count / self::MOST ) );
+		for ( $page = 2; $page <= $files; $page++ ) {
 			$urls[] = home_url( "/news-sitemap-{$page}.xml" );
 		}
 		return $urls;

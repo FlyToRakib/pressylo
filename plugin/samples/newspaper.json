@@ -1248,7 +1248,7 @@
 				"en": "Twenty minutes with the people who bring the city home after midnight.",
 				"bn": "মাঝরাতের পর যাঁরা শহরকে বাড়ি পৌঁছে দেন, তাঁদের সঙ্গে বিশ মিনিট।"
 			},
-			"section": "life",
+			"section": "culture",
 			"picture": "train",
 			"format": "audio",
 			"minutes": 460,
@@ -1302,7 +1302,7 @@
 				"en": "Paid for by a company. Readers see it at once.",
 				"bn": "একটি প্রতিষ্ঠানের অর্থে তৈরি। পাঠক তা শুরুতেই দেখেন।"
 			},
-			"section": "life",
+			"section": "business",
 			"picture": "market",
 			"format": "sponsored",
 			"minutes": 560,
