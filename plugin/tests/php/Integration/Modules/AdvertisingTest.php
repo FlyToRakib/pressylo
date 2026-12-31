@@ -24,10 +24,13 @@ use Pressylo\Modules\Analytics\MetricEventRepository;
 use Pressylo\Modules\Analytics\VisitProcessor;
 use Pressylo\Modules\Analytics\VisitReceiver;
 use Pressylo\Modules\Articles\ArticleRecords;
+use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Access\RoleAssignment;
 use Pressylo\Platform\Access\RoleAssignmentRepository;
 use Pressylo\Platform\Access\ScopeType;
+use Pressylo\Platform\Access\Surface;
+use Pressylo\Platform\Actions\ActionRunner;
 use Pressylo\Platform\Cache\PreparedLists;
 use Pressylo\Theme\PublicPages;
 use WP_Query;
@@ -423,6 +426,16 @@ final class AdvertisingTest extends NewsroomTestCase {
 		$find = static fn( array $answer ): array => array_column( $answer['rooms'], null, 'slot_key' )['article_end'];
 		self::assertSame( array( $first, $last ), array( $look()['bookings'][0]['first_day'], $look()['bookings'][0]['last_day'] ) );
 		self::assertSame( array( null, array() ), array( $find( $look() )['usual_views'], $find( $look() )['overbooked_days'] ) );
+		$for_ai = self::get( ActionRunner::class )->run(
+			'advertising.get_ad_availability',
+			array(
+				'from'  => gmdate( 'Y-m-d' ),
+				'until' => gmdate( 'Y-m-d', strtotime( '+10 days' ) ),
+			),
+			Actor::for_user( get_current_user_id(), Surface::Ai )
+		)['bookings'][0];
+		self::assertNotSame( '', $look()['bookings'][0]['advertiser_name'] );
+		self::assertSame( array( '', '' ), array( $for_ai['name'], $for_ai['advertiser_name'] ), 'No AI service hears who the customers are.' );
 
 		$seen = static fn( int $views, int $days ): array => array(
 			array(

@@ -19,6 +19,8 @@ use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
 use Pressylo\Modules\MediaLibrary\MediaDetailsRepository;
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Data\PublicFiles;
 use Pressylo\Platform\Jobs\JobRunner;
@@ -259,7 +261,23 @@ final class PhotocardsModule extends Module {
 			new Permission( 'create_photocards', __( 'Make photocards', 'pressylo' ), 'photocards' ),
 			new Permission( 'manage_photocard_templates', __( 'Change templates of photocards', 'pressylo' ), 'photocards' )
 		);
-		$registries->record_types->add( new RecordType( 'photocard', __( 'Photocards', 'pressylo' ), 'photocards', 'create_photocards' ) );
+		$registries->record_types->add(
+			new RecordType(
+				'photocard',
+				__( 'Photocards', 'pressylo' ),
+				'photocards',
+				'create_photocards',
+				null,
+				static function ( Actor $actor, int $id ) use ( $container ): bool {
+					try {
+						$container->get( Photocards::class )->find( $id, $actor );
+						return true;
+					} catch ( ActionException ) {
+						return false;
+					}
+				}
+			)
+		);
 		$registries->settings_sections->add( PhotocardSettings::describe_section() );
 		$registries->background_jobs->add( $container->get( DrawPhotocardsJob::class ), $container->get( MarkPhotosJob::class ) );
 		$registries->retention_rules->add(

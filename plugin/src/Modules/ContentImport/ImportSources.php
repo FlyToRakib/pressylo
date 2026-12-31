@@ -48,6 +48,11 @@ final class ImportSources {
 	private const TRUSTED_FIELDS = array( 'url', 'secret', 'rights' );
 
 	/**
+	 * So do these rules, which decide what stands in the articles, unless the person could give the trust.
+	 */
+	private const TRUSTED_RULES = array( 'label', 'ai_step', 'ai_instruction', 'text_length' );
+
+	/**
 	 * What is needed.
 	 *
 	 * @param ImportSourceRepository $sources   All sources.
@@ -197,21 +202,29 @@ final class ImportSources {
 	 * @param array<string, mixed> $row     The source.
 	 * @param array<string, mixed> $input   Fields of get_input_fields().
 	 * @param int                  $version Version that was read.
+	 * @param Actor                $actor   Who changes it.
 	 * @return array<string, mixed>
 	 */
-	public function update( array $row, array $input, int $version ): array {
+	public function update( array $row, array $input, int $version, Actor $actor ): array {
 		$changes = $this->check( $row['source_type'], $input );
 		if ( isset( $changes['url'] ) && '' !== $row['url'] && wp_parse_url( $changes['url'], PHP_URL_HOST ) !== wp_parse_url( $row['url'], PHP_URL_HOST ) ) {
 			// The password was meant for the old server.
 			$changes += array( 'secret_encrypted' => '' );
 		}
+		$ends_trust = false;
 		foreach ( self::TRUSTED_FIELDS as $field ) {
-			if ( isset( $input[ $field ] ) && ( 'secret' === $field ? '' !== $input[ $field ] : ( $changes[ $field ] ?? '' ) !== $row[ $field ] ) ) {
-				$changes += array(
-					'is_trusted' => false,
-					'trusted_by' => 0,
-				);
+			$ends_trust = $ends_trust || ( isset( $input[ $field ] ) && ( 'secret' === $field ? '' !== $input[ $field ] : ( $changes[ $field ] ?? '' ) !== $row[ $field ] ) );
+		}
+		if ( isset( $changes['rules'] ) && ! $this->policy->can( $actor, 'trust_import_sources' ) ) {
+			foreach ( self::TRUSTED_RULES as $rule ) {
+				$ends_trust = $ends_trust || ( $changes['rules'][ $rule ] ?? '' ) !== ( $row['rules'][ $rule ] ?? '' );
 			}
+		}
+		if ( $ends_trust ) {
+			$changes += array(
+				'is_trusted' => false,
+				'trusted_by' => 0,
+			);
 		}
 		if ( self::is_fetched( $row['source_type'] ) && array_intersect_key( $changes, array_flip( array( 'url', 'minutes_between', 'status', 'rules' ) ) ) ) {
 			$changes['next_run_at'] = gmdate( 'Y-m-d H:i:s' );

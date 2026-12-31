@@ -735,6 +735,8 @@ final class AiTest extends NewsroomTestCase {
 				'source_type' => 'app',
 				'name'        => 'City desk app',
 				'rights'      => 'own',
+				// Goes on by itself, so nobody else may have worked on it.
+				'result_mode' => 'approval',
 				'rules'       => array( 'section_id' => $this->section_id ),
 			)
 		);

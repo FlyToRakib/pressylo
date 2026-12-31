@@ -126,13 +126,16 @@ final class WriteDraftJob extends BackgroundJob {
 	 * @param bool                 $has_failed Whether it had to stop.
 	 */
 	private function announce( array $draft, bool $has_failed = false ): void {
+		$input = $this->drafts->find( $draft['id'], AccessScope::everything() )['input'] ?? $draft['input'];
 		Events::send(
 			'ai_draft_finished',
 			array(
-				'article_id' => $draft['article_id'],
-				'user_id'    => $draft['created_by'],
-				'has_failed' => $has_failed,
-				'is_quiet'   => ! empty( $draft['input']['is_quiet'] ),
+				'article_id'      => $draft['article_id'],
+				'user_id'         => $draft['created_by'],
+				'has_failed'      => $has_failed,
+				'is_quiet'        => ! empty( $input['is_quiet'] ),
+				// The version that AI has left. 0 when a person has worked on it in between.
+				'article_version' => $input['article_version'] ?? 0,
 			),
 			Actor::for_system()
 		);

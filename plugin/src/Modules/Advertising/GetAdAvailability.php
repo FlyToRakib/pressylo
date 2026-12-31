@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Advertising;
 
+use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -97,7 +98,7 @@ final class GetAdAvailability extends Action {
 	 * @return array<string, mixed>
 	 * @throws ActionException When the days are wrong.
 	 */
-	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Every seller must see what is taken.
+	public function run( array $input, ActionContext $context ): array {
 		$days = ( strtotime( $input['until'] ) - strtotime( $input['from'] ) ) / DAY_IN_SECONDS;
 		if ( $days < 0 || $days >= self::MOST_DAYS ) {
 			/* translators: %d: number of days. */
@@ -105,13 +106,15 @@ final class GetAdAvailability extends Action {
 		}
 		$rows  = $this->places->find_bookings( array_keys( $this->slots->get_all() ), get_gmt_from_date( "{$input['from']} 00:00:00" ), get_gmt_from_date( "{$input['until']} 23:59:59" ) );
 		$names = $this->advertisers->get_names( array_column( $rows, 'advertiser_id' ) );
+		// AI only has to know what is taken. Who our customers are leaves the house to nobody.
+		$is_for_ai = in_array( $context->actor->surface, array( Surface::Ai, Surface::Mcp ), true );
 		return array(
 			'bookings' => array_map(
 				static fn( array $row ): array => array_combine( array( 'first_day', 'last_day' ), AdRooms::find_days( $row, $input['from'], $input['until'] ) ) + array(
 					'slot_key'        => $row['slot_key'],
 					'campaign_id'     => $row['id'],
-					'name'            => $row['name'],
-					'advertiser_name' => $names[ $row['advertiser_id'] ] ?? '',
+					'name'            => $is_for_ai ? '' : $row['name'],
+					'advertiser_name' => $is_for_ai ? '' : $names[ $row['advertiser_id'] ] ?? '',
 					'status'          => $row['status'],
 					'starts_at'       => $row['starts_at'],
 					'ends_at'         => $row['ends_at'],

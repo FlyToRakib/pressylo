@@ -69,7 +69,9 @@ final class AuditLogReader {
 	 */
 	public function limit( array $filter, Actor $actor ): array {
 		// The log knows no sections. Who works only for some sees the history of each article there.
-		$allowed = array_keys( array_filter( self::GROUP_PERMISSIONS, fn( string $permission ): bool => $this->policy->get_scope( $actor, $permission )->is_everything ) );
+		$allowed = $this->policy->can( $actor, 'view_audit_log' )
+			? array_keys( array_filter( self::GROUP_PERMISSIONS, fn( string $permission ): bool => $this->policy->get_scope( $actor, $permission )->is_everything ) )
+			: array();
 		$wanted  = $filter['entry_group'] ?? '';
 		if ( '' !== $wanted || count( $allowed ) < count( self::GROUP_PERMISSIONS ) ) {
 			$filter['entry_group'] = '' === $wanted ? $allowed : array_intersect( $allowed, array( $wanted ) );

@@ -11,10 +11,12 @@ namespace Pressylo\Tests\Integration\Modules;
 
 use Pressylo\Modules\Articles\BlockText;
 use Pressylo\Modules\ContentImport\FeedReader;
+use Pressylo\Modules\ContentImport\ImportSources;
 use Pressylo\Modules\ContentImport\JsonReader;
 use Pressylo\Modules\ContentImport\SensitiveWords;
 use Pressylo\Modules\ContentImport\TextOverlap;
 use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Events\Events;
 
 /**
@@ -328,6 +330,54 @@ final class ContentImportTest extends NewsroomTestCase {
 		self::assertSame( 'written', $this->read( $item['article_id'] )['ai_use'] );
 		self::assertStringContainsString( 'https://example.com/story', get_post( $item['article_id'] )->post_content );
 		remove_filter( 'pressylo_start_imported_article', $start );
+	}
+
+	public function test_new_rules_end_the_trust_of_somebody_else(): void {
+		$sources = self::get( ImportSources::class );
+		$id      = $this->create_source( array(), true )['id'];
+		$change  = static function ( array $rules, int $user_id ) use ( $sources, $id ): bool {
+			$row = $sources->find( $id );
+			return $sources->update( $row, array( 'rules' => $rules + $row['rules'] ), $row['lock_version'], Actor::for_user( $user_id, Surface::Newsroom ) )['is_trusted'];
+		};
+		self::assertTrue( $change( array( 'label' => 'Agency' ), get_current_user_id() ) );
+		self::assertTrue( $change( array( 'image_licence' => '' ), $this->reporter->ID ), 'This says nothing in the articles.' );
+		self::assertFalse( $change( array( 'label' => 'Something else' ), $this->reporter->ID ) );
+	}
+
+	public function test_words_of_a_person_do_not_use_the_trust_of_a_source(): void {
+		$version = 0;
+		$start   = static function ( bool $is_started, int $article_id, array $wish ) use ( &$version ): bool {
+			$version = $wish['article_version'];
+			return true;
+		};
+		add_filter( 'pressylo_start_imported_article', $start, 10, 3 );
+		$item = $this->submit( $this->create_source( array(), true ) );
+		self::assertSame( 'writing', $item['status'] );
+		$article = $this->read( $item['article_id'] );
+		self::assertSame( $article['version'], $version );
+		$this->run_action(
+			'articles.update_article',
+			array(
+				'article_id' => $item['article_id'],
+				'version'    => $version,
+				'headline'   => 'My own words',
+			)
+		);
+		self::get( Events::class )->send(
+			'ai_draft_finished',
+			array(
+				'article_id'      => $item['article_id'],
+				'has_failed'      => false,
+				'is_quiet'        => true,
+				'article_version' => $version,
+			),
+			Actor::for_system()
+		);
+		$this->run_jobs();
+		remove_filter( 'pressylo_start_imported_article', $start );
+		$item = $this->run_action( 'content_import.get_submitted_item', array( 'item_id' => $item['id'] ) );
+		self::assertSame( array( 'waiting', 'draft' ), array( $item['status'], get_post_status( $item['article_id'] ) ) );
+		self::assertStringContainsString( 'already worked', $item['wait_reason'] );
 	}
 
 	public function test_material_needs_ai(): void {

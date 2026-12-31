@@ -1161,7 +1161,7 @@ sent by an app      ┘   → PublishingCheck → published, or waits with a rea
 - **Each app is an `import_sources` row** with its own key. The key has only `submit_items` and only for this source. It cannot read, change or delete anything else, so a stolen key can do little.
 - What the app wishes ("publish") never counts. **Only the setting of the source does.**
 - An outside API that we fetch from has other names for its fields. They are assigned once in the Newsroom (`list_path` and `paths`).
-- **AI step of a source** (`ai_step`): `none`, `topics`, `translation`, `summary`, `article`. The item is `writing` until AI has finished. The module asks for it by the filter `pressylo_start_imported_article`, so it works without the module Ai.
+- **AI step of a source** (`ai_step`): `none`, `topics`, `translation`, `summary`, `article`. The item is `writing` until AI has finished. When a person changes the article in that time, it waits for a person: the trust is only for texts of the source. The module asks for it by the filter `pressylo_start_imported_article`, so it works without the module Ai.
 - A source of the kind `facts_only` never fills an article with its text. It gives ideas: headline, address and name. With `summary` or `article`, AI writes a text of its own from the facts, and that stays a draft.
 - At most 60 messages a minute and 1 MB each. Pictures as address, not in the message.
 

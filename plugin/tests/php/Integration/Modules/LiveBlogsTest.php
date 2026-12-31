@@ -108,6 +108,15 @@ final class LiveBlogsTest extends NewsroomTestCase {
 		$live = self::read_live( $id );
 		self::assertSame( 404, $live['status'] );
 		self::assertNull( $live['file'] );
+		$this->open_limited_session( (int) wp_insert_term( 'Sport ' . bin2hex( random_bytes( 3 ) ), 'category' )['term_id'] );
+		foreach ( array( 'live_blog', 'coverage_package' ) as $type ) {
+			$history = array(
+				'record_type' => $type,
+				'record_id'   => $id,
+			);
+			self::assertSame( 'not_found', $this->run_refused( 'platform.list_record_history', $history )->error_code, $type );
+		}
+		$this->open_session( $this->editor );
 
 		$this->act( 'articles.publish_article', $id );
 		self::assertCount( 1, self::read_live( $id )['file']['updates'] );

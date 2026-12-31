@@ -98,8 +98,10 @@ final class ListRecordHistory extends Action {
 	 * @throws ActionException When the person may not see the record.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$can_see = $this->registries->record_types->find( $input['record_type'] )->can_see ?? null;
-		if ( $can_see && ! $can_see( $context->actor, $input['record_id'] ) ) {
+		$type = $this->registries->record_types->find( $input['record_type'] );
+		// Nobody can tell where such a record belongs, so it is not for people of single sections.
+		$is_hidden = $type && ! $type->find_scope && ! $type->can_see && ! $context->scope->is_everything;
+		if ( $is_hidden || ( $type?->can_see && ! ( $type->can_see )( $context->actor, $input['record_id'] ) ) ) {
 			throw ActionException::not_found();
 		}
 		$input['filter'] = array(

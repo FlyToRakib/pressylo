@@ -41,7 +41,7 @@ final class RecordExport extends Action {
 			__( 'Save a report in a file', 'pressylo' ),
 			__( 'Writes down that a report was saved in a file.', 'pressylo' ),
 			ActionEffect::Write,
-			'',
+			'access_newsroom',
 			InputFields::describe(
 				array(
 					'name'       => InputFields::text( 190, 1 ),
@@ -54,7 +54,6 @@ final class RecordExport extends Action {
 			InputFields::describe( array( 'is_recorded' => InputFields::flag() ) ),
 			AuditGroup::Security,
 			is_interactive_only: true,
-			is_about_own_account: true,
 			calls_per_minute: 30
 		);
 	}

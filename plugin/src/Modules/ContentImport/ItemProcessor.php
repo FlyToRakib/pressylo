@@ -147,8 +147,9 @@ final class ItemProcessor {
 	 *
 	 * @param int  $article_id The article.
 	 * @param bool $has_failed Whether it had to stop.
+	 * @param int  $version    Version of the article that AI has left. 0 when a person has worked on it, too.
 	 */
-	public function continue_after_ai( int $article_id, bool $has_failed ): void {
+	public function continue_after_ai( int $article_id, bool $has_failed, int $version ): void {
 		$item = $this->items->find_by_article( $article_id );
 		if ( ! $item || 'writing' !== $item['status'] ) {
 			return;
@@ -157,7 +158,10 @@ final class ItemProcessor {
 			$item['id'],
 			array(
 				'status'  => 'received',
-				'payload' => array( 'ai_result' => $has_failed ? 'failed' : 'finished' ) + $item['payload'],
+				'payload' => array(
+					'ai_result'  => $has_failed ? 'failed' : 'finished',
+					'ai_version' => $version,
+				) + $item['payload'],
 			),
 			$item['lock_version']
 		);
@@ -229,12 +233,12 @@ final class ItemProcessor {
 		 *
 		 * @since 1.0.0
 		 *
-		 * @param bool                 $is_started Whether somebody does it. The event "ai_draft_finished" must follow.
+		 * @param bool                 $is_started Whether somebody does it. The event "ai_draft_finished" must follow, with the "article_version" that AI has left.
 		 * @param int                  $article_id The article.
-		 * @param array<string, mixed> $wish       "kind" is "article", "translation" or "preparation". The rest says how.
+		 * @param array<string, mixed> $wish       "kind" is "article", "translation" or "preparation", "article_version" the version now. The rest says how.
 		 * @param int                  $user_id    With whose rights.
 		 */
-		return true === apply_filters( 'pressylo_start_imported_article', false, $item['article_id'], $wish, ImportSources::get_actor( $source )->user_id );
+		return true === apply_filters( 'pressylo_start_imported_article', false, $item['article_id'], array( 'article_version' => $item['article_version'] ) + $wish, ImportSources::get_actor( $source )->user_id );
 	}
 
 	/**
@@ -256,6 +260,10 @@ final class ItemProcessor {
 			throw new ActionException( 'ai_failed', esc_html__( 'AI could not finish this article. Open it to see why.', 'pressylo' ), 409 );
 		}
 		$version = (int) $this->records->get( $post )['lock_version'];
+		if ( 'draft' !== $source['result_mode'] && $version !== ( $item['payload']['ai_version'] ?? 0 ) ) {
+			// The trust is for texts of this source, not for words that somebody else has put there.
+			throw new ActionException( 'wrong_state', esc_html__( 'Somebody has already worked on this article.', 'pressylo' ), 409 );
+		}
 		if ( $is_new_text && '' !== $item['original_url'] ) {
 			$version = $this->actions->run(
 				'articles.update_article',

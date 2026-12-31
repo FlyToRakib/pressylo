@@ -96,6 +96,7 @@ final class DraftWriter {
 		$actor = Actor::for_user( $draft['created_by'], Surface::Ai );
 		$work  = $draft['work'];
 		$saved = array();
+		$saves = array();
 		switch ( $step ) {
 			case AiDraftStep::Sources:
 				$work['sources'] = $this->read_sources( $draft['input'] );
@@ -104,7 +105,7 @@ final class DraftWriter {
 				$work = $this->collect_facts( $draft['input'], $work, $draft['created_by'] ) + $work;
 				break;
 			case AiDraftStep::Text:
-				$this->write_text( $draft, $actor );
+				$saves = $this->write_text( $draft, $actor );
 				break;
 			case AiDraftStep::Check:
 				$saved           = $this->check_text( $draft, $actor );
@@ -116,10 +117,15 @@ final class DraftWriter {
 					$this->drafts->update( $draft['id'], array( 'work' => $work ), $draft['lock_version'] );
 					return true;
 				}
-				$work = array();
+				$saves = $work['versions'];
+				$work  = array();
 				break;
 			case AiDraftStep::Preparation:
-				$this->prepare( $draft, $actor );
+				$saves = $this->prepare( $draft, $actor );
+		}
+		if ( $saves ) {
+			// 0 when a person has changed the article since our last step.
+			$saved['input'] = array( 'article_version' => ( $draft['input']['article_version'] ?? 0 ) === $saves[0] ? $saves[1] : 0 ) + $draft['input'];
 		}
 		$next = $step->get_next( $draft['kind'] );
 		$this->drafts->update(
@@ -250,9 +256,10 @@ final class DraftWriter {
 	 *
 	 * @param array<string, mixed> $draft The draft.
 	 * @param Actor                $actor The person.
+	 * @return array{int, int} Version of the article before and after.
 	 * @throws ActionException When somebody has written there in the meantime.
 	 */
-	private function write_text( array $draft, Actor $actor ): void {
+	private function write_text( array $draft, Actor $actor ): array {
 		$input              = $draft['input'];
 		list( $post, $row ) = $this->articles->find( $draft['article_id'], $actor );
 		if ( '' !== trim( $post->post_content ) ) {
@@ -291,7 +298,7 @@ final class DraftWriter {
 			),
 			$draft['created_by']
 		);
-		$this->actions->run(
+		$article = $this->actions->run(
 			'articles.update_article',
 			array(
 				'article_id' => $post->ID,
@@ -303,6 +310,7 @@ final class DraftWriter {
 			),
 			$actor
 		);
+		return array( $row['lock_version'], $article['version'] );
 	}
 
 	/**
@@ -401,8 +409,8 @@ final class DraftWriter {
 		$source = $this->articles->find( $input['source_article_id'], $actor )[0];
 		$work   = $this->translator->translate_part( $source, $input['language'], $draft['work'], $draft['created_by'] );
 		if ( ! empty( $work['is_done'] ) ) {
-			$row = $this->articles->find( $draft['article_id'], $actor )[1];
-			$this->actions->run(
+			$row     = $this->articles->find( $draft['article_id'], $actor )[1];
+			$article = $this->actions->run(
 				'articles.update_article',
 				array(
 					'article_id' => $draft['article_id'],
@@ -411,6 +419,8 @@ final class DraftWriter {
 				) + $this->translator->build( $source, $work['texts'] ),
 				$actor
 			);
+
+			$work['versions'] = array( $row['lock_version'], $article['version'] );
 		}
 		return $work;
 	}
@@ -420,33 +430,36 @@ final class DraftWriter {
 	 *
 	 * @param array<string, mixed> $draft The draft.
 	 * @param Actor                $actor The person.
+	 * @return array{int, int}|array{} Version of the article before and after. Empty when nothing was saved.
 	 * @throws ActionException When the service cannot answer.
 	 */
-	private function prepare( array $draft, Actor $actor ): void {
+	private function prepare( array $draft, Actor $actor ): array {
 		if ( ! $this->calls->is_on( AiTask::Preparation ) ) {
-			return;
+			return array();
 		}
 		list( $post, $row ) = $this->articles->find( $draft['article_id'], $actor );
 		try {
 			$values = $this->preparer->suggest( $post, $row, ArticlePreparer::find_empty( $post, $row ), $draft['created_by'], AiTask::Preparation )['values'];
 		} catch ( ActionException $error ) {
 			if ( 'ai_no_text' === $error->error_code ) {
-				return;
+				return array();
 			}
 			throw $error;
 		}
-		if ( $values ) {
-			$this->actions->run(
-				'ai.accept_suggestions',
-				array(
-					'article_id' => $post->ID,
-					'version'    => $row['lock_version'],
-					'task'       => AiTask::Preparation->value,
-					'values'     => $values,
-				),
-				$actor
-			);
+		if ( ! $values ) {
+			return array();
 		}
+		$article = $this->actions->run(
+			'ai.accept_suggestions',
+			array(
+				'article_id' => $post->ID,
+				'version'    => $row['lock_version'],
+				'task'       => AiTask::Preparation->value,
+				'values'     => $values,
+			),
+			$actor
+		);
+		return array( $row['lock_version'], $article['version'] );
 	}
 
 	/**

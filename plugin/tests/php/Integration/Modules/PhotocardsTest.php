@@ -292,6 +292,13 @@ final class PhotocardsTest extends NewsroomTestCase {
 		$card = $this->run_action( 'photocards.create_top_stories_cards', array( 'article_ids' => $ids ) )['photocards'][0];
 		$this->open_limited_session( $this->create_other_section() );
 		self::assertSame( 'not_found', $this->run_refused( 'photocards.get_photocard', array( 'photocard_id' => $card['id'] ) )->error_code );
+		$history = array(
+			'record_type' => 'photocard',
+			'record_id'   => $card['id'],
+		);
+		self::assertSame( 'not_found', $this->run_refused( 'platform.list_record_history', $history )->error_code, 'Its history tells the headlines, too.' );
+		$this->open_session( $this->editor );
+		self::assertNotEmpty( $this->run_action( 'platform.list_record_history', $history )['items'] );
 	}
 
 	public function test_cards_come_early_and_only_for_chosen_kinds(): void {

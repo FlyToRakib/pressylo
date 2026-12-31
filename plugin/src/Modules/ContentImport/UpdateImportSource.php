@@ -68,7 +68,7 @@ final class UpdateImportSource extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$old    = $this->sources->find( $input['source_id'] );
-		$source = $this->sources->update( $old, $input, $input['version'] );
+		$source = $this->sources->update( $old, $input, $input['version'], $context->actor );
 		$shown  = array_flip( array( 'name', 'url', 'rights', 'result_mode', 'is_indexed_before_review', 'is_trusted', 'hourly_limit', 'daily_limit', 'status' ) );
 		$context->record_change( RecordChange::create( 'import_source', $source['id'], $source['name'], array_intersect_key( $old, $shown ), array_intersect_key( $source, $shown ) ) );
 		return ImportSources::describe( $source );

@@ -120,7 +120,7 @@ final class ContentImportModule extends Module {
 				}
 			}
 		);
-		add_action( 'pressylo_ai_draft_finished', static fn( array $payload ) => $container->get( ItemProcessor::class )->continue_after_ai( (int) $payload['article_id'], ! empty( $payload['has_failed'] ) ) );
+		add_action( 'pressylo_ai_draft_finished', static fn( array $payload ) => $container->get( ItemProcessor::class )->continue_after_ai( (int) $payload['article_id'], ! empty( $payload['has_failed'] ), (int) ( $payload['article_version'] ?? 0 ) ) );
 	}
 
 	/**

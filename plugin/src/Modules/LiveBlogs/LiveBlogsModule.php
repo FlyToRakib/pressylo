@@ -15,8 +15,11 @@ use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\PublicEvent;
 use Pressylo\Extension\RecordType;
+use Pressylo\Modules\Articles\Articles;
 use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Modules\Articles\StoryFormat;
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Cache\PreparedLists;
 use Pressylo\Platform\Data\Migration;
 
@@ -132,7 +135,23 @@ final class LiveBlogsModule extends Module {
 	 */
 	public function register( ExtensionRegistries $registries, Container $container ): void {
 		$registries->permissions->add( new Permission( 'manage_live_blogs', __( 'Write live blogs', 'pressylo' ), 'live_blogs' ) );
-		$registries->record_types->add( new RecordType( 'live_blog', __( 'Live blogs', 'pressylo' ), 'live_blogs', 'manage_live_blogs' ) );
+		$registries->record_types->add(
+			new RecordType(
+				'live_blog',
+				__( 'Live blogs', 'pressylo' ),
+				'live_blogs',
+				'manage_live_blogs',
+				null,
+				static function ( Actor $actor, int $id ) use ( $container ): bool {
+					try {
+						$container->get( Articles::class )->find( $id, $actor );
+						return true;
+					} catch ( ActionException ) {
+						return false;
+					}
+				}
+			)
+		);
 		$registries->public_events->add(
 			new PublicEvent( 'live_update_published', __( 'A live entry was published', 'pressylo' ), 'live_blogs', has_article: true )
 		);

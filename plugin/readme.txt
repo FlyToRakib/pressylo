@@ -76,7 +76,7 @@ Pressylo works without any outside service. Each service below is contacted only
 
 = AI services =
 
-Used when you connect one and somebody uses an AI function, or a task that you allowed runs by itself. The text of the article or question in work, and pictures for descriptions, are sent. With web search, search words are sent too.
+Used when you connect one and somebody uses an AI function, or a task that you allowed runs by itself. The text of the article or question in work, pictures for descriptions, and the files and notes that you choose as material are sent. So are texts from import sources for which you switched AI on. With web search, search words are sent too.
 
 * Anthropic: [terms](https://www.anthropic.com/legal/commercial-terms), [privacy](https://www.anthropic.com/legal/privacy)
 * OpenAI: [terms](https://openai.com/policies/services-agreement/), [privacy](https://openai.com/policies/privacy-policy/)
@@ -137,7 +137,7 @@ Some screens and pages link to other services: buttons for sharing (WhatsApp, Fa
 
 = Addresses that you enter yourself =
 
-Feeds and programs for imports are asked for articles. Webhooks get the event that you chose. Terms and privacy are those of the service you enter.
+Feeds and programs for imports are asked for articles. Webhooks get the event that you chose. When you switch on the check of links, your server asks the websites that your articles link to whether the pages still exist, and sends nothing else. Terms and privacy are those of the service you enter.
 
 == Installation ==
 

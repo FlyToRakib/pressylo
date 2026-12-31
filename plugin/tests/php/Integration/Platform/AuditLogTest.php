@@ -10,8 +10,10 @@ declare( strict_types=1 );
 namespace Pressylo\Tests\Integration\Platform;
 
 use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Audit\AuditGroup;
 use Pressylo\Platform\Audit\AuditLog;
+use Pressylo\Platform\Audit\AuditLogReader;
 use Pressylo\Platform\Audit\AuditLogRepository;
 use Pressylo\Platform\Audit\RecordChange;
 use Pressylo\Platform\Data\Database;
@@ -196,5 +198,14 @@ final class AuditLogTest extends IntegrationTestCase {
 		self::assertContains( 'sample.old', array_column( $answer['items'], 'action' ) );
 		self::assertSame( 0, $answer['next_before_id'] );
 		self::assertContains( 'platform.export_audit_log', self::read_actions() );
+		self::assertSame( array( 'entry_group' => array() ), self::get( AuditLogReader::class )->limit( array(), Actor::for_user( $this->create_person( 'reporter' )->ID, Surface::Newsroom ) ), 'Who may not open the log gets nothing of it.' );
+		$this->open_session( $this->create_person( 'reader' ) );
+		$this->run_refused(
+			'platform.record_export',
+			array(
+				'name'       => 'Subscribers',
+				'line_count' => 9,
+			)
+		);
 	}
 }
