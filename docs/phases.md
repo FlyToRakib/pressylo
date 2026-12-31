@@ -271,7 +271,7 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 
 | New in the full test | What it measures |
 |---|---|
-| Load | 10,000 readers at once on servers with one, two and three processor cores, with the finished zips. Three cores carry them on every machine of GitHub, also at a peak. Two cores answer in time for 6,000 to 10,000 readers, depending on the machine, one core for about 6,000. Kept pages are never the limit, counting the visits is |
+| Load | 10,000 readers at once on servers with one, two and three processor cores, with the finished zips. Three cores carried them in all three final runs, also at a peak. Two cores carry 7,500 to 10,000, depending on the machine, one core about 6,000. Pages and live blogs stay under 0.1 s on all of them, also with more readers: only the counting of visits becomes slow and then loses some |
 | Very large, people | 200,000 readers, 100,000 subscribers, 100,000 devices, 500 people of the staff, 1,000 campaigns, 10 million entries of the audit log |
 | Going back | One version back and forward again, nothing is lost |
 | OpenLiteSpeed | The real server with its own cache plugin |
@@ -288,3 +288,5 @@ For comparison, WordPress alone with the same million articles needs 0.2–1.6 s
 | A person could change an imported article while AI worked on it, and it went online under the trust of the source | It waits for a person then |
 | Two readers who renewed the same prepared list in the same instant could block each other in the database, and one saw an error page | A single query runs again after such a block, as whole transactions did already |
 | Whoever left an article very quickly could leave it locked for minutes | Taking and giving back the lock never overtake each other |
+
+**Tests of the complete product:** 430 tests inside a real WordPress, 308 small tests, 416 tests of Newsroom pages, 27 pieces of work, 27 of them also on a phone, and 459 tests of the website, all green, also in Firefox and Safari: [full test 52946930726](https://github.com/FlyToRakib/pressylo/actions/runs/52946930726). Its load test was repeated three times after a repair of the test itself. All rules of WordPress.org stand in the [compliance report](compliance-reports/1.0.0.md).

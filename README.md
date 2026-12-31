@@ -7,7 +7,7 @@ A complete online newspaper for WordPress, made of two free products:
 | **Pressylo** (plugin) | Articles, editorial workflow, roles, advertising, SEO, AI, API and automation, in a control panel of its own: the Newsroom | [`plugin/`](plugin/) |
 | **Pressylo Daily** (theme) | Shows the whole newspaper to its readers, ready to use after installation | [`theme/`](theme/) |
 
-> **Status: in development, Phase 0.** Not ready for real websites yet.
+> **Status: version 1.0.0 is built and tested, but not released yet.** What was tested: [compliance report](docs/compliance-reports/1.0.0.md).
 
 ## Documents
 
