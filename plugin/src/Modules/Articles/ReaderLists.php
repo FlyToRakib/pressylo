@@ -343,8 +343,9 @@ final class ReaderLists {
 		} else {
 			list( 'ids' => $ids, 'count' => $count ) = $this->get_latest_page( '', $size, $page );
 		}
-		if ( ! $count && ! AddArticleDetailsJob::is_finished() ) {
-			// Right after the start our lists do not know the older articles yet.
+		$has_days = $query->is_search() && '' !== $query->get( self::FROM_PARAMETER ) . $query->get( self::UNTIL_PARAMETER );
+		if ( ! $count && ! $has_days && ! AddArticleDetailsJob::is_finished() ) {
+			// Right after the start our lists do not know the older articles yet. WordPress does not know our two days.
 			return null;
 		}
 		$query->found_posts   = max( 0, $count );
