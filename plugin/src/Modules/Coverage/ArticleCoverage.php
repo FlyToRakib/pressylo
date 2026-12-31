@@ -111,7 +111,13 @@ final class ArticleCoverage {
 			$this->packages->update( $id, array(), $row['lock_version'] );
 			$this->coverage->save_articles( $id, $after, $context->actor );
 			$context->record_change( RecordChange::create( 'coverage_package', $id, $row['title'], array( 'article_ids' => $before ), array( 'article_ids' => $after ) ) );
-			$context->raise_event( 'coverage_updated', array( 'coverage_id' => $id ) );
+			$context->raise_event(
+				'coverage_updated',
+				array(
+					'coverage_id' => $id,
+					'url'         => $this->coverage->get_public_url( $row ),
+				)
+			);
 		}
 		if ( $changed ) {
 			$this->lists->mark_as_old();

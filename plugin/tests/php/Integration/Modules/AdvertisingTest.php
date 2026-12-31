@@ -205,6 +205,84 @@ final class AdvertisingTest extends NewsroomTestCase {
 		self::assertFalse( Targeting::matches( $sold, new AdPage( 'front' ) ) );
 	}
 
+	/**
+	 * Which page the rules see after a query.
+	 */
+	private static function look_at( array $query ): AdPage {
+		$GLOBALS['wp_query'] = new WP_Query( $query );
+		return ( new AdPlacementRules( self::get( AdSettings::class ), self::get( ArticleRecords::class ), self::get( PublicPages::class ) ) )->get_page();
+	}
+
+	public function test_networks_get_only_pages_with_enough_to_read(): void {
+		$write = fn( int $words, array $more = array() ): int => $this->publish( $more + array( 'content' => '<!-- wp:paragraph --><p>' . trim( str_repeat( 'Word ', $words ) ) . '</p><!-- /wp:paragraph -->' ) );
+		$ids   = array( $write( 149 ), $write( 150 ) );
+		$see   = static fn( int $id ): AdPage => self::look_at( array( 'p' => $id ) );
+		wp_set_current_user( 0 );
+		self::assertSame( array( false, true ), array( $see( $ids[0] )->allows_networks, $see( $ids[1] )->allows_networks ) );
+		$section = array( 'cat' => $this->section_id );
+		self::assertFalse( self::look_at( $section )->allows_networks );
+		$paid = $write( 300, array( 'is_sponsored' => true ) );
+		wp_set_current_user( 0 );
+		self::assertSame( '', $see( $paid )->kind, 'Nobody else beside a paid article.' );
+		self::assertTrue( self::look_at( $section )->allows_networks );
+		self::assertSame( array( 'list', false ), array( self::look_at( array( 's' => 'word' ) )->kind, self::look_at( array( 's' => 'word' ) )->allows_networks ) );
+		self::assertSame( '', self::look_at( array( 's' => 'zzzqqq' ) )->kind );
+		self::assertSame( '', self::look_at( array( 'error' => '404' ) )->kind );
+		$page = (int) wp_insert_post(
+			array(
+				'post_type'   => 'page',
+				'post_title'  => 'Privacy',
+				'post_status' => 'publish',
+			)
+		);
+		self::assertSame( 'page', self::look_at( array( 'page_id' => $page ) )->kind );
+		update_option( 'wp_page_for_privacy_policy', $page );
+		self::assertSame( '', self::look_at( array( 'page_id' => $page ) )->kind );
+		delete_option( 'wp_page_for_privacy_policy' );
+	}
+
+	public function test_what_stays_on_the_screen_is_narrow_and_not_from_google(): void {
+		foreach ( self::get( AdNetworks::class )->get_all() as $network ) {
+			self::assertContains( 'phone_sticky', $network->forbidden_slots );
+			self::assertContains( 'newsletter_inline', $network->forbidden_slots );
+		}
+		foreach ( self::get( AdSlots::class )->get_all() as $slot ) {
+			if ( str_ends_with( $slot['key'], '_side' ) ) {
+				foreach ( $slot['sizes']['desktop'] ?? array() as $size ) {
+					self::assertLessThanOrEqual( 300, (int) $size, $slot['key'] );
+				}
+			}
+		}
+	}
+
+	public function test_old_days_become_one_row_for_each_month(): void {
+		list( $campaign, $ad ) = $this->run_campaign();
+		$stats                 = self::get( AdStatRepository::class );
+		$row                   = array(
+			'campaign_id'    => $campaign['id'],
+			'creative_id'    => $ad['id'],
+			'slot_key'       => 'article_end',
+			'device'         => 'phone',
+			'loaded_count'   => 5,
+			'viewable_count' => 3,
+			'click_count'    => 1,
+		);
+		foreach ( array( '2020-02-01', '2020-02-10', '2020-02-29', '2020-03-02' ) as $day ) {
+			$stats->add( array( array( 'stat_on' => $day ) + $row ) );
+		}
+		self::assertTrue( $stats->join_oldest_month( '2020-03-01' ) );
+		self::assertFalse( $stats->join_oldest_month( '2020-03-01' ) );
+		$rows = array_column( self::read_rows( 'ad_daily_stats' ), 'loaded_count', 'stat_on' );
+		ksort( $rows );
+		self::assertSame(
+			array(
+				'2020-02-01' => 15,
+				'2020-03-02' => 5,
+			),
+			array_map( intval( ... ), $rows )
+		);
+	}
+
 	public function test_an_article_can_refuse_ads(): void {
 		$this->run_campaign();
 		$article = $this->publish( array( 'ad_mode' => 'none' ) );

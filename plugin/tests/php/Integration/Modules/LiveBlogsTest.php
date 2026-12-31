@@ -11,6 +11,7 @@ namespace Pressylo\Tests\Integration\Modules;
 
 use Pressylo\Modules\LiveBlogs\LiveBlogView;
 use Pressylo\Modules\LiveBlogs\LiveUpdateRepository;
+use WP_REST_Request;
 
 /**
  * Entries, and what browsers of readers get.
@@ -66,6 +67,15 @@ final class LiveBlogsTest extends NewsroomTestCase {
 
 	public function test_the_page_names_no_address_that_a_text_could_forge(): void {
 		self::assertStringNotContainsString( 'data-live', (string) file_get_contents( dirname( PRESSYLO_FILE ) . '/assets/live-blog.js' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of our own.
+	}
+
+	public function test_nobody_can_guess_keys_for_long(): void {
+		$this->wait_for_a_new_window();
+		$status = array();
+		for ( $count = 0; $count < 61; $count++ ) {
+			$status[] = rest_do_request( new WP_REST_Request( 'GET', '/pressylo/v1/live/' . str_repeat( 'a', 24 ) ) )->get_status();
+		}
+		self::assertSame( array( 404, 404, 429 ), array( $status[0], $status[59], $status[60] ) );
 	}
 
 	public function test_a_change_keeps_what_is_not_sent(): void {

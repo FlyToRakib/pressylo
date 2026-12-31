@@ -85,6 +85,9 @@ $pressylo_daily_imprint     = array_filter(
 					<?php endif; ?>
 				</address>
 			<?php endif; ?>
+			<?php if ( is_singular() ) : ?>
+				<p class="pressylo-daily-print-address"><?php echo esc_html( rawurldecode( (string) wp_get_canonical_url() ) ); ?></p>
+			<?php endif; ?>
 			<p>© <?php echo esc_html( pressylo_daily_write_digits( (string) wp_date( 'Y' ) ) . ' ' . $pressylo_daily_publication['name'] ); ?></p>
 			<?php
 			if ( has_nav_menu( 'legal' ) ) {

@@ -140,13 +140,16 @@
 	const dialog = document.querySelector( '.pressylo-push' );
 	const message = dialog?.querySelector( '.pressylo-push-message' );
 	const boxes = dialog
-		? [ ...dialog.querySelectorAll( '[name="section"]' ) ]
+		? [ ...dialog.querySelectorAll( '[name="section"], [name="topic"]' ) ]
 		: [];
 	const breaking = dialog?.querySelector( '[name="breaking"]' );
 	const end = dialog?.querySelector( '.pressylo-push-end' );
 
+	const help = dialog?.querySelector( '.pressylo-push-help' );
+
 	const explain = ( text ) => {
 		if ( dialog ) {
+			help.hidden = canPush;
 			message.textContent = text;
 			if ( ! dialog.open ) {
 				dialog.showModal();
@@ -185,18 +188,19 @@
 		for ( const box of boxes ) {
 			box.checked = getChoice().topics.some(
 				( { type, id } ) =>
-					type === 'section' && id === Number( box.value )
+					type === box.name && id === Number( box.value )
 			);
 		}
 		end.hidden = ! choice;
+		help.hidden = canPush;
 		message.textContent = canPush ? '' : words.iphone;
 		dialog.showModal();
 	};
 
 	// What the window does not list, e.g. an author, stays as it is.
 	const readDialog = () => {
-		const shown = boxes.map( ( { value } ) => ( {
-			type: 'section',
+		const shown = boxes.map( ( { name, value } ) => ( {
+			type: name,
 			id: Number( value ),
 		} ) );
 		return {
@@ -216,6 +220,9 @@
 			'[data-pressylo-push]'
 		) ) {
 			button.hidden = ! dialog;
+			button
+				.closest( '.pressylo-push-part' )
+				?.toggleAttribute( 'hidden', ! dialog );
 			button.addEventListener( 'click', openDialog );
 		}
 		for ( const bell of bells ) {

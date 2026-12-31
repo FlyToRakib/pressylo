@@ -190,6 +190,15 @@ final class CoveragePackages {
 	}
 
 	/**
+	 * Address of a package that readers can see. Empty for a draft.
+	 *
+	 * @param array<string, mixed> $row The package.
+	 */
+	public function get_public_url( array $row ): string {
+		return CoverageStatus::Draft->value === $row['status'] ? '' : $this->pages->get_url( 'coverage', $row['slug'] );
+	}
+
+	/**
 	 * Changes the state of a package.
 	 *
 	 * @param array<string, mixed> $row     The package.
@@ -205,7 +214,13 @@ final class CoveragePackages {
 		}
 		$this->packages->update( $row['id'], $changes, $version );
 		$context->record_change( RecordChange::create( 'coverage_package', $row['id'], $row['title'], array( 'status' => $row['status'] ), array( 'status' => $status->value ) ) );
-		$context->raise_event( CoverageStatus::Published === $status ? 'coverage_published' : 'coverage_archived', array( 'coverage_id' => $row['id'] ) );
+		$context->raise_event(
+			CoverageStatus::Published === $status ? 'coverage_published' : 'coverage_archived',
+			array(
+				'coverage_id' => $row['id'],
+				'url'         => $this->pages->get_url( 'coverage', $row['slug'] ),
+			)
+		);
 		$this->lists->mark_as_old();
 		return $this->describe( $this->find( $row['id'] ), $context->actor );
 	}

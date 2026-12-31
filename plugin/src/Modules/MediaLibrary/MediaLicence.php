@@ -26,6 +26,13 @@ enum MediaLicence: string {
 	case PublicDomain    = 'public_domain';
 
 	/**
+	 * Whether the photographer has to be named wherever the picture stands.
+	 */
+	public function needs_credit(): bool {
+		return in_array( $this, array( self::Agency, self::Permission, self::PressPhoto, self::CreativeCommons ), true );
+	}
+
+	/**
 	 * Name that people see.
 	 */
 	public function get_label(): string {

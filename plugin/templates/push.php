@@ -4,6 +4,7 @@
  * about. A script shows it only when the browser can get push messages.
  *
  * @var WP_Term[]|WP_Error $sections Main sections.
+ * @var WP_Term[]|WP_Error $topics   Topics with the most articles.
  *
  * @package Pressylo
  */
@@ -27,6 +28,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<label><input type="checkbox" name="section" value="<?php echo absint( $pressylo_section->term_id ); ?>"> <?php echo esc_html( Terms::get_name( $pressylo_section ) ); ?></label>
 			<?php endforeach; ?>
 		</div>
+		<?php if ( is_array( $topics ) && $topics ) : ?>
+			<h3><?php esc_html_e( 'Topics', 'pressylo' ); ?></h3>
+			<div class="pressylo-push-choices">
+				<?php foreach ( $topics as $pressylo_topic ) : ?>
+					<label><input type="checkbox" name="topic" value="<?php echo absint( $pressylo_topic->term_id ); ?>"> <?php echo esc_html( Terms::get_name( $pressylo_topic ) ); ?></label>
+				<?php endforeach; ?>
+			</div>
+		<?php endif; ?>
+		<ol class="pressylo-push-help" hidden>
+			<li>
+				<svg class="pressylo-push-picture" viewBox="0 0 120 80" aria-hidden="true"><rect x="1" y="1" width="118" height="78" rx="10"/><path d="M1 56h118"/><path d="M60 46V18m-9 8 9-9 9 9M50 32h-6v20h32V32h-6" class="is-shown"/></svg>
+				<?php esc_html_e( 'Press "Share" below the page.', 'pressylo' ); ?>
+			</li>
+			<li>
+				<svg class="pressylo-push-picture" viewBox="0 0 120 80" aria-hidden="true"><rect x="1" y="1" width="118" height="78" rx="10"/><path d="M14 20h50M14 60h40"/><path d="M14 40h54" class="is-shown"/><rect x="84" y="28" width="24" height="24" rx="6" class="is-shown"/><path d="M96 34v12m-6-6h12" class="is-shown"/></svg>
+				<?php esc_html_e( 'Choose "Add to Home Screen". Then open the website from there.', 'pressylo' ); ?>
+			</li>
+		</ol>
 		<p class="pressylo-push-message" role="status"></p>
 		<div class="pressylo-push-actions">
 			<button type="button" class="pressylo-mark pressylo-push-save"><?php esc_html_e( 'Save', 'pressylo' ); ?></button>

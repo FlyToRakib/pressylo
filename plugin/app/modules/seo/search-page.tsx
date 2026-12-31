@@ -12,6 +12,7 @@ interface Search {
 	is_sponsored_indexed: boolean;
 	hidden_section_ids: number[];
 	quiet_section_ids: number[];
+	short_section_ids: number[];
 	has_index_now: boolean;
 	checks_other_links: boolean;
 }
@@ -146,6 +147,22 @@ export default function SearchPage() {
 											onChange={ ( ids ) =>
 												change( {
 													quiet_section_ids:
+														ids.map( Number ),
+												} )
+											}
+										/>
+										<SeveralChoices
+											label={ __(
+												'Sections with a short text in results',
+												'pressylo'
+											) }
+											choices={ sections }
+											value={ values.short_section_ids.map(
+												String
+											) }
+											onChange={ ( ids ) =>
+												change( {
+													short_section_ids:
 														ids.map( Number ),
 												} )
 											}

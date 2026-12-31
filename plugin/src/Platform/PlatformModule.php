@@ -43,6 +43,7 @@ use Pressylo\Platform\Forms\SendContactMessage;
 use Pressylo\Platform\Forms\StartPublicForm;
 use Pressylo\Platform\Health\GetHealth;
 use Pressylo\Platform\Health\ServerHealth;
+use Pressylo\Platform\Http\ServicePause;
 use Pressylo\Platform\Jobs\JobRepository;
 use Pressylo\Platform\Jobs\JobRunner;
 use Pressylo\Platform\Jobs\RecurringJobs;
@@ -276,6 +277,7 @@ final class PlatformModule extends Module {
 			new HealthCheck( 'platform.disk_space', __( 'Space on the server', 'pressylo' ), 'platform', ServerHealth::find_space_problem( ... ) ),
 			new HealthCheck( 'platform.addresses', __( 'Readable addresses', 'pressylo' ), 'platform', ServerHealth::find_address_problem( ... ) ),
 			new HealthCheck( 'platform.conflicts', __( 'Conflicts with other plugins', 'pressylo' ), 'platform', ServerHealth::find_conflicts( ... ) ),
+			new HealthCheck( 'platform.templates', __( 'Copies of templates', 'pressylo' ), 'platform', ServerHealth::find_old_templates( ... ), true ),
 			new HealthCheck( 'platform.backup', __( 'Copies of the website', 'pressylo' ), 'platform', ServerHealth::find_backup_advice( ... ), true ),
 			new HealthCheck(
 				'platform.site_address',
@@ -283,6 +285,7 @@ final class PlatformModule extends Module {
 				'platform',
 				static fn(): array => $container->get( Installation::class )->is_original_site() ? array() : array( __( 'This website has another address than before, so Pressylo takes it for a copy.', 'pressylo' ) )
 			),
+			new HealthCheck( 'platform.services', __( 'Services outside', 'pressylo' ), 'platform', static fn(): array => $container->get( ServicePause::class )->find_problems() ),
 			new HealthCheck(
 				'platform.jobs',
 				__( 'Background jobs', 'pressylo' ),

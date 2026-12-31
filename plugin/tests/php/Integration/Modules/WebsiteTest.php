@@ -270,7 +270,7 @@ final class WebsiteTest extends NewsroomTestCase {
 		$sample->add_article( 0 );
 		self::assertSame( $total + count( $before ), (int) wp_count_posts()->publish );
 		$zones = pressylo_get_front_page()['zones'];
-		foreach ( array( 'lead_story', 'top_stories', 'latest', 'live_now', 'section_row_1', 'video', 'opinion', 'in_depth' ) as $zone ) {
+		foreach ( array( 'lead_story', 'top_stories', 'latest', 'live_now', 'section_row_1', 'video', 'audio', 'opinion', 'in_depth' ) as $zone ) {
 			self::assertNotSame( array(), $zones[ $zone ]['articles'] ?? array(), $zone );
 		}
 		$rounds = 0;

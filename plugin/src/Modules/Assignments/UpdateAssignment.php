@@ -102,17 +102,17 @@ final class UpdateAssignment extends Action {
 	 * Whoever is new has to answer. The answer of the other one stays.
 	 *
 	 * @param array<string, mixed> $row     As it is.
-	 * @param array<string, mixed> $new     As it will be.
+	 * @param array<string, mixed> $next    As it will be.
 	 * @param int                  $user_id Who changes it. They need not ask themselves.
 	 * @return array<string, mixed> New values by column.
 	 */
-	private function ask_again( array $row, array $new, int $user_id ): array {
+	private function ask_again( array $row, array $next, int $user_id ): array {
 		$yes    = AssignmentStatus::Accepted->value;
 		$answer = $row['assignee_id'] ? $row['photographer_answer'] : ( $yes === $row['status'] ? $yes : '' );
-		if ( $new['photographer_id'] !== $row['photographer_id'] ) {
-			$answer = $new['photographer_id'] && $new['photographer_id'] === $user_id ? $yes : '';
+		if ( $next['photographer_id'] !== $row['photographer_id'] ) {
+			$answer = $next['photographer_id'] && $next['photographer_id'] === $user_id ? $yes : '';
 		}
-		if ( ! $new['assignee_id'] ) {
+		if ( ! $next['assignee_id'] ) {
 			return array(
 				'status'              => $yes === $answer ? $yes : AssignmentStatus::Offered->value,
 				'photographer_answer' => '',
@@ -122,6 +122,6 @@ final class UpdateAssignment extends Action {
 		return array(
 			'photographer_answer' => $answer,
 			'decision_reason'     => '',
-		) + ( $new['assignee_id'] !== $row['assignee_id'] ? array( 'status' => AssignmentStatus::Offered->value ) : array() );
+		) + ( $next['assignee_id'] !== $row['assignee_id'] ? array( 'status' => AssignmentStatus::Offered->value ) : array() );
 	}
 }

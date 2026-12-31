@@ -654,6 +654,15 @@
 		}
 	}
 
+	.pressylo-daily-follow {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 12px;
+		margin-block: 20px;
+		font-weight: 650;
+	}
+
 	.pressylo-daily-about-author {
 		display: grid;
 		grid-template-columns: 64px minmax(0, 1fr);

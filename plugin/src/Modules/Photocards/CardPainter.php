@@ -426,7 +426,7 @@ final class CardPainter {
 	 */
 	private function write_credit( CardCanvas $canvas, CardLook $look, CardContent $content, float $x, float $bottom, float $width ): void {
 		$credit = (string) $content->photo?->credit;
-		if ( '' === $credit || ! $look->shows_credit ) {
+		if ( '' === $credit || ( ! $look->shows_credit && ! $content->photo->is_credit_required ) ) {
 			return;
 		}
 		$unit = $canvas->unit;

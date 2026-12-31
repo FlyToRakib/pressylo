@@ -410,6 +410,76 @@ function pressylo_daily_get_near_periods(): array {
 }
 
 /**
+ * Days of the shown month with articles, kept for some minutes.
+ *
+ * @return array{month: string, days: array<int, string>} Address by day. No month on the page of a year.
+ */
+function pressylo_daily_get_article_days(): array {
+	if ( is_year() ) {
+		return array(
+			'month' => '',
+			'days'  => array(),
+		);
+	}
+	global $wpdb;
+	$start = pressylo_daily_get_period_start()->modify( 'first day of this month' );
+	$month = $start->format( 'Y-m' );
+	$key   = "days_{$month}_" . wp_cache_get_last_changed( 'posts' );
+	$found = wp_cache_get( $key, 'pressylo-daily' );
+	if ( ! is_array( $found ) ) {
+		$found = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- WordPress has no question for days with articles. The answer is kept.
+			$wpdb->prepare(
+				"SELECT DISTINCT DAYOFMONTH( post_date ) FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' AND post_date >= %s AND post_date < %s",
+				$start->format( 'Y-m-d 00:00:00' ),
+				$start->modify( '+1 month' )->format( 'Y-m-d 00:00:00' )
+			)
+		);
+		wp_cache_set( $key, $found, 'pressylo-daily', 5 * MINUTE_IN_SECONDS );
+	}
+	$days = array();
+	foreach ( array_map( 'intval', $found ) as $day ) {
+		$days[ $day ] = get_day_link( (int) $start->format( 'Y' ), (int) $start->format( 'n' ), $day );
+	}
+	return compact( 'month', 'days' );
+}
+
+/**
+ * Prints a month as a calendar. Days with something to read are links.
+ *
+ * @param string             $month E.g. "2026-12". Nothing is printed when it is empty.
+ * @param array<int, string> $days  Address by day.
+ */
+function pressylo_daily_show_calendar( string $month, array $days ): void {
+	global $wp_locale;
+	if ( '' === $month ) {
+		return;
+	}
+	$start = new DateTimeImmutable( "{$month}-01", wp_timezone() );
+	$first = (int) get_option( 'start_of_week', 0 );
+	$empty = ( (int) $start->format( 'w' ) - $first + 7 ) % 7;
+	$count = (int) $start->format( 't' );
+	$shown = is_day() ? (int) get_query_var( 'day' ) : 0;
+	echo '<table class="pressylo-daily-calendar"><caption>' . esc_html( pressylo_daily_write_digits( (string) wp_date( 'F Y', $start->getTimestamp() ) ) ) . '</caption><thead><tr>';
+	for ( $place = 0; $place < 7; $place++ ) {
+		$name = $wp_locale->get_weekday( ( $first + $place ) % 7 );
+		printf( '<th scope="col"><abbr title="%s">%s</abbr></th>', esc_attr( $name ), esc_html( $wp_locale->get_weekday_abbrev( $name ) ) );
+	}
+	echo '</tr></thead><tbody><tr>' . str_repeat( '<td></td>', $empty ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Empty cells.
+	for ( $day = 1; $day <= $count; $day++ ) {
+		$name = pressylo_daily_write_digits( (string) $day );
+		if ( 1 < $day && 0 === ( $empty + $day - 1 ) % 7 ) {
+			echo '</tr><tr>';
+		}
+		if ( isset( $days[ $day ] ) ) {
+			printf( '<td><a href="%s"%s>%s</a></td>', esc_url( $days[ $day ] ), $day === $shown ? ' aria-current="date"' : '', esc_html( $name ) );
+		} else {
+			echo '<td>' . esc_html( $name ) . '</td>';
+		}
+	}
+	echo str_repeat( '<td></td>', ( 7 - ( $empty + $count ) % 7 ) % 7 ) . '</tr></tbody></table>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Empty cells.
+}
+
+/**
  * Prints links to the pages around this one, for lists that are not articles.
  *
  * @param bool $has_more Whether there is an older page.

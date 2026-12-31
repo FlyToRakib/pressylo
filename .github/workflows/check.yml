@@ -26,6 +26,12 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: npm run check
+      - if: ${{ github.event_name == 'pull_request' }}
+        env:
+          TEXT: "${{ github.event.pull_request.title }}\n${{ github.event.pull_request.body }}"
+        run: |
+          printf '%s\n' "$TEXT" > "$RUNNER_TEMP/text.txt"
+          node tools/checks/check-authors.mjs --text "$RUNNER_TEMP/text.txt"
       - run: npm run test:tools
 
   style:
@@ -121,6 +127,8 @@ jobs:
       - run: composer install --no-interaction --no-progress
       - run: vendor/bin/phpunit -c phpunit-integration.xml.dist
       - run: sh tools/wordpress/check-sign-in.sh
+        if: ${{ ! cancelled() }}
+      - run: sh tools/wordpress/check-hidden.sh
         if: ${{ ! cancelled() }}
       - run: sh tools/wordpress/check-pages.sh
         if: ${{ ! cancelled() }}

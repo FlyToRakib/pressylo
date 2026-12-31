@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { findAuthorProblems } from './check-authors.mjs';
 import { findNameProblems } from './check-names.mjs';
 import { findSecrets } from './check-secrets.mjs';
+import { findBrokenPaths } from './message-paths.mjs';
 
 const PEOPLE = [ 'owner@example.com' ];
 const commit = ( changes ) => ( {
@@ -65,4 +66,10 @@ test( 'finds secrets', () => {
 	assert.equal( findSecrets( 'docs/a.md', key ).length, 1 );
 	assert.equal( findSecrets( '.env', '' ).length, 1 );
 	assert.deepEqual( findSecrets( 'docs/a.md', 'A normal text.' ), [] );
+} );
+
+test( 'every message opens a page that the Newsroom has', () => {
+	const { broken, count } = findBrokenPaths();
+	assert.deepEqual( broken, [] );
+	assert.ok( count > 25, `only ${ count } paths were found` );
 } );

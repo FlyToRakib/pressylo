@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Modules;
 
+use Pressylo\Modules\MediaLibrary\MediaLicence;
 use Pressylo\Modules\Photocards\BrandShareImage;
 use Pressylo\Modules\Photocards\CardDesign;
 use Pressylo\Modules\Photocards\CardSize;
@@ -138,6 +139,11 @@ final class PhotocardsTest extends NewsroomTestCase {
 			$this->run_action( 'media_library.update_media', array( 'attachment_ids' => array( $picture ) ) + $rights );
 			self::assertSame( $design, $this->run_action( 'photocards.create_photocard', array( 'article_id' => $id ) )['photocards'][0]['template_key'] );
 		}
+	}
+
+	public function test_some_licences_want_the_name_on_the_card(): void {
+		self::assertTrue( MediaLicence::CreativeCommons->needs_credit() );
+		self::assertFalse( MediaLicence::Own->needs_credit() );
 	}
 
 	public function test_top_stories_stand_on_one_card(): void {

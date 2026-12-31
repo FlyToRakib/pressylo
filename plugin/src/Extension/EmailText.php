@@ -24,12 +24,12 @@ final readonly class EmailText extends Definition implements MessageWords {
 	/**
 	 * The words of one email.
 	 *
-	 * @param string                                       $key          Type of the EmailMessage, e.g. "account_invitation".
-	 * @param string                                       $label        Name that people see.
-	 * @param string                                       $module       Module it belongs to.
+	 * @param string                                        $key          Type of the EmailMessage, e.g. "account_invitation".
+	 * @param string                                        $label        Name that people see.
+	 * @param string                                        $module       Module it belongs to.
 	 * @param Closure(): array{title: string, text: string} $words        Subject and text, in the language that is on now. An empty line begins a new paragraph.
-	 * @param array<string, string>                        $placeholders What the words may use, each with an explanation.
-	 * @param string                                       $button_label Words on the button, for the preview.
+	 * @param array<string, string>                         $placeholders What the words may use, each with an explanation.
+	 * @param string                                        $button_label Words on the button, for the preview.
 	 */
 	public function __construct(
 		string $key,

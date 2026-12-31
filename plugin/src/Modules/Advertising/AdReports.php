@@ -319,6 +319,41 @@ final class AdReports {
 	}
 
 	/**
+	 * The month of one campaign in a few lines: numbers, goal and places.
+	 *
+	 * @param array<string, mixed>                                              $campaign The campaign.
+	 * @param list<array{key: string, loaded: int, viewable: int, clicks: int}> $days     Its days.
+	 * @param string                                                            $from     First day.
+	 * @param string                                                            $until    Last day.
+	 * @return array<string, string>
+	 */
+	private function write_facts( array $campaign, array $days, string $from, string $until ): array {
+		$views  = array_sum( array_column( $days, 'viewable' ) );
+		$clicks = array_sum( array_column( $days, 'clicks' ) );
+		$name   = $campaign['name'];
+		/* translators: 1: number of views, 2: number of clicks, 3: a share, e.g. "0.8". */
+		$facts = array( $name => sprintf( __( '%1$s views, %2$s clicks (%3$s%%)', 'pressylo' ), number_format_i18n( $views ), number_format_i18n( $clicks ), number_format_i18n( $views ? $clicks * 100 / $views : 0, 2 ) ) );
+		foreach ( array(
+			'impression_goal' => 'delivered_impressions',
+			'click_goal'      => 'delivered_clicks',
+		) as $goal => $delivered ) {
+			if ( $campaign[ $goal ] ) {
+				/* translators: %s: name of a campaign. */
+				$label = sprintf( 'click_goal' === $goal ? __( '%s: clicks of the goal', 'pressylo' ) : __( '%s: views of the goal', 'pressylo' ), $name );
+				/* translators: 1: number so far, 2: number that was booked, 3: a share, e.g. "64". */
+				$facts[ $label ] = sprintf( __( '%1$s of %2$s (%3$s%%)', 'pressylo' ), number_format_i18n( $campaign[ $delivered ] ), number_format_i18n( $campaign[ $goal ] ), number_format_i18n( floor( $campaign[ $delivered ] * 100 / $campaign[ $goal ] ) ) );
+			}
+		}
+		$places = $this->stats->sum_campaign( $campaign['id'], self::PARTS['slots'], $from, $until );
+		if ( count( $places ) > 1 ) {
+			usort( $places, static fn( array $one, array $other ): int => $other['viewable'] <=> $one['viewable'] );
+			/* translators: %s: name of a campaign. */
+			$facts[ sprintf( __( '%s: views by place', 'pressylo' ), $name ) ] = implode( ', ', array_map( fn( array $place ): string => ( $this->slots->find( $place['key'] )['name'] ?? $place['key'] ) . ' ' . number_format_i18n( $place['viewable'] ), $places ) );
+		}
+		return $facts;
+	}
+
+	/**
 	 * Sends one report. Nothing when no ad was seen.
 	 *
 	 * @param array<string, mixed> $advertiser The company.
@@ -331,8 +366,7 @@ final class AdReports {
 		foreach ( $this->rows->find_for_advertiser( $advertiser['id'], "{$from} 00:00:00" ) as $campaign ) {
 			$days = $this->stats->sum_campaign( $campaign['id'], 'stat_on', $from, $until );
 			if ( $days ) {
-				/* translators: 1: number of views, 2: number of clicks. */
-				$facts[ $campaign['name'] ] = sprintf( __( '%1$s views, %2$s clicks', 'pressylo' ), number_format_i18n( array_sum( array_column( $days, 'viewable' ) ) ), number_format_i18n( array_sum( array_column( $days, 'clicks' ) ) ) );
+				$facts += $this->write_facts( $campaign, $days, $from, $until );
 			}
 		}
 		if ( ! $facts || ! is_email( $advertiser['email'] ) ) {

@@ -126,6 +126,7 @@ final class InvoiceEmail {
 		$facts[ __( 'Total', 'pressylo' ) ]        = $write( $row['total_amount'] );
 		$facts[ __( 'Still to pay', 'pressylo' ) ] = $write( $open );
 		$facts[ __( 'Pay until', 'pressylo' ) ]    = wp_date( (string) get_option( 'date_format' ), (int) strtotime( "{$row['due_on']} 12:00:00 UTC" ) ) . '';
+
 		$words = $this->texts->write(
 			'invoice',
 			get_locale(),

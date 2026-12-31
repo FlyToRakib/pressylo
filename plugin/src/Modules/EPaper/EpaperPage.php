@@ -58,13 +58,19 @@ final class EpaperPage implements PublicPage {
 			$editions = $this->epaper->find_all( self::PER_PAGE, ( $page - 1 ) * self::PER_PAGE, $path );
 			/* translators: %s: a month, e.g. "December 2026". */
 			$title = '' === $path ? __( 'E-paper', 'pressylo' ) : sprintf( __( 'E-paper: %s', 'pressylo' ), DateLine::write_digits( (string) mysql2date( 'F Y', "{$path}-01 12:00:00" ) ) );
+			$months = $this->epaper->list_months();
+			$shown  = '' === $path ? $months[0]['key'] ?? '' : $path;
 			return ! $editions && ( $page > 1 || '' !== $path ) ? null : new PublicPageView(
 				$title,
 				array(
 					'edition'  => array(),
 					'editions' => $editions,
-					'months'   => $this->epaper->list_months(),
+					'months'   => $months,
 					'month'    => $path,
+					'calendar' => array(
+						'month' => $shown,
+						'days'  => '' === $shown ? array() : $this->epaper->list_days( $shown ),
+					),
 					'has_more' => self::PER_PAGE === count( $editions ),
 				),
 				is_indexed: '' === $path
@@ -80,6 +86,10 @@ final class EpaperPage implements PublicPage {
 				'editions' => array(),
 				'months'   => array(),
 				'month'    => '',
+				'calendar' => array(
+					'month' => '',
+					'days'  => array(),
+				),
 				'has_more' => false,
 			),
 			is_indexed: true

@@ -67,6 +67,6 @@ final class EmailTexts {
 	 * @return list<string>
 	 */
 	public static function split( string $text ): array {
-		return array_values( array_filter( array_map( trim( ... ), (array) preg_split( '/\n\s*\n/', $text ) ), static fn( string $line ): bool => '' !== $line ) );
+		return array_values( array_filter( array_map( trim( ... ), explode( "\n\n", (string) preg_replace( '/\n\s*\n/', "\n\n", $text ) ) ), static fn( string $line ): bool => '' !== $line ) );
 	}
 }

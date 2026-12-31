@@ -18,7 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Kept for years, because advertisers and invoices need them.
+ * Kept for years, because advertisers and invoices need them. Days older than
+ * 13 months become one row for each month.
  */
 final class AdStatRepository extends Repository {
 
@@ -105,6 +106,33 @@ final class AdStatRepository extends Repository {
 			}
 		}
 		return $views;
+	}
+
+	/**
+	 * Makes one row of all days of the oldest month, so the table stays small.
+	 * An ended month keeps its sums, by ad, place and device.
+	 *
+	 * @param string $before Only days before this one, the first of a month.
+	 * @return bool Whether there was one.
+	 */
+	public function join_oldest_month( string $before ): bool {
+		$table  = $this->get_full_table_name();
+		$oldest = $this->database->select_value( 'SELECT MIN( stat_on ) FROM %i WHERE stat_on < %s AND DAYOFMONTH( stat_on ) > 1', array( $table, $before ) );
+		if ( null === $oldest ) {
+			return false;
+		}
+		$first = substr( (string) $oldest, 0, 8 ) . '01';
+		$last  = gmdate( 'Y-m-t', (int) strtotime( "{$first} UTC" ) );
+		$this->database->run_transaction(
+			function () use ( $table, $first, $last ): void {
+				$this->database->execute(
+					'INSERT INTO %i ( campaign_id, stat_on, creative_id, slot_key, device, loaded_count, viewable_count, click_count ) SELECT * FROM ( SELECT campaign_id AS a, %s AS b, creative_id AS c, slot_key AS e, device AS f, SUM(loaded_count) AS g, SUM(viewable_count) AS h, SUM(click_count) AS i FROM %i WHERE stat_on > %s AND stat_on <= %s GROUP BY campaign_id, creative_id, slot_key, device ) old ON DUPLICATE KEY UPDATE loaded_count = loaded_count + VALUES( loaded_count ), viewable_count = viewable_count + VALUES( viewable_count ), click_count = click_count + VALUES( click_count )',
+					array( $table, $first, $table, $first, $last )
+				);
+				$this->database->execute( 'DELETE FROM %i WHERE stat_on > %s AND stat_on <= %s', array( $table, $first, $last ) );
+			}
+		);
+		return true;
 	}
 
 	/**

@@ -139,7 +139,7 @@ final class HttpClient {
 		if ( $has_answer ) {
 			$this->breaker->report_success( $service );
 		} else {
-			$this->breaker->report_failure( $service );
+			$this->breaker->report_failure( $service, (string) array_key_first( $known ) );
 		}
 		return $results;
 	}
@@ -235,12 +235,12 @@ final class HttpClient {
 			remove_action( 'http_api_curl', $pin_address, 99 );
 		}
 		if ( $response instanceof WP_Error ) {
-			$this->breaker->report_failure( $service );
+			$this->breaker->report_failure( $service, $host );
 			throw self::explain( $response->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped inside.
 		}
 		$status = (int) wp_remote_retrieve_response_code( $response );
 		if ( $status >= 500 ) {
-			$this->breaker->report_failure( $service );
+			$this->breaker->report_failure( $service, $host );
 		} else {
 			$this->breaker->report_success( $service );
 		}

@@ -89,6 +89,7 @@ final class UpdateCoveragePackage extends Action {
 				'coverage_id' => $row['id'],
 				'old_slug'    => $row['slug'],
 				'slug'        => $values['slug'] ?? $row['slug'],
+				'url'         => $this->coverage->get_public_url( array_intersect_key( $values, array( 'slug' => true ) ) + $row ),
 			)
 		);
 		$this->lists->mark_as_old();

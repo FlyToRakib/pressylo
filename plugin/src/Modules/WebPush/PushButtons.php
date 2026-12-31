@@ -24,6 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class PushButtons {
 
+	/**
+	 * So many topics can be chosen in the window. Every other has a bell on its page.
+	 */
+	private const TOPICS = 12;
+
 	private const HANDLE = 'pressylo_push';
 	private const FILE   = 'pressylo-push';
 
@@ -44,6 +49,7 @@ final class PushButtons {
 	 */
 	public function start(): void {
 		add_action( 'pressylo_push_button', $this->print_button( ... ) );
+		add_action( 'pressylo_reader_messages_panel', $this->print_choice( ... ), 20, 0 );
 		add_action( 'pressylo_follow_button', fn( mixed $type, mixed $id ) => $this->print_bell( (string) $type, (int) $id ), 20, 2 );
 		add_action( 'wp_head', $this->print_manifest_link( ... ) );
 		// Before WordPress looks for a page.
@@ -67,8 +73,26 @@ final class PushButtons {
 				'number'     => 30,
 			)
 		);
+		$topics   = get_terms(
+			array(
+				'taxonomy'   => Terms::TOPIC,
+				'orderby'    => 'count',
+				'order'      => 'DESC',
+				'hide_empty' => true,
+				'number'     => self::TOPICS,
+			)
+		);
 		$this->enqueue();
 		require dirname( PRESSYLO_FILE ) . '/templates/push.php';
+	}
+
+	/**
+	 * The same window from the account, beside the other choices about messages.
+	 */
+	private function print_choice(): void {
+		echo '<section class="pressylo-push-part" hidden><h2>' . esc_html__( 'On this device', 'pressylo' ) . '</h2><p>' . esc_html__( 'Push messages about breaking news, sections and topics.', 'pressylo' ) . '</p>';
+		do_action( 'pressylo_push_button' );
+		echo '</section>';
 	}
 
 	/**
@@ -117,7 +141,7 @@ final class PushButtons {
 				'on'      => __( 'Push messages are on.', 'pressylo' ),
 				'off'     => __( 'Push messages are off.', 'pressylo' ),
 				'blocked' => __( 'Your browser does not allow messages of this website. You can change it in the settings of the browser, beside the address.', 'pressylo' ),
-				'iphone'  => __( 'On an iPhone or iPad: press "Share", then "Add to Home Screen". Open the website from there and press this button again.', 'pressylo' ),
+				'iphone'  => __( 'An iPhone or iPad can do this only from its Home Screen:', 'pressylo' ),
 				'failed'  => __( 'This did not work. Please try again.', 'pressylo' ),
 			),
 		);

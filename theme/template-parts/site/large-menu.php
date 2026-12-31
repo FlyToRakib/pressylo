@@ -9,6 +9,15 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+$pressylo_daily_services = function_exists( 'pressylo_get_page_url' ) ? array_filter(
+	array(
+		__( 'Latest news', 'pressylo-daily' ) => pressylo_get_page_url( 'latest' ),
+		__( 'Newsletter', 'pressylo-daily' )  => pressylo_get_page_url( 'newsletters' ),
+		__( 'E-paper', 'pressylo-daily' )     => pressylo_get_page_url( 'epaper' ),
+		__( 'Classifieds', 'pressylo-daily' ) => pressylo_get_page_url( 'classifieds' ),
+	)
+) : array();
 ?>
 <dialog class="pressylo-daily-menu" id="pressylo-daily-menu" aria-label="<?php esc_attr_e( 'All sections', 'pressylo-daily' ); ?>">
 	<div class="pressylo-daily-wide">
@@ -40,5 +49,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 			<?php endforeach; ?>
 		</nav>
+		<?php if ( $pressylo_daily_services ) : ?>
+			<nav aria-labelledby="pressylo-daily-menu-services">
+				<h2 id="pressylo-daily-menu-services"><?php esc_html_e( 'Services', 'pressylo-daily' ); ?></h2>
+				<ul class="pressylo-daily-plain-list pressylo-daily-menu__services">
+					<?php foreach ( $pressylo_daily_services as $pressylo_daily_name => $pressylo_daily_url ) : ?>
+						<li><a href="<?php echo esc_url( $pressylo_daily_url ); ?>"><?php echo esc_html( $pressylo_daily_name ); ?></a></li>
+					<?php endforeach; ?>
+				</ul>
+			</nav>
+		<?php endif; ?>
 	</div>
 </dialog>

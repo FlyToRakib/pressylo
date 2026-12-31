@@ -353,7 +353,7 @@ final class WorkflowTest extends NewsroomTestCase {
 	}
 
 	public function test_some_people_change_only_a_part_of_an_article(): void {
-		$pictures = array( self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' ), self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' ) );
+		$pictures = array( self::create_picture( 'Bridge' ), self::create_picture( 'River' ) );
 		$id       = $this->publish(
 			array(
 				'lead_media' => array(
@@ -396,11 +396,11 @@ final class WorkflowTest extends NewsroomTestCase {
 	}
 
 	public function test_the_writer_and_the_editors_hear_what_happens_after_publishing(): void {
+		$chief = $this->create_person( 'editor_in_chief' );
 		$this->open_session( $this->reporter );
 		$id = $this->write()['id'];
 		$this->open_session( $this->editor );
 		$this->act( 'articles.publish_article', $id );
-		$chief = $this->create_person( 'editor_in_chief' );
 		$this->act( 'articles.update_article', $id, array( 'is_breaking' => true ) );
 		$this->act( 'articles.update_article', $id, array( 'kicker' => 'Traffic' ) );
 		self::assertSame( array( 'workflow.breaking_news_published' ), self::list_messages( $chief ) );

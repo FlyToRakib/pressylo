@@ -26,6 +26,16 @@ const DATA = {
 	author: 'ProfilePage',
 	page: 'WebPage',
 };
+/** What search engines may not show. All others they may. */
+const NOT_INDEXED = [
+	'search',
+	'nothing',
+	'day',
+	'missing',
+	'latest',
+	'place',
+	'account',
+];
 const WORDS =
 	STATE === 'bangla'
 		? JSON.parse(
@@ -197,6 +207,32 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 		expect( share, 'height of ads' ).toBeLessThanOrEqual(
 			page.viewportSize().width < 600 ? 0.3 : 0.5
 		);
+		// Nobody may touch an ad by mistake, and one that stays is narrow.
+		const tooClose = await page.evaluate( () => {
+			const near = ( a, b ) =>
+				a.left < b.right &&
+				b.left < a.right &&
+				a.top < b.bottom + 8 &&
+				b.top < a.bottom + 8;
+			const seen = ( { width, height } ) => width > 0 && height > 0;
+			const buttons = [
+				...document.querySelectorAll(
+					'main button, main video, main audio, main .pagination a'
+				),
+			].filter( ( one ) => ! one.closest( '.pressylo-ad' ) );
+			return [ ...document.querySelectorAll( 'main .pressylo-ad' ) ]
+				.filter( ( ad ) => {
+					const box = ad.getBoundingClientRect();
+					return (
+						seen( box ) &&
+						buttons
+							.map( ( one ) => one.getBoundingClientRect() )
+							.some( ( one ) => seen( one ) && near( box, one ) )
+					);
+				} )
+				.map( ( ad ) => ad.dataset.slot );
+		} );
+		expect( tooClose, 'ads beside buttons' ).toEqual( [] );
 		const shifts = await page.evaluate( () => window.shifts );
 		expect(
 			shifts.filter( ( [ value ] ) => value > 0.01 ),
@@ -240,6 +276,20 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 				),
 				'headings at the edge of the screen'
 			).toEqual( [] );
+		}
+		if ( STATE === 'both' ) {
+			const rule = page.locator( 'meta[name="robots"]' );
+			const words = ( await rule.count() )
+				? await rule.first().getAttribute( 'content' )
+				: '';
+			expect( words.includes( 'noindex' ), `robots: ${ words }` ).toBe(
+				NOT_INDEXED.includes( name )
+			);
+			if ( ! NOT_INDEXED.includes( name ) ) {
+				await expect(
+					page.locator( 'link[rel="canonical"]' )
+				).toHaveCount( 1 );
+			}
 		}
 		if ( STATE !== 'theme' && DATA[ name ] ) {
 			const data = await readData( page );
@@ -433,6 +483,7 @@ test( 'a reader chooses what comes to the phone', async ( { page } ) => {
 		.click();
 	const dialog = page.getByRole( 'dialog' );
 	await expect( dialog.getByLabel( 'Breaking news' ) ).toBeChecked();
+	await expect( dialog.locator( '[name="topic"]' ).first() ).toBeVisible();
 	await dialog.getByRole( 'button', { name: 'Close' } ).click();
 	await expect( dialog ).toBeHidden();
 } );

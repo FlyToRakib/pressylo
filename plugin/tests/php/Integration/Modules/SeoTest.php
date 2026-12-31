@@ -25,6 +25,7 @@ use Pressylo\Modules\Seo\RedirectRepository;
 use Pressylo\Modules\Seo\Redirects;
 use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Cache\PreparedLists;
+use Pressylo\Platform\Database\Database;
 use Pressylo\Platform\Settings\SettingsRepository;
 
 /**
@@ -43,6 +44,7 @@ final class SeoTest extends NewsroomTestCase {
 				'news_name'            => '',
 				'hidden_section_ids'   => array(),
 				'quiet_section_ids'    => array(),
+				'short_section_ids'    => array(),
 				'is_sponsored_indexed' => true,
 			)
 		);
@@ -261,6 +263,8 @@ final class SeoTest extends NewsroomTestCase {
 	public function test_a_page_that_moves_takes_its_readers_along(): void {
 		$this->open_session( $this->create_person( 'owner' ) );
 		$GLOBALS['wp_rewrite']->set_permalink_structure( '/%category%/%post_id%/' );
+		// Topics learn their address only when they are registered.
+		create_initial_taxonomies();
 		$path   = static fn( string $url ): string => Redirects::read_path( $url );
 		$leads  = fn(): array => array_column( $this->run_action( 'seo.list_redirects', array( 'limit' => 100 ) )['items'], 'target', 'path' );
 		$topics = array();
@@ -388,6 +392,95 @@ final class SeoTest extends NewsroomTestCase {
 		// A changed comma is no news.
 		$this->act( 'articles.update_article', $id, array( 'content' => self::TEXT . self::TEXT ) );
 		self::assertSame( array(), $waiting() );
+	}
+
+	public function test_index_now_hears_about_pages_sections_and_coverage(): void {
+		self::get( SettingsRepository::class )->update( 'search', array( 'has_index_now' => true ) );
+		$this->open_session( $this->create_person( 'owner' ) );
+		$waiting = static fn(): array => array_column( self::read_rows( 'index_now_addresses' ), 'url' );
+		$empty   = static fn() => self::get( Database::class )->execute( 'DELETE FROM %i', array( self::get( Database::class )->get_table( 'index_now_addresses' ) ) );
+		$page    = array(
+			'post_type'   => 'page',
+			'post_title'  => 'About us',
+			'post_status' => 'draft',
+		);
+		$id      = (int) wp_insert_post( $page );
+		self::assertSame( array(), $waiting() );
+		wp_update_post(
+			array(
+				'ID'          => $id,
+				'post_status' => 'publish',
+			)
+		);
+		self::assertSame( array( get_permalink( $id ) ), $waiting() );
+
+		$ids = array_map( fn( int $number ): int => $this->publish( array( 'headline' => "News {$number}" ) ), range( 1, PageDescriber::LEAST_ARTICLES ) );
+		$empty();
+		wp_update_term( $this->section_id, Terms::SECTION, array( 'description' => 'Everything about the city.' ) );
+		self::assertSame( array( get_term_link( $this->section_id ) ), $waiting() );
+		wp_update_term( $this->create_other_section(), Terms::SECTION, array( 'description' => 'Empty.' ) );
+		self::assertCount( 1, $waiting(), 'Nobody looks for an empty section.' );
+
+		$empty();
+		$package = $this->run_action( 'coverage.create_coverage_package', array( 'title' => 'Election' ) );
+		$change  = fn( string $action, array $more = array() ): array => $this->run_action(
+			"coverage.{$action}",
+			array(
+				'coverage_id' => $package['id'],
+				'version'     => $package['version'],
+			) + $more
+		);
+		$package = $change( 'update_coverage_package', array( 'article_ids' => $ids ) );
+		self::assertSame( array(), $waiting() );
+		$package = $change( 'publish_coverage_package' );
+		self::assertCount( 1, $waiting() );
+		self::assertStringContainsString( $package['slug'], $waiting()[0] );
+	}
+
+	public function test_a_section_can_have_short_texts_in_results(): void {
+		$id = $this->publish(
+			array(
+				'headline' => 'News',
+				'content'  => self::TEXT,
+			)
+		);
+		self::assertSame( 'normal', $this->describe( $id )->excerpt_rule );
+		self::get( SettingsRepository::class )->update( 'search', array( 'short_section_ids' => array( $this->section_id ) ) );
+		self::assertSame( 'short', $this->describe( $id )->excerpt_rule );
+		self::get( SettingsRepository::class )->update( 'search', array( 'quiet_section_ids' => array( $this->section_id ) ) );
+		self::assertSame( 'none', $this->describe( $id )->excerpt_rule );
+	}
+
+	public function test_an_article_that_has_everything_has_no_problem(): void {
+		$this->open_session( $this->create_person( 'owner' ) );
+		$picture = self::create_picture( 'The bridge over the river' );
+		update_post_meta( $picture, '_wp_attachment_image_alt', 'Cars cross the new bridge' );
+		$meta           = (array) wp_get_attachment_metadata( $picture );
+		$meta['width']  = 1600;
+		$meta['height'] = 900;
+		wp_update_attachment_metadata( $picture, $meta );
+		$topics = array_map( fn( string $name ): int => $this->run_action( 'taxonomy.create_topic', array( 'name' => $name . wp_rand() ) )['id'], array( 'Bridge', 'River', 'Traffic' ) );
+		$other  = $this->publish( array( 'headline' => 'The old ferry stops after thirty years' ) );
+		$this->open_session( $this->create_person( 'owner' ) );
+		$link = '<!-- wp:paragraph --><p>The <a href="' . esc_url( (string) get_permalink( $other ) ) . '">old ferry</a> stops in May.</p><!-- /wp:paragraph -->';
+		$id   = $this->write(
+			array(
+				'headline'      => 'The new bridge over the river opens for cars in April',
+				'standfirst'    => 'After three years of work, the first cars may cross the river on the twelfth of April. The ferry stops in May.',
+				'content'       => str_repeat( self::TEXT, 4 ) . $link,
+				'main_image_id' => $picture,
+				'topic_ids'     => $topics,
+			)
+		)['id'];
+		$this->act( 'articles.publish_article', $id );
+		$view = $this->run_action( 'seo.check_article_seo', array( 'article_id' => $id ) );
+		self::assertSame( array(), array_column( $view['problems'], 'text', 'key' ) );
+	}
+
+	public function test_robots_txt_names_every_news_file(): void {
+		$robots = (string) apply_filters( 'robots_txt', "User-agent: *\n", true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A filter of WordPress.
+		self::assertStringContainsString( 'Sitemap: ' . NewsSitemap::get_url(), $robots );
+		self::assertSame( array( NewsSitemap::get_url() ), self::get( NewsSitemap::class )->list_urls() );
 	}
 
 	public function test_a_link_is_broken_after_two_tries(): void {

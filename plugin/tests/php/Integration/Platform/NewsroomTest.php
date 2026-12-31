@@ -94,14 +94,20 @@ final class NewsroomTest extends IntegrationTestCase {
 		$this->sign_in();
 		$address = self::get( NewsroomAddress::class );
 		$before  = $address->get_base();
-		$move    = fn( string $page, string $base ): array => $this->run_action( 'articles.update_page_address', compact( 'page', 'base' ) );
+		$move    = fn( string $base ): array => $this->run_action(
+			'articles.update_page_address',
+			array(
+				'page' => 'newsroom',
+				'base' => $base,
+			)
+		);
 		foreach ( array( 'wp-admin', 'Desk', 'latest' ) as $wrong ) {
 			self::assertSame( 'invalid_input', $this->run_refused( 'articles.update_page_address', array( 'page' => 'newsroom', 'base' => $wrong ) )->error_code, $wrong ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
 		}
-		self::assertSame( 'desk', array_column( $move( 'newsroom', 'desk' )['pages'], 'base', 'key' )['newsroom'] );
+		self::assertSame( 'desk', array_column( $move( 'desk' )['pages'], 'base', 'key' )['newsroom'] );
 		self::assertSame( 'desk', $address->get_base() );
 		self::assertContains( $before, $address->get_all_bases() );
-		$move( 'newsroom', $before );
+		$move( $before );
 		self::assertSame( $before, $address->get_base() );
 	}
 

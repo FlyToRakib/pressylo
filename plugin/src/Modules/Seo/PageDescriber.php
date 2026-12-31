@@ -32,7 +32,7 @@ final class PageDescriber {
 	/**
 	 * A list with fewer articles helps nobody who searches.
 	 */
-	private const LEAST_ARTICLES = 3;
+	public const LEAST_ARTICLES = 3;
 
 	private const DESCRIPTION_LENGTH = 160;
 
@@ -102,6 +102,7 @@ final class PageDescriber {
 			match ( true ) {
 				'' !== $own_rule => $own_rule,
 				array() !== array_intersect( $sections, $settings['quiet_section_ids'] ) => 'none',
+				array() !== array_intersect( $sections, $settings['short_section_ids'] ) => 'short',
 				default => 'normal',
 			},
 			'' === $row['social_headline'] ? self::read_text( $article['headline'] ) : $row['social_headline'],

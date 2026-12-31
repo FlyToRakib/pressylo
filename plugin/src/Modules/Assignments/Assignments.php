@@ -142,7 +142,7 @@ final class Assignments {
 	public function find( int $id, Actor $actor, array $statuses = array() ): array {
 		$row = $this->assignments->find( $id, $this->get_visible_scope( $actor ) ) ?? throw ActionException::not_found();
 		if ( $statuses && ! in_array( $row['status'], array_column( $statuses, 'value' ), true ) ) {
-			throw self::is_decided();
+			self::refuse_decided();
 		}
 		return $row;
 	}
@@ -238,7 +238,7 @@ final class Assignments {
 		} elseif ( ! self::is_worker( $context->actor, $row ) && $row['photographer_id'] !== $context->actor->user_id ) {
 			throw ActionException::permission_denied();
 		} elseif ( ! self::is_worker( $context->actor, $row ) || AssignmentStatus::Offered->value !== $row['status'] ) {
-			throw self::is_decided();
+			self::refuse_decided();
 		} else {
 			$changes['status'] = $answer->value;
 			if ( AssignmentStatus::Accepted === $answer ) {
@@ -252,9 +252,11 @@ final class Assignments {
 
 	/**
 	 * The answer to somebody who comes too late.
+	 *
+	 * @throws ActionException Always.
 	 */
-	private static function is_decided(): ActionException {
-		return new ActionException( 'wrong_state', esc_html__( 'Somebody has already decided about this.', 'pressylo' ), 409 );
+	private static function refuse_decided(): never {
+		throw new ActionException( 'wrong_state', esc_html__( 'Somebody has already decided about this.', 'pressylo' ), 409 );
 	}
 
 	/**

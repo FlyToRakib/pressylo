@@ -96,7 +96,13 @@ final class AuditLogTest extends IntegrationTestCase {
 	public function test_new_devices_forgotten_passwords_and_comments_are_written_down(): void {
 		$user_id    = $this->sign_in();
 		$user       = get_userdata( $user_id );
-		$comment_id = self::factory()->comment->create( array( 'comment_approved' => '0' ) );
+		$comment_id = (int) wp_insert_comment(
+			array(
+				'comment_post_ID'  => (int) wp_insert_post( array( 'post_title' => 'River' ) ),
+				'comment_content'  => 'Thank you.',
+				'comment_approved' => '0',
+			)
+		);
 		$before     = count( self::read_actions() );
 		wp_set_comment_status( $comment_id, 'approve' );
 		do_action( 'after_password_reset', $user, 'x' );

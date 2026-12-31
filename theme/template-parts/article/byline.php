@@ -30,6 +30,9 @@ $pressylo_daily_links   = $pressylo_daily_article['is_retracted'] ? array() : pr
 	<div>
 		<?php if ( $pressylo_daily_writers ) : ?>
 			<strong><?php pressylo_daily_show_names( $pressylo_daily_writers ); ?></strong>
+			<?php if ( '' !== $pressylo_daily_article['source'] ) : ?>
+				<span><?php echo esc_html( $pressylo_daily_article['source'] ); ?></span>
+			<?php endif; ?>
 		<?php elseif ( '' !== $pressylo_daily_article['source'] ) : ?>
 			<strong><?php echo esc_html( $pressylo_daily_article['source'] ); ?></strong>
 		<?php endif; ?>

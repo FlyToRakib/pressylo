@@ -32,8 +32,9 @@ final readonly class CardPhoto {
 	 * @param int    $focal_x Where the important part is, in percent.
 	 * @param int    $focal_y The same from the top.
 	 * @param string $credit  Who took it.
+	 * @param bool $is_credit_required Whether the licence asks for the name.
 	 */
-	public function __construct( public int $id, public int $focal_x = 50, public int $focal_y = 50, public string $credit = '' ) {
+	public function __construct( public int $id, public int $focal_x = 50, public int $focal_y = 50, public string $credit = '', public bool $is_credit_required = false ) {
 	}
 
 	/**

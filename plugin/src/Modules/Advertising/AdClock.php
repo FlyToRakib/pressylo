@@ -35,6 +35,11 @@ final class AdClock {
 	 */
 	private const DAYS_BEFORE_END = 3;
 
+	/**
+	 * Numbers of each day stay for so many months, then only sums of months.
+	 */
+	private const KEPT_MONTHS = 13;
+
 	private const LAST_MONTH = 'pressylo_ad_reports_month';
 
 	/**
@@ -46,6 +51,7 @@ final class AdClock {
 	 * @param PageCacheCleaner    $cleaner   Pages in a cache.
 	 * @param AdReports           $reports   Reports by email.
 	 * @param AdInvoiceRepository $invoices  What was not paid.
+	 * @param AdStatRepository    $stats     Numbers of each day.
 	 */
 	public function __construct(
 		private readonly CampaignRepository $campaigns,
@@ -54,6 +60,7 @@ final class AdClock {
 		private readonly PageCacheCleaner $cleaner,
 		private readonly AdReports $reports,
 		private readonly AdInvoiceRepository $invoices,
+		private readonly AdStatRepository $stats,
 	) {
 	}
 
@@ -120,6 +127,7 @@ final class AdClock {
 	 * Tells what ends soon and what was not paid, and sends reports once a month.
 	 */
 	public function run_day(): void {
+		$this->stats->join_oldest_month( gmdate( 'Y-m-01', (int) strtotime( gmdate( 'Y-m-01' ) . ' -' . self::KEPT_MONTHS . ' months UTC' ) ) );
 		$soon = gmdate( 'Y-m-d H:i:s', time() + self::DAYS_BEFORE_END * DAY_IN_SECONDS );
 		foreach ( $this->campaigns->find_running( 0 ) as $row ) {
 			if ( null !== $row['ends_at'] && $row['ends_at'] <= $soon ) {

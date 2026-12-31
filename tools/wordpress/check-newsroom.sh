@@ -12,6 +12,7 @@ for person in anna rafi; do
 done
 wp user update anna --display_name='Anna Rahman' --role=pressylo_owner --quiet
 wp user update rafi --display_name='Rafi Islam' --role=pressylo_reporter --quiet
+wp user create nila nila@example.com --user_pass="$PRESSYLO_TEST_PASSWORD" --display_name='Nila Roy' --role=pressylo_reader --quiet
 mkdir -p wp-content/mu-plugins
 cp ../tools/wordpress/pretend-ai.php wp-content/mu-plugins/
 wp eval-file ../tools/wordpress/add-visits.php

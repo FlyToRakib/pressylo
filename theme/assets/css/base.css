@@ -574,6 +574,71 @@
 		}
 	}
 
+	.pressylo-daily-menu__services {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 24px;
+		padding-block: 8px 48px;
+
+		a {
+			display: inline-flex;
+			align-items: center;
+			min-height: 44px;
+		}
+	}
+
+	/* A month with its days */
+	.pressylo-daily-calendar {
+		width: 100%;
+		max-width: 420px;
+		margin-block-end: 24px;
+		border-collapse: collapse;
+		table-layout: fixed;
+		text-align: center;
+
+		caption {
+			padding-block-end: 8px;
+			font-weight: 700;
+			text-align: start;
+		}
+
+		th {
+			padding-block: 6px;
+			color: var(--pressylo-daily-muted);
+			font-size: 0.8125rem;
+			font-weight: 600;
+		}
+
+		abbr {
+			text-decoration: none;
+		}
+
+		td {
+			height: 44px;
+			padding: 0;
+			border-top: 1px solid var(--pressylo-daily-line);
+			color: var(--pressylo-daily-muted);
+		}
+
+		a {
+			display: grid;
+			place-items: center;
+			min-height: 44px;
+			color: var(--pressylo-daily-accent-text);
+			font-weight: 700;
+		}
+
+		[aria-current] {
+			border-radius: 4px;
+			background: var(--pressylo-daily-accent);
+			color: var(--pressylo-daily-on-accent);
+		}
+	}
+
+	.pressylo-daily-print-address {
+		display: none;
+	}
+
 	.search-form {
 		display: flex;
 		flex-wrap: wrap;
@@ -1288,10 +1353,16 @@
 		.pressylo-daily-masthead__tools,
 		.pressylo-daily-sections,
 		.pressylo-daily-footer__columns,
+		.pressylo-daily-breaking,
 		.pressylo-daily-side,
 		.pagination,
 		.pressylo-ad
 	) {
 		display: none !important;
+	}
+
+	.pressylo-daily-print-address {
+		display: block !important;
+		overflow-wrap: anywhere;
 	}
 }

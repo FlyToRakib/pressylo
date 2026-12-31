@@ -181,7 +181,7 @@ final class CardContents {
 		if ( MediaLicence::Unknown->value === ( $row['licence'] ?? '' ) || ( isset( $row['licence_ends_on'] ) && $row['licence_ends_on'] < wp_date( 'Y-m-d' ) ) ) {
 			return null;
 		}
-		return new CardPhoto( $id, (int) ( $row['focal_x'] ?? 50 ), (int) ( $row['focal_y'] ?? 50 ), self::clean( (string) ( $row['credit'] ?? '' ) ) );
+		return new CardPhoto( $id, (int) ( $row['focal_x'] ?? 50 ), (int) ( $row['focal_y'] ?? 50 ), self::clean( (string) ( $row['credit'] ?? '' ) ), MediaLicence::tryFrom( (string) ( $row['licence'] ?? '' ) )?->needs_credit() ?? false );
 	}
 
 	/**

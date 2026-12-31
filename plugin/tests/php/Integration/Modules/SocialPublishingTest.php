@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Modules;
 
+use Pressylo\Modules\Analytics\VisitReceiver;
 use Pressylo\Modules\SocialPublishing\SocialPosts;
 use Pressylo\Modules\SocialPublishing\XProfile;
 
@@ -265,7 +266,23 @@ final class SocialPublishingTest extends NewsroomTestCase {
 		$post = $this->list_posts( $id )[0];
 		self::assertSame( "A bridge opens\n\n" . self::get_link( $id, $post ), json_decode( $sent[0]['body'], true )['text'] );
 		self::assertSame( 0, $post['visit_count'] );
-		$visit = static fn( string $campaign ): array => array( 'payload' => array( 'view' => array( 'first' => true, 'campaign' => $campaign ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		$visit = static fn( string $campaign ): array => array(
+			'received_at'      => gmdate( 'Y-m-d H:i:s' ),
+			'visitor_day_hash' => md5( 'reader' ),
+			'payload'          => VisitReceiver::read(
+				array(
+					'ads'  => array(),
+					'view' => array(
+						'article'  => 0,
+						'first'    => true,
+						'seconds'  => 0,
+						'depth'    => 0,
+						'device'   => 'phone',
+						'campaign' => $campaign,
+					),
+				)
+			),
+		);
 		do_action( 'pressylo_visits_counted', array( $visit( "post-{$post['id']}" ), $visit( "post-{$post['id']}" ), $visit( 'push-1' ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Our own.
 		self::assertSame( 2, $this->list_posts( $id )[0]['visit_count'] );
 		self::assertSame( array( 'sent', 'https://t.me/ourpaper/41' ), array( $post['status'], $post['url'] ) );

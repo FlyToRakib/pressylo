@@ -187,7 +187,7 @@ final class ArticlesTest extends IntegrationTestCase {
 				),
 			)
 		);
-		$media   = pressylo_get_lead_media( $article['id'] );
+		$media   = pressylo_get_lead_media( $this->publish( $article )['id'] );
 		self::assertStringContainsString( '<video', $media['player_html'] );
 		self::assertSame( array( 'The ferry leaves', 'River TV' ), array( $media['caption'], $media['credit'] ) );
 	}

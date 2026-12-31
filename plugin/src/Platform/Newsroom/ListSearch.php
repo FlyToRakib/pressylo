@@ -30,11 +30,11 @@ final class ListSearch implements SearchProvider {
 	/**
 	 * What is needed.
 	 *
-	 * @param Container                                                                                             $container  Services.
-	 * @param string                                                                                                $key        Type of the records.
-	 * @param string                                                                                                $label      Name of the group of results.
-	 * @param string                                                                                                $permission Who can open the screen.
-	 * @param string                                                                                                $action     It lists the records and has the filter "search".
+	 * @param Container                                                                                            $container  Services.
+	 * @param string                                                                                               $key        Type of the records.
+	 * @param string                                                                                               $label      Name of the group of results.
+	 * @param string                                                                                               $permission Who can open the screen.
+	 * @param string                                                                                               $action     It lists the records and has the filter "search".
 	 * @param Closure(array<string, mixed>): array{record_id: int, title: string, subtitle: string, route: string} $describe   A record as a result.
 	 */
 	public function __construct(

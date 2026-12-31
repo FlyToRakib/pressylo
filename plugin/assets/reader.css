@@ -119,6 +119,36 @@ button.pressylo-mark {
 	margin-block-end: 16px;
 }
 
+.pressylo-push h3 {
+	margin: 0 0 4px;
+	font-size: 1rem;
+}
+
+.pressylo-push-help:not([hidden]) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	gap: 16px;
+	margin: 0 0 16px;
+	padding: 0;
+	list-style-position: inside;
+}
+
+.pressylo-push-picture {
+	display: block;
+	width: 100%;
+	max-width: 12rem;
+	margin-block-end: 8px;
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.pressylo-push-picture > :not(.is-shown) {
+	opacity: 0.4;
+}
+
 .pressylo-push-choices label {
 	display: flex;
 	align-items: center;

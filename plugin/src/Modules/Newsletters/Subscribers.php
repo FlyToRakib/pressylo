@@ -96,7 +96,7 @@ final class Subscribers {
 		if ( $this->limiter->count( 'newsletter_question:' . SubscriberRepository::get_hash( $email ), self::MOST_EMAILS, DAY_IN_SECONDS ) > 0 ) {
 			return;
 		}
-		$list = implode( ', ', $newsletters );
+		$list  = implode( ', ', $newsletters );
 		$known = $this->texts->write( 'newsletters.already_subscribed', get_locale(), array( 'newsletters' => $list ) );
 		$this->mailer->queue(
 			$is_known ? new EmailMessage(

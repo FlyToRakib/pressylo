@@ -57,6 +57,7 @@ pressylo_daily_show_ad( 'section_top' );
 		<?php pressylo_daily_show_page_links( $pressylo_daily_page['has_more'] ); ?>
 		<nav class="pressylo-daily-epaper__months" aria-labelledby="pressylo-daily-months">
 			<h2 id="pressylo-daily-months"><?php esc_html_e( 'Archive', 'pressylo-daily' ); ?></h2>
+			<?php pressylo_daily_show_calendar( $pressylo_daily_page['calendar']['month'], $pressylo_daily_page['calendar']['days'] ); ?>
 			<ul class="pressylo-daily-plain-list">
 				<?php foreach ( $pressylo_daily_page['months'] as $pressylo_daily_month ) : ?>
 					<li><a href="<?php echo esc_url( $pressylo_daily_month['url'] ); ?>"<?php echo $pressylo_daily_month['key'] === $pressylo_daily_page['month'] ? ' aria-current="page"' : ''; ?>><?php echo esc_html( "{$pressylo_daily_month['label']} {$pressylo_daily_month['year']}" ); ?></a></li>

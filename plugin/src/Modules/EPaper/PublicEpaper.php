@@ -23,6 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PublicEpaper {
 
 	private const MOST_ADDRESSES = 2000;
+	private const MOST_IN_MONTH  = 500;
 
 	/**
 	 * What is needed.
@@ -113,6 +114,21 @@ final class PublicEpaper {
 			),
 			$this->editions->list_months()
 		);
+	}
+
+	/**
+	 * Editions of one month by day, for a calendar. Of several on one day, the
+	 * first is meant; the others stand beside it on the page of the month.
+	 *
+	 * @param string $month E.g. "2026-12".
+	 * @return array<int, string> Address by day.
+	 */
+	public function list_days( string $month ): array {
+		$days = array();
+		foreach ( $this->editions->find_public( self::MOST_IN_MONTH, 0, $month ) as $row ) {
+			$days[ (int) substr( $row['edition_on'], 8 ) ] ??= $this->get_url( $row );
+		}
+		return $days;
 	}
 
 	/**
