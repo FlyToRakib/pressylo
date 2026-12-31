@@ -6,25 +6,9 @@ on:
     workflow_dispatch:
         inputs:
             part:
-                description: After the normal check, all parts or only one
-                type: choice
+                description: 'After the normal check: "all", or some of versions, directory-rules, browsers, speed, together, network, size, load, older, litespeed, preview, source'
+                type: string
                 default: all
-                options:
-                    [
-                        all,
-                        versions,
-                        directory-rules,
-                        browsers,
-                        speed,
-                        together,
-                        network,
-                        size,
-                        load,
-                        older,
-                        litespeed,
-                        preview,
-                        source,
-                    ]
 
 permissions:
     contents: read
@@ -34,6 +18,7 @@ defaults:
     run:
         shell: bash
 
+# A chosen part also runs when the check found something. It needs only the zips.
 jobs:
     check:
         uses: ./.github/workflows/check.yml
@@ -47,7 +32,7 @@ jobs:
     versions:
         name: PHP ${{ matrix.php }}, WordPress ${{ matrix.wordpress }}, ${{ matrix.database }}
         needs: check
-        if: inputs.part == 'all' || inputs.part == 'versions'
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'versions' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 25
         strategy:
@@ -90,7 +75,7 @@ jobs:
     directory-rules:
         name: Plugin Check and Theme Check
         needs: check
-        if: inputs.part == 'all' || inputs.part == 'directory-rules'
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'directory-rules' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 15
         services:
@@ -120,7 +105,7 @@ jobs:
     browsers:
         name: Newsroom and website in ${{ matrix.browser }}
         needs: check
-        if: inputs.part == 'all' || inputs.part == 'browsers'
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'browsers' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 60
         strategy:
@@ -176,7 +161,7 @@ jobs:
     speed:
         name: Lighthouse
         needs: check
-        if: inputs.part == 'all' || inputs.part == 'speed'
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'speed' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 60
         services:
@@ -218,7 +203,7 @@ jobs:
     together:
         name: Other themes and plugins
         needs: check
-        if: inputs.part == 'all' || inputs.part == 'together'
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'together' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 45
         services:
@@ -248,7 +233,7 @@ jobs:
     network:
         name: Network of websites
         needs: check
-        if: inputs.part == 'all' || inputs.part == 'network'
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'network' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 15
         services:
@@ -278,8 +263,7 @@ jobs:
     size:
         name: Very large, ${{ matrix.what }}, ${{ matrix.database }}
         needs: check
-        # Alone it also runs when the check found something else. It needs only the zips.
-        if: ${{ ! cancelled() && ( inputs.part == 'size' || inputs.part == 'all' && needs.check.result == 'success' ) }}
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'size' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 60
         strategy:
@@ -318,7 +302,7 @@ jobs:
     load:
         name: Load, ${{ matrix.size }} server
         needs: check
-        if: ${{ ! cancelled() && ( inputs.part == 'load' || inputs.part == 'all' && needs.check.result == 'success' ) }}
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'load' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 25
         strategy:
@@ -338,7 +322,7 @@ jobs:
     older:
         name: Going back to the version before
         needs: check
-        if: ${{ ! cancelled() && ( inputs.part == 'older' || inputs.part == 'all' && needs.check.result == 'success' ) }}
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'older' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 25
         services:
@@ -382,7 +366,7 @@ jobs:
     litespeed:
         name: OpenLiteSpeed
         needs: check
-        if: ${{ ! cancelled() && ( inputs.part == 'litespeed' || inputs.part == 'all' && needs.check.result == 'success' ) }}
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'litespeed' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 20
         services:
@@ -412,7 +396,7 @@ jobs:
     preview:
         name: Preview in WordPress Playground
         needs: check
-        if: ${{ ! cancelled() && ( inputs.part == 'preview' || inputs.part == 'all' && needs.check.result == 'success' ) }}
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'preview' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 15
         steps:
@@ -431,7 +415,7 @@ jobs:
     source:
         name: Build by the readme
         needs: check
-        if: inputs.part == 'all' || inputs.part == 'source'
+        if: ${{ ! cancelled() && ( contains( inputs.part, 'source' ) || inputs.part == 'all' && needs.check.result == 'success' ) }}
         runs-on: ubuntu-latest
         timeout-minutes: 15
         steps:
