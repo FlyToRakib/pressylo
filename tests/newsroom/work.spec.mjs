@@ -420,6 +420,10 @@ test( 'an idea becomes an article that two people have seen', async ( {
 	await expect( reporter.getByText( 'Now at: Section edit' ) ).toBeVisible();
 
 	await page.goto( `${ NEWSROOM }/articles/board` );
+	if ( IS_PHONE ) {
+		// A phone shows one step at a time.
+		await page.getByRole( 'button', { name: /^Section edit/ } ).click();
+	}
 	await expect(
 		page
 			.getByRole( 'region', { name: 'Section edit' } )
@@ -998,7 +1002,10 @@ test( 'AI helps and a person decides', async ( { page } ) => {
 	await ideas.getByText( 'First buses cross the new bridge' ).click();
 	await takePicture( page, 'work-ai-headlines' );
 	await ideas.getByRole( 'button', { name: 'Take it' } ).click();
-	await closeArticleSettings( page );
+	// The article comes anew with its headline. On a phone the settings are closed then.
+	await expect(
+		page.getByRole( 'dialog', { name: 'Settings of the article' } )
+	).toHaveCount( 0 );
 	const sheet = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	await expect(
 		sheet.getByRole( 'textbox', { name: 'Headline' } )

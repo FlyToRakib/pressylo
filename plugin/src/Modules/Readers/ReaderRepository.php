@@ -120,14 +120,23 @@ final class ReaderRepository {
 			$values[] = $status;
 		}
 		if ( $before > 0 ) {
-			$where   .= ' AND r.user_id < %d';
+			$where   .= '' === $search ? ' AND r.user_id < %d' : ' AND u.ID < %d';
 			$values[] = $before;
 		}
 		if ( '' !== $search ) {
 			$where .= ' AND ( u.user_email LIKE %s OR u.display_name LIKE %s )';
 			array_push( $values, $wpdb->esc_like( $search ) . '%', '%' . $wpdb->esc_like( $search ) . '%' );
 		}
-		return array_values( $this->database->select_rows( "SELECT r.user_id, r.status, r.created_at, r.last_visit_at, u.display_name, u.user_email FROM %i r JOIN %i u ON u.ID = r.user_id WHERE {$where} ORDER BY r.user_id DESC LIMIT %d", array( $this->get_table(), $wpdb->users, ...$values, $limit ) ) );
+		$tables = array( $this->get_table(), $wpdb->users );
+		$from   = '%i r JOIN %i u ON u.ID = r.user_id';
+		$order  = 'r.user_id';
+		if ( '' !== $search ) {
+			// The words stand in the accounts. Beginning there saves looking up each of them.
+			$tables = array_reverse( $tables );
+			$from   = '%i u STRAIGHT_JOIN %i r ON r.user_id = u.ID';
+			$order  = 'u.ID';
+		}
+		return array_values( $this->database->select_rows( "SELECT r.user_id, r.status, r.created_at, r.last_visit_at, u.display_name, u.user_email FROM {$from} WHERE {$where} ORDER BY {$order} DESC LIMIT %d", array( ...$tables, ...$values, $limit ) ) );
 	}
 
 	/**

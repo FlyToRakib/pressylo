@@ -21,6 +21,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class SubscriberRepository {
 
+	/**
+	 * Counting more than these takes too long to do it for each look at the list.
+	 */
+	private const LARGE = 10000;
+
+	private const LARGE_COUNTS = 'pressylo_large_newsletter_counts';
+
 	public const UNCONFIRMED = 'unconfirmed';
 	public const ACTIVE      = 'active';
 	public const LEFT        = 'left';
@@ -207,13 +214,21 @@ final class SubscriberRepository {
 	/**
 	 * How many people get each newsletter.
 	 *
+	 * @param bool $may_be_older For a list: large numbers may be ten minutes old.
 	 * @return array<int, int> By newsletter.
 	 */
-	public function count_by_newsletter(): array {
+	public function count_by_newsletter( bool $may_be_older = false ): array {
+		$known = $may_be_older ? get_transient( self::LARGE_COUNTS ) : false;
+		if ( is_array( $known ) ) {
+			return $known;
+		}
 		$rows   = $this->database->select_rows( "SELECT l.newsletter_id, COUNT(*) AS people FROM %i l JOIN %i s ON s.id = l.subscriber_id WHERE l.status = 'active' AND s.status = 'active' GROUP BY l.newsletter_id", array( $this->get_links_table(), $this->get_table() ) );
 		$counts = array();
 		foreach ( $rows as $row ) {
 			$counts[ (int) $row['newsletter_id'] ] = (int) $row['people'];
+		}
+		if ( $counts && max( $counts ) > self::LARGE ) {
+			set_transient( self::LARGE_COUNTS, $counts, 10 * MINUTE_IN_SECONDS );
 		}
 		return $counts;
 	}

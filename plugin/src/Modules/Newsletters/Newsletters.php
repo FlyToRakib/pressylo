@@ -99,7 +99,7 @@ final class Newsletters {
 	 * @return list<array<string, mixed>>
 	 */
 	public function get_all(): array {
-		$counts = $this->people->count_by_newsletter();
+		$counts = $this->people->count_by_newsletter( true );
 		return array_map( static fn( array $row ): array => self::describe( $row, $counts[ $row['id'] ] ?? 0 ), $this->newsletters->find_all() );
 	}
 

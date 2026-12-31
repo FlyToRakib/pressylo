@@ -67,9 +67,11 @@ jobs:
             - name: Wait for the database
               run: timeout 90 sh -c 'until mysqladmin ping -h127.0.0.1 -uroot -proot --silent; do sleep 2; done'
             - run: sh tools/wordpress/install.sh "${{ matrix.wordpress }}"
-            - run: composer install --no-interaction --no-progress --ignore-platform-req=php+
-            - run: vendor/bin/phpunit -c phpunit-integration.xml.dist
+            # First on the untouched website. The tests below empty its tables.
             - run: sh tools/wordpress/check-pages.sh
+            - run: composer install --no-interaction --no-progress --ignore-platform-req=php+
+              if: ${{ ! cancelled() }}
+            - run: vendor/bin/phpunit -c phpunit-integration.xml.dist
               if: ${{ ! cancelled() }}
 
     directory-rules:

@@ -204,6 +204,10 @@ final class ReadersTest extends NewsroomTestCase {
 		$this->run_refused( 'readers.list_readers' );
 		$this->open_session( $this->create_person( 'owner' ) );
 		self::assertSame( array( $reader->ID ), array_column( $this->run_action( 'readers.list_readers' )['items'], 'id' ) );
+		$find = fn( string $words ): array => array_column( $this->run_action( 'readers.list_readers', array( 'filter' => array( 'search' => $words ) ) )['items'], 'id' );
+		self::assertSame( array( $reader->ID ), $find( substr( $reader->user_email, 0, 6 ) ), 'The beginning of the email address finds a reader.' );
+		self::assertSame( array( $reader->ID ), $find( substr( $reader->display_name, 1 ) ), 'So does a part of the name.' );
+		self::assertSame( array(), $find( 'nobody-is-called-so' ) );
 		$this->run_action( 'readers.suspend_reader', array( 'user_id' => $reader->ID ) );
 		self::assertSame(
 			401,
