@@ -59,7 +59,8 @@ final class WebsitePictures {
 	 * Connects it with WordPress.
 	 */
 	public static function register(): void {
-		add_action( 'after_setup_theme', static fn() => add_image_size( self::POST, self::POST_LENGTH, self::POST_LENGTH ), 20 );
+		// At once: after an update, modules start when "after_setup_theme" is over.
+		add_image_size( self::POST, self::POST_LENGTH, self::POST_LENGTH );
 		// WordPress does not tell the format filter which size it saves, but it asks for the measures directly before.
 		add_filter( 'image_resize_dimensions', self::remember_size( ... ), 10, 6 );
 		add_filter( 'image_editor_output_format', self::choose_format( ... ), 10, 2 );
