@@ -79,7 +79,7 @@ function pressylo_daily_enqueue_assets(): void {
 			'words'    => array(
 				'loadMore'     => __( 'Load more', 'pressylo-daily' ),
 				'loading'      => __( 'Loading…', 'pressylo-daily' ),
-				'copied'       => __( 'Copied', 'pressylo-daily' ),
+				'copied'       => __( 'Link copied', 'pressylo-daily' ),
 				'closeWindow'  => __( 'Close', 'pressylo-daily' ),
 				'nextPage'     => __( 'Next page', 'pressylo-daily' ),
 				'previousPage' => __( 'Previous page', 'pressylo-daily' ),

@@ -76,6 +76,10 @@
 		@media (max-width: 599px) {
 			width: 100%;
 			margin: 0;
+
+			> [data-print] {
+				display: none;
+			}
 		}
 	}
 
@@ -92,9 +96,9 @@
 
 		ul {
 			position: absolute;
-			inset-inline-end: 0;
+			inset-inline-start: 0;
 			z-index: 4;
-			min-width: 200px;
+			width: 220px;
 			margin: 6px 0 0;
 			padding: 6px;
 			border: 1px solid var(--pressylo-daily-line);
@@ -104,9 +108,12 @@
 		}
 
 		:is(li a, li button) {
-			display: block;
+			display: flex;
+			align-items: center;
+			gap: 12px;
 			width: 100%;
-			padding: 10px 12px;
+			min-height: 44px;
+			padding: 8px 12px;
 			border: 0;
 			border-radius: 6px;
 			background: none;
@@ -117,10 +124,42 @@
 			}
 		}
 
-		@media (max-width: 599px) {
+		li span {
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+
+		.pressylo-daily-icon {
+			width: 20px;
+			height: 20px;
+		}
+
+		.pressylo-daily-icon--network {
+			fill: currentcolor;
+			stroke: none;
+		}
+
+		/* The sign changes to a check mark for a moment, so everybody sees that it has worked. */
+		[data-copy] > svg + svg,
+		[data-copy].is-copied > svg:first-child {
+			display: none;
+		}
+
+		[data-copy].is-copied {
+			color: var(--pressylo-daily-success);
+			font-weight: 650;
+
+			> svg + svg {
+				display: block;
+				stroke-width: 2.6;
+			}
+		}
+
+		/* Without scripts there are fewer buttons beside it, so the list opens to the other side. */
+		@media (scripting: none) and (min-width: 600px) {
 
 			ul {
-				inset-inline: 0 auto;
+				inset-inline: auto 0;
 			}
 		}
 	}

@@ -1,13 +1,11 @@
 /**
- * Tools of an article: text size, copying the address, how far one has read.
+ * Tools of an article: text size, print, sharing, how far one has read.
  */
 {
 	const root = document.documentElement;
 	const text = document.querySelector( '.pressylo-daily-text' );
 
-	const SIZES = [ '1', '1.12', '1.25' ];
-	const setSize = ( size ) =>
-		root.style.setProperty( '--pressylo-daily-text-size', size );
+	const SIZES = [ '0.9', '1', '1.12', '1.25', '1.4' ];
 	let size = '1';
 	try {
 		const kept = window.localStorage.getItem( 'pressylo-daily-text-size' );
@@ -15,31 +13,97 @@
 	} catch {
 		// The browser keeps nothing.
 	}
-	if ( size !== '1' ) {
-		setSize( size );
-	}
-	document
-		.querySelector( '[data-text-size]' )
-		?.addEventListener( 'click', () => {
-			size = SIZES[ ( SIZES.indexOf( size ) + 1 ) % SIZES.length ];
-			setSize( size );
+	const sizeButtons = document.querySelectorAll( '[data-text-size]' );
+	const findSize = ( button ) =>
+		SIZES[ SIZES.indexOf( size ) + Number( button.dataset.textSize ) ];
+	const showSize = () => {
+		root.style.setProperty( '--pressylo-daily-text-size', size );
+		// Not "disabled", or the keyboard would lose its place.
+		for ( const button of sizeButtons ) {
+			button.setAttribute(
+				'aria-disabled',
+				String( ! findSize( button ) )
+			);
+		}
+	};
+	showSize();
+	for ( const button of sizeButtons ) {
+		button.addEventListener( 'click', () => {
+			size = findSize( button ) ?? size;
+			showSize();
 			try {
 				window.localStorage.setItem( 'pressylo-daily-text-size', size );
 			} catch {
 				// The size is then only for this page.
 			}
 		} );
+	}
 
-	const copy = document.querySelector( '[data-copy]' );
-	copy?.addEventListener( 'click', async () => {
-		try {
-			await window.navigator.clipboard.writeText( copy.dataset.copy );
-			copy.textContent = window.pressyloDaily.words.copied;
-		} catch {
-			// Copying is forbidden here. The address can then be marked by hand.
-			copy.textContent = copy.dataset.copy;
+	document
+		.querySelector( '[data-print]' )
+		?.addEventListener( 'click', () => window.print() );
+
+	const share = document.querySelector( '[data-share]' );
+	if ( share ) {
+		const opener = share.querySelector( 'summary' );
+		const url = share.dataset.share;
+		// Phones and tablets have a window of their own, with the apps of the reader.
+		if (
+			window.navigator.share &&
+			window.matchMedia( '(pointer: coarse)' ).matches
+		) {
+			opener.addEventListener( 'click', async ( event ) => {
+				event.preventDefault();
+				try {
+					await window.navigator.share( {
+						title: document
+							.querySelector( 'h1' )
+							.textContent.trim(),
+						url,
+					} );
+				} catch ( { name } ) {
+					// Closing that window is no error.
+					share.open = name !== 'AbortError';
+				}
+			} );
 		}
-	} );
+		document.addEventListener( 'click', ( { target } ) => {
+			if ( ! share.contains( target ) ) {
+				share.open = false;
+			}
+		} );
+		share.addEventListener( 'focusout', ( { relatedTarget } ) => {
+			if ( relatedTarget && ! share.contains( relatedTarget ) ) {
+				share.open = false;
+			}
+		} );
+		share.addEventListener( 'keydown', ( { key } ) => {
+			if ( key === 'Escape' && share.open ) {
+				share.open = false;
+				opener.focus();
+			}
+		} );
+
+		const copy = share.querySelector( '[data-copy]' );
+		const words = copy.querySelector( 'span' );
+		const before = words.textContent;
+		let timer;
+		copy.addEventListener( 'click', async () => {
+			try {
+				await window.navigator.clipboard.writeText( url );
+				words.textContent = window.pressyloDaily.words.copied;
+				copy.classList.add( 'is-copied' );
+				window.clearTimeout( timer );
+				timer = window.setTimeout( () => {
+					words.textContent = before;
+					copy.classList.remove( 'is-copied' );
+				}, 2500 );
+			} catch {
+				// Copying is forbidden here. The address can then be marked by hand.
+				words.textContent = url;
+			}
+		} );
+	}
 
 	// On phones the contents list is closed, so the text comes first.
 	const contents = document.querySelector( '.pressylo-daily-contents' );

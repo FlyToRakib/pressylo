@@ -98,13 +98,20 @@ final class ReaderMarks {
 	}
 
 	/**
-	 * Prints "Save".
+	 * Prints "Save" as an icon. It is filled when the article is saved.
 	 *
 	 * @param int $article_id The article.
 	 */
 	private function print_save_button( int $article_id ): void {
 		if ( $article_id > 0 ) {
-			$this->print_button( 'save', $article_id, __( 'Save', 'pressylo' ), __( 'Saved', 'pressylo' ) );
+			printf(
+				'<a class="pressylo-mark pressylo-save" href="%1$s" rel="nofollow" title="%4$s" data-pressylo-mark="save" data-id="%2$d" data-on="%3$s"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4h11v16L12 15.8 6.5 20z"/></svg><span class="screen-reader-text">%4$s</span></a>',
+				esc_url( $this->pages->get_url( ReadersPage::KEY ) ),
+				absint( $article_id ),
+				esc_attr__( 'Saved', 'pressylo' ),
+				esc_html__( 'Save', 'pressylo' )
+			);
+			$this->enqueue();
 		}
 	}
 
@@ -123,7 +130,7 @@ final class ReaderMarks {
 	/**
 	 * Prints one button. Without a script it leads to the account.
 	 *
-	 * @param string $kind "save" or what is followed.
+	 * @param string $kind What is followed.
 	 * @param int    $id   Its number.
 	 * @param string $off  Words before.
 	 * @param string $on   Words afterwards.

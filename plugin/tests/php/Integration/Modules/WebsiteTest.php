@@ -111,6 +111,11 @@ final class WebsiteTest extends NewsroomTestCase {
 		self::assertSame( home_url( "/{$section->slug}/{$id}/{$words}/" ), get_permalink( $id ) );
 		self::assertSame( home_url( "/{$section->slug}/" ), get_category_link( $section ) );
 		self::assertSame( home_url( "/{$section->slug}/{$id}/{$words}/" ), pressylo_get_article( $id )['url'] );
+		$short = home_url( "/{$section->slug}/{$id}" );
+		self::assertSame( $short, wp_get_shortlink( $id ) );
+		$links = array_column( pressylo_get_share_links( $id ), 'url', 'network' );
+		self::assertStringEndsWith( rawurlencode( $short ), $links['whatsapp'] );
+		self::assertStringContainsString( rawurlencode( get_permalink( $id ) ), $links['facebook'] );
 	}
 
 	public function test_the_second_page_of_a_section_is_not_an_article(): void {
