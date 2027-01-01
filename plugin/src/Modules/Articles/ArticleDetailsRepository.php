@@ -283,7 +283,8 @@ final class ArticleDetailsRepository extends Repository {
 		);
 		$ids    = array_map( intval( ... ), array_column( $rows, 'ID' ) );
 		// The index has no words with less than three letters.
-		$words = array_values( array_filter( preg_split( '/[^\p{L}\p{M}\p{N}]+/u', $text ) ?: array(), static fn( string $word ): bool => mb_strlen( $word ) > 2 ) ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short and clear.
+		$parts = preg_split( '/[^\p{L}\p{M}\p{N}]+/u', $text );
+		$words = array_values( array_filter( $parts ? $parts : array(), static fn( string $word ): bool => mb_strlen( $word ) > 2 ) );
 		if ( $words ) {
 			array_push( $ids, ...( new ReaderListRepository( $this->database ) )->search( $words ) );
 		}

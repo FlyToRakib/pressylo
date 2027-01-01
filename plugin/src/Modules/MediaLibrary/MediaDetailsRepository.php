@@ -185,7 +185,8 @@ final class MediaDetailsRepository extends Repository {
 			return false;
 		}
 		// The index has no words with less than three letters.
-		$words = array_filter( preg_split( '/[^\p{L}\p{M}\p{N}]+/u', (string) $wanted ) ?: array(), static fn( string $word ): bool => mb_strlen( $word ) > 2 ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short and clear.
+		$parts = preg_split( '/[^\p{L}\p{M}\p{N}]+/u', (string) $wanted );
+		$words = array_filter( $parts ? $parts : array(), static fn( string $word ): bool => mb_strlen( $word ) > 2 );
 		if ( $words ) {
 			$conditions[] = 'MATCH(search_text) AGAINST (%s IN BOOLEAN MODE)';
 			$values[]     = implode( ' ', array_map( static fn( string $word ): string => "+{$word}*", $words ) );

@@ -93,7 +93,10 @@ final class CreateStaffAccount extends StaffAction {
 		if ( is_wp_error( $user_id ) ) {
 			throw new ActionException( 'account_not_created', esc_html( $user_id->get_error_message() ), 409 );
 		}
-		$user = get_userdata( $user_id ) ?: throw ActionException::not_found(); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short and clear.
+		$user = get_userdata( $user_id );
+		if ( ! $user ) {
+			throw ActionException::not_found();
+		}
 		$this->database->after_rollback( static fn() => clean_user_cache( $user ) );
 		$this->assignments->save( $user, $roles );
 		if ( $input['with_invitation'] ) {

@@ -307,8 +307,8 @@ final class SiteAddresses {
 			return;
 		}
 		update_option( self::OPTION, array( 'style' => AddressStyle::WordPress->value ), true );
-		// One is the "Hello world!" of WordPress.
-		if ( (int) ( wp_count_posts()->publish ?? 0 ) <= 1 ) {
+		// WordPress begins with one post and one page. More of them means that people know the addresses.
+		if ( (int) ( wp_count_posts()->publish ?? 0 ) <= 1 && (int) ( wp_count_posts( 'page' )->publish ?? 0 ) <= 1 ) {
 			$this->change_style( AddressStyle::SectionNumberWords );
 		}
 	}

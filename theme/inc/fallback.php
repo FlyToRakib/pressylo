@@ -203,7 +203,7 @@ function pressylo_daily_make_front_page(): array {
 		}
 	}
 	return array(
-		'layout' => 'modern',
+		'layout' => (string) pressylo_daily_get_setting( 'front_page_layout' ),
 		'zones'  => $zones,
 	);
 }

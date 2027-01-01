@@ -24,7 +24,9 @@ function pressylo_uninstall_site() {
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery -- WordPress has no functions for tables, and nothing is cached here.
 	$group_table = $wpdb->prefix . 'actionscheduler_groups';
 	if ( $group_table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $group_table ) ) ) ) {
+		$wpdb->query( $wpdb->prepare( 'DELETE l FROM %i l JOIN %i a ON a.action_id = l.action_id JOIN %i g ON g.group_id = a.group_id WHERE g.slug = %s', $wpdb->prefix . 'actionscheduler_logs', $wpdb->prefix . 'actionscheduler_actions', $group_table, 'pressylo' ) );
 		$wpdb->query( $wpdb->prepare( 'DELETE a FROM %i a JOIN %i g ON g.group_id = a.group_id WHERE g.slug = %s', $wpdb->prefix . 'actionscheduler_actions', $group_table, 'pressylo' ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE slug = %s', $group_table, 'pressylo' ) );
 	}
 
 	foreach ( array( 'pressylo_action_map', 'pressylo_database_problem', 'pressylo_last_job_runs', 'pressylo_old_articles_prepared', 'pressylo_recent_errors' ) as $option ) {
@@ -62,7 +64,7 @@ function pressylo_uninstall_site() {
 	}
 	$keys = array(
 		'user'    => array( 'pressylo_known_devices' ),
-		'post'    => array( '_pressylo_watermark', 'pressylo_sample' ),
+		'post'    => array( '_pressylo_secret_name', '_pressylo_watermark', 'pressylo_sample' ),
 		'term'    => array( 'pressylo_moves_to', 'pressylo_old_path', 'pressylo_sample', 'pressylo_workflow' ),
 		'comment' => array( 'pressylo_is_highlighted' ),
 	);
@@ -70,6 +72,19 @@ function pressylo_uninstall_site() {
 		foreach ( $names as $key ) {
 			delete_metadata( $kind, 0, $key, '', true );
 		}
+	}
+
+	// Collections of the media library. The plugin is off, so WordPress has to hear of them first.
+	register_taxonomy( 'pressylo_collection', 'attachment', array( 'public' => false ) );
+	$collections = get_terms(
+		array(
+			'taxonomy'   => 'pressylo_collection',
+			'hide_empty' => false,
+			'fields'     => 'ids',
+		)
+	);
+	foreach ( is_array( $collections ) ? $collections : array() as $collection_id ) {
+		wp_delete_term( $collection_id, 'pressylo_collection' );
 	}
 }
 

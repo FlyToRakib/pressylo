@@ -114,7 +114,7 @@ final class NewsroomPage {
 		// The names are read by the caching plugins, so they cannot begin with our own name.
 		foreach ( array( 'DONOTCACHEPAGE', 'DONOTCACHEOBJECT', 'DONOTMINIFY', 'DONOTROCKETOPTIMIZE' ) as $name ) {
 			if ( ! defined( $name ) ) {
-				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- Cache plugins read these names.
 				define( $name, true );
 			}
 		}

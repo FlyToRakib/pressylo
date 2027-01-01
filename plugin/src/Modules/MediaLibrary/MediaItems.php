@@ -201,8 +201,9 @@ final class MediaItems {
 	 * @param array<string, mixed> $metadata From WordPress.
 	 */
 	public function read_credit( int $id, array $metadata ): void {
-		$found  = $metadata['image_meta'] ?? array();
-		$credit = is_array( $found ) ? sanitize_text_field( (string) ( ( $found['credit'] ?? '' ) ?: ( $found['copyright'] ?? '' ) ) ) : ''; // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short and clear.
+		$found  = (array) ( $metadata['image_meta'] ?? array() );
+		$source = empty( $found['credit'] ) ? 'copyright' : 'credit';
+		$credit = sanitize_text_field( (string) ( $found[ $source ] ?? '' ) );
 		$row    = $this->details->find_by_attachments( array( $id ), AccessScope::everything() )[ $id ] ?? null;
 		if ( '' !== $credit && $row && '' === $row['credit'] ) {
 			$this->details->save( $id, array( 'credit' => mb_substr( $credit, 0, 200 ) ) );

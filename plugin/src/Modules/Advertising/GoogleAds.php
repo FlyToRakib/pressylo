@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Advertising;
 
 use Pressylo\Extension\AdNetwork;
+use Pressylo\Platform\Http\SiteRoot;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -53,7 +54,7 @@ final class GoogleAds {
 	 * Text of robots.txt as robots get it.
 	 */
 	public static function read_robots(): string {
-		$file = ABSPATH . 'robots.txt';
+		$file = SiteRoot::get_path( 'robots.txt' );
 		return is_file( $file ) ? (string) file_get_contents( $file ) : (string) apply_filters( 'robots_txt', "User-agent: *\n", (bool) get_option( 'blog_public' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A file on this server, and the filter of WordPress.
 	}
 
