@@ -121,7 +121,7 @@ function CommentButtons( { comment }: { comment: Comment } ) {
 				] ),
 	];
 	return (
-		<span className="flex flex-wrap items-center gap-2">
+		<span className="flex flex-wrap items-center gap-2 @2xl:flex-nowrap">
 			{ ! isPublic && (
 				<Button
 					kind="main"

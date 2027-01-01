@@ -10,7 +10,13 @@ import {
 	SlidersHorizontal,
 } from 'lucide-react';
 import { useState } from 'react';
-import { getGroupLabels, groupItems, pinItems, useIsExact } from './navigation';
+import {
+	getGroupLabels,
+	groupItems,
+	pinItems,
+	useIsAlsoOpen,
+	useIsExact,
+} from './navigation';
 
 interface SidebarProps {
 	items: NavItem[];
@@ -53,7 +59,7 @@ export const PublicationName = ( { isSmall }: { isSmall: boolean } ) => {
 };
 
 function SidebarLink( {
-	item: { label, icon: Icon, to },
+	item: { label, icon: Icon, to, alsoFor },
 	count,
 	isSmall,
 	onNavigate,
@@ -64,9 +70,11 @@ function SidebarLink( {
 	onNavigate: ( () => void ) | undefined;
 } ) {
 	const isExact = useIsExact( to );
+	const isAlsoOpen = useIsAlsoOpen( alsoFor );
 	return (
 		<Link
 			to={ to }
+			aria-current={ isAlsoOpen ? 'page' : undefined }
 			activeOptions={ { exact: isExact, includeSearch: false } }
 			onClick={ onNavigate }
 			title={ isSmall ? label : undefined }

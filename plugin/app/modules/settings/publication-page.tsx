@@ -45,6 +45,7 @@ export default function PublicationPage() {
 	];
 	const places: Array< [ string, string ] > = [
 		[ 'about_page_id', __( 'About us', 'pressylo' ) ],
+		[ 'team_page_id', __( 'Our team', 'pressylo' ) ],
 		[ 'contact_page_id', __( 'Contact', 'pressylo' ) ],
 		[ 'rules_page_id', __( 'Editorial rules', 'pressylo' ) ],
 		[ 'corrections_page_id', __( 'How we correct mistakes', 'pressylo' ) ],

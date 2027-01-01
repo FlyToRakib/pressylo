@@ -168,7 +168,7 @@
 
 .wp-block-pressylo-author-list ul {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(11em, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(9em, 100%), 1fr));
 	gap: 1.5em;
 }
 
@@ -183,6 +183,19 @@
 	height: 6em;
 	border-radius: 50%;
 	object-fit: cover;
+}
+
+/* Without a photo, so the names stand in one line. */
+.wp-block-pressylo-author-list .pressylo-author-letter {
+	display: grid;
+	place-items: center;
+	width: 3em;
+	height: 3em;
+	border-radius: 50%;
+	background: var(--pressylo-block-surface, color-mix(in srgb, currentcolor 8%, transparent));
+	font-size: 2em;
+	font-weight: 600;
+	line-height: 1;
 }
 
 .wp-block-pressylo-breaking-bar {

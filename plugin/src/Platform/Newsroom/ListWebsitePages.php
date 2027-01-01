@@ -32,7 +32,7 @@ final class ListWebsitePages extends Action {
 		return new ActionDefinition(
 			'platform.list_website_pages',
 			__( 'List the pages of the website', 'pressylo' ),
-			__( 'Lists published pages of the website by title, 200 at most.', 'pressylo' ),
+			__( 'Lists pages of the website by title, also drafts, 200 at most.', 'pressylo' ),
 			ActionEffect::Read,
 			'manage_settings',
 			InputFields::describe( array() ),
@@ -51,8 +51,8 @@ final class ListWebsitePages extends Action {
 		$pages = get_posts(
 			array(
 				'post_type'   => 'page',
-				'post_status' => 'publish',
-				'numberposts' => 100,
+				'post_status' => array( 'publish', 'draft' ),
+				'numberposts' => 200,
 				'orderby'     => 'title',
 				'order'       => 'ASC',
 			)
@@ -60,9 +60,11 @@ final class ListWebsitePages extends Action {
 		$items = array();
 		foreach ( $pages as $page ) {
 			if ( $page instanceof WP_Post ) {
+				$title   = html_entity_decode( get_the_title( $page ), ENT_QUOTES, 'UTF-8' );
 				$items[] = array(
 					'id'    => $page->ID,
-					'title' => html_entity_decode( get_the_title( $page ), ENT_QUOTES, 'UTF-8' ),
+					/* translators: %s: title of a page. */
+					'title' => 'draft' === $page->post_status ? sprintf( __( '%s (draft)', 'pressylo' ), $title ) : $title,
 				);
 			}
 		}

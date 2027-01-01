@@ -43,7 +43,7 @@ final class Publication {
 		'telegram'  => 'Telegram',
 	);
 
-	private const PAGES = array( 'about', 'contact', 'rules', 'corrections', 'advertise' );
+	private const PAGES = array( 'about', 'team', 'contact', 'rules', 'corrections', 'advertise' );
 
 	/**
 	 * What is needed.

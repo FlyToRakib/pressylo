@@ -57,6 +57,15 @@
 			object-fit: cover;
 		}
 
+		/* On a phone the names stay beside the picture. */
+		@media (max-width: 599px) {
+
+			img + div {
+				flex: 1 1 0;
+				min-width: 0;
+			}
+		}
+
 		strong {
 			display: block;
 			font-size: 0.9375rem;
@@ -319,6 +328,10 @@
 	.pressylo-daily-article-side {
 
 		> * + * {
+			margin-top: 32px;
+		}
+
+		@media (max-width: 1119px) {
 			margin-top: 32px;
 		}
 
@@ -811,6 +824,23 @@
 	}
 
 	/* Comments */
+
+	/* Below an article they stand exactly below its text. */
+	.single-post .pressylo-daily-comments {
+
+		@media (min-width: 1120px) {
+			margin-inline: 0 auto;
+		}
+
+		@media (min-width: 1200px) {
+
+			--pressylo-daily-column: min(728px, 100% - 544px);
+
+			width: var(--pressylo-daily-column);
+			margin-inline: calc(100% - 332px - var(--pressylo-daily-column)) auto;
+		}
+	}
+
 	.pressylo-daily-comments {
 		max-width: 728px;
 		margin-inline: auto;

@@ -56,7 +56,11 @@ final class ArticleChecklist {
 					$items[ $key ]['is_required'] = $items[ $key ]['is_required'] || $item['is_required'];
 					continue;
 				}
-				$rule          = ChecklistRule::tryFrom( $key );
+				$rule = ChecklistRule::tryFrom( $key );
+				if ( $rule && $rule->is_about_picture() && ! has_post_thumbnail( $article_id ) ) {
+					// Without a picture there is nothing to check. "Done" would be wrong.
+					continue;
+				}
 				$ticks       ??= $this->ticks->get_for( $article_id );
 				$items[ $key ] = array(
 					'key'          => $key,
@@ -82,9 +86,8 @@ final class ArticleChecklist {
 		$image_id = (int) get_post_thumbnail_id( $article_id );
 		return match ( $rule ) {
 			ChecklistRule::MainImage   => $image_id > 0,
-			// Without a picture nothing is missing.
-			ChecklistRule::ImageCredit => ! $image_id || '' !== ( $this->media->find_by_attachments( array( $image_id ), AccessScope::everything() )[ $image_id ]['credit'] ?? '' ),
-			ChecklistRule::AltText     => ! $image_id || '' !== trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ),
+			ChecklistRule::ImageCredit => '' !== ( $this->media->find_by_attachments( array( $image_id ), AccessScope::everything() )[ $image_id ]['credit'] ?? '' ),
+			ChecklistRule::AltText     => '' !== trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ),
 			ChecklistRule::Standfirst  => '' !== trim( get_post( $article_id )->post_excerpt ?? '' ),
 			ChecklistRule::Topic       => has_term( '', Terms::TOPIC, $article_id ),
 			default                    => false,

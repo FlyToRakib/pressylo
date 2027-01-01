@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $pressylo_daily_publication = pressylo_daily_get_publication();
+$pressylo_daily_sections    = pressylo_daily_get_sections( 10 );
 $pressylo_daily_imprint     = array_filter(
 	array(
 		__( 'Publisher', 'pressylo-daily' )           => $pressylo_daily_publication['publisher'],
@@ -32,14 +33,16 @@ $pressylo_daily_imprint     = array_filter(
 				do_action( 'pressylo_push_button' );
 				?>
 			</div>
-			<nav id="all-sections" aria-label="<?php esc_attr_e( 'All sections', 'pressylo-daily' ); ?>">
-				<h2><?php esc_html_e( 'Sections', 'pressylo-daily' ); ?></h2>
-				<ul>
-					<?php foreach ( pressylo_daily_get_sections( 10 ) as $pressylo_daily_section ) : ?>
-						<li><a href="<?php echo esc_url( $pressylo_daily_section['url'] ); ?>"><?php echo esc_html( $pressylo_daily_section['name'] ); ?></a></li>
-					<?php endforeach; ?>
-				</ul>
-			</nav>
+			<?php if ( $pressylo_daily_sections ) : ?>
+				<nav id="all-sections" aria-label="<?php esc_attr_e( 'All sections', 'pressylo-daily' ); ?>">
+					<h2><?php esc_html_e( 'Sections', 'pressylo-daily' ); ?></h2>
+					<ul>
+						<?php foreach ( $pressylo_daily_sections as $pressylo_daily_section ) : ?>
+							<li><a href="<?php echo esc_url( $pressylo_daily_section['url'] ); ?>"><?php echo esc_html( $pressylo_daily_section['name'] ); ?></a></li>
+						<?php endforeach; ?>
+					</ul>
+				</nav>
+			<?php endif; ?>
 			<?php if ( $pressylo_daily_publication['pages'] ) : ?>
 				<nav aria-label="<?php esc_attr_e( 'About us', 'pressylo-daily' ); ?>">
 					<h2><?php esc_html_e( 'About us', 'pressylo-daily' ); ?></h2>
@@ -66,7 +69,7 @@ $pressylo_daily_imprint     = array_filter(
 				</nav>
 			<?php endif; ?>
 			<?php pressylo_daily_show_footer_menu( 'social' ); ?>
-			<?php dynamic_sidebar( 'footer' ); ?>
+			<?php dynamic_sidebar( 'page-end' ); ?>
 		</div>
 		<div class="pressylo-daily-imprint">
 			<p>

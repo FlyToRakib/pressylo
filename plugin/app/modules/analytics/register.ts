@@ -4,6 +4,7 @@ import {
 	registerSettingsPages,
 	registerWidgets,
 } from '@pressylo/app';
+import { isModuleOn } from '@pressylo/data';
 import { __ } from '@wordpress/i18n';
 import { ChartLine } from 'lucide-react';
 import { lazy } from 'react';
@@ -11,6 +12,9 @@ import { lazy } from 'react';
 const PERMISSION = 'view_analytics';
 
 export function registerAnalytics() {
+	if ( ! isModuleOn( 'analytics' ) ) {
+		return;
+	}
 	registerRoutes(
 		{
 			path: 'analytics',

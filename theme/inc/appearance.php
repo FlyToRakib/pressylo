@@ -67,6 +67,18 @@ function pressylo_daily_write_variables(): string {
 }
 
 /**
+ * The editor shows the chosen colors and fonts as well.
+ *
+ * @param array<string, mixed> $settings Settings of the editor.
+ * @return array<string, mixed>
+ */
+function pressylo_daily_add_variables_to_editor( array $settings ): array {
+	$settings['styles'][] = array( 'css' => pressylo_daily_write_variables() );
+	return $settings;
+}
+add_filter( 'block_editor_settings_all', 'pressylo_daily_add_variables_to_editor' );
+
+/**
  * Light or dark for the whole page, when the owner has decided.
  *
  * @param string $attributes Attributes of the html element.

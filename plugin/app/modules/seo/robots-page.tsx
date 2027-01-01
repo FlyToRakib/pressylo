@@ -118,25 +118,27 @@ export default function RobotsPage() {
 																	key={ name }
 																	className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-3"
 																>
-																	<Switch
-																		isSelected={
-																			! refused.includes(
-																				name
-																			)
-																		}
-																		onChange={ (
-																			isOn
-																		) =>
-																			refuse(
-																				[
-																					name,
-																				],
+																	<div className="min-w-0 grow">
+																		<Switch
+																			isSelected={
+																				! refused.includes(
+																					name
+																				)
+																			}
+																			onChange={ (
 																				isOn
-																			)
-																		}
-																	>
-																		{ `${ owner } (${ name })` }
-																	</Switch>
+																			) =>
+																				refuse(
+																					[
+																						name,
+																					],
+																					isOn
+																				)
+																			}
+																		>
+																			{ `${ owner } (${ name })` }
+																		</Switch>
+																	</div>
 																	<a
 																		href={
 																			url

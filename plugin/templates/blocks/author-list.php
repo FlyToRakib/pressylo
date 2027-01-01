@@ -24,7 +24,11 @@ if ( ! $pressylo_authors ) {
 <ul>
 	<?php foreach ( $pressylo_authors as $pressylo_author ) : ?>
 		<li>
-			<?php echo wp_get_attachment_image( $pressylo_author['photo_id'], 'thumbnail', false, array( 'alt' => '' ) ); ?>
+			<?php if ( wp_attachment_is_image( $pressylo_author['photo_id'] ) ) : ?>
+				<?php echo wp_get_attachment_image( $pressylo_author['photo_id'], 'thumbnail', false, array( 'alt' => '' ) ); ?>
+			<?php else : ?>
+				<span class="pressylo-author-letter" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $pressylo_author['name'], 0, 1 ) ) ); ?></span>
+			<?php endif; ?>
 			<a href="<?php echo esc_url( $pressylo_author['url'] ); ?>"><?php echo esc_html( $pressylo_author['name'] ); ?></a>
 			<?php if ( '' !== $pressylo_author['job_title'] ) : ?>
 				<span><?php echo esc_html( $pressylo_author['job_title'] ); ?></span>

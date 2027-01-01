@@ -134,6 +134,14 @@ function Topics( { fields, errors, set }: GroupProps ) {
 					) }
 				</Button>
 			) }
+			{ isNew && ! can( 'manage_topics' ) && (
+				<p className="text-[13px] text-muted">
+					{ __(
+						'This topic does not exist yet, and only the chief editors can add one. The article can go on without it.',
+						'pressylo'
+					) }
+				</p>
+			) }
 			{ errors.topic_ids && (
 				<p className="text-[13px] font-medium text-danger">
 					{ errors.topic_ids }

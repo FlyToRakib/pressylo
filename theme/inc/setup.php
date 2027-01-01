@@ -92,12 +92,14 @@ add_action( 'init', 'pressylo_daily_register_menus' );
 
 /**
  * Places for widgets.
+ *
+ * The last one is not called "footer": WordPress would move the archives and categories of a new website there, beside our own lists.
  */
 function pressylo_daily_register_widget_areas(): void {
 	$areas = array(
 		'article-side' => __( 'Beside an article', 'pressylo-daily' ),
 		'list-side'    => __( 'Beside a list', 'pressylo-daily' ),
-		'footer'       => __( 'Footer', 'pressylo-daily' ),
+		'page-end'     => __( 'Footer', 'pressylo-daily' ),
 	);
 	foreach ( $areas as $id => $name ) {
 		register_sidebar(

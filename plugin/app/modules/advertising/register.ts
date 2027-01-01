@@ -4,6 +4,7 @@ import {
 	registerWidgets,
 	registerRoutes,
 } from '@pressylo/app';
+import { isModuleOn } from '@pressylo/data';
 import { __ } from '@wordpress/i18n';
 import {
 	CalendarSearch,
@@ -19,6 +20,9 @@ import {
 import { lazy } from 'react';
 
 export function registerAdvertising() {
+	if ( ! isModuleOn( 'advertising' ) ) {
+		return;
+	}
 	registerRoutes(
 		{
 			path: 'ads',
@@ -223,6 +227,7 @@ export function registerAdvertising() {
 			label: __( 'Places for ads', 'pressylo' ),
 			icon: LayoutTemplate,
 			to: '/ads/slots',
+			alsoFor: [ '/ads/networks', '/ads/prices', '/ads/rules' ],
 			group: 'advertising',
 			order: 90,
 			permission: 'manage_campaigns',

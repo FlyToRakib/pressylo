@@ -20,6 +20,7 @@ import {
 } from '@pressylo/ui';
 import { Link } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
+import { Plus } from 'lucide-react';
 import {
 	type Automation,
 	type Known,
@@ -131,6 +132,7 @@ export default function AutomationsScreen() {
 							to="/automations/new"
 							className={ getButtonClasses( 'main' ) }
 						>
+							<Plus size={ 16 } aria-hidden />
 							{ __( 'New automation', 'pressylo' ) }
 						</Link>
 					</>
