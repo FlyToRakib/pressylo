@@ -11,6 +11,7 @@ namespace Pressylo\Modules\Newsletters;
 
 use Pressylo\Modules\Articles\Articles;
 use Pressylo\Modules\Articles\PublicArticles;
+use Pressylo\Modules\MediaLibrary\WebsitePictures;
 use Pressylo\Platform\Brand\Brand;
 use Pressylo\Platform\Brand\Publication;
 use Pressylo\Theme\PublicPages;
@@ -128,7 +129,7 @@ final class NewsletterWriter {
 	 * @return array{id: int, headline: string, kicker: string, text: string, url: string, image_url: string, image_alt: string}
 	 */
 	private function describe_story( array $article, int $issue_id, bool $is_lead ): array {
-		$image = $article['image_id'] ? wp_get_attachment_image_src( $article['image_id'], $is_lead ? 'large' : 'medium' ) : false;
+		$image = $article['image_id'] ? wp_get_attachment_image_src( $article['image_id'], $is_lead ? WebsitePictures::find_post_size( $article['image_id'] ) : 'medium' ) : false;
 		return array(
 			'id'        => $article['id'],
 			'headline'  => wp_specialchars_decode( wp_strip_all_tags( $article['front_headline'] ), ENT_QUOTES ),

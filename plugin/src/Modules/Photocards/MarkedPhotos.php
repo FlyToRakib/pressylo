@@ -162,7 +162,15 @@ final class MarkedPhotos {
 			return array();
 		}
 		$editor->maybe_exif_rotate();
-		$made = $editor->multi_resize( $sizes );
+		$made = array();
+		foreach ( $sizes as $name => $size ) {
+			// An older photo has JPEG files where a new one has WebP. Each keeps its format.
+			$type = $metadata['sizes'][ $name ]['mime-type'];
+			$keep = static fn(): array => array( (string) wp_get_image_mime( $path ) => $type );
+			add_filter( 'image_editor_output_format', $keep, 20 );
+			$made += $editor->multi_resize( array( $name => $size ) );
+			remove_filter( 'image_editor_output_format', $keep, 20 );
+		}
 		return array_keys( array_filter( $made, static fn( array $size, string $name ): bool => $size['file'] === $metadata['sizes'][ $name ]['file'], ARRAY_FILTER_USE_BOTH ) );
 	}
 

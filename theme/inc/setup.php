@@ -62,6 +62,18 @@ function pressylo_daily_set_content_width(): void {
 add_action( 'after_setup_theme', 'pressylo_daily_set_content_width', 0 );
 
 /**
+ * Tells browsers how wide a picture in a text is, so they load no larger file.
+ *
+ * @param string $sizes What WordPress says: as wide as the file.
+ * @param mixed  $size  Width and height of the file.
+ */
+function pressylo_daily_set_picture_width( string $sizes, mixed $size ): string {
+	// The widest pictures in a text have 960 pixels.
+	return doing_filter( 'the_content' ) && is_array( $size ) && $size[0] > 960 ? '(min-width: 992px) 960px, 100vw' : $sizes;
+}
+add_filter( 'wp_calculate_image_sizes', 'pressylo_daily_set_picture_width', 10, 2 );
+
+/**
  * Places for menus. They wait for "init", because their names are translated.
  */
 function pressylo_daily_register_menus(): void {
