@@ -13,7 +13,8 @@ export function PublicationLogo( {
 	darkUrl: string;
 	isLarge?: boolean;
 } ) {
-	const size = isLarge ? 'size-16' : 'size-8';
+	// A wide logo needs its width to be readable.
+	const size = isLarge ? 'max-h-12 max-w-60' : 'size-8';
 	if ( ! url ) {
 		return (
 			<span

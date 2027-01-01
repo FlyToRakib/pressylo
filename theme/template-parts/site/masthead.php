@@ -43,13 +43,13 @@ if ( pressylo_daily_get_setting( 'is_header_sticky' ) ) {
 			/** The plugin Pressylo prints the menu of the reader here. */
 			do_action( 'pressylo_reader_menu' );
 			?>
-			<button type="button" class="pressylo-daily-tool pressylo-daily-needs-script" data-open-menu aria-haspopup="dialog">
+			<button type="button" class="pressylo-daily-tool pressylo-daily-needs-script" data-open-menu aria-haspopup="dialog" aria-label="<?php esc_attr_e( 'All sections', 'pressylo-daily' ); ?>">
 				<?php pressylo_daily_show_icon( 'menu' ); ?>
-				<span class="pressylo-daily-tool__word"><?php esc_html_e( 'All sections', 'pressylo-daily' ); ?></span>
+				<span class="pressylo-daily-tool__word"><?php esc_html_e( 'All', 'pressylo-daily' ); ?></span>
 			</button>
-			<a class="pressylo-daily-tool pressylo-daily-without-script" href="#all-sections">
+			<a class="pressylo-daily-tool pressylo-daily-without-script" href="#all-sections" aria-label="<?php esc_attr_e( 'All sections', 'pressylo-daily' ); ?>">
 				<?php pressylo_daily_show_icon( 'menu' ); ?>
-				<span class="pressylo-daily-tool__word"><?php esc_html_e( 'All sections', 'pressylo-daily' ); ?></span>
+				<span class="pressylo-daily-tool__word"><?php esc_html_e( 'All', 'pressylo-daily' ); ?></span>
 			</a>
 		</div>
 	</div>

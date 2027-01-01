@@ -19,18 +19,17 @@ export interface UploadedFile {
  * @param file What the person has chosen.
  */
 export async function uploadFile( file: File ): Promise< UploadedFile > {
+	// WordPress reads the name only from a form or from plain letters in a header.
+	const body = new FormData();
+	body.append( 'file', file );
 	const { id, source_url: url } = await withRequestKey( ( headers ) =>
 		sendRequest< { id: number; source_url: string } >(
 			getStart().media_url,
 			{
 				method: 'POST',
-				body: file,
+				body,
 				signal: AbortSignal.timeout( TIME_LIMIT ),
-				headers: {
-					...headers,
-					'Content-Type': file.type,
-					'Content-Disposition': `attachment; filename*=UTF-8''${ encodeURIComponent( file.name ) }`,
-				},
+				headers,
 			}
 		)
 	);

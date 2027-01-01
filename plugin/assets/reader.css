@@ -12,6 +12,7 @@
 	font-size: 0.875rem;
 	font-weight: 650;
 	text-decoration: none;
+	vertical-align: middle;
 	box-sizing: border-box;
 }
 
@@ -71,6 +72,10 @@
 	background: none;
 	font: inherit;
 	cursor: pointer;
+}
+
+.pressylo-mark + .pressylo-bell {
+	margin-inline-start: 8px;
 }
 
 /* Keeps its place, so nothing jumps when the script is ready. */

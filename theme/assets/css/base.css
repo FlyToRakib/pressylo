@@ -1024,6 +1024,10 @@
 			color: var(--pressylo-daily-muted);
 			font-size: 1.125rem;
 		}
+
+		.pressylo-mark {
+			margin-top: 12px;
+		}
 	}
 
 	.pressylo-daily-crumbs {

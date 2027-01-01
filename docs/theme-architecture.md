@@ -315,7 +315,7 @@ A **retracted** article shows only the explanation. The **print view** has text,
 | **Date line** | Today's date, with the Bangla or Hijri date if chosen. The HTML contains today and tomorrow, and a tiny script shows the right one. So a cached page never shows yesterday's date after midnight |
 | **Masthead** | Logo or name in the headline font. Small and fixed after scrolling, can be switched off |
 | **Menus** | Places: main, top line, footer 1 to 3, social, legal |
-| **Large menu** | Button "All sections": every section with its subsections in columns, services, search. Only links, no articles, so the page stays light. Keyboard and Escape |
+| **Large menu** | Button "All" (its full name for screen readers is "All sections"): every section with its subsections in columns, services, search. Only links, no articles, so the page stays light. Keyboard and Escape |
 | **Topics line** | Five to ten topics of the day, to swipe on phones. Disappears when there are none |
 | **Phone menu** | Full screen, opens from a real button, sections and subsections, works without JavaScript through a link to the footer menu |
 | **Breaking bar** | Text and link, can be closed for this item. No moving text |
