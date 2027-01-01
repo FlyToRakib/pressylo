@@ -51,7 +51,10 @@ final class ContentAdditions {
 	 */
 	public static function remove_key_points( string $content, array $points ): string {
 		$parts = preg_split( '/(?<=<h3 class="wp-block-heading">)[^<]*(?=<\/h3>)/', self::write_key_points( $points ), 2 );
-		$box   = implode( '[^<]*', array_map( static fn( string $part ): string => preg_quote( $part, '/' ), (array) $parts ) );
+		if ( false === $parts ) {
+			return $content;
+		}
+		$box = implode( '[^<]*', array_map( static fn( string $part ): string => preg_quote( $part, '/' ), $parts ) );
 		return ltrim( (string) ( preg_replace( "/{$box}/", '', $content ) ?? $content ) );
 	}
 
