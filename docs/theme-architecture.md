@@ -1,6 +1,6 @@
 # Pressylo Daily Theme: Architecture
 
-> **Status:** version 15, 30 December 2026. New: places for "Get news" and the reader's bell.
+> **Status:** version 15, 30 December 2026. New: places for "Get notifications" and the reader's bell.
 > **What** the theme shows is in [pressylo.md](pressylo.md), Section 23. The functions it uses are in [plugin-architecture.md](plugin-architecture.md), Section 22.
 > "Plan §" means pressylo.md, "Plugin §" means plugin-architecture.md. "§" alone means this document.
 
@@ -249,7 +249,7 @@ The sample newspaper comes from the plugin, because themes may not import conten
 
 - **Section:** name, subsections, lead story, cards, then a list. The editor can fill the top like the front page (layouts `section_standard` and `section_large`).
 - **Topic:** short description, follow button, list.
-- **Follow button** on section, topic and author pages and under each article: "Follow", and beside it a bell for push on this device. "Get news" for breaking news stands in the footer and the large menu. All are printed by the plugin (Plan §21.2) and are missing if the module is off. No window opens by itself.
+- **Follow button** on section, topic and author pages and under each article: "Follow", and beside it a bell for push on this device. "Get notifications" for breaking news stands in the footer and in the top line of the large menu, beside "Close"; on a phone only its bell is seen there. All are printed by the plugin (Plan §21.2) and are missing if the module is off. No window opens by itself.
 - **Author:** photo, position, biography, links, list.
 - **Date:** calendar to go to other days, under `/date/…`.
 - **Search:** field, number of results, section and date filter as a normal form.

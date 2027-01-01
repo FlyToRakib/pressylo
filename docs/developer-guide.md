@@ -231,7 +231,7 @@ The full list with all fields is in [plugin-architecture.md](plugin-architecture
 | `do_action( 'pressylo_ad_slot', $key )` | Ad. All keys are in [theme-architecture.md](theme-architecture.md), Section 10 |
 | `do_action( 'pressylo_article_tools', $post )` | Save, follow |
 | `do_action( 'pressylo_follow_button', $type, $id )` | Follow, with the bell for push |
-| `do_action( 'pressylo_push_button' )` | "Get news" |
+| `do_action( 'pressylo_push_button' )` | "Get notifications" |
 | `do_action( 'pressylo_reader_menu' )` | Account link |
 | `do_action( 'pressylo_newsletter_form', $args )` | Sign-up form |
 

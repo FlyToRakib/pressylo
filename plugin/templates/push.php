@@ -1,6 +1,6 @@
 <?php
 /**
- * "Get news": the button, and the window with what a reader wants to hear
+ * "Get notifications": the button, and the window with what a reader wants to hear
  * about. A script shows it only when the browser can get push messages.
  *
  * @var WP_Term[]|WP_Error $sections Main sections.
@@ -17,10 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<button type="button" class="pressylo-mark" data-pressylo-push hidden><?php esc_html_e( 'Get news', 'pressylo' ); ?></button>
+<button type="button" class="pressylo-mark" data-pressylo-push hidden>
+	<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></svg>
+	<span><?php esc_html_e( 'Get notifications', 'pressylo' ); ?></span>
+</button>
 <dialog class="pressylo-push" aria-labelledby="pressylo-push-title">
 	<form method="dialog" class="pressylo-push-form">
-		<h2 id="pressylo-push-title"><?php esc_html_e( 'Get news on this device', 'pressylo' ); ?></h2>
+		<h2 id="pressylo-push-title"><?php esc_html_e( 'Get notifications on this device', 'pressylo' ); ?></h2>
 		<p><?php esc_html_e( 'Choose what you want to hear about. You need no account, and you can end it here at any time.', 'pressylo' ); ?></p>
 		<div class="pressylo-push-choices">
 			<label><input type="checkbox" name="breaking" checked> <strong><?php esc_html_e( 'Breaking news', 'pressylo' ); ?></strong></label>

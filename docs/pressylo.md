@@ -1486,7 +1486,7 @@ These eight connections are already proven. Every other service works through SM
 | Account and security | The reader | Email |
 | Daily or weekly overview | Subscribers | Newsletter (Section 15) |
 
-- **Push works without an account.** The reader presses "Get news", chooses breaking news, sections or topics, and only then the browser asks. The browser is never asked when a page opens.
+- **Push works without an account.** The reader presses "Get notifications", chooses breaking news, sections or topics, and only then the browser asks. The browser is never asked when a page opens.
 - **Every published article is sent automatically to those who follow its section, topics or author.** The editor sees the number of devices before publishing, can change the text or switch push off for this article. Old, imported and changed articles are not sent.
 - **A reader gets an article once,** even if section, topic and author all fit.
 - At most five a day for each device (can be changed) and none at night. Breaking news is outside both limits, and the publisher sees a warning after the third in one day.

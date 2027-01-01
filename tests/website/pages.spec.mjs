@@ -570,7 +570,7 @@ test( 'a reader chooses what comes to the phone', async ( { page } ) => {
 	await page.goto( PAGES.page );
 	await page
 		.getByRole( 'contentinfo' )
-		.getByRole( 'button', { name: 'Get news' } )
+		.getByRole( 'button', { name: 'Get notifications' } )
 		.click();
 	const dialog = page.getByRole( 'dialog' );
 	await expect( dialog.getByLabel( 'Breaking news' ) ).toBeChecked();

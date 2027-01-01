@@ -28,7 +28,7 @@ $pressylo_daily_imprint     = array_filter(
 					<p><?php echo esc_html( $pressylo_daily_publication['tagline'] ); ?></p>
 				<?php endif; ?>
 				<?php
-				/** The plugin Pressylo prints "Get news" here. */
+				/** The plugin Pressylo prints "Get notifications" here. */
 				do_action( 'pressylo_push_button' );
 				?>
 			</div>

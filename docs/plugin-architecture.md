@@ -1354,7 +1354,7 @@ Version 1. Constant `PRESSYLO_THEME_API`. Changes only add. Something removed ke
 | `do_action( 'pressylo_reader_menu' )` | Account link, or "Sign in" |
 | `do_action( 'pressylo_article_tools', $post )` | Save and follow buttons, with the bell for push |
 | `do_action( 'pressylo_follow_button', $type, $id )` | Follow button with bell for a section, topic or author |
-| `do_action( 'pressylo_push_button' )` | "Get news": breaking news and choice of sections |
+| `do_action( 'pressylo_push_button' )` | "Get notifications": breaking news and choice of sections |
 | `do_action( 'pressylo_poll', $id )` | Poll |
 | `do_action( 'pressylo_contact_form', $args )` | Contact form |
 

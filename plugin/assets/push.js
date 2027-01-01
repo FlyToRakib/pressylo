@@ -1,5 +1,5 @@
 /**
- * "Get news" and the bell beside "Follow". What a device has chosen is kept in
+ * "Get notifications" and the bell beside "Follow". What a device has chosen is kept in
  * the browser, so no page has to ask the server. The browser asks its question
  * only after somebody has pressed one of these buttons.
  */

@@ -22,7 +22,11 @@ $pressylo_daily_services = function_exists( 'pressylo_get_page_url' ) ? array_fi
 <dialog class="pressylo-daily-menu" id="pressylo-daily-menu" aria-label="<?php esc_attr_e( 'All sections', 'pressylo-daily' ); ?>">
 	<div class="pressylo-daily-wide">
 		<div class="pressylo-daily-masthead__line">
-			<?php pressylo_daily_show_brand(); ?>
+			<?php
+			pressylo_daily_show_brand();
+			/** The plugin Pressylo prints "Get notifications" here. */
+			do_action( 'pressylo_push_button' );
+			?>
 			<button type="button" class="pressylo-daily-tool" data-close-menu>
 				<?php
 				pressylo_daily_show_icon( 'close' );
@@ -31,10 +35,6 @@ $pressylo_daily_services = function_exists( 'pressylo_get_page_url' ) ? array_fi
 			</button>
 		</div>
 		<?php get_search_form(); ?>
-		<?php
-		/** The plugin Pressylo prints "Get news" here. */
-		do_action( 'pressylo_push_button' );
-		?>
 		<nav class="pressylo-daily-menu__columns" aria-label="<?php esc_attr_e( 'Sections with their parts', 'pressylo-daily' ); ?>">
 			<?php foreach ( pressylo_daily_get_sections( 40 ) as $pressylo_daily_section ) : ?>
 				<div>

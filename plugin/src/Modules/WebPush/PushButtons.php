@@ -1,6 +1,6 @@
 <?php
 /**
- * "Get news" and the bell beside "Follow".
+ * "Get notifications" and the bell beside "Follow".
  *
  * @package Pressylo
  */
@@ -57,12 +57,12 @@ final class PushButtons {
 	}
 
 	/**
-	 * Prints "Get news" with its choices.
+	 * Prints "Get notifications" with its choices.
 	 */
 	private function print_button(): void {
 		if ( wp_script_is( self::HANDLE ) && did_action( 'pressylo_push_button' ) > 1 ) {
 			// Its window is there already.
-			printf( '<button type="button" class="pressylo-mark" data-pressylo-push hidden>%s</button>', esc_html__( 'Get news', 'pressylo' ) );
+			printf( '<button type="button" class="pressylo-mark" data-pressylo-push hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></svg><span>%s</span></button>', esc_html__( 'Get notifications', 'pressylo' ) );
 			return;
 		}
 		$sections = get_terms(

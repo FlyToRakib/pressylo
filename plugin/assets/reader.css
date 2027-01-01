@@ -4,6 +4,7 @@
 .pressylo-mark {
 	display: inline-flex;
 	align-items: center;
+	gap: 8px;
 	min-height: 44px;
 	padding: 0 14px;
 	border: 1px solid var(--pressylo-form-line, color-mix(in srgb, currentcolor 55%, transparent));
