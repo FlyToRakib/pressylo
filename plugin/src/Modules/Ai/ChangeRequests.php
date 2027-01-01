@@ -178,6 +178,25 @@ final class ChangeRequests {
 	 * @return list<array{name: string, value: string}>
 	 */
 	private function write_preview( array $input, Actor $actor ): array {
+		// Only this person reads it, also when an app has asked.
+		$is_switched = switch_to_user_locale( $actor->user_id );
+		try {
+			return $this->write_lines( $input, $actor );
+		} finally {
+			if ( $is_switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/**
+	 * The lines of the preview.
+	 *
+	 * @param array<string, mixed> $input The input.
+	 * @param Actor                $actor For whom.
+	 * @return list<array{name: string, value: string}>
+	 */
+	private function write_lines( array $input, Actor $actor ): array {
 		$lines = array();
 		foreach ( $input as $name => $value ) {
 			if ( 'version' === $name || '' === $value || array() === $value || null === $value ) {

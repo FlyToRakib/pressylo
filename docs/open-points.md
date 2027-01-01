@@ -5,7 +5,7 @@ Decisions and tests for the owner. Work goes on without them. Each point says wh
 | # | Phase | Point | Until then, or decided |
 |---|---|---|---|
 | 1 | 0 | **Photocards:** are the ten designs good as they are? | They are used as they are |
-| 2 | 0 | **AI:** test keys of two AI services are needed for proof P3 | Tested with a pretended service |
+| 2 | 0 | **AI:** test keys of two AI services are needed for proof P3 | Tested with a real key of Anthropic on 1 January 2027. A key of a second service is still missing |
 | 3 | 0 | **Traffic** was measured in a simulation. A real test needs three kinds of hosting | The numbers count as an estimate |
 | 4 | 0 | **Repository settings** on GitHub, only the owner can set them: alerts for unsafe packages, search for secrets, private reports of security problems, and the rule that `done` must be green before a merge | Our own checks run for each part |
 | 5 | 0 | **Search** looks at the newest 5,000 articles first, then at 20,000, then at all. With a million articles a page of results takes under 0.1 s, a word of medium frequency up to 0.85 s the first time. Of a frequent word people see the newest hits, not all. A separate search service would find all, but is one more thing to run | **Decided:** stays as it is: WordPress's database with cached results |
@@ -29,8 +29,8 @@ Decisions and tests for the owner. Work goes on without them. Each point says wh
 | 23 | 10 | **Polls:** people behind one connection with the same browser may be refused as a second vote | **Decided:** stays as it is: honest text beside the result |
 | 24 | 11 | **Apps that cannot change the form of their message** cannot send articles directly. Zapier, Make or n8n can translate between them | **Decided:** stays as it is: not built |
 | 25 | 11 | **Lists of sensitive words** in English and Bangla need the eyes of an editor | A first list. More words with a filter |
-| 26 | 12 | **AI services** were tested with a pretended service that answers in their form. The owner's test keys are needed once for Anthropic, OpenAI and Google (point 2) | Built after their documentation |
-| 27 | 12 | **AI apps** such as Claude and ChatGPT can only connect to a website with a public https address. A real test needs one | Tested with our own test program, both versions of the protocol |
+| 26 | 12 | **AI services** were tested with a pretended service that answers in their form. Anthropic was tested with a real key on 1 January 2027. Keys for OpenAI and Google are still needed once (point 2); only they can write down sound | OpenAI and Google: built after their documentation |
+| 27 | 12 | **AI apps** such as Claude and ChatGPT can only connect to a website with a public https address. A real test needs one. Claude Code on the same computer reaches a local address too | Tested with our own test program, both versions of the protocol. Claude Code signed in and connected on 1 January 2027 |
 | 28 | 12 | **Web search with Google's AI** is not used, because its rules ask for a display of its own under each answer | **Decided:** stays as it is: Anthropic and OpenAI can search. With Google the person gives the sources |
 | 29 | 12 | **How much AI may do by itself:** which tasks shall start as "automatic"? | **Decided:** nothing at first. Everything starts as "suggest" |
 | 30 | 14 | **Terms and privacy pages** of Microsoft and Mailgun, and the page for Cloudflare's keys, refuse programs. A person must open these links once: `plugin/readme.txt`, "External services" | All other addresses were opened by a program and work |

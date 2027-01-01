@@ -26,7 +26,7 @@ export const confirmAiClaim = defineAction( 'ai.confirm_ai_claim', 'POST' );
 export const describeImage = defineAction( 'ai.describe_image', 'POST' );
 export const transcribeMedia = defineAction( 'ai.transcribe_media', 'POST' );
 export const checkComments = defineAction( 'ai.check_comments', 'POST' );
-export const askAssistant = defineAction( 'ai.ask_assistant', 'POST' );
+export const askAssistant = defineAction( 'ai.ask_assistant', 'POST', true );
 export const listChangeRequests = defineAction(
 	'ai.list_change_requests',
 	'GET'

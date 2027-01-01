@@ -36,7 +36,10 @@ const getStates = (): Record<
 export function ChangeCard( { change: first }: { change: ChangeRequest } ) {
 	/** The answer of the server, until the list is read again. */
 	const [ decided, setDecided ] = useState< ChangeRequest | null >( null );
-	const change = decided ?? first;
+	// Its words stay as they were, in the language of the person.
+	const change = decided
+		? { ...first, status: decided.status, result: decided.result }
+		: first;
 	const confirm = useChange( confirmChangeRequest, {
 		onFinished: setDecided,
 		// It can be about anything.

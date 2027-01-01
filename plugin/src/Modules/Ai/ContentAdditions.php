@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Ai;
 
+use Pressylo\Modules\Articles\ArticleLanguage;
 use WP_HTML_Tag_Processor;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,11 +35,45 @@ final class ContentAdditions {
 	/**
 	 * The box with key points.
 	 *
-	 * @param list<string> $points Short sentences.
+	 * @param list<string> $points   Short sentences.
+	 * @param string       $language Code of the language of the article. Empty for the website.
 	 */
-	public static function write_key_points( array $points ): string {
+	public static function write_key_points( array $points, string $language = '' ): string {
 		$items = implode( '', array_map( static fn( string $point ): string => "<!-- wp:list-item -->\n<li>" . esc_html( $point ) . "</li>\n<!-- /wp:list-item -->", $points ) );
-		return '<!-- wp:' . self::BOX . " -->\n<div class=\"wp-block-pressylo-key-points\"><!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">" . esc_html__( 'Key points', 'pressylo' ) . "</h3>\n<!-- /wp:heading -->\n\n<!-- wp:list -->\n<ul class=\"wp-block-list\">{$items}</ul>\n<!-- /wp:list --></div>\n<!-- /wp:" . self::BOX . ' -->';
+		return '<!-- wp:' . self::BOX . " -->\n<div class=\"wp-block-pressylo-key-points\"><!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">" . esc_html( self::get_heading( $language ) ) . "</h3>\n<!-- /wp:heading -->\n\n<!-- wp:list -->\n<ul class=\"wp-block-list\">{$items}</ul>\n<!-- /wp:list --></div>\n<!-- /wp:" . self::BOX . ' -->';
+	}
+
+	/**
+	 * Takes the box with these key points away, whatever its heading says.
+	 *
+	 * @param string       $content Content of a post.
+	 * @param list<string> $points  Its sentences. A box with other ones stays.
+	 */
+	public static function remove_key_points( string $content, array $points ): string {
+		$parts = preg_split( '/(?<=<h3 class="wp-block-heading">)[^<]*(?=<\/h3>)/', self::write_key_points( $points ), 2 );
+		$box   = implode( '[^<]*', array_map( static fn( string $part ): string => preg_quote( $part, '/' ), (array) $parts ) );
+		return ltrim( (string) ( preg_replace( "/{$box}/", '', $content ) ?? $content ) );
+	}
+
+	/**
+	 * Heading of the box in the language of the article. English when nobody has
+	 * translated it.
+	 *
+	 * @param string $language Code of a language. Empty for the website.
+	 */
+	private static function get_heading( string $language ): string {
+		// The person at work may read the Newsroom in another language.
+		$locale = get_locale();
+		if ( ! ArticleLanguage::is_own( $language ) ) {
+			$locales = array_filter( get_available_languages(), static fn( string $locale ): bool => ArticleLanguage::get_short_code( str_replace( '_', '-', $locale ) ) === ArticleLanguage::get_short_code( $language ) );
+			$locale  = $locales ? (string) reset( $locales ) : 'en_US';
+		}
+		$is_switched = switch_to_locale( $locale );
+		$heading     = __( 'Key points', 'pressylo' );
+		if ( $is_switched ) {
+			restore_previous_locale();
+		}
+		return $heading;
 	}
 
 	/**

@@ -125,7 +125,7 @@ final class SuggestionWriter {
 		if ( ContentAdditions::has_key_points( $content ) ) {
 			unset( $values['key_points'] );
 		} elseif ( isset( $values['key_points'] ) ) {
-			$content = ContentAdditions::write_key_points( $values['key_points'] ) . "\n\n{$content}";
+			$content = ContentAdditions::write_key_points( $values['key_points'], $row['language'] ) . "\n\n{$content}";
 		}
 		$logged = array();
 		$own    = self::find_pictures( $post );
@@ -185,7 +185,7 @@ final class SuggestionWriter {
 			$content = ContentAdditions::remove_link( $content, $link['words'], $link['url'] );
 		}
 		if ( isset( $new['key_points'] ) ) {
-			$content = ltrim( str_replace( ContentAdditions::write_key_points( $new['key_points'] ), '', $content ) );
+			$content = ContentAdditions::remove_key_points( $content, $new['key_points'] );
 		}
 		$logged = array();
 		foreach ( $new['photo_descriptions'] ?? array() as $photo ) {

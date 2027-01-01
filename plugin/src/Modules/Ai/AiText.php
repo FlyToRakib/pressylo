@@ -25,7 +25,11 @@ final class AiText {
 	 * @param int    $most Most letters.
 	 */
 	public static function shorten( string $text, int $most ): string {
-		$text = trim( sanitize_text_field( $text ), " \t\"" );
+		$text = trim( sanitize_text_field( $text ) );
+		// Quotation marks around everything go. One that belongs to a quote inside stays.
+		if ( 1 === preg_match( '/^"([^"]*)"$/D', $text, $found ) ) {
+			$text = trim( $found[1] );
+		}
 		if ( mb_strlen( $text ) <= $most ) {
 			return $text;
 		}

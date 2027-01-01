@@ -17,22 +17,27 @@ export interface ActionReference< Name extends ActionName > {
 	method: ActionTypes[ Name ][ 'method' ];
 	/** Below the address of the API, e.g. "/platform/save-view". */
 	route: string;
+	/** Nobody else reads the answer, so it is in the language of the person. */
+	isPersonal?: boolean;
 }
 
 /**
  * Names an action where it is used. The method is compared with the server's
  * own list, so a wrong one is noticed while building.
  *
- * @param name   E.g. "accounts.invite_staff".
- * @param method HTTP method.
+ * @param name       E.g. "accounts.invite_staff".
+ * @param method     HTTP method.
+ * @param isPersonal Whether only this person reads the answer.
  */
 export const defineAction = < Name extends ActionName >(
 	name: Name,
-	method: ActionTypes[ Name ][ 'method' ]
+	method: ActionTypes[ Name ][ 'method' ],
+	isPersonal = false
 ): ActionReference< Name > => ( {
 	name,
 	method,
 	route: `/${ name.replace( '.', '/' ).replaceAll( '_', '-' ) }`,
+	isPersonal,
 } );
 
 /** Questions to the person that a request may need. */
@@ -86,16 +91,18 @@ export function createAddress( path: string ): URL {
 }
 
 function createRequest(
-	{ method, route }: ActionReference< ActionName >,
+	{ method, route, isPersonal }: ActionReference< ActionName >,
 	input: Record< string, unknown >
 ) {
 	const url = createAddress( route );
+	// Lists are in the language of the person. Whatever is saved or sent to
+	// others is written in the language of the website.
+	if ( method === 'GET' || isPersonal ) {
+		url.searchParams.set( '_locale', 'user' );
+	}
 	if ( method !== 'GET' ) {
 		return { url, body: JSON.stringify( input ) };
 	}
-	// Lists are in the language of the person. Whatever is saved or sent to
-	// others is written in the language of the website.
-	url.searchParams.set( '_locale', 'user' );
 	for ( const [ name, value ] of Object.entries( input ) ) {
 		if ( value === undefined || value === null || value === '' ) {
 			continue;

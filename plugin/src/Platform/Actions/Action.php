@@ -69,6 +69,14 @@ abstract class Action implements Registrable {
 	}
 
 	/**
+	 * The description in the language that is in use now. The one above keeps
+	 * the language of its first use.
+	 */
+	final public function describe_again(): ActionDefinition {
+		return $this->define();
+	}
+
+	/**
 	 * Its name.
 	 */
 	final public function get_key(): string {

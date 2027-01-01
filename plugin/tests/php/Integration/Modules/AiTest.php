@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Modules;
 
+use Pressylo\Modules\Ai\AiText;
+use Pressylo\Modules\Ai\ContentAdditions;
 use ZipArchive;
 
 /**
@@ -366,6 +368,22 @@ final class AiTest extends NewsroomTestCase {
 		self::assertSame( '', ( (array) $back['search_settings'] )['title'] ?? '' );
 		self::assertSame( $article['content'], $back['content'] );
 		self::assertSame( array(), $this->run_action( 'ai.get_ai_work', array( 'article_id' => $article['id'] ) )['changes'] );
+	}
+
+	public function test_key_points_go_whatever_language_their_heading_has(): void {
+		$points = array( 'Cars paid $1 (or more) before.', 'Is it open? Yes.' );
+		$box    = ContentAdditions::write_key_points( $points, 'en' );
+		self::assertStringContainsString( '>Key points</h3>', $box );
+		$other = str_replace( '>Key points<', '>মূল কথা<', $box );
+		self::assertSame( self::TEXT, ContentAdditions::remove_key_points( "{$box}\n\n" . self::TEXT, $points ) );
+		self::assertSame( self::TEXT, ContentAdditions::remove_key_points( "{$other}\n\n" . self::TEXT, $points ) );
+		self::assertSame( $other, ContentAdditions::remove_key_points( $other, array( 'Another sentence.' ) ), 'A box that a person has changed was removed.' );
+	}
+
+	public function test_quotation_marks_of_a_quote_stay(): void {
+		self::assertSame( 'Bridge opens', AiText::shorten( '"Bridge opens"', 50 ) );
+		self::assertSame( '"Open" is what the mayor said', AiText::shorten( '"Open" is what the mayor said', 50 ) );
+		self::assertSame( '"Open" and "free"', AiText::shorten( '"Open" and "free"', 50 ) );
 	}
 
 	public function test_a_whole_article_needs_facts_and_a_person(): void {

@@ -163,6 +163,25 @@ final class ActionTools {
 	 * @return list<array<string, mixed>>
 	 */
 	private function find( string $words, Actor $actor ): array {
+		// AI searches with English words, whatever language the website has.
+		$is_switched = switch_to_locale( 'en_US' );
+		try {
+			return $this->find_in_english( $words, $actor );
+		} finally {
+			if ( $is_switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/**
+	 * The search itself.
+	 *
+	 * @param string $words Some words.
+	 * @param Actor  $actor With whose rights.
+	 * @return list<array<string, mixed>>
+	 */
+	private function find_in_english( string $words, Actor $actor ): array {
 		$words  = array_filter( preg_split( '/[^\p{L}\p{N}]+/u', mb_strtolower( $words ) ) ?: array() ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- False only for a wrong pattern.
 		$points = array();
 		$found  = array();
@@ -170,7 +189,7 @@ final class ActionTools {
 			if ( ! $this->is_open( $action, $actor ) ) {
 				continue;
 			}
-			$definition = $action->get_definition();
+			$definition = $action->describe_again();
 			$title      = mb_strtolower( str_replace( array( '_', '.' ), ' ', "{$name} {$definition->label}" ) );
 			$text       = mb_strtolower( $definition->description );
 			$point      = 0;
