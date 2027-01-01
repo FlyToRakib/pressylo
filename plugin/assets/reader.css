@@ -79,7 +79,8 @@
 	visibility: hidden;
 }
 
-.pressylo-bell[aria-pressed="true"] svg {
+.pressylo-bell[aria-pressed="true"] svg,
+.pressylo-mark.is-on svg {
 	fill: currentcolor;
 }
 

@@ -52,7 +52,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<p class="pressylo-push-message" role="status"></p>
 		<div class="pressylo-push-actions">
 			<button type="button" class="pressylo-mark pressylo-push-save"><?php esc_html_e( 'Save', 'pressylo' ); ?></button>
-			<button type="button" class="pressylo-mark pressylo-push-end" hidden><?php esc_html_e( 'End all messages', 'pressylo' ); ?></button>
+			<button type="button" class="pressylo-mark pressylo-push-end" hidden><?php esc_html_e( 'Stop notifications', 'pressylo' ); ?></button>
 			<button type="submit" class="pressylo-mark"><?php esc_html_e( 'Close', 'pressylo' ); ?></button>
 		</div>
 	</form>

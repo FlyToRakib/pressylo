@@ -565,6 +565,49 @@ test( 'a reader sends a tip with a file', async ( { page } ) => {
 	await expect( page.getByText( 'We have got your tip' ) ).toBeVisible();
 } );
 
+test( 'the button says when notifications are on, and stops them', async ( {
+	page,
+} ) => {
+	test.skip( STATE !== 'both' );
+	await page.addInitScript( () => {
+		if ( 'Notification' in window ) {
+			Object.defineProperty( window.Notification, 'permission', {
+				get: () => 'granted',
+			} );
+		}
+		window.localStorage.setItem(
+			'pressylo-push',
+			JSON.stringify( {
+				breaking: true,
+				topics: [],
+				checked: Date.now(),
+			} )
+		);
+	} );
+	await page.goto( PAGES.page );
+	test.skip(
+		! ( await page.evaluate(
+			() =>
+				'serviceWorker' in window.navigator &&
+				'PushManager' in window &&
+				'Notification' in window
+		) ),
+		'This browser has no push messages.'
+	);
+	const footer = page.getByRole( 'contentinfo' );
+	await footer.getByRole( 'button', { name: 'Notifications on' } ).click();
+	await page
+		.getByRole( 'dialog' )
+		.getByRole( 'button', { name: 'Stop notifications' } )
+		.click();
+	await expect(
+		footer.getByRole( 'button', {
+			name: 'Get notifications',
+			includeHidden: true,
+		} )
+	).toHaveCount( 1 );
+} );
+
 test( 'a reader chooses what comes to the phone', async ( { page } ) => {
 	test.skip( STATE !== 'both' );
 	await page.goto( PAGES.page );

@@ -138,6 +138,7 @@ final class PushButtons {
 			'scope'   => (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) . 'pressylo-push/',
 			'actions' => rest_url( ActionRoutes::REST_NAMESPACE . '/web-push/' ),
 			'words'   => array(
+				'button'  => __( 'Notifications on', 'pressylo' ),
 				'on'      => __( 'Push messages are on.', 'pressylo' ),
 				'off'     => __( 'Push messages are off.', 'pressylo' ),
 				'blocked' => __( 'Your browser does not allow messages of this website. You can change it in the settings of the browser, beside the address.', 'pressylo' ),

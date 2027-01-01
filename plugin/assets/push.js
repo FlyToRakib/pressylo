@@ -126,8 +126,20 @@
 	} );
 
 	const bells = document.querySelectorAll( '[data-pressylo-bell]' );
+	const buttons = document.querySelectorAll( '[data-pressylo-push]' );
+	const firstWords = buttons[ 0 ]?.textContent.trim();
 	const showBells = () => {
 		const { topics } = getChoice();
+		const isOn =
+			canPush &&
+			window.Notification.permission === 'granted' &&
+			readChoice() !== null;
+		for ( const button of buttons ) {
+			button.classList.toggle( 'is-on', isOn );
+			button.querySelector( 'span' ).textContent = isOn
+				? words.button
+				: firstWords;
+		}
 		for ( const bell of bells ) {
 			const topic = readBell( bell );
 			bell.setAttribute(
@@ -216,9 +228,7 @@
 
 	// An iPhone can do it only from its start screen. There, we explain it.
 	if ( canPush || isApplePhone ) {
-		for ( const button of document.querySelectorAll(
-			'[data-pressylo-push]'
-		) ) {
+		for ( const button of buttons ) {
 			button.hidden = ! dialog;
 			button
 				.closest( '.pressylo-push-part' )

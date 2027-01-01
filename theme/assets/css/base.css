@@ -1285,6 +1285,10 @@
 		border-top: 3px solid var(--pressylo-daily-text);
 		font-size: 0.9375rem;
 
+		[data-pressylo-push] {
+			margin-block-start: 12px;
+		}
+
 		h2 {
 			font: 700 0.9375rem/1.6 var(--pressylo-daily-interface-font);
 		}
