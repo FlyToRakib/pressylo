@@ -46,7 +46,7 @@ final class ListPages extends Action {
 					'filter' => array( 'default' => array() ) + InputFields::describe(
 						array(
 							'search' => InputFields::text( 100 ),
-							'status' => InputFields::choice( SitePages::STATES ),
+							'status' => InputFields::choice( array( ...SitePages::STATES, 'trash' ) ),
 						),
 						array()
 					),

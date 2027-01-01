@@ -9,11 +9,11 @@ declare( strict_types=1 );
 
 namespace Pressylo\Extension;
 
+use InvalidArgumentException;
 use Pressylo\Core\Container;
 use Pressylo\Core\Installation;
 use Pressylo\Core\Module;
 use Pressylo\Platform\Data\Migration;
-use InvalidArgumentException;
 use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {

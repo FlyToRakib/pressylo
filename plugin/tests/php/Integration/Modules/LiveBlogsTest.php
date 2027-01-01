@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Modules;
 
+use Pressylo\Modules\LiveBlogs\LiveBlogView;
+use Pressylo\Modules\LiveBlogs\LiveUpdateRepository;
+use WP_REST_Request;
+
 /**
  * Entries, and what browsers of readers get.
  */
@@ -65,6 +69,15 @@ final class LiveBlogsTest extends NewsroomTestCase {
 		self::assertStringNotContainsString( 'data-live', (string) file_get_contents( dirname( PRESSYLO_FILE ) . '/assets/live-blog.js' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of our own.
 	}
 
+	public function test_nobody_can_guess_keys_for_long(): void {
+		$this->wait_for_a_new_window();
+		$status = array();
+		for ( $count = 0; $count < 61; $count++ ) {
+			$status[] = rest_do_request( new WP_REST_Request( 'GET', '/pressylo/v1/live/' . str_repeat( 'a', 24 ) ) )->get_status();
+		}
+		self::assertSame( array( 404, 404, 429 ), array( $status[0], $status[59], $status[60] ) );
+	}
+
 	public function test_a_change_keeps_what_is_not_sent(): void {
 		$id    = $this->publish( array( 'story_format' => 'live_blog' ) );
 		$entry = $this->add_entry(
@@ -85,6 +98,20 @@ final class LiveBlogsTest extends NewsroomTestCase {
 		self::assertSame( array( 'Polls are closed everywhere', 'Counting begins.' ), array( $entry['headline'], $entry['body'] ) );
 	}
 
+	public function test_an_entry_shows_a_video(): void {
+		$id = $this->publish( array( 'story_format' => 'live_blog' ) );
+		$this->add_entry( $id, array( 'video_url' => 'https://example.com/flood.mp4' ) );
+		self::assertStringContainsString( '<video controls playsinline preload="metadata" src="https://example.com/flood.mp4">', self::read_live( $id )['file']['updates'][0]['html'] );
+		$problem = $this->run_refused(
+			'live_blogs.publish_live_update',
+			array(
+				'article_id' => $id,
+				'video_url'  => 'javascript:alert(1)',
+			)
+		);
+		self::assertArrayHasKey( 'video_url', $problem->details['field_errors'] );
+	}
+
 	public function test_the_pinned_entry_comes_first(): void {
 		$id    = $this->publish( array( 'story_format' => 'live_blog' ) );
 		$first = $this->add_entry( $id, array( 'body' => 'First' ) );
@@ -99,6 +126,44 @@ final class LiveBlogsTest extends NewsroomTestCase {
 			)
 		);
 		self::assertStringContainsString( 'First', self::read_live( $id )['file']['updates'][0]['html'] );
+	}
+
+	public function test_older_entries_are_on_another_page(): void {
+		$id    = $this->publish( array( 'story_format' => 'live_blog' ) );
+		$first = $this->add_entry(
+			$id,
+			array(
+				'headline'      => 'It begins',
+				'body'          => 'The first word',
+				'is_key_moment' => true,
+			)
+		);
+		$rows  = self::get( LiveUpdateRepository::class );
+		for ( $number = 1; $number <= 100; $number++ ) {
+			$rows->insert(
+				array(
+					'article_id'        => $id,
+					'headline'          => '',
+					'body'              => "Entry {$number}",
+					'image_id'          => 0,
+					'author_profile_id' => 0,
+					'is_key_moment'     => false,
+					'is_pinned'         => false,
+					'published_at'      => gmdate( 'Y-m-d H:i:s', time() + $number ),
+					'deleted_at'        => null,
+				)
+			);
+		}
+		$view  = self::get( LiveBlogView::class );
+		$pages = array( $view->render( $id ), $view->render( $id, 2 ), $view->render( $id, 9 ) );
+		self::assertStringNotContainsString( 'The first word', $pages[0] );
+		self::assertStringContainsString( 'It begins', $pages[0], 'Key moments of all pages.' );
+		self::assertStringContainsString( "entries=2#update-{$first['id']}\"", $pages[0] );
+		self::assertStringContainsString( 'Older entries', $pages[0] );
+		self::assertStringContainsString( 'The first word', $pages[1] );
+		self::assertStringContainsString( 'Newer entries', $pages[1] );
+		self::assertStringNotContainsString( 'data-revision', $pages[1] );
+		self::assertSame( $pages[1], $pages[2] );
 	}
 
 	public function test_nobody_reads_the_live_blog_of_a_draft(): void {

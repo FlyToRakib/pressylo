@@ -39,7 +39,7 @@ import {
 	getResults,
 	getRights,
 } from './import-names';
-import { AppExample, TableImport } from './source-parts';
+import { AppExample, AuthorField, TableImport } from './source-parts';
 
 const splitWords = ( text: unknown ) =>
 	String( text )
@@ -263,6 +263,12 @@ function SourceForm( { source }: { source: Source } ) {
 				...sections,
 			],
 		},
+		{
+			name: 'author_profile_id',
+			label: __( 'Author', 'pressylo' ),
+			kind: 'custom',
+			render: ( props ) => <AuthorField { ...props } />,
+		},
 		...( isFetched
 			? ( [
 					{
@@ -359,6 +365,7 @@ function SourceForm( { source }: { source: Source } ) {
 					ai_instruction: rules.ai_instruction ?? '',
 					label: rules.label ?? '',
 					section_id: String( rules.section_id ?? 0 ),
+					author_profile_id: String( rules.author_profile_id ?? 0 ),
 					needed_words: ( rules.needed_words ?? [] ).join( ', ' ),
 					refused_words: ( rules.refused_words ?? [] ).join( ', ' ),
 					accepts_updates: rules.accepts_updates ?? false,
@@ -398,6 +405,7 @@ function SourceForm( { source }: { source: Source } ) {
 					rules: {
 						...rules,
 						section_id: Number( values.section_id ),
+						author_profile_id: Number( values.author_profile_id ),
 						accepts_updates: values.accepts_updates,
 						image_licence: values.image_licence,
 						text_length: values.text_length,

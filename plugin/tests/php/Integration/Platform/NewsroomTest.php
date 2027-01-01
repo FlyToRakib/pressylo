@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Platform;
 
+use Pressylo\Platform\Brand\Brand;
 use Pressylo\Platform\Newsroom\NewsroomAddress;
 use Pressylo\Platform\Newsroom\NewsroomStart;
 use Pressylo\Tests\Integration\IntegrationTestCase;
@@ -60,6 +61,25 @@ final class NewsroomTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'Mira Sen', $find() );
 	}
 
+	public function test_search_finds_pages_topics_media_and_campaigns(): void {
+		$this->sign_in();
+		$this->run_action( 'front_page.create_page', array( 'title' => 'Bridgework page' ) );
+		wp_insert_term( 'Bridgework topic', 'post_tag' );
+		$found = $this->run_action( 'platform.search_records', array( 'text' => 'Bridgework' ) )['items'];
+		self::assertContains( 'Bridgework page', array_column( $found, 'title' ) );
+		self::assertContains( '/topics?search=Bridgework%20topic', array_column( $found, 'route' ) );
+		$this->open_session( $this->create_person( 'reporter' ) );
+		self::assertNotContains( 'page', array_column( $this->run_action( 'platform.search_records', array( 'text' => 'Bridgework' ) )['items'], 'kind' ) );
+	}
+
+	public function test_a_website_without_an_icon_gets_a_letter(): void {
+		$brand = self::get( Brand::class );
+		update_option( 'site_icon', 0 );
+		ob_start();
+		$brand->show_drawn_icon();
+		self::assertStringContainsString( 'href="data:image/svg+xml,', (string) ob_get_clean() );
+	}
+
 	public function test_the_app_starts_with_what_it_needs_and_strangers_learn_nothing(): void {
 		$start = self::get( NewsroomStart::class )->describe_app();
 		self::assertSame( get_current_user_id(), $start['account']['id'] );
@@ -68,6 +88,27 @@ final class NewsroomTest extends IntegrationTestCase {
 		foreach ( array( 'account', 'modules', 'settings_sections', 'request_key' ) as $name ) {
 			self::assertArrayNotHasKey( $name, $sign_in );
 		}
+	}
+
+	public function test_the_newsroom_moves_and_its_old_address_leads_there(): void {
+		$this->sign_in();
+		$address = self::get( NewsroomAddress::class );
+		$before  = $address->get_base();
+		$move    = fn( string $base ): array => $this->run_action(
+			'articles.update_page_address',
+			array(
+				'page' => 'newsroom',
+				'base' => $base,
+			)
+		);
+		foreach ( array( 'wp-admin', 'Desk', 'latest' ) as $wrong ) {
+			self::assertSame( 'invalid_input', $this->run_refused( 'articles.update_page_address', array( 'page' => 'newsroom', 'base' => $wrong ) )->error_code, $wrong ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		}
+		self::assertSame( 'desk', array_column( $move( 'desk' )['pages'], 'base', 'key' )['newsroom'] );
+		self::assertSame( 'desk', $address->get_base() );
+		self::assertContains( $before, $address->get_all_bases() );
+		$move( $before );
+		self::assertSame( $before, $address->get_base() );
 	}
 
 	public function test_no_page_takes_the_address_of_the_newsroom(): void {

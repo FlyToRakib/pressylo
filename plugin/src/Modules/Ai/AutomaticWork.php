@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Ai;
 
 use Pressylo\Modules\Articles\ArticleRecords;
+use Pressylo\Modules\Seo\HeadingOrder;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Actions\ActionRunner;
 use WP_Post;
@@ -96,9 +97,30 @@ final class AutomaticWork {
 	 * @param int $user_id    Who has asked for it. 0 when it is automatic.
 	 */
 	public function repair( int $article_id, int $user_id ): void {
-		$post   = get_post( $article_id );
-		$row    = $post ? $this->records->get( $post ) : array();
-		$wanted = $post ? array_values( array_intersect( ArticlePreparer::find_empty( $post, $row, false ), ArticlePreparer::FOR_SEARCH ) ) : array();
+		$post = get_post( $article_id );
+		if ( ! $post ) {
+			$this->changes->add_attempt( $article_id, AiTask::SeoRepair );
+			return;
+		}
+		$changed = 0;
+		HeadingOrder::repair( $post->post_content, $changed );
+		if ( $changed ) {
+			// Fixed rules do this, without any service.
+			$this->actions->run(
+				'seo.repair_article_seo',
+				array(
+					'article_id' => $article_id,
+					'version'    => $this->records->get( $post )['lock_version'],
+				),
+				Actor::for_system()
+			);
+			$post = get_post( $article_id ) ?? $post;
+		}
+		$row    = $this->records->get( $post );
+		$wanted = array_values( array_intersect( ArticlePreparer::find_empty( $post, $row, false ), ArticlePreparer::FOR_SEARCH ) );
+		if ( $user_id && ArticlePreparer::has_weak_title( $post, $row ) ) {
+			$wanted[] = 'search_title';
+		}
 		$values = $wanted ? $this->preparer->suggest( $post, $row, $wanted, $user_id, AiTask::SeoRepair, 0 === $user_id )['values'] : array();
 		if ( ! $values || ! $this->save( $post, $row, $values, AiTask::SeoRepair ) ) {
 			$this->changes->add_attempt( $article_id, AiTask::SeoRepair );

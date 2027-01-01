@@ -23,7 +23,7 @@ final class Installation {
 	/**
 	 * What is stored.
 	 *
-	 * @return array{database_version?: string, site_address?: string, modules?: array<string, bool>, newsroom_bases?: list<string>, delete_data?: bool}
+	 * @return array{database_version?: string, site_address?: string, modules?: array<string, bool>, newsroom_bases?: list<string>, account_bases?: list<string>, delete_data?: bool}
 	 */
 	private function read(): array {
 		$stored = get_option( self::OPTION, array() );
@@ -33,7 +33,7 @@ final class Installation {
 	/**
 	 * Changes a part of it.
 	 *
-	 * @param array{database_version?: string, site_address?: string, modules?: array<string, bool>, newsroom_bases?: list<string>, delete_data?: bool} $changes New values.
+	 * @param array{database_version?: string, site_address?: string, modules?: array<string, bool>, newsroom_bases?: list<string>, account_bases?: list<string>, delete_data?: bool} $changes New values.
 	 */
 	private function write( array $changes ): void {
 		update_option( self::OPTION, $changes + $this->read(), true );
@@ -92,6 +92,25 @@ final class Installation {
 	 */
 	public function save_newsroom_bases( array $bases ): void {
 		$this->write( array( 'newsroom_bases' => $bases ) );
+	}
+
+	/**
+	 * Addresses of the area for readers, the present one first and then earlier ones.
+	 *
+	 * @return non-empty-list<string>
+	 */
+	public function get_account_bases(): array {
+		$bases = $this->read()['account_bases'] ?? array();
+		return $bases ? $bases : array( 'account' );
+	}
+
+	/**
+	 * Moves the area for readers. Links to the old address keep working.
+	 *
+	 * @param string $base A free address.
+	 */
+	public function change_account_base( string $base ): void {
+		$this->write( array( 'account_bases' => array_slice( array_values( array_unique( array( $base, ...$this->get_account_bases() ) ) ), 0, 5 ) ) );
 	}
 
 	/**

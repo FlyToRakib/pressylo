@@ -8,7 +8,7 @@ const getArticles = (): HelpArticle[] => [
 		permission: 'manage_push',
 		steps: [
 			__(
-				'Readers press "Get news" at the end of the website, or the bell beside "Follow".',
+				'Readers press "Get notifications" at the end of the website, or the bell beside "Follow".',
 				'pressylo'
 			),
 			__(

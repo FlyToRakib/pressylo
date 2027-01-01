@@ -18,8 +18,9 @@ use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Cache\PreparedLists;
 use Pressylo\Platform\Data\Migration;
-use Pressylo\Theme\PublicPage;
+use Pressylo\Platform\Newsroom\ListSearch;
 use Pressylo\Theme\NewsBlocks;
+use Pressylo\Theme\PublicPage;
 use Pressylo\Theme\PublicPages;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -134,6 +135,21 @@ final class FrontPageModule extends Module {
 		$registries->public_events->add(
 			new PublicEvent( 'front_page_published', __( 'The front page was changed', 'pressylo' ), 'front_page' )
 		);
+		$registries->search_providers->add(
+			new ListSearch(
+				$container,
+				'page',
+				__( 'Pages', 'pressylo' ),
+				'manage_pages',
+				'front_page.list_pages',
+				static fn( array $record ): array => array(
+					'record_id' => $record['id'],
+					'title'     => '' === $record['title'] ? __( 'Without a title', 'pressylo' ) : $record['title'],
+					'subtitle'  => $record['slug'],
+					'route'     => "/pages/{$record['id']}",
+				)
+			)
+		);
 		$registries->actions->add_classes(
 			$container,
 			GetFrontPage::class,
@@ -150,6 +166,7 @@ final class FrontPageModule extends Module {
 			UpdatePage::class,
 			PublishPage::class,
 			TrashPage::class,
+			RestorePage::class,
 			ListMenus::class,
 			UpdateMenu::class,
 			GetAppearance::class,

@@ -9,8 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Notifications;
 
-use Pressylo\Extension\ExtensionRegistries;
-use Pressylo\Extension\NotificationType;
+use Pressylo\Extension\EmailText;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -19,6 +18,7 @@ use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Mail\EmailLayout;
 use Pressylo\Platform\Mail\EmailMessage;
+use Pressylo\Platform\Mail\EmailTexts;
 use Pressylo\Platform\Newsroom\NewsroomAddress;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -33,13 +33,13 @@ final class PreviewMessageTemplate extends Action {
 	/**
 	 * What is needed.
 	 *
-	 * @param ExtensionRegistries $registries All types.
-	 * @param NotificationWriter  $writer     Fills the words.
-	 * @param EmailLayout         $layout     Design of emails.
-	 * @param NewsroomAddress     $address    Address of the button.
+	 * @param TemplateDescription $description Finds the message.
+	 * @param NotificationWriter  $writer      Fills the words.
+	 * @param EmailLayout         $layout      Design of emails.
+	 * @param NewsroomAddress     $address     Address of the button.
 	 */
 	public function __construct(
-		private readonly ExtensionRegistries $registries,
+		private readonly TemplateDescription $description,
 		private readonly NotificationWriter $writer,
 		private readonly EmailLayout $layout,
 		private readonly NewsroomAddress $address,
@@ -84,15 +84,12 @@ final class PreviewMessageTemplate extends Action {
 	 * @throws ActionException When there is no such message.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$type = $this->registries->notification_types->find( $input['type'] );
-		if ( ! $type instanceof NotificationType ) {
-			throw ActionException::not_found();
-		}
+		$type  = $this->description->find( $input['type'], $input['channel'] );
 		$words = $this->writer->fill( array( wp_strip_all_tags( $input['subject'] ), wp_strip_all_tags( $input['body'] ) ), $type->get_placeholders(), $context->actor->name );
 		$page  = '';
 		if ( NotificationWriter::EMAIL === $input['channel'] ) {
-			$lines = array_values( array_filter( array_map( trim( ... ), explode( "\n\n", (string) preg_replace( '/\n\s*\n/', "\n\n", $words['text'] ) ) ) ) );
-			$page  = $this->layout->create_page( new EmailMessage( '', $type->get_key(), $input['language'], $words['title'], $lines, __( 'Open the Newsroom', 'pressylo' ), $this->address->get_url() ) );
+			$button = $type instanceof EmailText ? $type->button_label : __( 'Open the Newsroom', 'pressylo' );
+			$page   = $this->layout->create_page( new EmailMessage( '', $type->get_key(), $input['language'], $words['title'], EmailTexts::split( $words['text'] ), $button, '' === $button ? '' : $this->address->get_url() ) );
 		}
 		return $words + array( 'page' => $page );
 	}

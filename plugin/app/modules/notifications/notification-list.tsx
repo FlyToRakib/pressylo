@@ -2,6 +2,7 @@
  * Messages for the person, on the page and in the panel of the bell.
  */
 import {
+	formatNumber,
 	formatTimeAgo,
 	type ListItem,
 	useChange,
@@ -17,7 +18,7 @@ import {
 } from '@pressylo/ui';
 import { getLinkTo } from '@pressylo/app';
 import { useNavigate } from '@tanstack/react-router';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { BellRing } from 'lucide-react';
 import { listNotifications, markRead } from './notification-actions';
 
@@ -56,6 +57,20 @@ function NotificationRow( {
 							</span>
 						) }
 						{ item.title }
+						{ item.ids.length > 1 && (
+							<span className="ms-2 rounded-full bg-sunken px-2 text-[13px] font-semibold text-muted">
+								<span aria-hidden="true">
+									{ formatNumber( item.ids.length ) }
+								</span>
+								<span className="sr-only">
+									{ sprintf(
+										/* translators: %s: number of messages about the same thing. */
+										__( '%s messages', 'pressylo' ),
+										formatNumber( item.ids.length )
+									) }
+								</span>
+							</span>
+						) }
 					</span>
 					<span className="block break-words whitespace-pre-line text-muted">
 						{ item.text }

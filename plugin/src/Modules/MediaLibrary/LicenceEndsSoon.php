@@ -61,7 +61,7 @@ final class LicenceEndsSoon extends NotificationType {
 	public function describe( array $payload ): NewNotification {
 		return new NewNotification(
 			"licence:{$payload['attachment_id']}:{$payload['ends_on']}",
-			"media/{$payload['attachment_id']}",
+			"media?item={$payload['attachment_id']}",
 			array(
 				'title'   => $payload['title'],
 				'ends_on' => $payload['ends_on'],

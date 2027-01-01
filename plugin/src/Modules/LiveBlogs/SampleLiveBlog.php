@@ -55,6 +55,7 @@ final class SampleLiveBlog {
 					'headline'          => $is_bangla ? $title_bangla : $title,
 					'body'              => $is_bangla ? $text_bangla : $text,
 					'image_id'          => 0,
+					'video_url'         => '',
 					'author_profile_id' => 0,
 					'is_key_moment'     => $is_key_moment,
 					'is_pinned'         => false,

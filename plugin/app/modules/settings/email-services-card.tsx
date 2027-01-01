@@ -354,6 +354,14 @@ export function EmailServicesCard() {
 				) }
 			</p>
 			{ problem && <Notice tone="danger">{ problem }</Notice> }
+			{ known?.needs_server_test && (
+				<Notice tone="warning">
+					{ __(
+						'Your mail server is not used yet. Press "Send me a test" at the top. When the test has left, all emails go through it.',
+						'pressylo'
+					) }
+				</Notice>
+			) }
 			<Loaded questions={ [ list ] }>
 				{ () => (
 					<>

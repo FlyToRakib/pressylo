@@ -4,6 +4,7 @@
 .pressylo-mark {
 	display: inline-flex;
 	align-items: center;
+	gap: 8px;
 	min-height: 44px;
 	padding: 0 14px;
 	border: 1px solid var(--pressylo-form-line, color-mix(in srgb, currentcolor 55%, transparent));
@@ -83,7 +84,8 @@
 	visibility: hidden;
 }
 
-.pressylo-bell[aria-pressed="true"] svg {
+.pressylo-bell[aria-pressed="true"] svg,
+.pressylo-mark.is-on svg {
 	fill: currentcolor;
 }
 
@@ -124,6 +126,36 @@ button.pressylo-mark {
 	grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
 	gap: 0 16px;
 	margin-block-end: 16px;
+}
+
+.pressylo-push h3 {
+	margin: 0 0 4px;
+	font-size: 1rem;
+}
+
+.pressylo-push-help:not([hidden]) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	gap: 16px;
+	margin: 0 0 16px;
+	padding: 0;
+	list-style-position: inside;
+}
+
+.pressylo-push-picture {
+	display: block;
+	width: 100%;
+	max-width: 12rem;
+	margin-block-end: 8px;
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.pressylo-push-picture > :not(.is-shown) {
+	opacity: 0.4;
 }
 
 .pressylo-push-choices label {

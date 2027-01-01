@@ -34,6 +34,20 @@ final class AssignmentRepository extends Repository {
 	}
 
 	/**
+	 * Open ones without an article whose deadline lies in a certain time. With an article its own deadline counts.
+	 *
+	 * @param int $after After this moment.
+	 * @param int $until Until this moment.
+	 * @return list<array<string, mixed>>
+	 */
+	public function find_due_without_article( int $after, int $until ): array {
+		return array_map(
+			$this->convert_row( ... ),
+			$this->database->select_rows( "SELECT * FROM %i WHERE due_at > %s AND due_at <= %s AND article_id = 0 AND status IN ('offered','accepted') ORDER BY due_at LIMIT 100", array( $this->get_full_table_name(), gmdate( 'Y-m-d H:i:s', $after ), gmdate( 'Y-m-d H:i:s', $until ) ) )
+		);
+	}
+
+	/**
 	 * Gives everything that is not finished to another person.
 	 *
 	 * @param int $user_id     Who had it.
@@ -83,9 +97,15 @@ final class AssignmentRepository extends Repository {
 	 * @param list<mixed>  $values     Values so far.
 	 */
 	protected function add_special_filter( string $filter, mixed $wanted, array &$conditions, array &$values ): bool {
-		if ( 'answered_by' === $filter ) {
-			$conditions[] = '( assignee_id = %d OR ( assignee_id = 0 AND photographer_id = %d ) )';
+		if ( 'worker_id' === $filter ) {
+			$conditions[] = '( assignee_id = %d OR photographer_id = %d )';
 			array_push( $values, $wanted, $wanted );
+			return true;
+		}
+		// The reporter answers for the assignment, the photographer beside them only for the pictures.
+		if ( 'waits_for' === $filter ) {
+			$conditions[] = "( ( status = 'offered' AND ( assignee_id = %d OR ( assignee_id = 0 AND photographer_id = %d ) ) ) OR ( status IN ('offered','accepted') AND assignee_id > 0 AND assignee_id <> %d AND photographer_id = %d AND photographer_answer = '' ) )";
+			array_push( $values, $wanted, $wanted, $wanted, $wanted );
 			return true;
 		}
 		$comparisons = array(
@@ -153,24 +173,25 @@ final class AssignmentRepository extends Repository {
 	 */
 	protected function get_columns(): array {
 		return array(
-			'id'              => 'int',
-			'title'           => 'text',
-			'brief'           => 'text',
-			'section_id'      => 'int',
-			'desk_id'         => 'int',
-			'assignee_id'     => 'int',
-			'photographer_id' => 'int',
-			'article_id'      => 'int',
-			'status'          => 'text',
-			'due_at'          => 'text',
-			'length_words'    => 'int',
-			'place_name'      => 'text',
-			'attachment_ids'  => 'json',
-			'decision_reason' => 'text',
-			'created_at'      => 'text',
-			'created_by'      => 'int',
-			'updated_at'      => 'text',
-			'lock_version'    => 'int',
+			'id'                  => 'int',
+			'title'               => 'text',
+			'brief'               => 'text',
+			'section_id'          => 'int',
+			'desk_id'             => 'int',
+			'assignee_id'         => 'int',
+			'photographer_id'     => 'int',
+			'photographer_answer' => 'text',
+			'article_id'          => 'int',
+			'status'              => 'text',
+			'due_at'              => 'text',
+			'length_words'        => 'int',
+			'place_name'          => 'text',
+			'attachment_ids'      => 'json',
+			'decision_reason'     => 'text',
+			'created_at'          => 'text',
+			'created_by'          => 'int',
+			'updated_at'          => 'text',
+			'lock_version'        => 'int',
 		);
 	}
 
@@ -186,6 +207,7 @@ final class AssignmentRepository extends Repository {
 				desk_id bigint(20) unsigned NOT NULL,
 				assignee_id bigint(20) unsigned NOT NULL,
 				photographer_id bigint(20) unsigned NOT NULL,
+				photographer_answer varchar(20) NOT NULL,
 				article_id bigint(20) unsigned NOT NULL,
 				status varchar(20) NOT NULL,
 				due_at datetime NULL,

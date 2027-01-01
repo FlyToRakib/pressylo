@@ -12,6 +12,7 @@ namespace Pressylo\Tests\Integration\Platform;
 use DateTimeImmutable;
 use DateTimeZone;
 use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Accounts\AccountMailer;
 use Pressylo\Platform\Auth\KnownDevices;
 use Pressylo\Platform\Crypto\Base64Url;
 use Pressylo\Platform\Events\Events;
@@ -263,6 +264,31 @@ final class NotificationsTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'New role', $this->emails[0]['message'] );
 		self::assertFalse( $this->run_action( 'platform.update_message_template', $key )['is_changed'] );
 		self::assertStringContainsString( '<html', $this->run_action( 'platform.preview_message_template', $key + array( 'subject' => 'Look' ) )['page'] );
+	}
+
+	public function test_words_of_an_invitation_can_be_changed_but_not_those_of_the_code(): void {
+		$this->sign_in();
+		$key   = array(
+			'type'     => 'account_invitation',
+			'channel'  => 'email',
+			'language' => get_locale(),
+		);
+		$types = array_column( $this->run_action( 'platform.list_message_templates', array( 'language' => get_locale() ) )['items'], 'type' );
+		self::assertContains( 'account_invitation', $types );
+		self::assertNotContains( 'sign_in_code', $types );
+		$this->run_action(
+			'platform.update_message_template',
+			$key + array(
+				'subject' => 'Welcome to {publication_name}',
+				'body'    => "Hello {username}.\n\nChoose a password.",
+			)
+		);
+		$samples = self::get( AccountMailer::class )->get_samples( $this->user );
+		self::assertSame( array( "Hello {$this->user->user_login}.", 'Choose a password.' ), $samples['account_invitation']['message']->lines );
+		self::assertStringStartsWith( 'Welcome to ', $samples['account_invitation']['message']->subject );
+		self::assertSame( 'invalid_input', $this->run_refused( 'platform.update_message_template', $key + array( 'subject' => 'Only a title' ) )->error_code );
+		$this->run_action( 'platform.update_message_template', $key );
+		self::assertSame( 'not_found', $this->run_refused( 'platform.update_message_template', array( 'channel' => 'app' ) + $key )->error_code );
 	}
 
 	public function test_quiet_hours_and_days_off(): void {

@@ -115,12 +115,25 @@ final class Redirects {
 	 * @param bool    $is_removed Whether it was taken away.
 	 */
 	private function note_article( WP_Post $post, bool $is_removed ): void {
-		$path = self::read_path( self::get_public_address( $post ) );
-		if ( '' === $path || '/' === $path ) {
+		$address = self::get_public_address( $post );
+		if ( $is_removed ) {
+			$this->note_removal( $address );
 			return;
 		}
-		if ( ! $is_removed ) {
+		$path = self::read_path( $address );
+		if ( '' !== $path && '/' !== $path ) {
 			$this->rows->forget( $path, true );
+		}
+	}
+
+	/**
+	 * A page is gone for ever. What a person has entered for it stays.
+	 *
+	 * @param string $address Its address.
+	 */
+	public function note_removal( string $address ): void {
+		$path = self::read_path( $address );
+		if ( '' === $path || '/' === $path ) {
 			return;
 		}
 		$row = $this->rows->find_by_path( $path );
@@ -129,6 +142,33 @@ final class Redirects {
 		}
 		$this->rows->forget( $path );
 		$this->rows->insert( self::write_record( $path, '', 410 ) );
+	}
+
+	/**
+	 * A page has got another address. What a person has entered for the old one stays.
+	 *
+	 * @param string $before Old address.
+	 * @param string $now    New address.
+	 */
+	public function note_move( string $before, string $now ): void {
+		$path   = self::read_path( $before );
+		$target = self::clean_target( $now );
+		$next   = self::read_path( $target );
+		if ( '' === $target || in_array( $path, array( '', '/', $next ), true ) || mb_strlen( $path ) > 500 ) {
+			return;
+		}
+		$row = $this->rows->find_by_path( $path );
+		if ( $row && ! $row['is_missing'] && 0 !== $row['created_by'] ) {
+			return;
+		}
+		// There is a page at the new address, so nothing leads away from it.
+		$back = $this->rows->find_by_path( $next );
+		if ( $back && 0 === $back['created_by'] ) {
+			$this->rows->forget( $next );
+		}
+		$this->rows->forget( $path );
+		$this->rows->move_targets( $path, $target );
+		$this->rows->insert( self::write_record( $path, $target, 301 ) );
 	}
 
 	/**

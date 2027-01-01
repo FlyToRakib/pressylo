@@ -23,7 +23,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class AiChangeRepository extends Repository {
 
-	private const REPAIRABLE = " WHERE p.check_key IN ( 'description', 'image_words', 'links' ) AND NOT EXISTS ( SELECT 1 FROM %i AS c WHERE c.article_id = p.article_id AND c.task = 'seo_repair' )";
+	/**
+	 * A headline is left out of the daily work: only a person changes what a person has written.
+	 */
+	private const REPAIRABLE = " WHERE p.check_key IN ( 'description', 'image_words', 'links', 'topics', 'key_points', 'headings', %s ) AND NOT EXISTS ( SELECT 1 FROM %i AS c WHERE c.article_id = p.article_id AND c.task = 'seo_repair' )";
 
 	/**
 	 * Changes of an article that still count, the newest first.
@@ -66,18 +69,19 @@ final class AiChangeRepository extends Repository {
 	/**
 	 * Public articles with something that AI can repair, the newest first.
 	 *
-	 * @param int $limit Most of them.
+	 * @param int  $limit        Most of them.
+	 * @param bool $is_automatic Whether no person has asked for it.
 	 * @return list<int>
 	 */
-	public function find_repairable( int $limit ): array {
-		return array_map( intval( ... ), array_column( $this->database->select_rows( 'SELECT DISTINCT p.article_id FROM %i AS p' . self::REPAIRABLE . ' ORDER BY p.article_id DESC LIMIT %d', array( $this->database->get_table( 'search_problems' ), $this->get_full_table_name(), $limit ) ), 'article_id' ) );
+	public function find_repairable( int $limit, bool $is_automatic ): array {
+		return array_map( intval( ... ), array_column( $this->database->select_rows( 'SELECT DISTINCT p.article_id FROM %i AS p' . self::REPAIRABLE . ' ORDER BY p.article_id DESC LIMIT %d', array( $this->database->get_table( 'search_problems' ), $is_automatic ? '' : 'headline', $this->get_full_table_name(), $limit ) ), 'article_id' ) );
 	}
 
 	/**
 	 * How many there are.
 	 */
 	public function count_repairable(): int {
-		return (int) $this->database->select_value( 'SELECT COUNT( DISTINCT p.article_id ) FROM %i AS p' . self::REPAIRABLE, array( $this->database->get_table( 'search_problems' ), $this->get_full_table_name() ) );
+		return (int) $this->database->select_value( 'SELECT COUNT( DISTINCT p.article_id ) FROM %i AS p' . self::REPAIRABLE, array( $this->database->get_table( 'search_problems' ), 'headline', $this->get_full_table_name() ) );
 	}
 
 	/**

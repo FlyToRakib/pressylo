@@ -374,7 +374,7 @@ function SearchQuestions( {
 						</Switch>
 						<p className="text-muted">
 							{ __(
-								'On your own server, without cookies and without names. Numbers of single visits are deleted after a short time.',
+								'Counted are the article, the kind of device, the website a reader came from, and how far they read. It happens on your own server, without cookies and without names. Single visits are deleted after a day, and only sums for each day stay. After 13 months, they become sums for each month.',
 								'pressylo'
 							) }
 						</p>

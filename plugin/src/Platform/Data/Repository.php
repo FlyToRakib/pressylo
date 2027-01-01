@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Data;
 
-use Pressylo\Platform\Access\AccessScope;
 use InvalidArgumentException;
+use Pressylo\Platform\Access\AccessScope;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -11,6 +11,7 @@ namespace Pressylo\Platform;
 
 use Pressylo\Core\Container;
 use Pressylo\Core\Module;
+use Pressylo\Extension\EncryptedTable;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Extension\RetentionRule;
@@ -31,8 +32,8 @@ use Pressylo\Platform\Notifications\DeliverNotificationsJob;
 use Pressylo\Platform\Notifications\DoneWork;
 use Pressylo\Platform\Notifications\GetNotificationPreferences;
 use Pressylo\Platform\Notifications\ListMessageTemplates;
-use Pressylo\Platform\Notifications\ListNotificationTypes;
 use Pressylo\Platform\Notifications\ListNotifications;
+use Pressylo\Platform\Notifications\ListNotificationTypes;
 use Pressylo\Platform\Notifications\MarkNotificationsRead;
 use Pressylo\Platform\Notifications\NotificationDeliverer;
 use Pressylo\Platform\Notifications\NotificationPreferenceRepository;
@@ -134,6 +135,7 @@ final class NotificationsModule extends Module {
 			),
 			new RecurringTask( 'notifications.watch_problems', __( 'Look for problems', 'pressylo' ), 'notifications', 'hour', static fn() => $container->get( ProblemWatch::class )->look() )
 		);
+		$registries->encrypted_tables->add( new EncryptedTable( 'push_subscriptions', __( 'Push messages', 'pressylo' ), 'notifications', array( 'keys_encrypted' => PushSubscriptionRepository::PURPOSE ) ) );
 		$registries->retention_rules->add(
 			new RetentionRule(
 				'notifications.notifications',

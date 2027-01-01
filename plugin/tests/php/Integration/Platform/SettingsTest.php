@@ -10,11 +10,16 @@ declare( strict_types=1 );
 namespace Pressylo\Tests\Integration\Platform;
 
 use Pressylo\Extension\ModuleRegistry;
+use Pressylo\Platform\Auth\AccessTokenRepository;
+use Pressylo\Platform\Auth\TokenPurpose;
 use Pressylo\Platform\Crypto\EncryptionException;
 use Pressylo\Platform\Crypto\EncryptionKey;
 use Pressylo\Platform\Crypto\Encryptor;
+use Pressylo\Platform\Crypto\RenewEncryptionJob;
 use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Health\ServerHealth;
+use Pressylo\Platform\Jobs\JobRunner;
+use Pressylo\Platform\Mail\EmailSuppressionRepository;
 use Pressylo\Platform\Settings\SettingsRepository;
 use Pressylo\Tests\Integration\IntegrationTestCase;
 
@@ -76,6 +81,63 @@ final class SettingsTest extends IntegrationTestCase {
 		}
 		update_option( 'pressylo_encryption_key', $key );
 		self::assertSame( '', ( new EncryptionKey() )->find_problem() );
+	}
+
+	public function test_a_key_is_replaced_and_nothing_is_lost(): void {
+		$this->sign_in();
+		$this->open_session( wp_get_current_user(), true );
+		$this->change_session( array( 'confirmed_at' => time() ) );
+		$key         = self::get( EncryptionKey::class );
+		$encryptor   = self::get( Encryptor::class );
+		$suppression = self::get( EmailSuppressionRepository::class );
+		$suppression->add( 'gone@example.com', EmailSuppressionRepository::BOUNCE );
+		$token = self::get( AccessTokenRepository::class )->create( TokenPurpose::EmailChange, 'user', get_current_user_id(), array( 'email' => 'mira@example.com' ) );
+		$this->run_action( 'platform.update_settings', array( 'section' => 'sample', 'values' => array( 'api_key' => 'sk-very-secret' ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		$old_name = $key->get_name();
+
+		self::assertTrue( $this->run_action( 'platform.replace_encryption_key', array() )['is_being_replaced'] );
+		self::assertNotSame( $old_name, $key->get_name() );
+		self::assertSame( array( $old_name ), $key->get_old_names() );
+		self::assertSame( 'key_is_being_replaced', $this->run_refused( 'platform.replace_encryption_key', array() )->error_code );
+		self::assertSame( 'sk-very-secret', self::get( SettingsRepository::class )->get_secret( 'sample', 'api_key' ), 'The old key still opens it.' );
+
+		self::get( JobRunner::class )->run_due( 20 );
+		self::assertFalse( $key->is_being_replaced() );
+		$stored = (string) wp_json_encode( array( get_option( 'pressylo_sample_settings' ), get_option( 'pressylo_fingerprint_key' ), self::read_rows( 'access_tokens' ) ) );
+		self::assertStringNotContainsString( "p1.{$old_name}.", $stored );
+		self::assertStringContainsString( 'p1.' . $key->get_name() . '.', $stored );
+
+		// A day later the old key goes.
+		update_option( 'pressylo_encryption_key_renewed', array( 'name' => $key->get_name(), 'at' => time() - 2 * DAY_IN_SECONDS ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		self::get( JobRunner::class )->add_once( RenewEncryptionJob::KEY );
+		self::get( JobRunner::class )->run_due( 20 );
+		self::assertSame( array(), $key->get_old_names() );
+		$fresh = new Encryptor( new EncryptionKey() );
+		self::assertSame( $encryptor->hash_for_search( 'a', 'b' ), $fresh->hash_for_search( 'a', 'b' ), 'Links in old emails still work.' );
+		self::assertSame( 'sk-very-secret', self::get( SettingsRepository::class )->get_secret( 'sample', 'api_key' ) );
+		self::assertTrue( $suppression->is_blocked( 'gone@example.com' ) );
+		self::assertNotNull( self::get( AccessTokenRepository::class )->find( TokenPurpose::EmailChange, $token ) );
+	}
+
+	public function test_a_damaged_value_does_not_stop_a_new_key(): void {
+		$this->sign_in();
+		$this->open_session( wp_get_current_user(), true );
+		$this->change_session( array( 'confirmed_at' => time() ) );
+		$tokens   = self::get( AccessTokenRepository::class );
+		$create   = static fn( string $email ): string => $tokens->create( TokenPurpose::EmailChange, 'user', get_current_user_id(), array( 'email' => $email ) );
+		$database = self::get( Database::class );
+		$create( 'first@example.com' );
+		$database->execute( "UPDATE %i SET details_encrypted = CONCAT( details_encrypted, 'AAAA' )", array( $database->get_table( 'access_tokens' ) ) );
+		$create( 'second@example.com' );
+		$key  = self::get( EncryptionKey::class );
+		$name = $key->get_name();
+		$this->run_action( 'platform.replace_encryption_key', array() );
+		self::get( JobRunner::class )->run_due( 20 );
+		$values = array_column( self::read_rows( 'access_tokens' ), 'details_encrypted' );
+		self::assertCount( 1, array_filter( $values, static fn( string $value ): bool => str_starts_with( $value, 'p1.' . $key->get_name() ) ) );
+		self::assertSame( array( $name ), $key->get_old_names(), 'The damaged value still needs it.' );
+		self::assertTrue( $key->is_being_replaced() );
+		$key->delete_old();
 	}
 
 	public function test_modules_are_switched_with_what_they_need(): void {

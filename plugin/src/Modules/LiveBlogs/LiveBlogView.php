@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\LiveBlogs;
 
+use Pressylo\Modules\Articles\MediaPlayer;
 use Pressylo\Modules\Articles\PublicArticles;
 use Pressylo\Modules\Articles\StoryFormat;
 use Pressylo\Modules\Authors\PublicAuthors;
@@ -44,9 +45,12 @@ final class LiveBlogView {
 	}
 
 	/**
-	 * Entries on the page. Older ones follow on further pages of the article.
+	 * Part of the address that names a page with older entries.
 	 */
-	private const PER_PAGE = 100;
+	public const PARAMETER = 'entries';
+
+	private const PER_PAGE     = 100;
+	private const MOST_MOMENTS = 50;
 
 	/**
 	 * State and entries of a public live blog.
@@ -88,6 +92,7 @@ final class LiveBlogView {
 			'headline'      => $row['headline'],
 			'body_html'     => LiveBlogs::write_body( $row['body'] ),
 			'image_id'      => $row['image_id'],
+			'player_html'   => MediaPlayer::render( $row['article_id'], $row['video_url'] ),
 			'author_name'   => $author['name'] ?? '',
 			'author_url'    => $author['url'] ?? '',
 			'is_key_moment' => $row['is_key_moment'],
@@ -148,20 +153,23 @@ final class LiveBlogView {
 	}
 
 	/**
-	 * The whole live blog.
+	 * A page of the live blog, the newest entries first.
 	 *
 	 * @param int $article_id The article.
+	 * @param int $page       Number of the page.
 	 */
-	public function render( int $article_id ): string {
+	public function render( int $article_id, int $page = 1 ): string {
 		$row = $this->live_blogs->find_for_article( $article_id );
 		if ( ! $row ) {
 			return '';
 		}
-		$live    = $this->get( $article_id, self::PER_PAGE );
+		$count   = $this->updates->count_for_article( $article_id );
+		$last    = max( 1, (int) ceil( $count / self::PER_PAGE ) );
+		$page    = min( $last, max( 1, $page ) );
+		$live    = $this->get( $article_id, self::PER_PAGE, ( $page - 1 ) * self::PER_PAGE );
 		$is_live = LiveBlogStatus::Live->value === $row['status'];
-		$moments = array_values( array_filter( $live['updates'], static fn( array $update ): bool => $update['is_key_moment'] ) );
 		$html    = '<section class="pressylo-live" aria-labelledby="pressylo-live-heading"';
-		$html   .= LiveBlogStatus::Ended->value === $row['status'] ? '>' : sprintf(
+		$html   .= $page > 1 || LiveBlogStatus::Ended->value === $row['status'] ? '>' : sprintf(
 			' data-revision="%1$d" data-one="%2$s" data-several="%3$s">',
 			$row['revision'],
 			esc_attr__( 'Show 1 new entry', 'pressylo' ),
@@ -169,16 +177,60 @@ final class LiveBlogView {
 			esc_attr__( 'Show %s new entries', 'pressylo' )
 		);
 		$html .= '<h2 class="pressylo-live__status' . ( $is_live ? ' is-live' : '' ) . '" id="pressylo-live-heading">' . esc_html( $live['label'] ) . '</h2>';
-		if ( $moments ) {
-			$html .= '<details class="pressylo-live__moments" open><summary>' . esc_html__( 'Key moments', 'pressylo' ) . '</summary><ul>';
-			foreach ( $moments as $moment ) {
-				$html .= '<li><time datetime="' . esc_attr( $moment['published_at'] ) . '">' . esc_html( self::write_time( $moment['published_at'] ) ) . '</time> <a href="#update-' . (int) $moment['id'] . '">' . esc_html( self::get_title( $moment ) ) . '</a></li>';
-			}
-			$html .= '</ul></details>';
-		}
+		$html .= $this->render_moments( $article_id, $page, $last );
 		$html .= '<div class="pressylo-live__new" aria-live="polite"></div><div class="pressylo-live__entries">';
 		$html .= $live['updates'] ? implode( '', array_map( $this->render_update( ... ), $live['updates'] ) ) : '<p class="pressylo-live__empty">' . esc_html__( 'The first entry appears here.', 'pressylo' ) . '</p>';
-		return $html . '</div></section>';
+		return $html . '</div>' . self::render_pages( $article_id, $page, $last ) . '</section>';
+	}
+
+	/**
+	 * The most important entries of all pages.
+	 *
+	 * @param int $article_id The article.
+	 * @param int $page       Page that is shown.
+	 * @param int $last       Number of pages.
+	 */
+	private function render_moments( int $article_id, int $page, int $last ): string {
+		$moments = $this->updates->find_key_moments( $article_id, self::MOST_MOMENTS );
+		if ( ! $moments ) {
+			return '';
+		}
+		$places = $last > 1 ? array_flip( $this->updates->find_order( $article_id ) ) : array();
+		$html   = '<details class="pressylo-live__moments" open><summary>' . esc_html__( 'Key moments', 'pressylo' ) . '</summary><ul>';
+		foreach ( array_map( $this->describe( ... ), $moments ) as $moment ) {
+			$there = 1 + intdiv( $places[ $moment['id'] ] ?? 0, self::PER_PAGE );
+			$url   = ( $there === $page ? '' : self::get_page_address( $article_id, $there ) ) . '#update-' . (int) $moment['id'];
+			$html .= '<li><time datetime="' . esc_attr( $moment['published_at'] ) . '">' . esc_html( self::write_time( $moment['published_at'] ) ) . '</time> <a href="' . esc_url( $url ) . '">' . esc_html( self::get_title( $moment ) ) . '</a></li>';
+		}
+		return $html . '</ul></details>';
+	}
+
+	/**
+	 * Links to newer and older entries.
+	 *
+	 * @param int $article_id The article.
+	 * @param int $page       Page that is shown.
+	 * @param int $last       Number of pages.
+	 */
+	private static function render_pages( int $article_id, int $page, int $last ): string {
+		if ( 1 === $last ) {
+			return '';
+		}
+		$html  = '<nav class="pressylo-live__pages" aria-label="' . esc_attr__( 'Entries', 'pressylo' ) . '">';
+		$html .= $page > 1 ? '<a href="' . esc_url( self::get_page_address( $article_id, $page - 1 ) . '#pressylo-live-heading' ) . '">' . esc_html__( 'Newer entries', 'pressylo' ) . '</a>' : '';
+		$html .= $page < $last ? '<a href="' . esc_url( self::get_page_address( $article_id, $page + 1 ) . '#pressylo-live-heading' ) . '">' . esc_html__( 'Older entries', 'pressylo' ) . '</a>' : '';
+		return $html . '</nav>';
+	}
+
+	/**
+	 * Address of a page of the live blog.
+	 *
+	 * @param int $article_id The article.
+	 * @param int $page       Number of the page.
+	 */
+	private static function get_page_address( int $article_id, int $page ): string {
+		$url = (string) get_permalink( $article_id );
+		return $page > 1 ? add_query_arg( self::PARAMETER, $page, $url ) : $url;
 	}
 
 	/**
@@ -200,6 +252,7 @@ final class LiveBlogView {
 			$words  = implode( ' ', array_filter( array( $credit['caption'], $credit['credit'] ) ) );
 			$html  .= '<figure>' . wp_get_attachment_image( $update['image_id'], 'large', false, array( 'loading' => 'lazy' ) ) . ( '' === $words ? '' : '<figcaption>' . esc_html( $words ) . '</figcaption>' ) . '</figure>';
 		}
+		$html .= '' === $update['player_html'] ? '' : '<div class="pressylo-live__video">' . $update['player_html'] . '</div>';
 		if ( '' !== $update['author_name'] ) {
 			$html .= '<p class="pressylo-live__author">' . ( '' === $update['author_url'] ? esc_html( $update['author_name'] ) : '<a href="' . esc_url( $update['author_url'] ) . '">' . esc_html( $update['author_name'] ) . '</a>' ) . '</p>';
 		}

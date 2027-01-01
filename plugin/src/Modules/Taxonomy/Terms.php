@@ -129,6 +129,21 @@ final class Terms {
 	}
 
 	/**
+	 * Where the articles of a term go that is being deleted. A section always
+	 * has one, also when it is deleted in wp-admin.
+	 *
+	 * @param int    $id       The term.
+	 * @param string $taxonomy Kind.
+	 * @return int 0 for none.
+	 */
+	public static function find_replacement( int $id, string $taxonomy ): int {
+		$chosen = (int) get_term_meta( $id, self::MOVES_TO, true );
+		$target = $chosen && term_exists( $chosen, $taxonomy ) ? $chosen : 0;
+		$target = $target || self::SECTION !== $taxonomy ? $target : (int) get_option( 'default_category' );
+		return $target === $id ? 0 : $target;
+	}
+
+	/**
 	 * Makes or changes a section or topic.
 	 *
 	 * @param string               $taxonomy Terms::SECTION or Terms::TOPIC.

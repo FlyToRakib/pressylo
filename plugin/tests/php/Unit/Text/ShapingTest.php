@@ -7,14 +7,14 @@
 
 namespace Pressylo\Tests\Unit\Text;
 
-use Pressylo\Text\Font\TrueType;
-use Pressylo\Text\Shaping\Face;
-use Pressylo\Text\Shaping\Run;
-use Pressylo\Text\Shaping\Shaper;
-use Pressylo\Text\Layout\Unicode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Pressylo\Text\Font\TrueType;
+use Pressylo\Text\Layout\Unicode;
+use Pressylo\Text\Shaping\Face;
+use Pressylo\Text\Shaping\Run;
+use Pressylo\Text\Shaping\Shaper;
 
 /**
  * The fixture holds HarfBuzz 8 (harfbuzzjs 0.4.15) output for Bengali,

@@ -9,9 +9,11 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Accounts;
 
+use Pressylo\Extension\EmailText;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Brand\Brand;
 use Pressylo\Platform\Mail\EmailMessage;
+use Pressylo\Platform\Mail\EmailTexts;
 use Pressylo\Platform\Mail\Mailer;
 use Pressylo\Platform\Newsroom\NewsroomAddress;
 use WP_User;
@@ -31,11 +33,13 @@ final class AccountMailer {
 	 * @param Mailer          $mailer  Sends emails.
 	 * @param NewsroomAddress $address Address of the page for a new password.
 	 * @param Brand           $brand   Name of the publication.
+	 * @param EmailTexts      $texts   Words that the newspaper can change.
 	 */
 	public function __construct(
 		private readonly Mailer $mailer,
 		private readonly NewsroomAddress $address,
 		private readonly Brand $brand,
+		private readonly EmailTexts $texts,
 	) {
 	}
 
@@ -141,39 +145,56 @@ final class AccountMailer {
 					__( 'It works for ten minutes. Never give it to anybody. If you did not try to sign in, change your password.', 'pressylo' ),
 				),
 			),
-			'account_invitation' => array(
-				/* translators: %s: name of the publication. */
-				'subject'      => sprintf( __( 'Your account at %s', 'pressylo' ), $this->brand->get_name() ),
-				'lines'        => array(
-					/* translators: 1: name of the publication, 2: username. */
-					sprintf( __( 'You have an account at %1$s now. Your username is %2$s.', 'pressylo' ), $this->brand->get_name(), $user->user_login ),
-					__( 'Please choose a password. The link works for one day. Afterwards, ask for a new invitation, or use "Forgot your password?" on the sign-in page.', 'pressylo' ),
-				),
-				'button_label' => __( 'Choose a password', 'pressylo' ),
-				'button_url'   => $detail,
-			),
-			'reader_registration' => array(
-				/* translators: %s: name of the publication. */
-				'subject'      => sprintf( __( 'Your account at %s', 'pressylo' ), $this->brand->get_name() ),
-				'lines'        => array(
-					__( 'One step is missing: please choose a password. This also confirms your email address. Afterwards, sign in with your email address.', 'pressylo' ),
-					__( 'The link works for one day. If you did not ask for an account, do nothing. It is deleted after seven days.', 'pressylo' ),
-				),
-				'button_label' => __( 'Choose a password', 'pressylo' ),
-				'button_url'   => $detail,
-			),
-			default => array(
-				/* translators: %s: name of the publication. */
-				'subject'      => sprintf( __( 'New password for %s', 'pressylo' ), $this->brand->get_name() ),
-				'lines'        => array(
-					/* translators: %s: username. */
-					sprintf( __( 'Somebody asked for a new password for your account %s.', 'pressylo' ), $user->user_login ),
-					__( 'The link works for one day. If it was not you, do nothing: your password stays as it is.', 'pressylo' ),
-				),
-				'button_label' => __( 'Choose a new password', 'pressylo' ),
+			default => $this->texts->write( $type, determine_locale(), array( 'username' => $user->user_login ) ) + array(
+				'button_label' => 'password_reset' === $type ? __( 'Choose a new password', 'pressylo' ) : __( 'Choose a password', 'pressylo' ),
 				'button_url'   => $detail,
 			),
 		};
+	}
+
+	/**
+	 * Words that the newspaper can change. Those of the code for signing in stay
+	 * as they are, so nobody can make them unsafe.
+	 *
+	 * @return list<EmailText>
+	 */
+	public static function get_texts(): array {
+		$username = array( 'username' => __( 'Username', 'pressylo' ) );
+		return array(
+			new EmailText(
+				'account_invitation',
+				__( 'Invitation to the team', 'pressylo' ),
+				'accounts',
+				static fn(): array => array(
+					'title' => __( 'Your account at {publication_name}', 'pressylo' ),
+					'text'  => __( 'You have an account at {publication_name} now. Your username is {username}.', 'pressylo' ) . "\n\n" . __( 'Please choose a password. The link works for one day. Afterwards, ask for a new invitation, or use "Forgot your password?" on the sign-in page.', 'pressylo' ),
+				),
+				$username,
+				__( 'Choose a password', 'pressylo' )
+			),
+			new EmailText(
+				'reader_registration',
+				__( 'New reader', 'pressylo' ),
+				'accounts',
+				static fn(): array => array(
+					'title' => __( 'Your account at {publication_name}', 'pressylo' ),
+					'text'  => __( 'One step is missing: please choose a password. This also confirms your email address. Afterwards, sign in with your email address.', 'pressylo' ) . "\n\n" . __( 'The link works for one day. If you did not ask for an account, do nothing. It is deleted after seven days.', 'pressylo' ),
+				),
+				array(),
+				__( 'Choose a password', 'pressylo' )
+			),
+			new EmailText(
+				'password_reset',
+				__( 'Forgotten password', 'pressylo' ),
+				'accounts',
+				static fn(): array => array(
+					'title' => __( 'New password for {publication_name}', 'pressylo' ),
+					'text'  => __( 'Somebody asked for a new password for your account {username}.', 'pressylo' ) . "\n\n" . __( 'The link works for one day. If it was not you, do nothing: your password stays as it is.', 'pressylo' ),
+				),
+				$username,
+				__( 'Choose a new password', 'pressylo' )
+			),
+		);
 	}
 
 	/**

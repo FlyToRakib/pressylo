@@ -28,7 +28,7 @@ $pressylo_daily_imprint     = array_filter(
 					<p><?php echo esc_html( $pressylo_daily_publication['tagline'] ); ?></p>
 				<?php endif; ?>
 				<?php
-				/** The plugin Pressylo prints "Get news" here. */
+				/** The plugin Pressylo prints "Get notifications" here. */
 				do_action( 'pressylo_push_button' );
 				?>
 			</div>
@@ -84,6 +84,9 @@ $pressylo_daily_imprint     = array_filter(
 						<a href="<?php echo esc_url( 'mailto:' . antispambot( $pressylo_daily_publication['email'] ) ); ?>"><?php echo esc_html( antispambot( $pressylo_daily_publication['email'] ) ); ?></a>
 					<?php endif; ?>
 				</address>
+			<?php endif; ?>
+			<?php if ( is_singular() ) : ?>
+				<p class="pressylo-daily-print-address"><?php echo esc_html( rawurldecode( (string) wp_get_canonical_url() ) ); ?></p>
 			<?php endif; ?>
 			<p>© <?php echo esc_html( pressylo_daily_write_digits( (string) wp_date( 'Y' ) ) . ' ' . $pressylo_daily_publication['name'] ); ?></p>
 			<?php

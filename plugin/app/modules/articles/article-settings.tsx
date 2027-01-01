@@ -363,10 +363,37 @@ function MediaGroup( { fields, errors, set }: GroupProps ) {
 						maxLength={ 2000 }
 						onChange={ ( url ) =>
 							set( {
-								lead_media: { kind: lead.kind!, url },
+								lead_media: {
+									kind: lead.kind!,
+									url,
+									...( url && {
+										caption: lead.caption ?? '',
+										credit: lead.credit ?? '',
+									} ),
+								},
 							} )
 						}
 					/>
+					{ lead.url && (
+						<>
+							<TextField
+								label={ __( 'What it shows', 'pressylo' ) }
+								value={ lead.caption ?? '' }
+								maxLength={ 500 }
+								onChange={ ( caption ) =>
+									set( { lead_media: { ...lead, caption } } )
+								}
+							/>
+							<TextField
+								label={ __( 'Who made it', 'pressylo' ) }
+								value={ lead.credit ?? '' }
+								maxLength={ 200 }
+								onChange={ ( credit ) =>
+									set( { lead_media: { ...lead, credit } } )
+								}
+							/>
+						</>
+					) }
 					{ ! lead.url && (
 						<MediaField
 							label={ __( 'Or a file of our own', 'pressylo' ) }
@@ -619,7 +646,7 @@ function WordsGroup( { fields, set }: GroupProps ) {
 	);
 }
 
-function SearchGroup( { fields, errors, set }: GroupProps ) {
+export function SearchGroup( { fields, errors, set }: GroupProps ) {
 	const search = fields.search_settings;
 	const change = ( added: Article[ 'search_settings' ] ) =>
 		set( { search_settings: { ...search, ...added } } );

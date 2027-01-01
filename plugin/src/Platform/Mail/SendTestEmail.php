@@ -32,9 +32,13 @@ final class SendTestEmail extends Action {
 	/**
 	 * What is needed.
 	 *
-	 * @param Mailer $mailer Sends.
+	 * @param Mailer        $mailer   Sends.
+	 * @param EmailSettings $settings Knows whether a mail server waits for its test.
 	 */
-	public function __construct( private readonly Mailer $mailer ) {
+	public function __construct(
+		private readonly Mailer $mailer,
+		private readonly EmailSettings $settings,
+	) {
 	}
 
 	/**
@@ -69,21 +73,23 @@ final class SendTestEmail extends Action {
 		if ( ! $user instanceof WP_User ) {
 			throw ActionException::permission_denied();
 		}
-		$this->mailer->send_now(
-			new EmailMessage(
-				$user->user_email,
-				'test_email',
-				determine_locale(),
-				__( 'Test email', 'pressylo' ),
-				array(
-					__( 'This is a test. If you can read it, sending emails works.', 'pressylo' ),
-					__( 'Please also look into which folder it arrived. If it is in "Spam", check the domain in the email settings.', 'pressylo' ),
-				),
-				is_requested: true,
-				user_id: $user->ID
+		$message = new EmailMessage(
+			$user->user_email,
+			'test_email',
+			determine_locale(),
+			__( 'Test email', 'pressylo' ),
+			array(
+				__( 'This is a test. If you can read it, sending emails works.', 'pressylo' ),
+				__( 'Please also look into which folder it arrived. If it is in "Spam", check the domain in the email settings.', 'pressylo' ),
 			),
-			$input['provider']
+			is_requested: true,
+			user_id: $user->ID
 		);
+		if ( '' === $input['provider'] && $this->settings->needs_server_test() ) {
+			$this->settings->try_server( fn() => $this->mailer->send_now( $message, EmailAccounts::WEBSITE ) );
+		} else {
+			$this->mailer->send_now( $message, $input['provider'] );
+		}
 		$context->record_change( RecordChange::viewed( 'email', 0, __( 'Test email', 'pressylo' ) ) );
 		return array( 'recipient' => $user->user_email );
 	}

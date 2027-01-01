@@ -87,7 +87,8 @@ final class EditComment extends Action {
 		if ( $result instanceof WP_Error || ! $new instanceof WP_Comment ) {
 			throw new ActionException( 'comment_not_saved', esc_html__( 'WordPress could not save this. Please try again.', 'pressylo' ), 409 );
 		}
-		$context->record_change( RecordChange::create( 'comment', $input['comment_id'], $new->comment_author, array( 'text' => $comment->comment_content ), array( 'text' => $new->comment_content ) ) );
+		// The words of a reader do not stay behind when the comment is deleted.
+		$context->record_change( RecordChange::create( 'comment', $input['comment_id'], __( 'A comment', 'pressylo' ), array( 'text' => 'old' ), array( 'text' => 'new' ) ) );
 		return Comments::describe( $new );
 	}
 }

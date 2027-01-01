@@ -209,7 +209,7 @@ function pressylo_daily_get_front_zones( array $counts = array(), array $row_loo
  */
 function pressylo_daily_get_appearance_fields(): array {
 	return array(
-		'style_preset'     => array(
+		'style_preset'      => array(
 			'label'   => __( 'Ready style', 'pressylo-daily' ),
 			'kind'    => 'choice',
 			'choices' => array(
@@ -227,12 +227,25 @@ function pressylo_daily_get_appearance_fields(): array {
 			),
 			'default' => 'classic_red',
 		),
-		'accent_color'     => array(
+		// The plugin uses it until somebody arranges the front page.
+		'front_page_layout' => array(
+			'label'   => __( 'Front page', 'pressylo-daily' ),
+			'help'    => __( 'It counts until you choose another layout under "Front page".', 'pressylo-daily' ),
+			'kind'    => 'choice',
+			'choices' => array(
+				'modern'     => __( 'Modern', 'pressylo-daily' ),
+				'broadsheet' => __( 'Like a printed newspaper', 'pressylo-daily' ),
+				'magazine'   => __( 'Magazine with large pictures', 'pressylo-daily' ),
+				'local'      => __( 'Local news', 'pressylo-daily' ),
+			),
+			'default' => 'modern',
+		),
+		'accent_color'      => array(
 			'label'   => __( 'Brand color', 'pressylo-daily' ),
 			'kind'    => 'color',
 			'default' => PRESSYLO_DAILY_STYLES['classic_red']['accent'],
 		),
-		'headline_font'    => array(
+		'headline_font'     => array(
 			'label'   => __( 'Headlines', 'pressylo-daily' ),
 			'kind'    => 'choice',
 			'choices' => array(
@@ -241,7 +254,7 @@ function pressylo_daily_get_appearance_fields(): array {
 			),
 			'default' => 'serif',
 		),
-		'body_font'        => array(
+		'body_font'         => array(
 			'label'   => __( 'Text of articles', 'pressylo-daily' ),
 			'kind'    => 'choice',
 			'choices' => array(
@@ -250,7 +263,7 @@ function pressylo_daily_get_appearance_fields(): array {
 			),
 			'default' => 'sans',
 		),
-		'masthead_style'   => array(
+		'masthead_style'    => array(
 			'label'   => __( 'Name at the top', 'pressylo-daily' ),
 			'kind'    => 'choice',
 			'choices' => array(
@@ -260,7 +273,7 @@ function pressylo_daily_get_appearance_fields(): array {
 			),
 			'default' => 'left',
 		),
-		'color_mode'       => array(
+		'color_mode'        => array(
 			'label'   => __( 'Light or dark', 'pressylo-daily' ),
 			'kind'    => 'choice',
 			'choices' => array(
@@ -270,7 +283,7 @@ function pressylo_daily_get_appearance_fields(): array {
 			),
 			'default' => 'device',
 		),
-		'is_header_sticky' => array(
+		'is_header_sticky'  => array(
 			'label'   => __( 'The header stays in view', 'pressylo-daily' ),
 			'kind'    => 'switch',
 			'default' => true,

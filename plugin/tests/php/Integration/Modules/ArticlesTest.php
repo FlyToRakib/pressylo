@@ -9,11 +9,14 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Modules;
 
+use Pressylo\Core\Plugin;
 use Pressylo\Modules\Articles\ArticleClock;
+use Pressylo\Modules\Articles\PreviewPage;
 use Pressylo\Modules\Articles\StoryFormat;
 use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Jobs\JobRunner;
 use Pressylo\Tests\Integration\IntegrationTestCase;
+use WP_Query;
 
 /**
  * From the first word to the trash.
@@ -171,6 +174,22 @@ final class ArticlesTest extends IntegrationTestCase {
 		self::assertGreaterThan( 0, $saved['autosave_id'] );
 		self::assertStringContainsString( 'sails again', (string) get_post( $article['id'] )?->post_content );
 		self::assertSame( $article['version'], $saved['version'] );
+	}
+
+	public function test_the_main_video_has_a_caption_and_a_credit(): void {
+		$article = $this->write(
+			array(
+				'lead_media' => array(
+					'kind'    => 'video',
+					'url'     => 'https://example.com/ferry.mp4',
+					'caption' => 'The ferry leaves',
+					'credit'  => 'River TV',
+				),
+			)
+		);
+		$media   = pressylo_get_lead_media( $this->publish( $article )['id'] );
+		self::assertStringContainsString( '<video', $media['player_html'] );
+		self::assertSame( array( 'The ferry leaves', 'River TV' ), array( $media['caption'], $media['credit'] ) );
 	}
 
 	public function test_a_plan_and_an_embargo(): void {
@@ -335,6 +354,28 @@ final class ArticlesTest extends IntegrationTestCase {
 			)
 		);
 		self::assertSame( array(), $this->run_action( 'articles.list_preview_links', array( 'article_id' => $article['id'] ) )['items'] );
+	}
+
+	public function test_no_link_shows_an_article_under_embargo(): void {
+		$article = $this->write();
+		$link    = $this->run_action( 'articles.create_preview_link', array( 'article_id' => $article['id'] ) );
+		$user    = get_current_user_id();
+		$open    = static function () use ( $link ): int {
+			$_GET['pressylo_preview'] = substr( $link['url'], -64 );
+			PreviewPage::register( Plugin::get_container() );
+			$GLOBALS['wp_the_query'] = new WP_Query();
+			$GLOBALS['wp_the_query']->query( array( 'p' => (int) ( wp_parse_args( (string) wp_parse_url( $link['url'], PHP_URL_QUERY ) )['p'] ) ) );
+			remove_all_filters( 'posts_results' );
+			unset( $_GET['pressylo_preview'] );
+			return count( array_filter( $GLOBALS['wp_the_query']->posts, static fn( object $post ): bool => 'publish' === $post->post_status ) );
+		};
+		wp_set_current_user( 0 );
+		self::assertSame( 1, $open() );
+		wp_set_current_user( $user );
+		$this->run_action( 'articles.update_article', self::refer( $article ) + array( 'embargo_until' => gmdate( 'c', time() + HOUR_IN_SECONDS ) ) );
+		self::assertSame( 'under_embargo', $this->run_refused( 'articles.create_preview_link', array( 'article_id' => $article['id'] ) )->error_code );
+		wp_set_current_user( 0 );
+		self::assertSame( 0, $open() );
 	}
 
 	public function test_an_old_article_gets_its_details(): void {

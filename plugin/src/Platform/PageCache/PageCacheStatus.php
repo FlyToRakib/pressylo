@@ -155,6 +155,9 @@ final class PageCacheStatus {
 		if ( 'failed' === ( $this->cleaner->get_log()[0]['network'] ?? '' ) ) {
 			$problems[] = __( 'Changed pages could not be cleared from the network. Readers may still see old pages. Open "Speed" and clear everything.', 'pressylo' );
 		}
+		if ( $this->cloudflare->is_connected() && defined( 'LSCWP_V' ) && get_option( 'litespeed.conf.cdn-cloudflare' ) ) {
+			$problems[] = __( 'Both Pressylo and LiteSpeed Cache are connected with Cloudflare. Switch it off in LiteSpeed Cache under CDN, so only one of them clears pages there.', 'pressylo' );
+		}
 		return array( ...$problems, ...PictureWork::find_problems() );
 	}
 

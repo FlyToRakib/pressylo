@@ -90,7 +90,7 @@ The owner has already built a large WordPress plugin with a control panel of its
 
 ### 3.1 Module catalogue
 
-Modules can be switched on and off. A module that is off loads no hooks, routes or queries.
+Modules can be switched on and off, except those that are always on. The front page with breaking news is always on, and corrections belong to the articles. A module that is off loads no hooks, routes or queries.
 
 | Group | Modules | Default |
 |---|---|---|
@@ -148,7 +148,7 @@ Useful for some publishers, but large or risky. The architecture leaves room for
 | `/newsroom/…` | Every screen has its own address |
 | `/account` | Separate small area for readers (Section 9.3). Readers never enter the Newsroom |
 
-The address can be changed in Settings. It never replaces an existing page: if `/newsroom` or `/account` is taken, setup asks for another one.
+Both addresses can be changed in Settings, under Addresses. The old one leads to the new one. Pressylo never replaces an existing page: if `/newsroom` or `/account` is taken, setup asks for another one.
 
 ### 4.3 Identity
 
@@ -406,7 +406,7 @@ Modern web app, not a WordPress screen. Three clicks or fewer for daily tasks. N
 
 One frame for all screens:
 
-- **Sidebar:** publication logo and name, folding groups, Settings and collapse at the bottom. Items can be reordered, pinned and hidden.
+- **Sidebar:** publication logo and name, folding groups, collapse at the bottom. Settings are in the group Administration and in the profile menu. Items can be reordered, pinned and hidden.
 - **Top bar:** search (Ctrl K), "+ New", help, notifications, light or dark, profile.
 - **Phone:** sidebar becomes a drawer, five items at the bottom.
 - **Added for newsrooms:** a "View site" button and a visible **"Breaking"** action for people who may use it.
@@ -713,7 +713,7 @@ Pitch → Assigned → Writing → Section edit → Copy edit → Ready → Sche
 | **Pitches** | Idea, section, reason. Accept makes it an assignment, decline needs a reason |
 | **Assignments** | Reporter, photographer, brief, place, length, deadline, files. Accept or decline |
 | **Editorial comments** | On the article or a paragraph, with mentions. Never public |
-| **Checklist** | Per section or format, for example photo credit, two sources, alt text. Can block publishing |
+| **Checklist** | Per workflow, which is chosen for a section, and per format, for example photo credit, two sources, alt text. Can block publishing |
 | **Editing lock** | One person writes. Others see who, and may take over. Nothing is lost |
 | **Autosave and versions** | Compare and restore any version |
 | **Changes to published articles** | Without the right to publish, the change waits for approval while the public version stays |
@@ -770,7 +770,7 @@ Short entries with time, author, media and "key moment". Pin, edit, delete. Read
 
 ### 12.5 Media
 
-Folders by collection, credit and licence with expiry date, **credit required before publishing** (switch), focal point, crop shapes for the theme, bulk edit, search by caption and credit, find where a picture is used, replace a file everywhere. WebP or AVIF through WordPress. Hidden location data is removed from uploads, which protects sources.
+Folders by collection, credit and licence with expiry date, **credit required before publishing** (a rule of the checklist, for the main picture), focal point, crop shapes for the theme, bulk edit, search by caption and credit, find where a picture is used, replace a file everywhere. WebP and AVIF files are accepted; converting is the work of WordPress or a cache plugin. Hidden location data is removed from uploads, which protects sources.
 
 ### 12.6 Authors
 
@@ -907,7 +907,7 @@ Read in Google's official AdSense pages and the Better Ads Standards on 30 Decem
 | **No Google ads in emails,** pop-ups or apps | Newsletters, feeds, API and the Newsroom get only own ads or none |
 | **Nobody clicks own ads** | Signed-in staff see a grey box with the name of the slot instead of a Google ad |
 | **Links of Google ads** are not changed or opened in a new window by us | We never touch them |
-| **`ads.txt`** must name the account | The line is added by itself when the account number is entered. Health checks it |
+| **`ads.txt`** must name the account | The line for AdSense is added by itself when the account number is entered. The line for Ad Manager is typed in once. Health checks it |
 | **Google must be able to read the page** | Health warns if robots rules block it |
 | **Consent** in Europe, the UK and Switzerland: personalised ads need a consent tool certified by Google | Setup explains it and links Google's list. Without consent the script is not loaded |
 | **Privacy policy** must explain Google's cookies | Ready text for WordPress's privacy guide |
@@ -965,7 +965,7 @@ A photocard is a ready picture for Facebook, Instagram, WhatsApp, X and Telegram
 | **Without a designer** | Headline, photo, section, date, author and logo come from the article. The headline shrinks and breaks well. The photo is cut around its focal point |
 | **Templates** | Standard · Breaking · Quote with portrait · Opinion · Two photos · Number of the day · Live · Special coverage · Without photo · Today's top stories (several cards) |
 | **Sizes** | Square 1080×1080, portrait 1080×1350, story 1080×1920, wide 1200×630 |
-| **Brand** | Logo, colors, font, footer line, web address, background. Set once |
+| **Brand** | Logo, colors and web address come from the publication. Last line and background are set for each template. The font is fixed, because each further one would add more than 1 MB |
 | **Template settings** | Colors, position of text and logo, frame, date, section label. Simple choices with preview, no full design program |
 | **Edit one card** | Shorter headline, colored words, other photo, other template. The article does not change |
 | **AI** | Suggests a short headline or the best quote. A person decides |
@@ -1048,7 +1048,7 @@ Data for machines always says the same as the visible page.
 | Not more advertising than content, sponsored content named | Section 14.7 |
 | Original and honest content | People. AI articles: Section 18.4 |
 
-- **Search Console and Bing:** the confirmation code is entered once in the setup. Results in Google News are seen in Search Console.
+- **Search Console and Bing:** the confirmation code is entered once in Settings, under Search. Home reminds of it. Results in Google News are seen in Search Console.
 - **Feeds for partners** such as news apps: full or short text with picture and credit, one address for each partner.
 - **News sitemap:** articles of the last two days, up to 1,000 per file.
 - **Pictures** at least 1200 px wide, 16:9, with permission for large previews. The editor is warned when a picture is too small.
@@ -1096,7 +1096,7 @@ The owner decides in simple words, and can change each robot. Nothing is blocked
 
 **In the editor:** a short list with reasons, before publishing. Title length, standfirst, picture size, alt text, author, section, links to older stories, date words, noindex. **No points and no keyword counting.**
 
-**In Health:** site hidden from search engines, sitemap reachable, robots rules, broken links, redirect chains, pages without title, picture or author, double titles, structured data errors, slow templates.
+**In Health:** site hidden from search engines, sitemap reachable, robots rules, broken links, pages without title, picture or author, double titles, structured data errors, slow templates.
 
 **In Analytics:** visits from search, news, Discover, social and **AI services** such as ChatGPT and Perplexity, as far as the browser tells it.
 
@@ -1259,7 +1259,7 @@ Production numbers are for planning. A setting hides individual numbers from eve
 | Where | What AI does |
 |---|---|
 | **Write an article** | From a topic and an instruction alone, or from links, files, notes and press releases. See below |
-| **Writing help** | Headline ideas, standfirst, summary, key points, shorten, simplify, change tone, grammar and house style |
+| **Writing help** | Headline ideas, standfirst, summary, key points, shorten, simplify, "In our style", an own wish, grammar and house style |
 | **Translate** | Whole article into a new draft, names and quotes kept |
 | **Check** | List of claims that need a source, missing facts, possible legal risk, bias, difference between headline and text |
 | **Media** | Photo description, caption draft, finding a fitting photo in the own library, transcript of audio and video |
@@ -1289,7 +1289,7 @@ The owner can allow this for each source or app. An article is published only wh
 | **Limit** | More articles in an hour or day than allowed. At first 5 an hour, 30 a day |
 | **Complete** | Headline, text, section or source is missing, or the text is too short |
 | **Not twice** | The same story was already published |
-| **Not copied** | Too many sentences are the same as in the source |
+| **Not copied** | Too many sentences are the same as in the source. Only for texts written by AI, because a licensed text of an agency is the same on purpose |
 | **Facts** | The source is not named, or AI finds that a person must read it first (task "Check claims" switched to automatic) |
 | **Sensitive** | Death, crime with names, children, health advice, elections, religious conflict. These always wait for a person |
 | **Photo** | Stops nothing. A photo comes along only when the source names its licence. Otherwise the article has no photo |
@@ -1310,7 +1310,7 @@ So the best result for search and income is: AI does the work, **a person taps o
 - **Main way: our own provider connections:** Anthropic, OpenAI, Google, Azure and OpenAI-compatible services. The key is entered in the Newsroom and stored encrypted.
 - **Also possible: the AI connection of WordPress 7.0,** if the site already has one. It is not the main way, because WordPress stores its keys unencrypted, any plugin can read them, and each provider needs a further plugin installed in wp-admin.
 - **Easy to connect:** choose the provider, paste the key, press "Test". Pressylo chooses fitting models. Everything else is optional.
-- Model per task, monthly limit per publication and person, usage and cost overview. At the limit AI pauses, and the newsroom works on by hand.
+- Quick, strong or own model for each task, monthly limit per publication and person, usage and cost overview. At the limit AI pauses, and the newsroom works on by hand.
 - What is never sent: confidential tips, embargoed articles unless allowed, personal data of subscribers and advertisers.
 - If the provider is down, everything else works normally.
 
@@ -1378,13 +1378,13 @@ your app → POST …/content-import/submit-item → checks → draft, or publis
 | **Any event of Pressylo:** article published, changed, approved, retracted · breaking news · live entry · correction · comment · campaign · invoice · subscriber · import · deadline missed · publishing failed | Section, topic, format, author, language, breaking yes or no, written by AI yes or no, stage | Call a webhook · tell people in the Newsroom · email the team · social post · push · photocard · newsletter · create an assignment · AI help as a draft |
 | **A time:** every day, on weekdays, every week | – | The same |
 
-**Ready recipes,** one click to switch on, then changeable: publish → social post · breaking → push · every morning → newsletter · sports article published → tell the sports desk · article withdrawn → email the team · publish → webhook. The usual messages of the newsroom need no automation (Section 21.2).
+**Ready recipes** open as a filled form, which is changed if wanted and saved: publish → social post · breaking → push · every morning → newsletter · sports article published → tell the sports desk · article withdrawn → email the team · publish → webhook. The usual messages of the newsroom need no automation (Section 21.2).
 
 **So it works reliably**
 - It runs in the background. Publishing never waits for it.
 - **Never twice:** the same article is posted once per channel, even when a job is repeated.
 - **No endless loop:** what an automation does never starts another automation.
-- **No flood:** old articles from an import start nothing public. Too many public messages in an hour pause the automation and tell the owner.
+- **No flood:** old articles from an import start nothing public. Too many public messages in an hour pause the automation and tell everybody who manages automations.
 - An automation has only the rights of the person who made it. It **cannot publish, delete, or change accounts and settings.** Automatic publishing has its own way with checks (Section 18.4).
 - "Try it" shows what would happen, without sending. Each run is in a list: done, skipped with the reason, or failed with "Again".
 
@@ -1402,8 +1402,8 @@ People can connect AI apps such as Claude or ChatGPT to their newsroom.
 
 - Built on the official WordPress MCP adapter, already tested with the official MCP clients. Only one class of ours touches it, because it is below version 1.0.
 - Each person connects their own account, with sign-in and consent screen, and sees and ends connections.
-- **A change waits for a person.** The AI app prepares it, and the person confirms it in the Newsroom, where the exact change is shown. The app cannot confirm for itself.
-- Publishing through MCP is a separate permission, off by default.
+- **A change waits for a person.** The AI app prepares it, and the person confirms it in the Newsroom, where the exact change is shown. The app cannot confirm for itself. Only the own drafts can be saved at once, if the person allows it for this connection. That is off at first.
+- Publishing through MCP is a separate permission and off for each new connection.
 - Limits and full audit log.
 
 ---
@@ -1486,7 +1486,7 @@ These eight connections are already proven. Every other service works through SM
 | Account and security | The reader | Email |
 | Daily or weekly overview | Subscribers | Newsletter (Section 15) |
 
-- **Push works without an account.** The reader presses "Get news", chooses breaking news, sections or topics, and only then the browser asks. The browser is never asked when a page opens.
+- **Push works without an account.** The reader presses "Get notifications", chooses breaking news, sections or topics, and only then the browser asks. The browser is never asked when a page opens.
 - **Every published article is sent automatically to those who follow its section, topics or author.** The editor sees the number of devices before publishing, can change the text or switch push off for this article. Old, imported and changed articles are not sent.
 - **A reader gets an article once,** even if section, topic and author all fit.
 - At most five a day for each device (can be changed) and none at night. Breaking news is outside both limits, and the publisher sees a warning after the third in one day.
@@ -1514,7 +1514,7 @@ These eight connections are already proven. Every other service works through SM
 |---|---|
 | **Brand** | Logo, icon, colors, watermark, sharing picture (Section 22.3) |
 | **Publication** | Name, contact, language, time zone, date format, currency. Imprint: publisher, editor, address, registration number. Social profiles. A second calendar in the header if wanted: Bangla or Hijri. |
-| **Newsroom** | Address, start page, wp-admin access |
+| **Newsroom** | Address, wp-admin access |
 | **Editorial** | Workflow, stages, checklists, formats, labels, house style |
 | **Site** | Front page, breaking bar, comments, corrections page |
 | **Advertising** | Slots, rate card, tax, invoice numbers, networks, `ads.txt` |
@@ -1538,7 +1538,7 @@ Name, logo, icon, language and time zone are WordPress's own settings. The Newsr
 |---|---|---|
 | **1. Publication** | Name, language, country, logo, and if wanted a logo for dark and an icon | Time zone, date form, currency, colors from the logo as a suggestion. Shows the brand in light and dark |
 | **2. Kind** | Daily newspaper, local news, magazine, own mix | Suggests sections, front page layout and formats |
-| **3. Sections** | Tick, rename, add | Creates sections and menu |
+| **3. Sections** | Tick, rename, add | Creates the sections. The theme shows the largest ones in its menu by itself |
 | **4. Team** | Only me, small team, large newsroom | Chooses the workflow. Only me: no approval steps |
 | **5. Look** | Pressylo Daily or the present theme, layout, color | Live picture of the front page |
 | **6. AI** | Provider and key, or "Later" | Tests the key. Asks how much AI may do (Section 18.2) |
@@ -1581,7 +1581,7 @@ Name, logo, icon, language and time zone are WordPress's own settings. The Newsr
 
 - **The dark tone of the brand color is worked out by itself,** so it always has enough contrast. A color that cannot be read is refused with the nearest good one.
 - **Live preview** of website, Newsroom, email, photocard and browser tab, light and dark beside each other, before saving.
-- **The publication's brand, not ours:** readers see no Pressylo logo anywhere. In the Newsroom the name Pressylo stands only under "About".
+- **The publication's brand, not ours:** readers see no Pressylo logo anywhere. In the Newsroom the name Pressylo stands only in help texts and where the plugin itself is meant.
 
 **Watermark**
 - Off at first. Choices: logo or text, corner, three sizes, strength.
@@ -1615,7 +1615,7 @@ Name, logo, icon, language and time zone are WordPress's own settings. The Newsr
 | **Audit log** in Administration: filter by person, article, action, group, way and date | Owner, Newsroom Administrator: all. Editor-in-Chief: Editorial. Advertising Manager: Money |
 | **Export** as a table (CSV) | Owner, with second step. The export itself is written down |
 
-Each line is a normal sentence: "Mira Sen returned *New bridge opens*: 'Second source missing'. 10:42, Newsroom." An action on 200 articles is one line that can be opened.
+A table shows who, what, which record and when. A click opens the details, for example what was changed and through which door. An action on 200 articles is one line that can be opened.
 
 **How long it is kept**
 - The owner chooses for each group: from 90 days to 10 years, or for ever. Tax and press law differ by country, so the setting says: ask your adviser.
@@ -1639,13 +1639,19 @@ One screen under Settings, Data. Everything ends by itself, so the database does
 | Audit log | See Section 22.4 |
 | Notifications | 90 days |
 | Email log | 90 days |
-| Webhook deliveries, automation runs | 30 days |
+| Webhook deliveries | 30 days |
+| Automation runs | 90 days |
 | Sent push messages | 13 months, only numbers, no list of who got it |
-| Push devices | Until the reader ends it or the browser says it is gone |
+| Push devices | Until the reader ends it, the browser says it is gone, or it was not used for 365 days |
 | News tips | 180 days |
-| Deleted articles in the trash | 30 days |
-| Statistics by day | 13 months, then by month |
-| Unconfirmed readers and subscribers | 7 days |
+| Deleted articles in the trash | 30 days, a rule of WordPress, not on this screen |
+| Statistics by day, also of ads | 13 months, then by month |
+| Unconfirmed readers and subscribers | 7 days, always |
+| Pictures of photocards | 90 days |
+| Ended classifieds | 365 days |
+| Use of AI | 800 days |
+| Words of the website search | 180 days |
+| Imported items | 90 days |
 | Articles, versions, corrections, invoices | For ever |
 
 ---
@@ -1721,7 +1727,7 @@ Complete HTML from the server. Works without JavaScript for reading. Critical im
 |---|---|
 | **Input** | Checked against a schema. Unknown fields refused |
 | **Output** | Escaped where it is printed. Article HTML filtered by WordPress rights |
-| **Requests** | Nonce and capability for every change. `admin-ajax.php` not used |
+| **Requests** | Nonce and capability for every change. `admin-ajax.php` is used once, only to read the saved marks of a signed-in reader |
 | **Routes** | Every REST route has a permission check. Public ones are on one short list, with rate limit |
 | **SQL** | Only in repositories, always prepared, column names from fixed lists |
 | **Uploads** | Allowed types only, real content checked, random names for private files. SVG not allowed. No archive or PHP file is ever written |
@@ -1777,7 +1783,7 @@ Third-party ad networks add their own weight, which we cannot limit. We load the
 | Best practices | 95 at least | 95 at least |
 | SEO | 100 | 100 |
 
-- Pages: front page, section, article, live blog, search and author, in light and dark, with our own ads. The search page is left out of the SEO score, because it is hidden from search engines on purpose. The sign-in page is measured for speed and accessibility.
+- Pages: front page, section, article, live blog, search and author, with our own ads. Speed is measured in light only, because colors change neither size nor scripts; accessibility is measured in light and dark. The search page is left out of the SEO score, because it is hidden from search engines on purpose. The sign-in page is measured for speed and accessibility.
 - Each page is measured five times and the middle value counts, because single results vary. A lower score stops the release.
 - With Google ads the score is measured separately. It will be lower, and we cannot promise it.
 - **Lighthouse is a laboratory.** Real visitors decide for Google: the limits above must hold for 75% of visits. After launch this is seen in Search Console, and in the trial newsroom before release.
@@ -1796,7 +1802,7 @@ Third-party ad networks add their own weight, which we cannot limit. We load the
 | Live blog, one file every 20 seconds | 500 a second | Web server, without PHP |
 | Counting messages | 170 a second | PHP. Sampled when the server is too small (P5) |
 
-A simulation with 1, 2 and 3 processor cores reached it (Phase 0). Real hosting is measured before the release, and the documentation says honestly what it reaches. A small shared host will not reach it.
+A simulation with 1, 2 and 3 processor cores reached it (Phase 0). In the load test only the server with three cores must pass; two cores hold it only on a quick machine. Real hosting is measured before the release, and the documentation says honestly what it reaches. A small shared host will not reach it.
 
 | Possible bottleneck | Answer |
 |---|---|
@@ -1879,7 +1885,7 @@ Reader → Cloudflare (nearest city) → page cache of host or plugin → prepar
 
 | What | Cached? | How long |
 |---|---|---|
-| **Article** | Yes | A day, cleared at once when it changes |
+| **Article** | Yes | A day, cleared at once when it changes. Caches that Pressylo cannot clear get 60 seconds |
 | **Front page, sections, topics, authors** | Yes | 5 minutes, cleared at once after publishing |
 | **Pictures, CSS, JavaScript, fonts** | Yes | A year, new name for each version |
 | **Live entries, breaking news, most read** | Shortly | Seconds to 5 minutes |
@@ -1922,7 +1928,7 @@ Read in the WordPress.org directory and in the source code of the plugins on 30 
 | Benefit | How |
 |---|---|
 | **Works at once** | Pressylo recognises it. Nothing to set |
-| **Exact clearing** | Each page carries marks for its article, sections, topics and author. After publishing, one call clears exactly the right pages |
+| **Exact clearing** | Each page carries one mark. After publishing, one call names the marks of the article, its sections, topics and author, and clears exactly these pages |
 | **Right storage time** | Articles long, front page and lists short, live entries never too old |
 | **Private stays private** | Newsroom, reader area, preview and sign-in are never stored |
 | **Ads, counting and live blog keep working** | Our scripts are left out of its delaying and joining |
@@ -1958,7 +1964,7 @@ React and the block editor come from WordPress itself and are updated with it. T
 - Install scripts of packages are switched off.
 - Before each release all are checked again. A known critical or high problem stops the release. GitHub reports new ones at any time, and a repair is released without waiting for the next plan (Section 24.1).
 - A new package needs a written reason. A package without an update for 12 months is checked and, if needed, replaced.
-- Nothing is loaded from foreign servers while running, except Google's ads if the owner wants them.
+- Nothing is loaded from foreign servers while running, except what the owner wants: Google's ads, Google Analytics after consent, and outside content such as a video after a click.
 
 **4. Everything that changes quickly stands behind one adapter:** AI providers, social networks, email, ad networks, CDN, cache plugins, MCP. A new one is added or an old one removed without touching the rest.
 
@@ -1970,7 +1976,7 @@ React and the block editor come from WordPress itself and are updated with it. T
 
 **6. Care, once a year:** newest WordPress, PHP and browsers, minimum versions, packages, rules of Google and WordPress.org. Old functions are announced two releases before they go.
 
-**7. Not over-engineered.** Checked in the same review: Zod was removed, because the server already checks every input and the types come from the same source. 12 of 26 modules are off at first and load nothing. No own framework, no microservices, no own search server.
+**7. Not over-engineered.** Checked in the same review: Zod was removed, because the server already checks every input and the types come from the same source. Modules that are off at first load nothing. No own framework, no microservices, no own search server.
 
 **What this needs from the owner:** somebody must maintain the plugin. Software without care becomes unsafe, however well it is built. The public source allows others to continue it at any time.
 
@@ -2172,5 +2178,5 @@ Not yet checked against the original source. Each is settled in the phase named,
 ## Next steps
 
 1. The owner reads [plugin-architecture.md](plugin-architecture.md) and [theme-architecture.md](theme-architecture.md). For other developers there is [developer-guide.md](developer-guide.md).
-2. Phases 0 to 2 are built. The work goes on phase after phase, see [phases.md](phases.md).
+2. All phases are built, see [phases.md](phases.md). What a second reading of the plan found is in [gap-list.md](gap-list.md).
 3. Points that wait for the owner are in [open-points.md](open-points.md).

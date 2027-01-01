@@ -78,10 +78,13 @@ final class CreatePreviewLink extends Action {
 	 * @param array<string, mixed> $input   Checked input.
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
-	 * @throws ActionException When there is no such article.
+	 * @throws ActionException When there is no such article, or it is under embargo.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$post  = $this->articles->find_with( $input['article_id'], 'share_previews', $context->actor )[0];
+		list( $post, $row ) = $this->articles->find_with( $input['article_id'], 'share_previews', $context->actor );
+		if ( ArticleVisibility::is_under_embargo( $row ) ) {
+			throw new ActionException( 'under_embargo', esc_html__( 'Nobody outside may read this article before its embargo ends.', 'pressylo' ), 409 );
+		}
 		$token = bin2hex( random_bytes( 32 ) );
 		$ends  = gmdate( 'Y-m-d H:i:s', time() + $input['days'] * DAY_IN_SECONDS );
 		$this->links->insert(

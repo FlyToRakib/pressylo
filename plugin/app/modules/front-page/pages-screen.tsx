@@ -9,6 +9,8 @@ import {
 	Button,
 	Dialog,
 	Notice,
+	showError,
+	showMessage,
 	TextField,
 	type Tone,
 } from '@pressylo/ui';
@@ -16,7 +18,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { __ } from '@wordpress/i18n';
 import { FileText, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { createPage, listPages } from './page-actions';
+import { createPage, listPages, restorePage } from './page-actions';
 
 const getStates = (): Record< string, [ label: string, tone: Tone ] > => ( {
 	publish: [ __( 'On the website', 'pressylo' ), 'success' ],
@@ -24,6 +26,7 @@ const getStates = (): Record< string, [ label: string, tone: Tone ] > => ( {
 	private: [ __( 'Private', 'pressylo' ), 'warning' ],
 	future: [ __( 'Scheduled', 'pressylo' ), 'info' ],
 	pending: [ __( 'Waits', 'pressylo' ), 'info' ],
+	trash: [ __( 'In the trash', 'pressylo' ), 'neutral' ],
 } );
 
 const getRoles = (): Record< string, string > => ( {
@@ -84,6 +87,10 @@ function NewPage( { onClose }: { onClose: () => void } ) {
 
 export default function PagesScreen() {
 	const { state, change } = useListState();
+	const restore = useChange( restorePage, {
+		onFinished: () =>
+			showMessage( __( 'The page is a draft again.', 'pressylo' ) ),
+	} );
 	const add = (
 		<Button
 			kind="main"
@@ -118,14 +125,36 @@ export default function PagesScreen() {
 					key: 'title',
 					label: __( 'Title', 'pressylo' ),
 					isTitle: true,
-					render: ( { id, title, role } ) => (
+					render: ( { id, title, role, status } ) => (
 						<>
-							<Link
-								to={ `/pages/${ id }` }
-								className="inline-flex min-h-11 items-center font-semibold break-words hover:underline"
-							>
-								{ title || __( 'Without a title', 'pressylo' ) }
-							</Link>
+							{ status === 'trash' ? (
+								<span className="inline-flex min-h-11 flex-wrap items-center gap-3 font-semibold break-words">
+									{ title ||
+										__( 'Without a title', 'pressylo' ) }
+									<Button
+										isPending={
+											restore.isPending &&
+											restore.variables.page_id === id
+										}
+										onPress={ () =>
+											restore.mutate(
+												{ page_id: id },
+												{ onError: showError }
+											)
+										}
+									>
+										{ __( 'Restore', 'pressylo' ) }
+									</Button>
+								</span>
+							) : (
+								<Link
+									to={ `/pages/${ id }` }
+									className="inline-flex min-h-11 items-center font-semibold break-words hover:underline"
+								>
+									{ title ||
+										__( 'Without a title', 'pressylo' ) }
+								</Link>
+							) }
 							{ getRoles()[ role ] && (
 								<div className="text-muted">
 									{ getRoles()[ role ] }

@@ -149,7 +149,7 @@ final class CommentsTest extends NewsroomTestCase {
 		self::assertSame( 'permission_denied', $this->run_refused( 'comments.list_comments' )->error_code );
 	}
 
-	public function test_words_are_changed_and_the_old_ones_stay_in_the_log(): void {
+	public function test_words_are_changed_and_the_log_does_not_repeat_them(): void {
 		$id = $this->write_comment( $this->publish(), array( 'comment_content' => 'Call 555 0100' ) );
 		$this->open_session( $this->moderator );
 		$this->run_action(
@@ -161,7 +161,8 @@ final class CommentsTest extends NewsroomTestCase {
 		);
 		self::assertSame( "Call them. It's \\ fine", get_comment( $id )->comment_content ?? '' );
 		$entries = array_values( array_filter( self::read_rows( 'audit_log_entries' ), static fn( array $row ): bool => 'comments.edit_comment' === $row['action'] ) );
-		self::assertStringContainsString( '555 0100', (string) wp_json_encode( $entries ) );
+		self::assertCount( 1, $entries );
+		self::assertStringNotContainsString( '555 0100', (string) wp_json_encode( $entries ) );
 	}
 
 	public function test_the_rules_are_those_of_wordpress(): void {

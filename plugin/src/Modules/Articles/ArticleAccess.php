@@ -29,6 +29,14 @@ final class ArticleAccess {
 	private const SEEING = array( 'edit_articles', 'publish_articles', 'approve_section_edit', 'approve_copy_edit', 'approve_fact_check', 'approve_legal_review', 'edit_seo', 'publish_social', 'create_photocards' );
 
 	/**
+	 * Fields that somebody may change who may not change the article, by permission.
+	 */
+	private const PARTS = array(
+		'edit_seo'     => array( 'search_settings', 'social_headline', 'slug' ),
+		'manage_media' => array( 'lead_media' ),
+	);
+
+	/**
 	 * States in which readers see it, or will without anybody doing more.
 	 */
 	public const PUBLIC_STATES = array( 'publish', 'future', 'private' );
@@ -91,6 +99,40 @@ final class ArticleAccess {
 			return false;
 		}
 		return ! in_array( $row['post_status'], self::PUBLIC_STATES, true ) || $this->policy->can( $actor, 'edit_published_articles', $scope );
+	}
+
+	/**
+	 * Whether the person may change these fields: all of them, or only the words for search engines, or only the series of pictures.
+	 *
+	 * @param Actor                $actor Who is asking.
+	 * @param array<string, mixed> $row   The article.
+	 * @param array<string, mixed> $input Fields of ArticleFields.
+	 */
+	public function can_change( Actor $actor, array $row, array $input ): bool {
+		if ( $this->can_edit( $actor, $row ) ) {
+			return true;
+		}
+		$allowed = array();
+		foreach ( $this->list_parts( $actor, $row ) as $permission ) {
+			array_push( $allowed, ...self::PARTS[ $permission ] );
+		}
+		return $input && ! array_diff( array_keys( $input ), $allowed ) && 'gallery' === ( $input['lead_media']['kind'] ?? 'gallery' );
+	}
+
+	/**
+	 * Permissions with which the person may change a part of an article.
+	 *
+	 * @param Actor                $actor Who is asking.
+	 * @param array<string, mixed> $row   The article.
+	 * @return list<key-of<self::PARTS>>
+	 */
+	public function list_parts( Actor $actor, array $row ): array {
+		return array_values(
+			array_filter(
+				array_keys( self::PARTS ),
+				fn( string $permission ): bool => $this->can( $actor, $permission, $row ) && ( 'manage_media' !== $permission || 'gallery' === ( $row['lead_media']['kind'] ?? '' ) )
+			)
+		);
 	}
 
 	/**

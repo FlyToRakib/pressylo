@@ -142,6 +142,27 @@ final class TipFiles {
 	}
 
 	/**
+	 * Encrypts a file with the present key when it still has an old one.
+	 *
+	 * @param string $name Its name in the folder.
+	 * @throws ActionException When the server cannot write it.
+	 */
+	public function renew( string $name ): void {
+		$path = self::get_folder() . '/' . basename( $name );
+		if ( ! is_file( $path ) ) {
+			return;
+		}
+		// phpcs:disable WordPress.WP.AlternativeFunctions -- In the uploads folder, where WordPress writes the same way. The new file takes the place of the old one in one step.
+		$bytes = file_get_contents( $path );
+		// A file that cannot be read now must never be replaced by an empty one.
+		$is_written = is_string( $bytes ) && Encryptor::is_encrypted( $bytes ) && false !== file_put_contents( "{$path}.new", $this->encryptor->renew( $bytes, self::PURPOSE ), LOCK_EX ) && rename( "{$path}.new", $path );
+		// phpcs:enable
+		if ( ! $is_written ) {
+			throw new ActionException( 'file_not_saved', 'A file of a news tip could not be read or written.', 503 );
+		}
+	}
+
+	/**
 	 * Deletes a file.
 	 *
 	 * @param string $name Its name in the folder.

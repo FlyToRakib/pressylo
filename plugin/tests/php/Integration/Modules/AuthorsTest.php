@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace Pressylo\Tests\Integration\Modules;
 
 use Pressylo\Modules\Authors\ArticleBylineRepository;
-use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Modules\Authors\AuthorProfiles;
+use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Tests\Integration\IntegrationTestCase;
 
 /**

@@ -62,6 +62,7 @@ final class SuggestionWriter {
 			'social_headline'    => InputFields::text( 150, 1 ),
 			'push_text'          => InputFields::text( 150, 1 ),
 			'ad_mode'            => InputFields::choice( array( AdMode::OwnOnly->value ) ),
+			'main_image_id'      => InputFields::id(),
 			'photo_descriptions' => array(
 				'type'     => 'array',
 				'minItems' => 1,
@@ -219,6 +220,7 @@ final class SuggestionWriter {
 			'social_headline'    => $row['social_headline'],
 			'push_text'          => $row['push_text'],
 			'ad_mode'            => $row['ad_mode'],
+			'main_image_id'      => (int) get_post_thumbnail_id( $post ),
 		);
 	}
 
@@ -237,7 +239,7 @@ final class SuggestionWriter {
 			),
 			static fn( ?string $value ): bool => null !== $value
 		);
-		return array_intersect_key( $values, array_flip( array( 'main_section_id', 'topic_ids', 'slug', 'front_headline', 'social_headline', 'push_text', 'ad_mode' ) ) )
+		return array_intersect_key( $values, array_flip( array( 'main_section_id', 'topic_ids', 'slug', 'front_headline', 'social_headline', 'push_text', 'ad_mode', 'main_image_id' ) ) )
 			+ ( $search ? array( 'search_settings' => $search + ( is_array( $row['search_settings'] ) ? $row['search_settings'] : array() ) ) : array() );
 	}
 

@@ -28,8 +28,12 @@ final class ListEmailProviders extends Action {
 	 * What is needed.
 	 *
 	 * @param EmailAccounts $accounts The accounts.
+	 * @param EmailSettings $settings The mail server.
 	 */
-	public function __construct( private readonly EmailAccounts $accounts ) {
+	public function __construct(
+		private readonly EmailAccounts $accounts,
+		private readonly EmailSettings $settings,
+	) {
 	}
 
 	/**
@@ -45,11 +49,12 @@ final class ListEmailProviders extends Action {
 			InputFields::describe( array() ),
 			InputFields::describe(
 				array(
-					'providers'  => InputFields::describe_list( EmailAccounts::get_fields() ),
-					'main'       => array( 'type' => 'string' ),
-					'reserve'    => array( 'type' => 'string' ),
-					'newsletter' => array( 'type' => 'string' ),
-					'return_url' => array( 'type' => 'string' ),
+					'providers'         => InputFields::describe_list( EmailAccounts::get_fields() ),
+					'main'              => array( 'type' => 'string' ),
+					'reserve'           => array( 'type' => 'string' ),
+					'newsletter'        => array( 'type' => 'string' ),
+					'return_url'        => array( 'type' => 'string' ),
+					'needs_server_test' => InputFields::flag(),
 				)
 			),
 			is_interactive_only: true
@@ -65,11 +70,12 @@ final class ListEmailProviders extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		return array(
-			'providers'  => $this->accounts->describe_all(),
-			'main'       => $this->accounts->get_way( EmailAccounts::MAIN ),
-			'reserve'    => $this->accounts->get_way( EmailAccounts::RESERVE ),
-			'newsletter' => $this->accounts->get_way( EmailAccounts::NEWSLETTER ),
-			'return_url' => $this->accounts->get_return_address(),
+			'providers'         => $this->accounts->describe_all(),
+			'main'              => $this->accounts->get_way( EmailAccounts::MAIN ),
+			'reserve'           => $this->accounts->get_way( EmailAccounts::RESERVE ),
+			'newsletter'        => $this->accounts->get_way( EmailAccounts::NEWSLETTER ),
+			'return_url'        => $this->accounts->get_return_address(),
+			'needs_server_test' => $this->settings->needs_server_test(),
 		);
 	}
 }

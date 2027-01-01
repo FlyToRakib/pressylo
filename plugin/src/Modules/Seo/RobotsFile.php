@@ -27,12 +27,14 @@ final class RobotsFile {
 	 *
 	 * @param SearchSettings  $settings Robots that are refused.
 	 * @param NewsroomAddress $newsroom Address of the Newsroom.
-	 * @param PublicPages     $pages Address of the reader area.
+	 * @param PublicPages     $pages    Address of the reader area.
+	 * @param NewsSitemap     $news     Files with the newest articles.
 	 */
 	public function __construct(
 		private readonly SearchSettings $settings,
 		private readonly NewsroomAddress $newsroom,
 		private readonly PublicPages $pages,
+		private readonly NewsSitemap $news,
 	) {
 	}
 
@@ -57,7 +59,7 @@ final class RobotsFile {
 		if ( $robots ) {
 			$text .= "\n" . implode( '', array_map( static fn( string $robot ): string => "User-agent: {$robot}\n", $robots ) ) . "Disallow: /\n";
 		}
-		return rtrim( $text ) . "\n\nSitemap: " . NewsSitemap::get_url() . "\n";
+		return rtrim( $text ) . "\n\n" . implode( '', array_map( static fn( string $url ): string => "Sitemap: {$url}\n", $this->news->list_urls() ) );
 	}
 
 	/**

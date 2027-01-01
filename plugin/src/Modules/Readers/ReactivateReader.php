@@ -71,7 +71,7 @@ final class ReactivateReader extends Action {
 		if ( $this->table->set_status( $user->ID, ReaderRepository::ACTIVE, ReaderRepository::SUSPENDED ) ) {
 			$this->database->after_rollback( static fn() => clean_user_cache( $user->ID ) );
 			AccountStatus::Active->save( $user->ID );
-			$context->record_change( RecordChange::create( 'user', $user->ID, $user->display_name, array( 'status' => ReaderRepository::SUSPENDED ), array( 'status' => ReaderRepository::ACTIVE ) ) );
+			$context->record_change( RecordChange::create( 'user', $user->ID, __( 'A reader', 'pressylo' ), array( 'status' => ReaderRepository::SUSPENDED ), array( 'status' => ReaderRepository::ACTIVE ) ) );
 		}
 		return array( 'is_done' => true );
 	}

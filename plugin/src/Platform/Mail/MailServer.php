@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Mail;
 
+use PHPMailer\PHPMailer\PHPMailer;
 use Pressylo\Platform\Crypto\EncryptionException;
 use Pressylo\Platform\Http\AddressGuard;
-use PHPMailer\PHPMailer\PHPMailer;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

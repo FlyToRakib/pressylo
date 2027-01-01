@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Crypto;
 
+use Pressylo\Platform\Settings\OptionCreator;
 use SodiumException;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -25,6 +26,21 @@ final class Encryptor {
 	 * Method of the encryption. Another one gets another name.
 	 */
 	private const PREFIX = 'p1.';
+
+	/**
+	 * The key for fingerprints. It is encrypted itself and stays the same when
+	 * the main key is replaced. Otherwise links in old emails would stop working
+	 * and blocked addresses would be forgotten.
+	 */
+	private const FINGERPRINT_OPTION  = 'pressylo_fingerprint_key';
+	private const FINGERPRINT_PURPOSE = 'fingerprint_key';
+
+	/**
+	 * Keys for fingerprints by site.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $fingerprint_keys = array();
 
 	/**
 	 * The key.
@@ -81,6 +97,37 @@ final class Encryptor {
 	}
 
 	/**
+	 * Encrypts a value with the present key when it still has an old one.
+	 *
+	 * @param string $encrypted Result of encrypt().
+	 * @param string $purpose   The same purpose.
+	 * @return string The same text when there is nothing to do.
+	 */
+	public function renew( string $encrypted, string $purpose ): string {
+		$name = explode( '.', $encrypted )[1] ?? '';
+		return self::is_encrypted( $encrypted ) && in_array( $name, $this->key->get_old_names(), true ) ? $this->encrypt( $this->decrypt( $encrypted, $purpose ), $purpose ) : $encrypted;
+	}
+
+	/**
+	 * The same for the key of fingerprints.
+	 */
+	public function renew_fingerprint_key(): void {
+		$stored = get_option( self::FINGERPRINT_OPTION );
+		if ( is_string( $stored ) ) {
+			update_option( self::FINGERPRINT_OPTION, $this->renew( $stored, self::FINGERPRINT_PURPOSE ), false );
+		}
+	}
+
+	/**
+	 * How an encrypted value begins.
+	 *
+	 * @param string $key_name Name of its key.
+	 */
+	public static function get_beginning( string $key_name ): string {
+		return self::PREFIX . $key_name . '.';
+	}
+
+	/**
 	 * Sum of a value, to find an exact match without decrypting. The same
 	 * value always gives the same sum, but only with our key.
 	 *
@@ -88,6 +135,23 @@ final class Encryptor {
 	 * @param string $purpose Where it is stored.
 	 */
 	public function hash_for_search( string $value, string $purpose ): string {
-		return hash_hmac( 'sha256', $value, $this->key->get_for( "search/{$purpose}" ) );
+		return hash_hmac( 'sha256', $value, EncryptionKey::derive( $this->get_fingerprint_key(), "search/{$purpose}" ) );
+	}
+
+	/**
+	 * The key for fingerprints. Made once for each site.
+	 */
+	private function get_fingerprint_key(): string {
+		$site_id = get_current_blog_id();
+		if ( ! isset( $this->fingerprint_keys[ $site_id ] ) ) {
+			$stored = get_option( self::FINGERPRINT_OPTION );
+			if ( ! is_string( $stored ) ) {
+				// Another request may have been first. Then its key counts.
+				OptionCreator::create_if_missing( self::FINGERPRINT_OPTION, $this->encrypt( random_bytes( 32 ), self::FINGERPRINT_PURPOSE ) );
+				$stored = (string) get_option( self::FINGERPRINT_OPTION );
+			}
+			$this->fingerprint_keys[ $site_id ] = $this->decrypt( $stored, self::FINGERPRINT_PURPOSE );
+		}
+		return $this->fingerprint_keys[ $site_id ];
 	}
 }

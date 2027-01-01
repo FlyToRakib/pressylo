@@ -15,6 +15,7 @@ use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Jobs\JobRunner;
+use Pressylo\Platform\Newsroom\ListSearch;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -92,6 +93,21 @@ final class TaxonomyModule extends Module {
 			new Permission( 'manage_desks', __( 'Manage desks', 'pressylo' ), 'taxonomy', true ),
 		);
 		$registries->background_jobs->add( $container->get( RemoveTermJob::class ), $container->get( CountLargeTermsJob::class ) );
+		$registries->search_providers->add(
+			new ListSearch(
+				$container,
+				'topic',
+				__( 'Topics', 'pressylo' ),
+				'manage_topics',
+				'taxonomy.list_topics',
+				static fn( array $record ): array => array(
+					'record_id' => $record['id'],
+					'title'     => $record['name'],
+					'subtitle'  => '',
+					'route'     => '/topics?search=' . rawurlencode( $record['name'] ),
+				)
+			)
+		);
 		$registries->actions->add_classes(
 			$container,
 			ListSections::class,

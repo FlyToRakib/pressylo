@@ -3,7 +3,8 @@
  * names a tool or another author.
  *
  * Without an argument it reads all commits. With --message <file> it reads the
- * message of the commit that is being made.
+ * message of the commit that is being made. With --text <file> it reads the
+ * text of a pull request or a release.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -63,7 +64,8 @@ if ( isStartedDirectly( import.meta.url ) ) {
 	)
 		.split( /\s+/ )
 		.filter( Boolean );
-	const position = process.argv.indexOf( '--message' );
+	const isText = process.argv.includes( '--text' );
+	const position = process.argv.indexOf( isText ? '--text' : '--message' );
 	const commits =
 		-1 === position
 			? askGit( 'log', '--format=%h%x1f%ae%x1f%ce%x1f%B%x1e' )
@@ -78,8 +80,10 @@ if ( isStartedDirectly( import.meta.url ) ) {
 					} ) )
 			: [
 					{
-						id: 'This commit',
-						author: askGit( 'config', 'user.email' ).trim(),
+						id: isText ? 'This text' : 'This commit',
+						author: isText
+							? ''
+							: askGit( 'config', 'user.email' ).trim(),
 						committer: '',
 						message: readFileSync(
 							process.argv[ position + 1 ],

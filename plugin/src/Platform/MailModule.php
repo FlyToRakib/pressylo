@@ -12,6 +12,7 @@ namespace Pressylo\Platform;
 use PHPMailer\PHPMailer\PHPMailer;
 use Pressylo\Core\Container;
 use Pressylo\Core\Module;
+use Pressylo\Extension\EncryptedTable;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\HealthCheck;
 use Pressylo\Extension\RecurringTask;
@@ -32,9 +33,9 @@ use Pressylo\Platform\Mail\ListEmailLogEntries;
 use Pressylo\Platform\Mail\ListEmailProviders;
 use Pressylo\Platform\Mail\Mailer;
 use Pressylo\Platform\Mail\MailServer;
+use Pressylo\Platform\Mail\PreviewEmail;
 use Pressylo\Platform\Mail\ResendEmail;
 use Pressylo\Platform\Mail\SendEmailsJob;
-use Pressylo\Platform\Mail\PreviewEmail;
 use Pressylo\Platform\Mail\SendTestEmail;
 use Pressylo\Platform\Mail\WebsiteEmails;
 use Pressylo\Platform\Privacy\PersonalData;
@@ -123,6 +124,17 @@ final class MailModule extends Module {
 				static function () use ( $container ): void {
 					$container->get( Mailer::class )->send_due( self::stop_after( 15 ) );
 				}
+			)
+		);
+		$registries->encrypted_tables->add(
+			new EncryptedTable(
+				'email_log_entries',
+				__( 'Email log', 'pressylo' ),
+				'mail',
+				array(
+					'recipient_encrypted' => EmailLogEntryRepository::PURPOSE,
+					'content_encrypted'   => EmailLogEntryRepository::PURPOSE,
+				)
 			)
 		);
 		$registries->retention_rules->add(

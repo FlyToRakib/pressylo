@@ -19,6 +19,7 @@ use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Audit\RecordChange;
 use Pressylo\Platform\Data\Database;
+use Pressylo\Platform\Events\Events;
 use WP_Post;
 use WP_Term;
 
@@ -137,6 +138,7 @@ final class ArticleWriter {
 			$this->save_image( $id, $input['main_image_id'] );
 		}
 		$write  = static fn(): mixed => wp_update_post( wp_slash( array( 'ID' => $id ) + $core ), true );
+		$write  = isset( $core['post_content'] ) ? $write : static fn(): mixed => self::with_old_text( $write );
 		$result = $keeps_version ? $write() : self::without_version( $write );
 		if ( is_wp_error( $result ) ) {
 			throw new ActionException( 'not_saved', esc_html( $result->get_error_message() ), 409 );
@@ -150,7 +152,7 @@ final class ArticleWriter {
 		);
 		$post = get_post( $id ) ?? throw ActionException::not_found();
 		$row  = $this->records->get( $post );
-		if ( $input && ! $this->access->can_edit( $actor, $row ) ) {
+		if ( $input && ! $this->access->can_change( $actor, $row, $input ) ) {
 			throw ActionException::invalid_input( array( 'main_section_id' => esc_html__( 'You may not move an article there.', 'pressylo' ) ) );
 		}
 		if ( $is_lost ) {
@@ -165,6 +167,14 @@ final class ArticleWriter {
 			 * @param Actor                $actor Who has changed it.
 			 */
 			do_action( 'pressylo_article_lost_approval', $id, $before, $stage, $actor );
+		}
+		// Marked only now. When it is published as breaking news, ArticleSync tells it.
+		if ( 'publish' === $before['post_status'] && 'publish' === $post->post_status && ! $before['is_breaking'] && $row['is_breaking'] ) {
+			$payload = array(
+				'article_id' => $id,
+				'section_id' => $row['main_section_id'],
+			);
+			$this->database->after_commit( static fn() => Events::send( 'breaking_news_published', $payload, $actor ) );
 		}
 		$versions = $keeps_version ? wp_get_latest_revision_id_and_total_count( $id ) : array();
 		return RecordChange::create( 'post', $id, $post->post_title, $old, $this->describe_for_log( $post, $row ), $reason, is_array( $versions ) ? (int) ( $versions['latest_id'] ?? 0 ) : 0 );
@@ -191,6 +201,26 @@ final class ArticleWriter {
 			$is_changed = $is_changed || ( isset( $core[ $field ] ) && $core[ $field ] !== $post->$field );
 		}
 		return PublishingRules::find_stage( $row, (int) $section_id, $is_changed, $actor );
+	}
+
+	/**
+	 * Runs something while WordPress leaves the old text as it is. It was
+	 * checked when it was written. Otherwise a person who changes only the
+	 * headline would remove what only some people may write, e.g. a map.
+	 *
+	 * @param callable(): mixed $work What to do.
+	 */
+	private static function with_old_text( callable $work ): mixed {
+		$place = has_filter( 'content_save_pre', 'wp_filter_post_kses' );
+		if ( ! is_int( $place ) ) {
+			return $work();
+		}
+		remove_filter( 'content_save_pre', 'wp_filter_post_kses', $place );
+		try {
+			return $work();
+		} finally {
+			add_filter( 'content_save_pre', 'wp_filter_post_kses', $place );
+		}
 	}
 
 	/**

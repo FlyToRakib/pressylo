@@ -27,8 +27,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The full test passed for exactly this state
-        run: test "$(gh run list --workflow release-check.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)" -gt 0
+      - name: The full test, not only a part of it, passed for exactly this state
+        run: test "$(gh run list --workflow release-check.yml --commit "$GITHUB_SHA" --status success --json displayTitle --jq '[ .[] | select( .displayTitle == "Release check (all)" ) ] | length')" -gt 0
         env:
           GH_TOKEN: ${{ github.token }}
       - run: sh tools/release/check-version.sh "$GITHUB_REF_NAME"

@@ -11,10 +11,12 @@ namespace Pressylo\Modules\Seo;
 
 use Pressylo\Core\Container;
 use Pressylo\Modules\Articles\ArticleRecords;
+use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Http\HttpClient;
 use Pressylo\Platform\Http\OutsideRequestException;
 use WP;
 use WP_Post;
+use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -60,6 +62,13 @@ final class IndexNow {
 		foreach ( array( 'article_published', 'article_updated', 'article_unpublished' ) as $event ) {
 			add_action( "pressylo_{$event}", static fn( array $payload ) => $container->get( self::class )->note( (int) $payload['article_id'], $event ) );
 		}
+		foreach ( array( Terms::SECTION, Terms::TOPIC ) as $taxonomy ) {
+			add_action( "edited_{$taxonomy}", static fn( int $id ) => $container->get( self::class )->note_list( $id ), 99 );
+		}
+		foreach ( array( 'coverage_published', 'coverage_archived', 'coverage_updated' ) as $event ) {
+			add_action( "pressylo_{$event}", static fn( array $payload ) => $container->get( self::class )->note_address( (string) ( $payload['url'] ?? '' ) ) );
+		}
+		add_action( 'wp_after_insert_post', static fn( int $id, WP_Post $post, bool $is_update, ?WP_Post $before ) => $container->get( self::class )->note_page( $post, $before ), 10, 4 );
 	}
 
 	/**
@@ -97,6 +106,41 @@ final class IndexNow {
 		if ( $page->is_indexed && ( $page->article['url'] ?? '' ) === $page->url ) {
 			$this->addresses->add( $page->url );
 		}
+	}
+
+	/**
+	 * Remembers a section or topic whose name or text has changed.
+	 *
+	 * @param int $id The section or topic.
+	 */
+	private function note_list( int $id ): void {
+		$term = get_term( $id );
+		$url  = $term instanceof WP_Term && $term->count >= PageDescriber::LEAST_ARTICLES && ! in_array( $id, $this->settings->read()['hidden_section_ids'], true ) ? get_term_link( $term ) : '';
+		$this->note_address( is_string( $url ) ? $url : '' );
+	}
+
+	/**
+	 * Remembers one address.
+	 *
+	 * @param string $url A public page. Empty when readers do not see it.
+	 */
+	private function note_address( string $url ): void {
+		if ( '' !== $url && $this->is_on() ) {
+			$this->addresses->add( $url );
+		}
+	}
+
+	/**
+	 * Remembers a page that readers see now, or no longer.
+	 *
+	 * @param WP_Post      $post   As it is.
+	 * @param WP_Post|null $before As it was.
+	 */
+	private function note_page( WP_Post $post, ?WP_Post $before ): void {
+		if ( 'page' !== $post->post_type || ! in_array( 'publish', array( $post->post_status, $before->post_status ?? '' ), true ) ) {
+			return;
+		}
+		$this->note_address( (string) get_permalink( 'publish' === $post->post_status || ! $before ? $post : $before ) );
 	}
 
 	/**

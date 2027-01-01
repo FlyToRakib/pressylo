@@ -61,7 +61,7 @@ final class ArchiveRepair {
 	public function describe(): array {
 		global $wpdb;
 		$count = $this->changes->count_repairable();
-		$ids   = $count ? $this->changes->find_repairable( 50 ) : array();
+		$ids   = $count ? $this->changes->find_repairable( 50, false ) : array();
 		$size  = $ids ? (int) $this->database->select_value( 'SELECT AVG( LENGTH( post_content ) ) FROM %i WHERE ID IN ( ' . Database::list_placeholders( count( $ids ), '%d' ) . ' )', array( $wpdb->posts, ...$ids ) ) : 0;
 		// The rules and the older stories come on top of the text.
 		$cost = $count ? $this->calls->estimate( AiTask::SeoRepair, $size + 6000, self::OUTPUT_SIZE ) : 0;

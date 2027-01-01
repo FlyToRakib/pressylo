@@ -64,15 +64,6 @@ final class DeclineAssignment extends Action {
 	 * @throws ActionException When it belongs to somebody else.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$row = $this->assignments->find( $input['assignment_id'], $context->actor, array( AssignmentStatus::Offered ) );
-		if ( ! Assignments::is_worker( $context->actor, $row ) ) {
-			throw ActionException::permission_denied();
-		}
-		$changes = array(
-			'status'          => AssignmentStatus::Declined->value,
-			'decision_reason' => sanitize_textarea_field( $input['reason'] ),
-		);
-		$row     = $this->assignments->update( $row, $input['version'], $changes, $context, 'assignment_answered' );
-		return $this->assignments->describe( $row, $context->actor );
+		return $this->assignments->answer( $input, AssignmentStatus::Declined, sanitize_textarea_field( $input['reason'] ), $context );
 	}
 }

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Modules;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\DefaultRoles;
@@ -17,7 +18,6 @@ use Pressylo\Platform\Access\Surface;
 use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\ActionRunner;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The list of actions is read from the product, so a new one is never left out.

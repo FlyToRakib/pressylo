@@ -486,9 +486,10 @@ test( 'an idea becomes an article that two people have seen', async ( {
 	await expect( page.locator( 'main ins' ).first() ).toBeVisible();
 	await takePicture( page, 'work-suggestion' );
 	await page.getByRole( 'button', { name: 'Use the change' } ).click();
+	// The page of the article loads anew, with the editor of WordPress.
 	await expect(
 		page.getByText( 'The website shows the change.' )
-	).toBeVisible();
+	).toBeVisible( { timeout: 15_000 } );
 
 	await page.getByRole( 'button', { name: 'Actions' } ).click();
 	await page
@@ -1182,4 +1183,135 @@ test( 'a new newspaper is set up', async ( { page } ) => {
 			.getByRole( 'link', { name: 'Contact', exact: true } )
 	).toBeVisible();
 	expect( problems ).toEqual( [] );
+} );
+
+test( 'a newsletter is written and sent', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await confirmIdentity( page );
+	await page.goto( `${ NEWSROOM }/newsletters` );
+	await page.getByRole( 'link', { name: 'Good morning' } ).first().click();
+	await expect( page ).toHaveURL( /newsletters\/issues\/\d+/ );
+	await page
+		.getByRole( 'textbox', { name: 'Subject' } )
+		.fill( 'Good morning, dear readers' );
+	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
+	await expect( page.getByText( 'Saved.' ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Send', exact: true } ).click();
+	await page
+		.getByRole( 'dialog', { name: 'Send' } )
+		.getByRole( 'button', { name: 'Send now' } )
+		.click();
+	await expect( page.getByText( 'The issue is going out.' ) ).toBeVisible();
+	await takePicture( page, 'work-newsletter' );
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'an article of another app is used', async ( { page } ) => {
+	const problems = watchProblems( page );
+	await page.goto( `${ NEWSROOM }/imports/items` );
+	const title = 'Ferry timetable changes in January';
+	// We may print what our own app sends, so it is a draft at once.
+	const draft = page.getByRole( 'link', { name: title } ).first();
+	await expect( draft ).toBeVisible();
+	await takePicture( page, 'work-import' );
+	await draft.click();
+	await expect( page ).toHaveURL( /articles\/\d+$/ );
+	await expect(
+		page
+			.frameLocator( 'iframe[name="editor-canvas"]' )
+			.getByRole( 'textbox', { name: 'Headline' } )
+	).toHaveValue( title );
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'a reader saves, follows and leaves', async ( { page, browser } ) => {
+	const headline = 'The old lighthouse shines again';
+	const id = await publishArticle( page, headline );
+	const reader = await browser.newPage( {
+		baseURL: 'http://127.0.0.1:8080',
+		storageState: NOBODY,
+	} );
+	const problems = watchProblems( reader );
+	await reader.goto( `${ NEWSROOM }/login` );
+	await reader.getByLabel( 'Email or username' ).fill( 'nila' );
+	await reader.getByLabel( 'Password', { exact: true } ).fill( PASSWORD );
+	await reader
+		.getByRole( 'button', { name: 'Sign in', exact: true } )
+		.click();
+	await expect( reader ).toHaveURL( /\/account/ );
+
+	for ( const [ kind, words, list, text ] of [
+		[ 'save', 'Saved', 'saved', headline ],
+		[ 'section', 'Following', 'following', 'News' ],
+	] ) {
+		await reader.goto( `/?p=${ id }` );
+		const mark = reader
+			.locator( `main [data-pressylo-mark="${ kind }"]` )
+			.first();
+		await expect( mark ).toHaveAttribute( 'aria-pressed', 'false' );
+		const answer = reader.waitForResponse( /save-article|follow-item/ );
+		await mark.click();
+		expect( ( await answer ).status() ).toBe( 200 );
+		await expect( mark ).toHaveText( words );
+		await reader.goto( `/account/${ list }/` );
+		await expect(
+			reader.locator( 'main' ).getByRole( 'link', { name: text } ).first()
+		).toBeVisible();
+	}
+
+	await reader.goto( '/account/profile/' );
+	await reader.locator( 'summary', { hasText: 'Delete my account' } ).click();
+	const form = reader
+		.locator( 'details' )
+		.filter( { hasText: 'Delete my account' } );
+	await form.locator( 'input[type="password"]' ).fill( PASSWORD );
+	await takePicture( reader, 'work-reader-leaves' );
+	// People need longer than a program.
+	await reader.waitForTimeout( 2500 );
+	await form.getByRole( 'button', { name: 'Delete for ever' } ).click();
+	await expect(
+		reader.getByText( 'Your account is deleted.' )
+	).toBeVisible();
+	await reader.goto( '/account/profile/' );
+	await expect( form ).toHaveCount( 0 );
+	// The browser forgets that somebody was signed in.
+	await expect
+		.poll( async () =>
+			( await reader.context().cookies() ).map( ( { name } ) => name )
+		)
+		.not.toContain( 'pressylo_reader' );
+	expect( problems ).toEqual( [] );
+} );
+
+test( 'one page of the Newsroom follows the other at once', async ( {
+	page,
+} ) => {
+	test.skip( IS_PHONE, 'The menu is closed on a phone.' );
+	await page.goto( `${ NEWSROOM }/inbox` );
+	await waitUntilQuiet( page );
+	const change = async ( path ) =>
+		page.evaluate( async ( address ) => {
+			const link = [ ...document.querySelectorAll( 'nav a' ) ].find(
+				( one ) => one.pathname.endsWith( address )
+			);
+			const old = document.querySelector( 'main h1' )?.textContent;
+			const begin = performance.now();
+			link.click();
+			while ( document.querySelector( 'main h1' )?.textContent === old ) {
+				await new Promise( window.requestAnimationFrame );
+				if ( performance.now() - begin > 5000 ) {
+					break;
+				}
+			}
+			return performance.now() - begin;
+		}, path );
+	// Once to load the parts, then it is measured.
+	await change( '/articles' );
+	await change( '/inbox' );
+	const times = [
+		await change( '/articles' ),
+		await change( '/inbox' ),
+		await change( '/articles' ),
+	].sort( ( a, b ) => a - b );
+	expect( times[ 1 ] ).toBeLessThan( 300 );
 } );

@@ -22,8 +22,8 @@ use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Newsroom\ConfirmSiteAddress;
 use Pressylo\Platform\Newsroom\DeleteSavedView;
 use Pressylo\Platform\Newsroom\GetUpdates;
-use Pressylo\Platform\Newsroom\ListWebsitePages;
 use Pressylo\Platform\Newsroom\ListSavedViews;
+use Pressylo\Platform\Newsroom\ListWebsitePages;
 use Pressylo\Platform\Newsroom\NewsroomAddress;
 use Pressylo\Platform\Newsroom\NewsroomPage;
 use Pressylo\Platform\Newsroom\NewsroomTranslations;
@@ -91,6 +91,7 @@ final class NewsroomModule extends Module {
 		add_filter( 'plugin_action_links_' . plugin_basename( PRESSYLO_FILE ), static fn( array $links ): array => $container->get( AdminMenu::class )->add_plugin_link( $links ) );
 		add_filter( 'wp_unique_post_slug', static fn( string $slug, int $id, string $status, string $type, int $parent_id ): string => $address->keep_address_free( $slug, $type, $parent_id ), 10, 5 );
 		add_action( 'after_switch_theme', array( Brand::class, 'keep_logo' ), 10, 2 );
+		add_action( 'wp_head', static fn() => $container->get( Brand::class )->show_drawn_icon(), 99 );
 		add_filter( 'site_icon_meta_tags', static fn( mixed $tags ): array => $container->get( Brand::class )->add_dark_icon( (array) $tags ) );
 		add_action( 'deleted_user', static fn( int $user_id ) => $container->get( SavedViewRepository::class )->forget_user( $user_id ) );
 	}

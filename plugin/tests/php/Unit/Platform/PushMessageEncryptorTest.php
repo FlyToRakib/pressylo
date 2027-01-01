@@ -9,11 +9,11 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Unit\Platform;
 
+use PHPUnit\Framework\TestCase;
 use Pressylo\Platform\Crypto\Base64Url;
 use Pressylo\Platform\Crypto\PublicKeyPem;
 use Pressylo\Platform\Push\PushEncryptionException;
 use Pressylo\Platform\Push\PushMessageEncryptor;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The browser can read the message, and nobody else.

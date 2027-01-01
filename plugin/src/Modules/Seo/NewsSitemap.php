@@ -31,6 +31,7 @@ final class NewsSitemap {
 
 	private const ADDRESS    = '~^news-sitemap(?:-([1-9]\\d?))?\\.xml$~D';
 	private const MOST       = 1000;
+	private const MOST_FILES = 10;
 	private const SECONDS    = 5 * MINUTE_IN_SECONDS;
 	private const NAMESPACES = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"';
 
@@ -59,6 +60,30 @@ final class NewsSitemap {
 	 */
 	public static function get_url(): string {
 		return home_url( '/' . self::FILE );
+	}
+
+	/**
+	 * Addresses of all files that have articles now, at least the first.
+	 *
+	 * @return non-empty-list<string>
+	 */
+	public function list_urls(): array {
+		$count = $this->prepared->get( 'news_sitemap_count', self::SECONDS, fn(): array => array( $this->lists->count_all( ...self::get_period() ) ) )[0] ?? 0;
+		$urls  = array( self::get_url() );
+		$files = min( self::MOST_FILES, (int) ceil( $count / self::MOST ) );
+		for ( $page = 2; $page <= $files; $page++ ) {
+			$urls[] = home_url( "/news-sitemap-{$page}.xml" );
+		}
+		return $urls;
+	}
+
+	/**
+	 * From when to when articles are news, in UTC.
+	 *
+	 * @return array{string, string}
+	 */
+	private static function get_period(): array {
+		return array( gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() + MINUTE_IN_SECONDS ) );
 	}
 
 	/**
@@ -99,8 +124,7 @@ final class NewsSitemap {
 			"news_sitemap:{$page}",
 			self::SECONDS,
 			function () use ( $page ): array {
-				$from = gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS );
-				$ids  = $this->articles->keep_listed( $this->lists->find_newest( self::MOST, ( max( 1, $page ) - 1 ) * self::MOST, $from, gmdate( 'Y-m-d H:i:s', time() + MINUTE_IN_SECONDS ) ) );
+				$ids = $this->articles->keep_listed( $this->lists->find_newest( self::MOST, ( max( 1, $page ) - 1 ) * self::MOST, ...self::get_period() ) );
 				$this->articles->prime( $ids );
 				$articles = array();
 				foreach ( $ids as $id ) {

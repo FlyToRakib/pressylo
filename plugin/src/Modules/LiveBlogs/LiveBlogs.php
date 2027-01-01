@@ -198,6 +198,7 @@ final class LiveBlogs {
 			'body'          => $text,
 			'image_id'      => $number,
 			'image_url'     => $text,
+			'video_url'     => $text,
 			'author_name'   => $text,
 			'is_key_moment' => $flag,
 			'is_pinned'     => $flag,
@@ -223,6 +224,7 @@ final class LiveBlogs {
 			'body'          => $row['body'],
 			'image_id'      => $row['image_id'],
 			'image_url'     => $picture ? $picture : '',
+			'video_url'     => $row['video_url'],
 			'author_name'   => $profile['display_name'] ?? '',
 			'is_key_moment' => $row['is_key_moment'],
 			'is_pinned'     => $row['is_pinned'],
@@ -241,6 +243,7 @@ final class LiveBlogs {
 			'headline'      => InputFields::text( 200 ),
 			'body'          => InputFields::text( 20000 ),
 			'image_id'      => InputFields::id( 0 ),
+			'video_url'     => InputFields::text( 500 ),
 			'is_key_moment' => InputFields::flag(),
 		);
 	}
@@ -249,7 +252,7 @@ final class LiveBlogs {
 	 * Checks what a person wrote.
 	 *
 	 * @param array<string, mixed> $input Fields of get_input_fields().
-	 * @return array{headline: string, body: string, image_id: int, is_key_moment: bool}
+	 * @return array{headline: string, body: string, image_id: int, video_url: string, is_key_moment: bool}
 	 * @throws ActionException When it is empty or the picture does not exist.
 	 */
 	public static function read( array $input ): array {
@@ -257,9 +260,13 @@ final class LiveBlogs {
 			'headline'      => sanitize_text_field( $input['headline'] ),
 			'body'          => trim( wp_kses( $input['body'], self::get_allowed_code() ) ),
 			'image_id'      => $input['image_id'],
+			'video_url'     => sanitize_url( $input['video_url'], array( 'http', 'https' ) ),
 			'is_key_moment' => $input['is_key_moment'],
 		);
-		if ( '' === $values['headline'] && '' === $values['body'] && ! $values['image_id'] ) {
+		if ( '' === $values['video_url'] && '' !== trim( $input['video_url'] ) ) {
+			throw ActionException::invalid_input( array( 'video_url' => esc_html__( 'This is not a web address.', 'pressylo' ) ) );
+		}
+		if ( '' === $values['headline'] && '' === $values['body'] && ! $values['image_id'] && '' === $values['video_url'] ) {
 			throw ActionException::invalid_input( array( 'body' => esc_html__( 'Please write something.', 'pressylo' ) ) );
 		}
 		if ( $values['image_id'] && ! wp_attachment_is_image( $values['image_id'] ) ) {

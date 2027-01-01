@@ -229,6 +229,74 @@ const texts = {
 	},
 };
 
+// Formats that the design does not show.
+articles.push(
+	{
+		headline: inBoth( [
+			'Listen: a night with the crew of the last train',
+			'শুনুন: শেষ ট্রেনের কর্মীদের সঙ্গে এক রাত',
+		] ),
+		intro: inBoth( [
+			'Twenty minutes with the people who bring the city home after midnight.',
+			'মাঝরাতের পর যাঁরা শহরকে বাড়ি পৌঁছে দেন, তাঁদের সঙ্গে বিশ মিনিট।',
+		] ),
+		section: 'culture',
+		picture: 'train',
+		format: 'audio',
+		minutes: 460,
+		author: 3,
+		topics: topicsOfPicture.train,
+	},
+	{
+		headline: inBoth( [
+			'Heavy rain closes two roads in the north',
+			'ভারী বৃষ্টিতে উত্তরে দুটি সড়ক বন্ধ',
+		] ),
+		intro: inBoth( [
+			'Buses take another way until the water goes down.',
+			'পানি না নামা পর্যন্ত বাস চলবে অন্য পথে।',
+		] ),
+		section: 'national/districts',
+		picture: 'rain',
+		format: 'breaking',
+		minutes: 18,
+		author: 0,
+		topics: topicsOfPicture.rain,
+	},
+	{
+		headline: inBoth( [
+			'The city library opens until ten in the evening',
+			'রাত দশটা পর্যন্ত খোলা থাকবে নগর পাঠাগার',
+		] ),
+		intro: inBoth( [
+			'A statement of the library about its new hours.',
+			'নতুন সময়সূচি নিয়ে পাঠাগারের বিজ্ঞপ্তি।',
+		] ),
+		section: 'national',
+		picture: 'city',
+		format: 'press_release',
+		minutes: 520,
+		author: 1,
+		topics: topicsOfPicture.city,
+	},
+	{
+		headline: inBoth( [
+			'Five ways to keep vegetables fresh for a week',
+			'সবজি এক সপ্তাহ টাটকা রাখার পাঁচ উপায়',
+		] ),
+		intro: inBoth( [
+			'Paid for by a company. Readers see it at once.',
+			'একটি প্রতিষ্ঠানের অর্থে তৈরি। পাঠক তা শুরুতেই দেখেন।',
+		] ),
+		section: 'business',
+		picture: 'market',
+		format: 'sponsored',
+		minutes: 560,
+		author: 3,
+		topics: topicsOfPicture.market,
+	}
+);
+
 mkdirSync( FOLDER, { recursive: true } );
 writeFileSync(
 	`${ FOLDER }/newspaper.json`,

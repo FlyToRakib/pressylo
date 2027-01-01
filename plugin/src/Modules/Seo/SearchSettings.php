@@ -54,6 +54,7 @@ final class SearchSettings {
 			'is_sponsored_indexed' => array( 'default' => true ) + InputFields::flag(),
 			'hidden_section_ids'   => InputFields::ids( 200 ),
 			'quiet_section_ids'    => InputFields::ids( 200 ),
+			'short_section_ids'    => InputFields::ids( 200 ),
 			// Until somebody chooses here, the choice of WordPress counts.
 			// Not with get_option(): in a feed, that asks this setting.
 			'feed_text'            => array( 'default' => empty( wp_load_alloptions()['rss_use_excerpt'] ) ? 'full' : 'short' ) + InputFields::choice( array( 'full', 'short' ) ),

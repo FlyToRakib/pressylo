@@ -11,6 +11,7 @@ namespace Pressylo\Modules\Api;
 
 use Pressylo\Core\Container;
 use Pressylo\Core\Module;
+use Pressylo\Extension\EncryptedTable;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\RecordType;
@@ -127,6 +128,17 @@ final class ApiModule extends Module {
 		$registries->recurring_tasks->add( new RecurringTask( 'api.send_due_webhooks', __( 'Try webhooks again', 'pressylo' ), 'api', 'minute', static fn() => $container->get( WebhookSender::class )->run_minute() ) );
 		$registries->notification_types->add( $container->get( WebhookFailed::class ) );
 		$registries->automation_steps->add( $container->get( CallWebhook::class ) );
+		$registries->encrypted_tables->add(
+			new EncryptedTable(
+				'webhooks',
+				__( 'Webhooks', 'pressylo' ),
+				'api',
+				array(
+					'secret_encrypted'     => Webhooks::PURPOSE,
+					'old_secret_encrypted' => Webhooks::PURPOSE,
+				)
+			)
+		);
 		$registries->retention_rules->add(
 			new RetentionRule(
 				'api.webhook_deliveries',

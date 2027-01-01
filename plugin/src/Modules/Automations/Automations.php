@@ -17,8 +17,8 @@ use Pressylo\Platform\Access\Policy;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Data\Moment;
-use Pressylo\Platform\Jobs\WeekPlan;
 use Pressylo\Platform\Events\Events;
+use Pressylo\Platform\Jobs\WeekPlan;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

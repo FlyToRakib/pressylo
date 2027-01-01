@@ -88,7 +88,7 @@ final class ConfirmReaderEmail extends Action {
 		if ( $result instanceof WP_Error ) {
 			throw new ActionException( 'account_not_saved', esc_html( $result->get_error_message() ), 409 );
 		}
-		$context->record_change( RecordChange::create( 'user', $user->ID, $user->display_name, array( 'email' => 'old' ), array( 'email' => 'new' ) ) );
+		$context->record_change( RecordChange::create( 'user', $user->ID, __( 'A reader', 'pressylo' ), array( 'email' => 'old' ), array( 'email' => 'new' ) ) );
 		return array( 'is_done' => true );
 	}
 }

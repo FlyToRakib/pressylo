@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Newsletters;
 
+use Pressylo\Platform\Access\Actor;
+use Pressylo\Platform\Limits\RateLimiter;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
@@ -25,6 +27,7 @@ final class NewsletterRoutes {
 	private const REST_NAMESPACE = 'pressylo/v1';
 	private const LEAVE          = '/public/newsletter-leave';
 	private const OPEN           = '/public/newsletter-open';
+	private const CALLS          = 120;
 
 	/**
 	 * What is needed.
@@ -32,11 +35,13 @@ final class NewsletterRoutes {
 	 * @param Subscribers               $subscribers Signing up and leaving.
 	 * @param SubscriberLinks           $links       Checks links.
 	 * @param NewsletterIssueRepository $issues      Counts.
+	 * @param RateLimiter               $limiter     Stops whoever calls too often.
 	 */
 	public function __construct(
 		private readonly Subscribers $subscribers,
 		private readonly SubscriberLinks $links,
 		private readonly NewsletterIssueRepository $issues,
+		private readonly RateLimiter $limiter,
 	) {
 	}
 
@@ -103,13 +108,28 @@ final class NewsletterRoutes {
 	}
 
 	/**
+	 * Counts a call of this connection.
+	 *
+	 * @param string $what "leave" or "open".
+	 * @return int 0 when it is allowed, else seconds to wait.
+	 */
+	private function count_call( string $what ): int {
+		return $this->limiter->count( "newsletter_{$what}:" . RateLimiter::get_connection( Actor::for_visitor()->address ), self::CALLS, MINUTE_IN_SECONDS );
+	}
+
+	/**
 	 * One press, and it is done. No page and no question, as RFC 8058 wants it.
 	 *
 	 * @param WP_REST_Request $request From the mail program.
 	 * @phpstan-param WP_REST_Request<array{token: string}> $request
 	 */
 	private function leave( WP_REST_Request $request ): WP_REST_Response {
-		return new WP_REST_Response( null, $this->subscribers->leave( (string) $request->get_url_params()['token'], false ) ? 200 : 404 );
+		if ( $this->subscribers->leave( (string) $request->get_url_params()['token'], false ) ) {
+			return new WP_REST_Response( null, 200 );
+		}
+		// A mail service leaves for many readers from one address, so only wrong tokens count.
+		$wait = $this->count_call( 'leave' );
+		return new WP_REST_Response( null, $wait ? 429 : 404, $wait ? array( 'Retry-After' => (string) $wait ) : array() );
 	}
 
 	/**
@@ -134,7 +154,10 @@ final class NewsletterRoutes {
 		if ( ! hash_equals( self::sign( $id ), (string) $params['token'] ) ) {
 			return new WP_REST_Response( null, 404 );
 		}
-		$this->issues->add( $id, 'open_count', 1 );
+		// Too many from one connection are no readers. The picture is empty anyway.
+		if ( 0 === $this->count_call( 'open' ) ) {
+			$this->issues->add( $id, 'open_count', 1 );
+		}
 		return new WP_REST_Response( null, 204, array( 'Cache-Control' => 'no-store' ) );
 	}
 }

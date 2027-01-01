@@ -164,7 +164,7 @@ final class ArticleDisplay {
 	 * The main video, sound or gallery.
 	 *
 	 * @param int $id The article.
-	 * @return array{kind: string, player_html: string, image_ids: list<int>}
+	 * @return array{kind: string, player_html: string, image_ids: list<int>, caption: string, credit: string}
 	 */
 	public function get_lead_media( int $id ): array {
 		$media  = $this->articles->describe( $id )['lead_media'] ?? array();
@@ -172,29 +172,24 @@ final class ArticleDisplay {
 		$file   = (string) ( ! empty( $media['attachment_id'] ) ? wp_get_attachment_url( (int) $media['attachment_id'] ) : '' );
 		$url    = (string) ( $media['url'] ?? '' );
 		$images = array_values( array_map( intval( ... ), 'gallery' === $kind ? $media['attachment_ids'] ?? array() : array() ) );
-		$html   = '';
-		if ( 'gallery' !== $kind && ( '' !== $file || '' !== $url ) ) {
-			$source = '' !== $file ? $file : $url;
-			if ( 'audio' === $kind && 1 === preg_match( '~\.(mp3|m4a|ogg|wav|flac)(\?|$)~i', $source ) ) {
-				$html = '<audio controls preload="none" src="' . esc_url( $source ) . '"></audio>';
-			} elseif ( 1 === preg_match( '~\.(mp4|m4v|webm|ogv|mov)(\?|$)~i', $source ) ) {
-				$poster = (string) get_the_post_thumbnail_url( $id, 'large' );
-				$html   = '<video controls playsinline preload="metadata" src="' . esc_url( $source ) . '"' . ( '' === $poster ? '' : ' poster="' . esc_url( $poster ) . '"' ) . '></video>';
-			} else {
-				// WordPress knows the big services and keeps their answer with the article.
-				$embed          = $GLOBALS['wp_embed'];
-				$before         = $embed->post_ID;
-				$embed->post_ID = $id;
-				$html           = (string) $embed->shortcode( array(), $url );
-				$embed->post_ID = $before;
-			}
+		$html   = 'gallery' === $kind ? '' : MediaPlayer::render( $id, '' !== $file ? $file : $url, $kind, (string) get_the_post_thumbnail_url( $id, 'large' ) );
+		$about  = array(
+			'caption' => (string) ( $media['caption'] ?? '' ),
+			'credit'  => (string) ( $media['credit'] ?? '' ),
+		);
+		if ( '' !== $file && '' !== $html ) {
+			$known = $this->articles->get_image_credit( (int) $media['attachment_id'] );
+			$about = array(
+				'caption' => $known['caption'],
+				'credit'  => implode( ' / ', array_filter( array( $known['credit'], $known['source'] ) ) ),
+			);
 		}
 		$this->articles->prime_pictures( $images );
 		return array(
 			'kind'        => $kind,
 			'player_html' => $html,
 			'image_ids'   => $images,
-		);
+		) + $about;
 	}
 
 	/**

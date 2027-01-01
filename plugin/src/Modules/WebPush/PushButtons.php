@@ -1,6 +1,6 @@
 <?php
 /**
- * "Get news" and the bell beside "Follow".
+ * "Get notifications" and the bell beside "Follow".
  *
  * @package Pressylo
  */
@@ -24,6 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class PushButtons {
 
+	/**
+	 * So many topics can be chosen in the window. Every other has a bell on its page.
+	 */
+	private const TOPICS = 12;
+
 	private const HANDLE = 'pressylo_push';
 	private const FILE   = 'pressylo-push';
 
@@ -44,6 +49,7 @@ final class PushButtons {
 	 */
 	public function start(): void {
 		add_action( 'pressylo_push_button', $this->print_button( ... ) );
+		add_action( 'pressylo_reader_messages_panel', $this->print_choice( ... ), 20, 0 );
 		add_action( 'pressylo_follow_button', fn( mixed $type, mixed $id ) => $this->print_bell( (string) $type, (int) $id ), 20, 2 );
 		add_action( 'wp_head', $this->print_manifest_link( ... ) );
 		// Before WordPress looks for a page.
@@ -51,12 +57,12 @@ final class PushButtons {
 	}
 
 	/**
-	 * Prints "Get news" with its choices.
+	 * Prints "Get notifications" with its choices.
 	 */
 	private function print_button(): void {
 		if ( wp_script_is( self::HANDLE ) && did_action( 'pressylo_push_button' ) > 1 ) {
 			// Its window is there already.
-			printf( '<button type="button" class="pressylo-mark" data-pressylo-push hidden>%s</button>', esc_html__( 'Get news', 'pressylo' ) );
+			printf( '<button type="button" class="pressylo-mark" data-pressylo-push hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></svg><span>%s</span></button>', esc_html__( 'Get notifications', 'pressylo' ) );
 			return;
 		}
 		$sections = get_terms(
@@ -67,8 +73,26 @@ final class PushButtons {
 				'number'     => 30,
 			)
 		);
+		$topics   = get_terms(
+			array(
+				'taxonomy'   => Terms::TOPIC,
+				'orderby'    => 'count',
+				'order'      => 'DESC',
+				'hide_empty' => true,
+				'number'     => self::TOPICS,
+			)
+		);
 		$this->enqueue();
 		require dirname( PRESSYLO_FILE ) . '/templates/push.php';
+	}
+
+	/**
+	 * The same window from the account, beside the other choices about messages.
+	 */
+	private function print_choice(): void {
+		echo '<section class="pressylo-push-part" hidden><h2>' . esc_html__( 'On this device', 'pressylo' ) . '</h2><p>' . esc_html__( 'Push messages about breaking news, sections and topics.', 'pressylo' ) . '</p>';
+		do_action( 'pressylo_push_button' );
+		echo '</section>';
 	}
 
 	/**
@@ -114,10 +138,11 @@ final class PushButtons {
 			'scope'   => (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) . 'pressylo-push/',
 			'actions' => rest_url( ActionRoutes::REST_NAMESPACE . '/web-push/' ),
 			'words'   => array(
+				'button'  => __( 'Notifications on', 'pressylo' ),
 				'on'      => __( 'Push messages are on.', 'pressylo' ),
 				'off'     => __( 'Push messages are off.', 'pressylo' ),
 				'blocked' => __( 'Your browser does not allow messages of this website. You can change it in the settings of the browser, beside the address.', 'pressylo' ),
-				'iphone'  => __( 'On an iPhone or iPad: press "Share", then "Add to Home Screen". Open the website from there and press this button again.', 'pressylo' ),
+				'iphone'  => __( 'An iPhone or iPad can do this only from its Home Screen:', 'pressylo' ),
 				'failed'  => __( 'This did not work. Please try again.', 'pressylo' ),
 			),
 		);
@@ -181,6 +206,13 @@ final class PushButtons {
 					'sizes' => "{$size}x{$size}",
 				);
 			}
+		}
+		if ( ! $icons ) {
+			$icons[] = array(
+				'src'   => $this->brand->get_drawn_icon_url(),
+				'sizes' => 'any',
+				'type'  => 'image/svg+xml',
+			);
 		}
 		return array(
 			'id'               => home_url( '/' ),

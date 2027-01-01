@@ -36,6 +36,7 @@ elseif ( '' !== $pressylo_daily_player ) :
 	?>
 	<figure class="pressylo-daily-article-lead<?php echo 'video' === $pressylo_daily_media['kind'] ? ' pressylo-daily-article-lead--wide' : ''; ?> pressylo-daily-figure pressylo-daily-figure--<?php echo esc_attr( $pressylo_daily_media['kind'] ); ?>">
 		<?php echo $pressylo_daily_player; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Finished player, made by WordPress or escaped by the plugin. ?>
+		<?php pressylo_daily_show_player_caption( $pressylo_daily_media ); ?>
 	</figure>
 	<?php
 elseif ( $pressylo_daily_image ) :

@@ -90,7 +90,7 @@ final class RegisterReader extends Action {
 		}
 		$user_id = $this->readers->register( $input['email'], $name, $context->actor );
 		if ( $user_id ) {
-			$context->record_change( RecordChange::create( 'user', $user_id, $name, array(), array( 'role' => DefaultRoles::READER ) ) );
+			$context->record_change( RecordChange::create( 'user', $user_id, __( 'A reader', 'pressylo' ), array(), array( 'role' => DefaultRoles::READER ) ) );
 		}
 		return array( 'is_done' => true );
 	}

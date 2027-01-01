@@ -84,7 +84,7 @@ final class AdPlacementRules {
 		$own = $this->pages->get_current_key();
 		return match ( true ) {
 			'latest' === $own                       => new AdPage( 'list', language: $language, allows_networks: $has_list ),
-			'coverage' === $own                     => new AdPage( 'coverage', language: $language, allows_networks: $has_list ),
+			'coverage' === $own                     => new AdPage( 'coverage', language: $language, allows_networks: $has_list, coverage_id: (int) ( $this->pages->get_current_view()->data['package']['id'] ?? 0 ) ),
 			in_array( $own, array( 'epaper', 'classifieds' ), true ) => new AdPage( 'list', language: $language ),
 			// Corrections, tips and the like.
 			'' !== $own                             => new AdPage( '' ),

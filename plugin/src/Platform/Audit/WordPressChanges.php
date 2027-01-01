@@ -17,6 +17,7 @@ use Pressylo\Platform\Actions\ActionRunner;
 use Pressylo\Platform\Data\Database;
 use Pressylo\Platform\Errors\ErrorReporter;
 use Throwable;
+use WP_Comment;
 use WP_Post;
 use WP_Term;
 use WP_Theme;
@@ -37,23 +38,26 @@ final class WordPressChanges {
 	 * Hook, and how many values it gives.
 	 */
 	private const HOOKS = array(
-		'wp_after_insert_post'      => 4,
-		'deleted_post'              => 2,
-		'created_term'              => 3,
-		'edited_term'               => 3,
-		'delete_term'               => 4,
-		'user_register'             => 1,
-		'profile_update'            => 2,
-		'deleted_user'              => 3,
-		'set_user_role'             => 3,
-		'wp_login'                  => 2,
-		'wp_logout'                 => 1,
-		'activated_plugin'          => 1,
-		'deactivated_plugin'        => 1,
-		'deleted_plugin'            => 2,
-		'upgrader_process_complete' => 2,
-		'switch_theme'              => 3,
-		'updated_option'            => 3,
+		'wp_after_insert_post'          => 4,
+		'deleted_post'                  => 2,
+		'created_term'                  => 3,
+		'edited_term'                   => 3,
+		'delete_term'                   => 4,
+		'user_register'                 => 1,
+		'profile_update'                => 2,
+		'deleted_user'                  => 3,
+		'set_user_role'                 => 3,
+		'wp_login'                      => 2,
+		'wp_logout'                     => 1,
+		'after_password_reset'          => 1,
+		'pressylo_account_device_added' => 1,
+		'transition_comment_status'     => 3,
+		'activated_plugin'              => 1,
+		'deactivated_plugin'            => 1,
+		'deleted_plugin'                => 2,
+		'upgrader_process_complete'     => 2,
+		'switch_theme'                  => 3,
+		'updated_option'                => 3,
 	);
 
 	/**
@@ -111,6 +115,9 @@ final class WordPressChanges {
 			'wordpress.change_password'   => __( 'Password changed', 'pressylo' ),
 			'wordpress.sign_in'           => __( 'Signed in', 'pressylo' ),
 			'wordpress.sign_out'          => __( 'Signed out', 'pressylo' ),
+			'wordpress.reset_password'    => __( 'New password after a forgotten one', 'pressylo' ),
+			'wordpress.use_new_device'    => __( 'Signed in on a new device', 'pressylo' ),
+			'wordpress.decide_comment'    => __( 'Decided about a comment', 'pressylo' ),
 			'wordpress.lock_account'      => __( 'Account locked after wrong passwords', 'pressylo' ),
 			'wordpress.activate_plugin'   => __( 'Plugin switched on', 'pressylo' ),
 			'wordpress.deactivate_plugin' => __( 'Plugin switched off', 'pressylo' ),
@@ -138,23 +145,26 @@ final class WordPressChanges {
 			 * @var array<string, Closure> $methods
 			 */
 			$methods = array(
-				'wp_after_insert_post'      => $this->on_wp_after_insert_post( ... ),
-				'deleted_post'              => $this->on_deleted_post( ... ),
-				'created_term'              => $this->on_created_term( ... ),
-				'edited_term'               => $this->on_edited_term( ... ),
-				'delete_term'               => $this->on_delete_term( ... ),
-				'user_register'             => $this->on_user_register( ... ),
-				'profile_update'            => $this->on_profile_update( ... ),
-				'deleted_user'              => $this->on_deleted_user( ... ),
-				'set_user_role'             => $this->on_set_user_role( ... ),
-				'wp_login'                  => $this->on_wp_login( ... ),
-				'wp_logout'                 => $this->on_wp_logout( ... ),
-				'activated_plugin'          => $this->on_activated_plugin( ... ),
-				'deactivated_plugin'        => $this->on_deactivated_plugin( ... ),
-				'deleted_plugin'            => $this->on_deleted_plugin( ... ),
-				'upgrader_process_complete' => $this->on_upgrader_process_complete( ... ),
-				'switch_theme'              => $this->on_switch_theme( ... ),
-				'updated_option'            => $this->on_updated_option( ... ),
+				'wp_after_insert_post'          => $this->on_wp_after_insert_post( ... ),
+				'deleted_post'                  => $this->on_deleted_post( ... ),
+				'created_term'                  => $this->on_created_term( ... ),
+				'edited_term'                   => $this->on_edited_term( ... ),
+				'delete_term'                   => $this->on_delete_term( ... ),
+				'user_register'                 => $this->on_user_register( ... ),
+				'profile_update'                => $this->on_profile_update( ... ),
+				'deleted_user'                  => $this->on_deleted_user( ... ),
+				'set_user_role'                 => $this->on_set_user_role( ... ),
+				'wp_login'                      => $this->on_wp_login( ... ),
+				'wp_logout'                     => $this->on_wp_logout( ... ),
+				'after_password_reset'          => $this->on_after_password_reset( ... ),
+				'pressylo_account_device_added' => $this->on_account_device_added( ... ),
+				'transition_comment_status'     => $this->on_transition_comment_status( ... ),
+				'activated_plugin'              => $this->on_activated_plugin( ... ),
+				'deactivated_plugin'            => $this->on_deactivated_plugin( ... ),
+				'deleted_plugin'                => $this->on_deleted_plugin( ... ),
+				'upgrader_process_complete'     => $this->on_upgrader_process_complete( ... ),
+				'switch_theme'                  => $this->on_switch_theme( ... ),
+				'updated_option'                => $this->on_updated_option( ... ),
 			);
 			$methods[ $hook ]( ...$values );
 		} catch ( Throwable $error ) {
@@ -326,6 +336,40 @@ final class WordPressChanges {
 		$user = get_userdata( $id );
 		if ( $user ) {
 			$this->write_sign_in( 'sign_out', $user );
+		}
+	}
+
+	/**
+	 * Somebody has forgotten the password and chosen another one.
+	 *
+	 * @param WP_User $user Who.
+	 */
+	private function on_after_password_reset( WP_User $user ): void {
+		$this->write_sign_in( 'reset_password', $user );
+	}
+
+	/**
+	 * Somebody signed in on a device that we have not seen yet.
+	 *
+	 * @param array<string, mixed> $payload "user_id".
+	 */
+	private function on_account_device_added( array $payload ): void {
+		$user = get_userdata( (int) $payload['user_id'] );
+		if ( $user ) {
+			$this->write_sign_in( 'use_new_device', $user );
+		}
+	}
+
+	/**
+	 * Somebody decided about a comment. What a program decides by itself is not written down, and never who wrote it.
+	 *
+	 * @param string     $after   New state.
+	 * @param string     $before  Old state.
+	 * @param WP_Comment $comment The comment.
+	 */
+	private function on_transition_comment_status( string $after, string $before, WP_Comment $comment ): void {
+		if ( $after !== $before && current_user_can( 'moderate_comments' ) ) {
+			$this->write( AuditGroup::Editorial, 'decide_comment', RecordChange::create( 'comment', (int) $comment->comment_ID, __( 'A comment', 'pressylo' ), array( 'state' => $before ), array( 'state' => $after ) ) );
 		}
 	}
 

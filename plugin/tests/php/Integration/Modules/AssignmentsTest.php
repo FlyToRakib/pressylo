@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Tests\Integration\Modules;
 
+use Pressylo\Modules\Assignments\AssignmentClock;
+
 /**
  * From the idea to the published article.
  */
@@ -107,6 +109,59 @@ final class AssignmentsTest extends NewsroomTestCase {
 		self::assertSame( array( 'declined', 'I am on holiday.' ), array( $assignment['status'], $assignment['decision_reason'] ) );
 		self::assertSame( array( 'assignments.assignment_answered' ), self::list_messages( $this->editor ) );
 		self::assertSame( 'wrong_state', $this->run_refused( 'assignments.accept_assignment', self::point( $assignment ) )->error_code );
+	}
+
+	public function test_reporter_and_photographer_answer_each_for_themselves(): void {
+		$photographer = $this->create_person( 'photo_editor', '', false );
+		$this->open_session( $this->editor );
+		$assignment = $this->run_action(
+			'assignments.create_assignment',
+			array(
+				'title'           => 'Storm at the coast',
+				'assignee_id'     => $this->reporter->ID,
+				'photographer_id' => $photographer->ID,
+				'section_id'      => $this->section_id,
+			)
+		);
+		$this->open_session( $photographer );
+		self::assertSame( array( 'assignments.offers' => array( $assignment['id'] ) ), $this->read_inbox() );
+		$assignment = $this->run_action( 'assignments.accept_assignment', self::point( $assignment ) );
+		self::assertSame( array( 'offered', 'accepted', 0, array() ), array( $assignment['status'], $assignment['photographer_answer'], $assignment['article_id'], $assignment['allowed_actions'] ) );
+		self::assertSame( array(), $this->read_inbox() );
+		self::assertSame( 'wrong_state', $this->run_refused( 'assignments.decline_assignment', self::point( $assignment, array( 'reason' => 'No' ) ) )->error_code );
+		self::assertSame( array( 'assignments.assignment_given' ), self::list_messages( $this->reporter ), 'The reporter is still asked.' );
+
+		$this->open_session( $this->reporter );
+		$assignment = $this->run_action( 'assignments.accept_assignment', self::point( $assignment ) );
+		self::assertSame( array( 'accepted', 'accepted' ), array( $assignment['status'], $assignment['photographer_answer'] ) );
+		self::assertGreaterThan( 0, $assignment['article_id'] );
+
+		$other = $this->create_person( 'photo_editor', '', false );
+		$this->open_session( $this->editor );
+		$assignment = $this->run_action( 'assignments.update_assignment', self::point( $assignment, array( 'photographer_id' => $other->ID ) ) );
+		self::assertSame( array( 'accepted', '' ), array( $assignment['status'], $assignment['photographer_answer'] ), 'The reporter goes on.' );
+		$this->open_session( $other );
+		$assignment = $this->run_action( 'assignments.decline_assignment', self::point( $assignment, array( 'reason' => 'My camera is broken.' ) ) );
+		self::assertSame( array( 'accepted', 'declined', 'My camera is broken.' ), array( $assignment['status'], $assignment['photographer_answer'], $assignment['decision_reason'] ) );
+	}
+
+	public function test_deadlines_without_an_article_are_told_once(): void {
+		$this->open_session( $this->editor );
+		foreach ( array( -20, 2 * HOUR_IN_SECONDS - 20 ) as $seconds ) {
+			$this->run_action(
+				'assignments.create_assignment',
+				array(
+					'title'       => 'Council meeting',
+					'assignee_id' => $this->reporter->ID,
+					'section_id'  => $this->section_id,
+					'due_at'      => gmdate( 'c', time() + $seconds ),
+				)
+			);
+		}
+		self::get( AssignmentClock::class )->run();
+		self::get( AssignmentClock::class )->run();
+		self::assertEqualsCanonicalizing( array( 'assignments.assignment_given', 'assignments.assignment_given', 'assignments.deadline_missed', 'assignments.deadline_near' ), self::list_messages( $this->reporter ) );
+		self::assertSame( array( 'assignments.deadline_missed' ), self::list_messages( $this->editor ) );
 	}
 
 	public function test_an_assignment_changes_and_is_cancelled(): void {

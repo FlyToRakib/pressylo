@@ -191,7 +191,7 @@ export default function DataRetentionPage() {
 			<PageHeader
 				title={ __( 'How long data is kept', 'pressylo' ) }
 				description={ __(
-					'Older entries are deleted by themselves. Articles and pictures are never touched.',
+					'Older entries are deleted by themselves. Articles and pictures are never touched. Laws about taxes, privacy and the press differ by country, so ask your adviser before you change something.',
 					'pressylo'
 				) }
 			/>

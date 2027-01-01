@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# With "bash" a step also fails when the first program of a pipe fails.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   javascript:
     runs-on: ubuntu-latest
@@ -35,6 +40,14 @@ jobs:
         with:
           php-version: '8.3'
           coverage: none
+      # These packages are copied into the plugin, so Composer does not know them.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          packages="$(sed -n 's/^- \(wordpress\/[a-z-]*\) \([0-9.]*\),.*/\1@\2/p' plugin/lib/mcp/readme.txt | paste -sd,)"
+          test "$packages" != "" && echo "$packages"
+          gh api "advisories?ecosystem=composer&affects=$packages" --jq '.[] | "\(.ghsa_id) \(.summary)"' | tee problems.txt
+          test ! -s problems.txt
       - run: composer audit --locked
       - run: composer audit --locked --working-dir=plugin
       - run: npm audit --omit=dev --audit-level=high

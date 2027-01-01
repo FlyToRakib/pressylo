@@ -2,9 +2,9 @@
  * State of a post, and what can be done with it.
  */
 import { Question } from '@pressylo/app';
-import { formatDateTime, useChange } from '@pressylo/data';
+import { formatDateTime, formatNumber, useChange } from '@pressylo/data';
 import { Badge, Button, showError } from '@pressylo/ui';
-import { __ } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState } from 'react';
 import { cancelPost, retryPost, type SocialPost } from './social-actions';
 import { getStates } from './social-names';
@@ -32,6 +32,20 @@ export function PostState( { post }: { post: SocialPost } ) {
 					</span>
 				) }
 			</span>
+			{ post.visit_count > 0 && (
+				<span className="text-[13px] text-muted">
+					{ sprintf(
+						/* translators: %s: number of visits. */
+						_n(
+							'%s visit from this post',
+							'%s visits from this post',
+							post.visit_count,
+							'pressylo'
+						),
+						formatNumber( post.visit_count )
+					) }
+				</span>
+			) }
 			{ post.problem && (
 				<span className="text-[13px] wrap-anywhere text-muted">
 					{ post.problem }

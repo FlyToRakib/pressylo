@@ -120,6 +120,20 @@ const getAllExamples = (): Example[] => [
 		},
 	},
 	{
+		key: 'desk',
+		title: __(
+			'Tell a desk about articles of its section, e.g. sports',
+			'pressylo'
+		),
+		event: 'article_published',
+		step: 'notify_people',
+		conditions: [ { field: 'section', values: [] } ],
+		values: {
+			/* translators: "{headline}" stays as it is. */
+			title: __( 'New: {headline}', 'pressylo' ),
+		},
+	},
+	{
 		key: 'withdrawn',
 		title: __( 'Email the team when an article is withdrawn', 'pressylo' ),
 		event: 'article_retracted',

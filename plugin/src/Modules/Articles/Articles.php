@@ -80,6 +80,43 @@ final class Articles {
 		if ( ! $this->access->can_edit( $actor, $found[1] ) ) {
 			throw ActionException::permission_denied();
 		}
+		return self::check_trash( $found );
+	}
+
+	/**
+	 * An article in which the person may change these fields now. Whoever may
+	 * change only a part of it waits until the writer has closed it.
+	 *
+	 * @param int                  $id    The article.
+	 * @param array<string, mixed> $input Fields of ArticleFields.
+	 * @param Actor                $actor Who is asking.
+	 * @return array{WP_Post, array<string, mixed>}
+	 * @throws ActionException When there is none or it is not allowed.
+	 */
+	public function find_changeable( int $id, array $input, Actor $actor ): array {
+		$found = $this->find( $id, $actor );
+		if ( ! $this->access->can_change( $actor, $found[1], $input ) ) {
+			throw ActionException::permission_denied();
+		}
+		if ( ! $this->access->can_edit( $actor, $found[1] ) ) {
+			require_once ABSPATH . 'wp-admin/includes/post.php';
+			$writer = get_userdata( (int) wp_check_post_lock( $id ) );
+			if ( $writer ) {
+				/* translators: %s: name of a person. */
+				throw new ActionException( 'is_locked', esc_html( sprintf( __( '%s is working on this article. Please try again later.', 'pressylo' ), $writer->display_name ) ), 409 );
+			}
+		}
+		return self::check_trash( $found );
+	}
+
+	/**
+	 * Nothing is changed in the trash.
+	 *
+	 * @param array{WP_Post, array<string, mixed>} $found The article.
+	 * @return array{WP_Post, array<string, mixed>}
+	 * @throws ActionException When it lies there.
+	 */
+	private static function check_trash( array $found ): array {
 		if ( 'trash' === $found[0]->post_status ) {
 			throw new ActionException( 'in_trash', esc_html__( 'This article is in the trash. Please restore it first.', 'pressylo' ), 409 );
 		}
@@ -309,16 +346,20 @@ final class Articles {
 	 * @return list<string>
 	 */
 	private function list_allowed_actions( Actor $actor, array $row ): array {
-		$actions = array_filter(
+		$can_edit = $this->access->can_edit( $actor, $row );
+		$parts    = $can_edit || 'trash' === $row['post_status'] ? array() : $this->access->list_parts( $actor, $row );
+		$actions  = array_filter(
 			array(
-				'edit'      => $this->access->can_edit( $actor, $row ),
-				'publish'   => $this->access->can( $actor, 'publish_articles', $row ),
-				'unpublish' => $this->access->can( $actor, 'unpublish_articles', $row ),
-				'correct'   => 'publish' === $row['post_status'] && $this->access->can( $actor, 'manage_corrections', $row ),
-				'suggest'   => 'publish' === $row['post_status'] && ! $this->access->can_edit( $actor, $row ) && $this->access->can( $actor, 'create_articles', $row ),
-				'share'     => $this->access->can( $actor, 'share_previews', $row ),
-				'trash'     => $this->access->can_delete( $actor, $row ),
-				'delete'    => $this->access->can( $actor, 'delete_articles', $row ),
+				'edit'         => $can_edit,
+				'edit_seo'     => in_array( 'edit_seo', $parts, true ),
+				'edit_gallery' => in_array( 'manage_media', $parts, true ),
+				'publish'      => $this->access->can( $actor, 'publish_articles', $row ),
+				'unpublish'    => $this->access->can( $actor, 'unpublish_articles', $row ),
+				'correct'      => 'publish' === $row['post_status'] && $this->access->can( $actor, 'manage_corrections', $row ),
+				'suggest'      => 'publish' === $row['post_status'] && ! $can_edit && $this->access->can( $actor, 'create_articles', $row ),
+				'share'        => $this->access->can( $actor, 'share_previews', $row ),
+				'trash'        => $this->access->can_delete( $actor, $row ),
+				'delete'       => $this->access->can( $actor, 'delete_articles', $row ),
 			)
 		);
 		return array_keys( $actions );

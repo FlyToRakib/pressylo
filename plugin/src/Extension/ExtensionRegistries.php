@@ -81,6 +81,13 @@ final readonly class ExtensionRegistries {
 	public Registry $retention_rules;
 
 	/**
+	 * See EncryptedTable.
+	 *
+	 * @var Registry<EncryptedTable>
+	 */
+	public Registry $encrypted_tables;
+
+	/**
 	 * See SearchProvider.
 	 *
 	 * @var Registry<SearchProvider>
@@ -93,6 +100,13 @@ final readonly class ExtensionRegistries {
 	 * @var Registry<NotificationType>
 	 */
 	public Registry $notification_types;
+
+	/**
+	 * See EmailText.
+	 *
+	 * @var Registry<EmailText>
+	 */
+	public Registry $email_texts;
 
 	/**
 	 * See InboxSource.
@@ -152,8 +166,10 @@ final readonly class ExtensionRegistries {
 		$this->recurring_tasks    = new Registry( RecurringTask::class, $this->load );
 		$this->health_checks      = new Registry( HealthCheck::class, $this->load );
 		$this->retention_rules    = new Registry( RetentionRule::class, $this->load );
+		$this->encrypted_tables   = new Registry( EncryptedTable::class, $this->load );
 		$this->search_providers   = new Registry( SearchProvider::class, $this->load );
 		$this->notification_types = new Registry( NotificationType::class, $this->load );
+		$this->email_texts        = new Registry( EmailText::class, $this->load );
 		$this->inbox_sources      = new Registry( InboxSource::class, $this->load );
 		$this->public_events      = new Registry( PublicEvent::class, $this->load );
 		$this->automation_steps   = new Registry( AutomationStep::class, $this->load );

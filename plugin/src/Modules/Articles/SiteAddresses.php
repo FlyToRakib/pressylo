@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Articles;
 
+use Pressylo\Core\Installation;
 use Pressylo\Modules\Taxonomy\Terms;
+use Pressylo\Platform\Newsroom\NewsroomAddress;
 use Pressylo\Theme\PublicPages;
 use WP_Post;
 use WP_Term;
@@ -58,9 +60,15 @@ final class SiteAddresses {
 	/**
 	 * What is needed.
 	 *
-	 * @param ArticleRecords $records Tells the main section.
+	 * @param ArticleRecords  $records      Tells the main section.
+	 * @param NewsroomAddress $newsroom     No section takes its address.
+	 * @param Installation    $installation Knows the address of the area for readers.
 	 */
-	public function __construct( private readonly ArticleRecords $records ) {
+	public function __construct(
+		private readonly ArticleRecords $records,
+		private readonly NewsroomAddress $newsroom,
+		private readonly Installation $installation,
+	) {
 	}
 
 	/**
@@ -76,8 +84,8 @@ final class SiteAddresses {
 		add_filter( 'request', self::use_only_the_number( ... ) );
 		add_filter( 'wp_insert_post_data', $this->add_words( ... ), 20, 2 );
 		add_action( 'template_redirect', $this->forward( ... ), 5 );
-		add_filter( 'wp_insert_term_data', static fn( array $data, string $taxonomy, array $values ): array => Terms::SECTION === $taxonomy ? self::choose_free_slug( $data, (int) ( $values['parent'] ?? 0 ), 0 ) : $data, 10, 3 );
-		add_filter( 'wp_update_term_data', static fn( array $data, int $id, string $taxonomy, array $values ): array => Terms::SECTION === $taxonomy ? self::choose_free_slug( $data, (int) ( $values['parent'] ?? 0 ), $id ) : $data, 10, 4 );
+		add_filter( 'wp_insert_term_data', fn( array $data, string $taxonomy, array $values ): array => Terms::SECTION === $taxonomy ? $this->choose_free_slug( $data, (int) ( $values['parent'] ?? 0 ), 0 ) : $data, 10, 3 );
+		add_filter( 'wp_update_term_data', fn( array $data, int $id, string $taxonomy, array $values ): array => Terms::SECTION === $taxonomy ? $this->choose_free_slug( $data, (int) ( $values['parent'] ?? 0 ), $id ) : $data, 10, 4 );
 		add_filter( 'wp_unique_post_slug', static fn( string $slug, int $id, string $status, string $type, int $parent_id ): string => 'page' === $type && 0 === $parent_id && self::has_section( $slug, 0 ) ? "{$slug}-2" : $slug, 11, 5 );
 		$paths = array();
 		add_action(
@@ -96,11 +104,57 @@ final class SiteAddresses {
 			static function ( int $id ) use ( &$paths ): void {
 				$section = get_term( $id, Terms::SECTION );
 				$path    = $paths[ $id ] ?? '';
-				if ( $section instanceof WP_Term && '' !== $path && self::get_section_path( $section ) !== $path && ! in_array( $path, (array) get_term_meta( $id, self::OLD_PATH, false ), true ) ) {
-					add_term_meta( $id, self::OLD_PATH, $path );
+				if ( $section instanceof WP_Term && '' !== $path && self::get_section_path( $section ) !== $path ) {
+					self::keep_path( $id, $path );
 				}
 			}
 		);
+		add_action(
+			'pre_delete_term',
+			static function ( int $id, string $taxonomy ): void {
+				if ( Terms::SECTION === $taxonomy ) {
+					self::keep_paths_of_deleted( $id );
+				}
+			},
+			10,
+			2
+		);
+	}
+
+	/**
+	 * Remembers an old path of a section.
+	 *
+	 * @param int    $id   The section.
+	 * @param string $path Its path before.
+	 */
+	private static function keep_path( int $id, string $path ): void {
+		if ( ! in_array( $path, (array) get_term_meta( $id, self::OLD_PATH, false ), true ) ) {
+			add_term_meta( $id, self::OLD_PATH, $path );
+		}
+	}
+
+	/**
+	 * Readers of a deleted section go where its articles went. The sections
+	 * below it move up and get another path as well.
+	 *
+	 * @param int $id The section.
+	 */
+	private static function keep_paths_of_deleted( int $id ): void {
+		$section = get_term( $id, Terms::SECTION );
+		$target  = Terms::find_replacement( $id, Terms::SECTION );
+		if ( ! $section instanceof WP_Term || ! $target ) {
+			return;
+		}
+		$below = get_term_children( $id, Terms::SECTION );
+		foreach ( is_array( $below ) ? $below : array() as $child_id ) {
+			$child = get_term( $child_id, Terms::SECTION );
+			if ( $child instanceof WP_Term ) {
+				self::keep_path( $child->term_id, self::get_section_path( $child ) );
+			}
+		}
+		foreach ( array( self::get_section_path( $section ), ...array_filter( (array) get_term_meta( $id, self::OLD_PATH, false ), is_string( ... ) ) ) as $path ) {
+			self::keep_path( $target, $path );
+		}
 	}
 
 	/**
@@ -168,14 +222,14 @@ final class SiteAddresses {
 		// The rules are made again by the next request, when all plugins have added theirs.
 		update_option( 'rewrite_rules', '' );
 		if ( '' !== $style->get_pattern() ) {
-			self::free_section_addresses();
+			$this->free_section_addresses();
 		}
 	}
 
 	/**
 	 * Without "/category" a section could have the address of a page.
 	 */
-	private static function free_section_addresses(): void {
+	private function free_section_addresses(): void {
 		$sections = get_terms(
 			array(
 				'taxonomy'   => Terms::SECTION,
@@ -185,7 +239,7 @@ final class SiteAddresses {
 		);
 		foreach ( is_array( $sections ) ? $sections : array() as $section ) {
 			if ( $section instanceof WP_Term ) {
-				$free = self::choose_free_slug( array( 'slug' => $section->slug ), 0, $section->term_id )['slug'];
+				$free = $this->choose_free_slug( array( 'slug' => $section->slug ), 0, $section->term_id )['slug'];
 				if ( $free !== $section->slug ) {
 					wp_update_term( $section->term_id, Terms::SECTION, array( 'slug' => $free ) );
 				}
@@ -201,7 +255,7 @@ final class SiteAddresses {
 	 * @param int                  $id        The section. 0 for a new one.
 	 * @return array<string, mixed>
 	 */
-	private static function choose_free_slug( array $data, int $parent_id, int $id ): array {
+	private function choose_free_slug( array $data, int $parent_id, int $id ): array {
 		$slug = (string) ( $data['slug'] ?? '' );
 		if ( '' === $slug ) {
 			return $data;
@@ -212,7 +266,8 @@ final class SiteAddresses {
 		}
 		$wanted = $slug;
 		$number = 1;
-		while ( 0 === $parent_id && ( in_array( $slug, PublicPages::RESERVED, true ) || get_page_by_path( $slug ) || ( $slug !== $data['slug'] && self::has_section( $slug, $id ) ) ) ) {
+		$taken  = $this->get_own_addresses();
+		while ( 0 === $parent_id && ( in_array( $slug, $taken, true ) || get_page_by_path( $slug ) || ( $slug !== $data['slug'] && self::has_section( $slug, $id ) ) ) ) {
 			++$number;
 			$slug = "{$wanted}-{$number}";
 		}
@@ -221,12 +276,21 @@ final class SiteAddresses {
 	}
 
 	/**
+	 * First parts of all addresses that Pressylo uses.
+	 *
+	 * @return list<string>
+	 */
+	public function get_own_addresses(): array {
+		return array_values( array_unique( array( ...PublicPages::RESERVED, ...$this->newsroom->get_all_bases(), ...$this->installation->get_account_bases() ) ) );
+	}
+
+	/**
 	 * Whether a section at the top has this slug.
 	 *
 	 * @param string $slug      The slug.
 	 * @param int    $except_id Not this one.
 	 */
-	private static function has_section( string $slug, int $except_id ): bool {
+	public static function has_section( string $slug, int $except_id ): bool {
 		$section = get_term_by( 'slug', $slug, Terms::SECTION );
 		return $section instanceof WP_Term && $section->term_id !== $except_id && 0 === $section->parent;
 	}

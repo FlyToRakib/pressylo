@@ -114,7 +114,9 @@ final class AiModule extends Module {
 		add_filter(
 			'pressylo_public_article',
 			static function ( array $article, array $row ) use ( $container ): array {
-				$article['is_ai_labelled'] = match ( $container->get( AiSettings::class )->read( 'reader_label' ) ) {
+				// What no person has read yet is named in any case.
+				$is_unread                 = 'written' === $row['ai_use'] && $row['needs_review'];
+				$article['is_ai_labelled'] = $is_unread || match ( $container->get( AiSettings::class )->read( 'reader_label' ) ) {
 					'all'   => 'none' !== $row['ai_use'],
 					'none'  => false,
 					default => 'written' === $row['ai_use'],

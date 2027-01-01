@@ -20,4 +20,10 @@ get_template_part(
 	)
 );
 get_template_part( 'template-parts/site/list', null, array( 'has_section' => true ) );
+$pressylo_daily_month = pressylo_daily_get_article_days();
+if ( $pressylo_daily_month['days'] ) {
+	echo '<div class="pressylo-daily-wide pressylo-daily-block">';
+	pressylo_daily_show_calendar( $pressylo_daily_month['month'], $pressylo_daily_month['days'] );
+	echo '</div>';
+}
 get_footer();

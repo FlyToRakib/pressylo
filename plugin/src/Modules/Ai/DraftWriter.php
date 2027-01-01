@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Ai;
 
-use Pressylo\Modules\Articles\Articles;
 use Pressylo\Modules\Articles\ArticleLanguage;
+use Pressylo\Modules\Articles\Articles;
 use Pressylo\Modules\Articles\ArticleText;
 use Pressylo\Modules\Articles\BlockText;
 use Pressylo\Platform\Access\Actor;

@@ -20,6 +20,7 @@ import {
 } from '@pressylo/ui';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState } from 'react';
+import { PageAddresses } from './page-addresses';
 
 export const getAddresses = defineAction(
 	'articles.get_address_settings',
@@ -141,10 +142,13 @@ export default function AddressesPage() {
 			/>
 			<Loaded questions={ [ addresses ] }>
 				{ () => (
-					<AddressForm
-						key={ addresses.data!.style }
-						addresses={ addresses.data! }
-					/>
+					<div className="grid gap-6">
+						<AddressForm
+							key={ addresses.data!.style }
+							addresses={ addresses.data! }
+						/>
+						<PageAddresses pages={ addresses.data!.pages } />
+					</div>
 				) }
 			</Loaded>
 		</>

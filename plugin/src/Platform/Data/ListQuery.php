@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Data;
 
+use InvalidArgumentException;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Crypto\Base64Url;
-use InvalidArgumentException;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

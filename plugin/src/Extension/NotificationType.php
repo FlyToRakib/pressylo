@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Says who must know when something happens, and with which words. A new kind
  * of message is one class like this, nothing else.
  */
-abstract class NotificationType implements Registrable {
+abstract class NotificationType implements MessageWords {
 
 	/**
 	 * Unique name, e.g. "accounts.role_changed".

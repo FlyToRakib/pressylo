@@ -76,7 +76,7 @@ final class RepairArticlesJob extends BackgroundJob {
 		$user_id = (int) ( $arguments['user_id'] ?? 0 );
 		$count   = (int) ( $progress->get_position()['count'] ?? 0 );
 		while ( $this->is_allowed( $user_id ) ) {
-			$id = $this->changes->find_repairable( 1 )[0] ?? 0;
+			$id = $this->changes->find_repairable( 1, 0 === $user_id )[0] ?? 0;
 			if ( ! $id ) {
 				break;
 			}

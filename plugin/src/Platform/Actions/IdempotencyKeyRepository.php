@@ -23,8 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class IdempotencyKeyRepository {
 
-	private const TABLE   = 'idempotency_keys';
-	private const PURPOSE = 'idempotency_keys.result';
+	private const TABLE  = 'idempotency_keys';
+	public const PURPOSE = 'idempotency_keys.result';
 
 	/**
 	 * What is needed.

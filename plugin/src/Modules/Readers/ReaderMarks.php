@@ -53,6 +53,7 @@ final class ReaderMarks {
 		add_action( 'pressylo_article_tools', fn( mixed $article ) => $this->print_save_button( $article instanceof WP_Post ? $article->ID : (int) $article ) );
 		add_action( 'pressylo_follow_button', fn( mixed $type, mixed $id ) => $this->print_follow_button( (string) $type, (int) $id ), 10, 2 );
 		add_action( 'wp_ajax_' . self::REQUEST, $this->answer( ... ) );
+		add_action( 'wp_ajax_nopriv_' . self::REQUEST, self::forget( ... ) );
 		add_action( 'set_logged_in_cookie', static fn( string $cookie, int $expire ) => self::set_cookie( '1', $expire ), 10, 2 ); // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Only the time is needed.
 		add_action( 'clear_auth_cookie', static fn() => self::set_cookie( '', 1 ) );
 	}
@@ -168,6 +169,16 @@ final class ReaderMarks {
 			) : null,
 		);
 		wp_add_inline_script( self::REQUEST, 'window.pressyloReader=' . wp_json_encode( $data, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';', 'before' );
+	}
+
+	/**
+	 * The session has ended without this browser, for example with the account.
+	 * It then stops asking.
+	 */
+	private static function forget(): never {
+		self::set_cookie( '', 1 );
+		NewsroomPage::forbid_caching();
+		wp_send_json( array( 'nonce' => '' ) );
 	}
 
 	/**

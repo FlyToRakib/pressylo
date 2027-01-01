@@ -162,6 +162,31 @@ final class ServerHealth {
 	}
 
 	/**
+	 * Templates in a child theme that were copied from an older one. Each
+	 * template of a theme that is made for this has a line "@version".
+	 *
+	 * @return list<string>
+	 */
+	public static function find_old_templates(): array {
+		if ( ! is_child_theme() ) {
+			return array();
+		}
+		$read = static function ( string $file ): string {
+			$head = is_file( $file ) ? (string) file_get_contents( $file, false, null, 0, 2048 ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of a theme on this server.
+			return 1 === preg_match( '~@version\s+([0-9][0-9A-Za-z.-]*)~', $head, $found ) ? $found[1] : '';
+		};
+		$old  = array();
+		foreach ( wp_get_theme()->get_files( 'php', 4 ) as $name => $file ) {
+			$ours = $read( get_template_directory() . "/{$name}" );
+			if ( '' !== $ours && version_compare( $read( $file ), $ours, '<' ) ) {
+				$old[] = $name;
+			}
+		}
+		/* translators: %s: names of files. */
+		return $old ? array( sprintf( __( 'These files of your child theme were copied from an older version: %s. Compare them with the files of the theme, and take over what has changed.', 'pressylo' ), implode( ', ', $old ) ) ) : array();
+	}
+
+	/**
 	 * A reminder when nobody seems to keep copies.
 	 *
 	 * @return list<string>

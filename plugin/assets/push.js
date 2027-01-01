@@ -1,5 +1,5 @@
 /**
- * "Get news" and the bell beside "Follow". What a device has chosen is kept in
+ * "Get notifications" and the bell beside "Follow". What a device has chosen is kept in
  * the browser, so no page has to ask the server. The browser asks its question
  * only after somebody has pressed one of these buttons.
  */
@@ -126,8 +126,20 @@
 	} );
 
 	const bells = document.querySelectorAll( '[data-pressylo-bell]' );
+	const buttons = document.querySelectorAll( '[data-pressylo-push]' );
+	const firstWords = buttons[ 0 ]?.textContent.trim();
 	const showBells = () => {
 		const { topics } = getChoice();
+		const isOn =
+			canPush &&
+			window.Notification.permission === 'granted' &&
+			readChoice() !== null;
+		for ( const button of buttons ) {
+			button.classList.toggle( 'is-on', isOn );
+			button.querySelector( 'span' ).textContent = isOn
+				? words.button
+				: firstWords;
+		}
 		for ( const bell of bells ) {
 			const topic = readBell( bell );
 			bell.setAttribute(
@@ -140,13 +152,16 @@
 	const dialog = document.querySelector( '.pressylo-push' );
 	const message = dialog?.querySelector( '.pressylo-push-message' );
 	const boxes = dialog
-		? [ ...dialog.querySelectorAll( '[name="section"]' ) ]
+		? [ ...dialog.querySelectorAll( '[name="section"], [name="topic"]' ) ]
 		: [];
 	const breaking = dialog?.querySelector( '[name="breaking"]' );
 	const end = dialog?.querySelector( '.pressylo-push-end' );
 
+	const help = dialog?.querySelector( '.pressylo-push-help' );
+
 	const explain = ( text ) => {
 		if ( dialog ) {
+			help.hidden = canPush;
 			message.textContent = text;
 			if ( ! dialog.open ) {
 				dialog.showModal();
@@ -185,18 +200,19 @@
 		for ( const box of boxes ) {
 			box.checked = getChoice().topics.some(
 				( { type, id } ) =>
-					type === 'section' && id === Number( box.value )
+					type === box.name && id === Number( box.value )
 			);
 		}
 		end.hidden = ! choice;
+		help.hidden = canPush;
 		message.textContent = canPush ? '' : words.iphone;
 		dialog.showModal();
 	};
 
 	// What the window does not list, e.g. an author, stays as it is.
 	const readDialog = () => {
-		const shown = boxes.map( ( { value } ) => ( {
-			type: 'section',
+		const shown = boxes.map( ( { name, value } ) => ( {
+			type: name,
 			id: Number( value ),
 		} ) );
 		return {
@@ -212,10 +228,11 @@
 
 	// An iPhone can do it only from its start screen. There, we explain it.
 	if ( canPush || isApplePhone ) {
-		for ( const button of document.querySelectorAll(
-			'[data-pressylo-push]'
-		) ) {
+		for ( const button of buttons ) {
 			button.hidden = ! dialog;
+			button
+				.closest( '.pressylo-push-part' )
+				?.toggleAttribute( 'hidden', ! dialog );
 			button.addEventListener( 'click', openDialog );
 		}
 		for ( const bell of bells ) {

@@ -9,8 +9,11 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\ContentImport;
 
+use Pressylo\Modules\Articles\ArticleAccess;
 use Pressylo\Modules\Articles\ArticleNotification;
+use Pressylo\Modules\Articles\ArticleRecords;
 use Pressylo\Platform\Notifications\NewNotification;
+use Pressylo\Platform\Notifications\Recipients;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -20,6 +23,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  * For the editors of its section. Items without an article wait on the list.
  */
 final class ItemWaits extends ArticleNotification {
+
+	/**
+	 * What is needed.
+	 *
+	 * @param ArticleRecords         $records    Rows of articles.
+	 * @param ArticleAccess          $access     Who may do what.
+	 * @param Recipients             $recipients Finds people by their rights.
+	 * @param ImportedItemRepository $items      What came from outside.
+	 */
+	public function __construct( ArticleRecords $records, ArticleAccess $access, Recipients $recipients, private readonly ImportedItemRepository $items ) {
+		parent::__construct( $records, $access, $recipients );
+	}
 
 	/**
 	 * Unique name.
@@ -59,6 +74,22 @@ final class ItemWaits extends ArticleNotification {
 	 */
 	public function get_recipients( array $payload ): array {
 		return $this->find_people( $payload['article_id'], 'publish_articles' );
+	}
+
+	/**
+	 * Somebody else may have looked at it.
+	 */
+	public function get_watched_record(): string {
+		return 'post';
+	}
+
+	/**
+	 * Whether it does not wait any more.
+	 *
+	 * @param int $record_id The article.
+	 */
+	public function is_done( int $record_id ): bool {
+		return 'waiting' !== ( $this->items->find_by_article( $record_id )['status'] ?? '' );
 	}
 
 	/**

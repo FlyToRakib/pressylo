@@ -42,6 +42,10 @@ final class PreviewPage {
 				if ( ! $query->is_main_query() || ! $query->is_singular() || ! $post instanceof WP_Post || 'publish' === $post->post_status || 'trash' === $post->post_status || $container->get( PreviewLinkRepository::class )->find_article( $token ) !== $post->ID ) {
 					return $posts;
 				}
+				// Also when the embargo came after the link.
+				if ( ArticleVisibility::is_under_embargo( $container->get( ArticleRecords::class )->get( $post ) ) ) {
+					return $posts;
+				}
 				self::protect();
 				// Only for this page. Nothing is saved.
 				$copy                 = clone $post;

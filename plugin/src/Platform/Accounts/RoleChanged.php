@@ -48,7 +48,7 @@ final class RoleChanged extends NotificationType {
 	 * @param array<string, mixed> $payload "user_id".
 	 */
 	public function describe( array $payload ): NewNotification {
-		return new NewNotification( 'role:' . wp_generate_uuid4(), 'account', array(), 'user', $payload['user_id'] );
+		return new NewNotification( 'role:' . wp_generate_uuid4(), 'my-account', array(), 'user', $payload['user_id'] );
 	}
 
 	/**

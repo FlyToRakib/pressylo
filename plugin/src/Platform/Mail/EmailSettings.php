@@ -11,6 +11,8 @@ namespace Pressylo\Platform\Mail;
 
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Brand\Brand;
+use Pressylo\Platform\Crypto\EncryptionException;
+use Pressylo\Platform\Crypto\Encryptor;
 use Pressylo\Platform\Settings\SettingsRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -27,14 +29,28 @@ final class EmailSettings {
 	private const METHOD_SMTP = 'smtp';
 
 	/**
+	 * Fingerprint of the server through which a test email has left.
+	 */
+	private const TESTED_OPTION = 'pressylo_tested_mail_server';
+
+	/**
+	 * Whether a test email is leaving now.
+	 *
+	 * @var bool
+	 */
+	private bool $is_trying = false;
+
+	/**
 	 * What is needed.
 	 *
-	 * @param SettingsRepository $settings Where they are kept.
-	 * @param Brand              $brand    Name of the publication.
+	 * @param SettingsRepository $settings  Where they are kept.
+	 * @param Brand              $brand     Name of the publication.
+	 * @param Encryptor          $encryptor Makes the fingerprint.
 	 */
 	public function __construct(
 		private readonly SettingsRepository $settings,
 		private readonly Brand $brand,
+		private readonly Encryptor $encryptor,
 	) {
 	}
 
@@ -89,10 +105,68 @@ final class EmailSettings {
 	}
 
 	/**
-	 * Whether Pressylo itself speaks with a mail server.
+	 * Whether Pressylo itself speaks with a mail server. Only after a test
+	 * email, so a wrong password never stops all emails.
 	 */
 	public function uses_own_server(): bool {
+		return $this->has_own_server() && ( $this->is_trying || $this->is_server_tested() );
+	}
+
+	/**
+	 * Whether a mail server is entered that waits for its test.
+	 */
+	public function needs_server_test(): bool {
+		return $this->has_own_server() && ! $this->is_server_tested();
+	}
+
+	/**
+	 * Uses the server for one test email. When it left, the server is used
+	 * from now on.
+	 *
+	 * @param callable(): void $send Sends the email, or throws.
+	 */
+	public function try_server( callable $send ): void {
+		$this->is_trying = true;
+		try {
+			$send();
+		} finally {
+			$this->is_trying = false;
+		}
+		$this->mark_server_as_tested();
+	}
+
+	/**
+	 * The server that is entered now works.
+	 */
+	public function mark_server_as_tested(): void {
+		update_option( self::TESTED_OPTION, $this->get_fingerprint() );
+	}
+
+	/**
+	 * Whether a mail server was chosen.
+	 */
+	private function has_own_server(): bool {
 		return self::METHOD_SMTP === $this->get( 'sending_method' ) && '' !== $this->get( 'smtp_host' );
+	}
+
+	/**
+	 * Whether a test email has left with exactly these data.
+	 */
+	private function is_server_tested(): bool {
+		$tested = (string) get_option( self::TESTED_OPTION, '' );
+		try {
+			return '' !== $tested && hash_equals( $tested, $this->get_fingerprint() );
+		} catch ( EncryptionException ) {
+			// The password cannot be read any more. MailServer tells people about it.
+			return true;
+		}
+	}
+
+	/**
+	 * Changes with every part of the data.
+	 */
+	private function get_fingerprint(): string {
+		return $this->encryptor->hash_for_search( (string) wp_json_encode( $this->get_server() ), 'mail_server' );
 	}
 
 	/**

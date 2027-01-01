@@ -84,6 +84,7 @@ final class ArticlePreparer {
 			'key_points'         => $is_long && ! ContentAdditions::has_key_points( $post->post_content ),
 			'links'              => $is_long && ! str_contains( $post->post_content, 'href="' . home_url( '/' ) ),
 			'ad_mode'            => AdMode::All->value === $values['ad_mode'],
+			'main_image_id'      => ! $is_open && ! has_post_thumbnail( $post ),
 		);
 		return array_keys( array_filter( $wanted ) );
 	}
@@ -91,7 +92,7 @@ final class ArticlePreparer {
 	/**
 	 * Whether somebody has written a title for search engines that says too
 	 * little or is cut. Only a person changes what a person has written, so
-	 * this is never repaired by itself.
+	 * this is repaired only when somebody asks for it.
 	 *
 	 * @param WP_Post              $post The article.
 	 * @param array<string, mixed> $row  Its row.
@@ -132,7 +133,7 @@ final class ArticlePreparer {
 		if ( ! $stories ) {
 			unset( $schema['links'] );
 		}
-		if ( ! $schema ) {
+		if ( ! $schema && ! in_array( 'main_image_id', $wanted, true ) ) {
 			return self::clean( array(), $post, $sections, $topics, $stories, array() );
 		}
 		$schema += array(

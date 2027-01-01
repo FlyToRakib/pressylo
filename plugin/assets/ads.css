@@ -108,7 +108,9 @@
 	/* Without its ad it would be too narrow for every ad. */
 	min-width: 160px;
 	min-height: var(--pressylo-ad-height);
-	margin-block: 0;
+
+	/* The button "Follow" stands below. Nobody may touch the ad by mistake. */
+	margin-block: 0 0.75rem;
 
 	/* On the baseline the line would grow when the ad arrives. */
 	vertical-align: top;

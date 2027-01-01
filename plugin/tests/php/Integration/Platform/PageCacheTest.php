@@ -106,6 +106,7 @@ final class PageCacheTest extends NewsroomTestCase {
 		$rules = array_values( array_filter( $this->asked, static fn( array $one ): bool => str_ends_with( $one['path'], '/rules' ) ) );
 		self::assertCount( 2, $rules );
 		self::assertSame( 'bypass_by_default', $rules[0]['body']['action_parameters']['edge_ttl']['mode'] );
+		self::assertStringContainsString( 'and not lower(http.request.uri.path.extension) in {"css" "js" ', $rules[0]['body']['expression'] );
 		self::assertFalse( $rules[1]['body']['action_parameters']['cache'] );
 		self::assertStringContainsString( '"/newsroom"', $rules[1]['body']['expression'] );
 

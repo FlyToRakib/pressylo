@@ -1,6 +1,6 @@
 # Pressylo Daily Theme: Architecture
 
-> **Status:** version 15, 30 December 2026. New: places for "Get news" and the reader's bell.
+> **Status:** version 15, 30 December 2026. New: places for "Get notifications" and the reader's bell.
 > **What** the theme shows is in [pressylo.md](pressylo.md), Section 23. The functions it uses are in [plugin-architecture.md](plugin-architecture.md), Section 22.
 > "Plan §" means pressylo.md, "Plugin §" means plugin-architecture.md. "§" alone means this document.
 
@@ -144,12 +144,13 @@ A module that is switched off leaves no gap: its zone, menu entry and page disap
 | `top_stories` | 3 to 8 | manual, mixed, newest | ✓ | ✓ | ✓ | ✓ |
 | `latest` | 5 to 12 | newest | ✓ | ✓ | – | ✓ |
 | `special_coverage` | 0 to 6 | coverage | ✓ | ✓ | ✓ | ✓ |
-| `section_row_1` to `section_row_12` | 3 to 6 | newest, mixed | ✓ | ✓ | ✓ | ✓ |
+| `section_row_1` to `section_row_10` | 3 to 6 | newest, mixed | ✓ | ✓ | ✓ | ✓ |
 | `opinion` | 0 to 6 | newest, mixed | ✓ | ✓ | ✓ | – |
 | `video` | 0 to 5 | newest, mixed | ✓ | ✓ | ✓ | – |
 | `gallery` | 0 to 5 | newest, mixed | ✓ | – | ✓ | – |
 | `most_read` | 5 to 10 | most_read | ✓ | ✓ | ✓ | ✓ |
 
+- **Built simpler:** every layout has all of these zones, and an editor hides what is not wanted. The marks above show where a zone fits best.
 - Keys are the same in all layouts, so changing the layout keeps the placements.
 - **Too few articles,** for example on a new site: a zone shows what there is, and a zone without any disappears. A site without articles shows one friendly sentence, never an empty frame.
 - The headings of `latest`, `video` and `gallery` lead to `/latest/`, `/latest/video/` and `/latest/gallery/`.
@@ -248,7 +249,7 @@ The sample newspaper comes from the plugin, because themes may not import conten
 
 - **Section:** name, subsections, lead story, cards, then a list. The editor can fill the top like the front page (layouts `section_standard` and `section_large`).
 - **Topic:** short description, follow button, list.
-- **Follow button** on section, topic and author pages and under each article: "Follow", and beside it a bell for push on this device. "Get news" for breaking news stands in the footer and the large menu. All are printed by the plugin (Plan §21.2) and are missing if the module is off. No window opens by itself.
+- **Follow button** on section, topic and author pages and under each article: "Follow", and beside it a bell for push on this device. "Get notifications" for breaking news stands in the footer and in the top line of the large menu, beside "Close"; on a phone only its bell is seen there. When it is on, it says "Notifications on" with a full bell, and its window has "Stop notifications". All are printed by the plugin (Plan §21.2) and are missing if the module is off. No window opens by itself.
 - **Author:** photo, position, biography, links, list.
 - **Date:** calendar to go to other days, under `/date/…`.
 - **Search:** field, number of results, section and date filter as a normal form.
@@ -314,7 +315,7 @@ A **retracted** article shows only the explanation. The **print view** has text,
 | **Cards** | Six kinds (§2). A photo gallery says how many pictures it has. One heading, one link that covers the card, no button inside a link. Time as "12 minutes ago" for today, made in the browser, with the full date in the HTML |
 | **Date line** | Today's date, with the Bangla or Hijri date if chosen. The HTML contains today and tomorrow, and a tiny script shows the right one. So a cached page never shows yesterday's date after midnight |
 | **Masthead** | Logo or name in the headline font. Small and fixed after scrolling, can be switched off |
-| **Menus** | Places: main, top line, footer 1 to 3, social, legal |
+| **Menus** | Places: main, footer 1 to 3, social, legal |
 | **Large menu** | Button "All" (its full name for screen readers is "All sections"): every section with its subsections in columns, services, search. Only links, no articles, so the page stays light. Keyboard and Escape |
 | **Topics line** | Five to ten topics of the day, to swipe on phones. Disappears when there are none |
 | **Phone menu** | Full screen, opens from a real button, sections and subsections, works without JavaScript through a link to the footer menu |
@@ -488,7 +489,7 @@ Seven, all visible in the Newsroom under "Appearance" and in the WordPress Custo
 
 | Key | Choices | Default |
 |---|---|---|
-| `style_preset` | Classic red, Ocean blue, Forest green, Ink. Sets the others with one click | Classic red |
+| `style_preset` | Classic red, Ocean blue, Forest green, Ink. Sets the others with one click. Chosen in the Newsroom, not in the Customizer | Classic red |
 | `accent_color` | Any color with enough contrast | `#B80000` |
 | `headline_font` | Serif, sans | Serif |
 | `body_font` | Sans, serif | Sans |

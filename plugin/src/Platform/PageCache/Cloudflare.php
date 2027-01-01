@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\PageCache;
 
+use Pressylo\Core\Installation;
 use Pressylo\Extension\CdnProvider;
 use Pressylo\Platform\Http\ConnectedAccountRepository;
 use Pressylo\Platform\Http\HttpClient;
@@ -39,14 +40,16 @@ final class Cloudflare implements CdnProvider {
 	/**
 	 * What is needed.
 	 *
-	 * @param HttpClient                 $client   Sends requests.
-	 * @param ConnectedAccountRepository $accounts Keeps the key.
-	 * @param NewsroomAddress            $newsroom Where the Newsroom is.
+	 * @param HttpClient                 $client       Sends requests.
+	 * @param ConnectedAccountRepository $accounts     Keeps the key.
+	 * @param NewsroomAddress            $newsroom     Where the Newsroom is.
+	 * @param Installation               $installation Knows where the area for readers is.
 	 */
 	public function __construct(
 		private readonly HttpClient $client,
 		private readonly ConnectedAccountRepository $accounts,
 		private readonly NewsroomAddress $newsroom,
+		private readonly Installation $installation,
 	) {
 	}
 
@@ -135,6 +138,12 @@ final class Cloudflare implements CdnProvider {
 	}
 
 	/**
+	 * Files that Cloudflare keeps without being asked. Many servers send them
+	 * without a time, and our rule for pages would then not keep them.
+	 */
+	private const FILES = array( 'css', 'js', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'svg', 'ico', 'woff', 'woff2', 'ttf', 'pdf', 'mp4', 'webm', 'mp3' );
+
+	/**
 	 * The two rules, as Cloudflare writes them. The last one wins.
 	 *
 	 * @return list<array{description: string, expression: string, action: string, action_parameters: array<string, mixed>}>
@@ -143,7 +152,7 @@ final class Cloudflare implements CdnProvider {
 		$host    = self::get_host();
 		$folder  = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
 		$private = array();
-		foreach ( array( '/' . $this->newsroom->get_base(), '/account', '/wp-admin', '/wp-login.php' ) as $path ) {
+		foreach ( array( '/' . $this->newsroom->get_base(), '/' . $this->installation->get_account_bases()[0], '/wp-admin', '/wp-login.php' ) as $path ) {
 			$private[] = "starts_with(http.request.uri.path, \"{$folder}{$path}\")";
 		}
 		foreach ( array( 'wordpress_logged_in', 'wp-postpass', 'comment_author' ) as $cookie ) {
@@ -153,7 +162,7 @@ final class Cloudflare implements CdnProvider {
 		return array(
 			array(
 				'description'       => 'Pressylo: keep public pages as the website says',
-				'expression'        => "(http.host eq \"{$host}\")",
+				'expression'        => "(http.host eq \"{$host}\" and not lower(http.request.uri.path.extension) in {\"" . implode( '" "', self::FILES ) . '"})',
 				'action'            => 'set_cache_settings',
 				'action_parameters' => array(
 					'cache'       => true,

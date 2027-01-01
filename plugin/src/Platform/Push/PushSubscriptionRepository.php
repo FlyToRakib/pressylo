@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Push;
 
-use Pressylo\Platform\Crypto\Encryptor;
 use Pressylo\Platform\Crypto\Base64Url;
+use Pressylo\Platform\Crypto\Encryptor;
 use Pressylo\Platform\Data\Database;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,7 +31,7 @@ final class PushSubscriptionRepository {
 	 */
 	private const MOST_FOR_EACH = 10;
 
-	private const PURPOSE = 'push_subscriptions.keys';
+	public const PURPOSE = 'push_subscriptions.keys';
 
 	/**
 	 * What is needed.

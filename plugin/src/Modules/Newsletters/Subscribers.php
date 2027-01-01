@@ -9,13 +9,14 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Newsletters;
 
+use Pressylo\Extension\EmailText;
 use Pressylo\Platform\Access\Actor;
-use Pressylo\Platform\Brand\Brand;
 use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Jobs\JobRunner;
 use Pressylo\Platform\Limits\RateLimiter;
 use Pressylo\Platform\Mail\EmailMessage;
 use Pressylo\Platform\Mail\EmailSuppressionRepository;
+use Pressylo\Platform\Mail\EmailTexts;
 use Pressylo\Platform\Mail\Mailer;
 use WP_User;
 
@@ -44,7 +45,7 @@ final class Subscribers {
 	 * @param Mailer                     $mailer       Sends the question.
 	 * @param EmailSuppressionRepository $suppressions Addresses that get nothing.
 	 * @param RateLimiter                $limiter      Counts.
-	 * @param Brand                      $brand        Name of the newspaper.
+	 * @param EmailTexts                 $texts        Words that the newspaper can change.
 	 */
 	public function __construct(
 		private readonly SubscriberRepository $people,
@@ -53,7 +54,7 @@ final class Subscribers {
 		private readonly Mailer $mailer,
 		private readonly EmailSuppressionRepository $suppressions,
 		private readonly RateLimiter $limiter,
-		private readonly Brand $brand,
+		private readonly EmailTexts $texts,
 	) {
 	}
 
@@ -95,21 +96,49 @@ final class Subscribers {
 		if ( $this->limiter->count( 'newsletter_question:' . SubscriberRepository::get_hash( $email ), self::MOST_EMAILS, DAY_IN_SECONDS ) > 0 ) {
 			return;
 		}
-		$list = implode( ', ', $newsletters );
-		$name = $this->brand->get_name();
+		$list  = implode( ', ', $newsletters );
+		$known = $this->texts->write( 'newsletters.already_subscribed', get_locale(), array( 'newsletters' => $list ) );
 		$this->mailer->queue(
 			$is_known ? new EmailMessage(
 				$person['email'],
 				'newsletters.already_subscribed',
 				get_locale(),
-				/* translators: %s: name of the newspaper. */
-				sprintf( __( 'You already get the newsletters of %s', 'pressylo' ), $name ),
-				array(
-					/* translators: %s: names of newsletters. */
-					sprintf( __( 'Somebody has just entered your address for: %s. You get this already, so there is nothing to do.', 'pressylo' ), $list ),
-				),
+				$known['subject'],
+				$known['lines'],
 				is_requested: true
 			) : $this->write_question( $person['email'], $list, $this->links->get_confirm_url( $person['id'] ) )
+		);
+	}
+
+	/**
+	 * Words that the newspaper can change.
+	 *
+	 * @return list<EmailText>
+	 */
+	public static function get_texts(): array {
+		$names = array( 'newsletters' => __( 'Names of the newsletters', 'pressylo' ) );
+		return array(
+			new EmailText(
+				'newsletters.confirm_subscription',
+				__( 'New subscriber of a newsletter', 'pressylo' ),
+				'newsletters',
+				static fn(): array => array(
+					'title' => __( 'Please confirm: newsletters of {publication_name}', 'pressylo' ),
+					'text'  => __( 'You want to get: {newsletters}.', 'pressylo' ) . "\n\n" . __( 'Please press the button, so that we know it was really you. If it was not you, do nothing. Then you get nothing.', 'pressylo' ),
+				),
+				$names,
+				__( 'Yes, send them to me', 'pressylo' )
+			),
+			new EmailText(
+				'newsletters.already_subscribed',
+				__( 'Somebody subscribes a second time', 'pressylo' ),
+				'newsletters',
+				static fn(): array => array(
+					'title' => __( 'You already get the newsletters of {publication_name}', 'pressylo' ),
+					'text'  => __( 'Somebody has just entered your address for: {newsletters}. You get this already, so there is nothing to do.', 'pressylo' ),
+				),
+				$names
+			),
 		);
 	}
 
@@ -121,17 +150,13 @@ final class Subscribers {
 	 * @param string $url   Address of the button.
 	 */
 	public function write_question( string $email, string $names, string $url ): EmailMessage {
+		$words = $this->texts->write( 'newsletters.confirm_subscription', get_locale(), array( 'newsletters' => $names ) );
 		return new EmailMessage(
 			$email,
 			'newsletters.confirm_subscription',
 			get_locale(),
-			/* translators: %s: name of the newspaper. */
-			sprintf( __( 'Please confirm: newsletters of %s', 'pressylo' ), $this->brand->get_name() ),
-			array(
-				/* translators: %s: names of newsletters. */
-				sprintf( __( 'You want to get: %s.', 'pressylo' ), $names ),
-				__( 'Please press the button, so that we know it was really you. If it was not you, do nothing. Then you get nothing.', 'pressylo' ),
-			),
+			$words['subject'],
+			$words['lines'],
 			__( 'Yes, send them to me', 'pressylo' ),
 			$url,
 			is_requested: true,

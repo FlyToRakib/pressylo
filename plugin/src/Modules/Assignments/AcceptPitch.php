@@ -76,8 +76,11 @@ final class AcceptPitch extends Action {
 		if ( $is_ready ) {
 			$changes['article_id'] = $this->assignments->create_draft( $new );
 		}
+		if ( $new['photographer_id'] === $context->actor->user_id ) {
+			$changes['photographer_answer'] = AssignmentStatus::Accepted->value;
+		}
 		$row = $this->assignments->update( $row, $input['version'], $changes, $context, 'pitch_decided' );
-		if ( ! $is_ready ) {
+		if ( Assignments::find_waiting_people( $row ) ) {
 			Assignments::tell( 'assignment_created', $row, $context );
 		}
 		return $this->assignments->describe( $row, $context->actor );

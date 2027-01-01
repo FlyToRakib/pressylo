@@ -144,6 +144,46 @@ What [the plan](pressylo.md) promises and the code does not have yet. Found on 3
 | H4 | 1 | WordPress's export and deletion of personal data finds notices, tips and the log of emails | 37 | Done |
 | H5 | 1 | Addresses of e-paper pictures cannot be guessed | 39 | Done |
 
+## I. Second reading, against version 1.0.0
+
+Found on 31 December 2026 by reading the plan line by line against commit `f983497`. The owner said yes to 1 to 30 and 33.
+
+| # | Order | Gap | State |
+|---|---|---|---|
+| I1 | 1 | A preview link opens an article under embargo | Done: no new link, and old ones stop |
+| I2 | 1 | Replace the encryption key without losing anything | Done |
+| I3 | 1 | A release was possible after a part of the full test | Done |
+| I4 | 1 | Our rule at Cloudflare can stop pictures and scripts from being kept | Done, not tried at Cloudflare itself |
+| I5 | 1 | A mail server is used without a test | Done |
+| I6 | 1 | Names of readers and commenters in the audit log | Done |
+| I7 | 1 | An AI article that nobody has read may appear without a label | Done |
+| I8 | 1 | Old addresses of deleted sections, topics, authors and special coverage | Done |
+| I9 | 1 | A live blog shows only its newest 100 entries | Done |
+| I10 | 1 | Four messages open a page that does not exist | Done |
+| I11 | 1 | Three cache plugins were tested with their cache switched off | Done |
+| I12 | 2 | Each person answers for an assignment | Done |
+| I13 | 2 | Messages about retracted articles, later breaking news and assignments without an article | Done |
+| I14 | 2 | The Audience Editor changes only search and social fields | Done |
+| I15 | 2 | More people see their part of the audit log; decisions in wp-admin are in it | Done |
+| I16 | 2 | Caption and credit of the main video, video in a live blog | Done |
+| I17 | 2 | The address of the Newsroom can be changed | Done |
+| I18 | 2 | A sponsor for one special coverage or live blog | Done |
+| I19 | 2 | "Repair all" also for topics, key points, titles and order of headings | Done |
+| I20 | 2 | Visits of each social post | Done |
+| I21 | 2 | AI suggests pictures of the own library | Done |
+| I22 | 2 | The search finds media, topics, pages and campaigns | Done |
+| I23 | 2 | All texts of emails can be changed | Done |
+| I24 | 2 | Pages come back from the trash in the Newsroom | Done |
+| I25 | 2 | Setup offers a front page; an icon when none is chosen | Done |
+| I26 | 2 | Import: author rule, address for apps from the server | Done |
+| I27 | 2 | Places for ads on coverage, e-paper and classifieds | Done |
+| I28 | 3 | About 15 small points | Done |
+| I29 | 3 | More tests | Done |
+| I30 | 3 | Old sentences in the plan | Done |
+| I31 | later | Bangla and English on one website with Polylang | Waits |
+| I32 | later | Import of old articles from another website | Waits, a CSV file works |
+| I33 | 2 | The Photo Editor arranges only the gallery of an article | Done |
+
 ## Not gaps: planned for after version 1.0
 
 Paywall, subscriptions and donations; advertisers book and pay by themselves; print export and mobile apps; pictures made by AI; links on areas of an e-paper page; signing in with Google or Facebook.

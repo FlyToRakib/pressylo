@@ -70,6 +70,9 @@ enum VisitSource: string {
 		if ( 'push' === $medium ) {
 			return self::Push;
 		}
+		if ( 'social' === $medium ) {
+			return self::Social;
+		}
 		if ( '' === $host ) {
 			return self::Direct;
 		}

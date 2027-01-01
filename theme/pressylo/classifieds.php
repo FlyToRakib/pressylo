@@ -67,9 +67,13 @@ pressylo_daily_show_ad( 'section_top' );
 				</li>
 			<?php endforeach; ?>
 		</ul>
-		<?php if ( ! $pressylo_daily_page['notices'] ) : ?>
-			<p><?php esc_html_e( 'There are no notices at the moment.', 'pressylo-daily' ); ?></p>
-		<?php endif; ?>
+		<?php
+		if ( $pressylo_daily_page['notices'] ) {
+			pressylo_daily_show_ad( 'list_inline' );
+		} else {
+			echo '<p>' . esc_html__( 'There are no notices at the moment.', 'pressylo-daily' ) . '</p>';
+		}
+		?>
 		<?php pressylo_daily_show_page_links( $pressylo_daily_page['has_more'] ); ?>
 	<?php endif; ?>
 </div>

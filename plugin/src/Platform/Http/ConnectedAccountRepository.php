@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class ConnectedAccountRepository extends Repository {
 
-	private const PURPOSE  = 'connected_accounts';
+	public const PURPOSE   = 'connected_accounts';
 	private const PATIENCE = 30;
 
 	/**

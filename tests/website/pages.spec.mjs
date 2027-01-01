@@ -26,6 +26,23 @@ const DATA = {
 	author: 'ProfilePage',
 	page: 'WebPage',
 };
+/** What search engines may not show. All others they may. */
+const NOT_INDEXED = [
+	'search',
+	'nothing',
+	'day',
+	'missing',
+	'latest',
+	'place',
+	'account',
+	// Articles of the sample newspaper are no news.
+	'article',
+	'opinion',
+	'gallery',
+	'review',
+	'fact_check',
+	'live',
+];
 const WORDS =
 	STATE === 'bangla'
 		? JSON.parse(
@@ -197,6 +214,36 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 		expect( share, 'height of ads' ).toBeLessThanOrEqual(
 			page.viewportSize().width < 600 ? 0.3 : 0.5
 		);
+		// Nobody may touch an ad by mistake, and one that stays is narrow.
+		const tooClose = await page.evaluate( () => {
+			const near = ( a, b ) =>
+				a.left < b.right &&
+				b.left < a.right &&
+				a.top < b.bottom + 8 &&
+				b.top < a.bottom + 8;
+			const seen = ( { width, height } ) => width > 0 && height > 0;
+			const buttons = [
+				...document.querySelectorAll(
+					'main button, main video, main audio, main .pagination a'
+				),
+			].filter(
+				// Buttons in a closed menu have a place, but nobody sees them.
+				( one ) =>
+					! one.closest( '.pressylo-ad' ) && one.checkVisibility()
+			);
+			return [ ...document.querySelectorAll( 'main .pressylo-ad' ) ]
+				.filter( ( ad ) => {
+					const box = ad.getBoundingClientRect();
+					return (
+						seen( box ) &&
+						buttons
+							.map( ( one ) => one.getBoundingClientRect() )
+							.some( ( one ) => seen( one ) && near( box, one ) )
+					);
+				} )
+				.map( ( ad ) => ad.dataset.slot );
+		} );
+		expect( tooClose, 'ads beside buttons' ).toEqual( [] );
 		const shifts = await page.evaluate( () => window.shifts );
 		expect(
 			shifts.filter( ( [ value ] ) => value > 0.01 ),
@@ -240,6 +287,25 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 				),
 				'headings at the edge of the screen'
 			).toEqual( [] );
+		}
+		if ( STATE === 'both' ) {
+			const rule = page.locator( 'meta[name="robots"]' );
+			const words = ( await rule.count() )
+				? await rule.first().getAttribute( 'content' )
+				: '';
+			expect( words.includes( 'noindex' ), `robots: ${ words }` ).toBe(
+				NOT_INDEXED.includes( name )
+			);
+			if ( ! NOT_INDEXED.includes( name ) ) {
+				await expect(
+					page.locator( 'link[rel="canonical"]' )
+				).toHaveCount( 1 );
+			}
+		}
+		if ( STATE === 'both' && name === 'coverage' ) {
+			await expect(
+				page.locator( 'meta[name="description"]' )
+			).toHaveCount( 1 );
 		}
 		if ( STATE !== 'theme' && DATA[ name ] ) {
 			const data = await readData( page );
@@ -499,15 +565,59 @@ test( 'a reader sends a tip with a file', async ( { page } ) => {
 	await expect( page.getByText( 'We have got your tip' ) ).toBeVisible();
 } );
 
+test( 'the button says when notifications are on, and stops them', async ( {
+	page,
+} ) => {
+	test.skip( STATE !== 'both' );
+	await page.addInitScript( () => {
+		if ( 'Notification' in window ) {
+			Object.defineProperty( window.Notification, 'permission', {
+				get: () => 'granted',
+			} );
+		}
+		window.localStorage.setItem(
+			'pressylo-push',
+			JSON.stringify( {
+				breaking: true,
+				topics: [],
+				checked: Date.now(),
+			} )
+		);
+	} );
+	await page.goto( PAGES.page );
+	test.skip(
+		! ( await page.evaluate(
+			() =>
+				'serviceWorker' in window.navigator &&
+				'PushManager' in window &&
+				'Notification' in window
+		) ),
+		'This browser has no push messages.'
+	);
+	const footer = page.getByRole( 'contentinfo' );
+	await footer.getByRole( 'button', { name: 'Notifications on' } ).click();
+	await page
+		.getByRole( 'dialog' )
+		.getByRole( 'button', { name: 'Stop notifications' } )
+		.click();
+	await expect(
+		footer.getByRole( 'button', {
+			name: 'Get notifications',
+			includeHidden: true,
+		} )
+	).toHaveCount( 1 );
+} );
+
 test( 'a reader chooses what comes to the phone', async ( { page } ) => {
 	test.skip( STATE !== 'both' );
 	await page.goto( PAGES.page );
 	await page
 		.getByRole( 'contentinfo' )
-		.getByRole( 'button', { name: 'Get news' } )
+		.getByRole( 'button', { name: 'Get notifications' } )
 		.click();
 	const dialog = page.getByRole( 'dialog' );
 	await expect( dialog.getByLabel( 'Breaking news' ) ).toBeChecked();
+	await expect( dialog.locator( '[name="topic"]' ).first() ).toBeVisible();
 	await dialog.getByRole( 'button', { name: 'Close' } ).click();
 	await expect( dialog ).toBeHidden();
 } );

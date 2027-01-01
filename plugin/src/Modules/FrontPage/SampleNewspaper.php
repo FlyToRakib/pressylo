@@ -168,6 +168,7 @@ final class SampleNewspaper {
 			$id,
 			array(
 				'story_format'    => $article['format'],
+				'is_sponsored'    => 'sponsored' === $article['format'],
 				'main_section_id' => $section,
 				'priority'        => $article['priority'] ?? 0,
 				'kicker'          => $article['kicker'][ $language ] ?? '',

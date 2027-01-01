@@ -63,6 +63,7 @@ import { ArticleCoverage } from '../coverage/article-coverage';
 import { ArticleSocial } from '../social-publishing/article-social';
 import { BothVersions } from './both-versions';
 import { forgetKeptText, type KeptText, readKeptText } from './kept-text';
+import { ArticleParts } from './article-parts';
 import { ArticleSearch } from './article-search';
 import { ArticleSettings, type Fields, Group } from './article-settings';
 import { hasBlockEditor } from './block-editor';
@@ -393,6 +394,12 @@ function Editor( {
 	const navigate = useNavigate();
 	const canEdit = first.allowed_actions.includes( 'edit' );
 	const lock = useArticleLock( first.id, canEdit );
+	/** Only the words for search engines, or only the pictures. */
+	const mayChangePart =
+		! isSuggesting &&
+		[ 'edit_seo', 'edit_gallery' ].some( ( part ) =>
+			first.allowed_actions.includes( part )
+		);
 	const canWrite = isSuggesting || ( canEdit && ! lock.holder );
 	const draft = useDraft( first, canWrite, isSuggesting );
 	const { article, save } = draft;
@@ -788,7 +795,16 @@ function Editor( {
 									<>
 										{ progressGroup }
 										{ aiGroup }
-										{ settings }
+										{ mayChangePart ? (
+											<ArticleParts
+												key={ first.version }
+												first={ first }
+												version={ first.version }
+												onSaved={ () => onReload() }
+											/>
+										) : (
+											settings
+										) }
 										{ searchGroup }
 										{ cardsGroup }
 										{ coverageGroup }

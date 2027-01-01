@@ -60,6 +60,7 @@ final class ListMedia extends Action {
 							'licence'       => InputFields::choice( array_column( MediaLicence::cases(), 'value' ) ),
 							'collection_id' => InputFields::id(),
 							'has_credit'    => array( 'type' => 'boolean' ),
+							'attachment_id' => InputFields::id(),
 						),
 						array( '-uploaded', 'uploaded' )
 					),

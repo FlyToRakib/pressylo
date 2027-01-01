@@ -11,6 +11,7 @@ namespace Pressylo\Modules\ContentImport;
 
 use Pressylo\Core\Container;
 use Pressylo\Core\Module;
+use Pressylo\Extension\EncryptedTable;
 use Pressylo\Extension\ExtensionRegistries;
 use Pressylo\Extension\Permission;
 use Pressylo\Extension\PublicEvent;
@@ -156,6 +157,7 @@ final class ContentImportModule extends Module {
 				}
 			)
 		);
+		$registries->encrypted_tables->add( new EncryptedTable( 'import_sources', __( 'Sources of articles', 'pressylo' ), 'content_import', array( 'secret_encrypted' => ImportSources::PURPOSE ) ) );
 		$registries->retention_rules->add(
 			new RetentionRule(
 				'content_import.items',

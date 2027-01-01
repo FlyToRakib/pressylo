@@ -9,9 +9,11 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Advertising;
 
+use Pressylo\Extension\EmailText;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Mail\EmailMessage;
+use Pressylo\Platform\Mail\EmailTexts;
 use Pressylo\Platform\Mail\Mailer;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -29,11 +31,13 @@ final class InvoiceEmail {
 	 * @param AdInvoices $invoices The invoices.
 	 * @param Mailer     $mailer   Sends it.
 	 * @param AdSettings $settings Whether it goes by itself.
+	 * @param EmailTexts $texts    Words that the newspaper can change.
 	 */
 	public function __construct(
 		private readonly AdInvoices $invoices,
 		private readonly Mailer $mailer,
 		private readonly AdSettings $settings,
+		private readonly EmailTexts $texts,
 	) {
 	}
 
@@ -81,7 +85,28 @@ final class InvoiceEmail {
 	}
 
 	/**
-	 * The words.
+	 * Words that the newspaper can change.
+	 */
+	public static function get_text(): EmailText {
+		return new EmailText(
+			'invoice',
+			__( 'Invoice', 'pressylo' ),
+			'advertising',
+			static fn(): array => array(
+				'title' => __( 'Invoice {invoice_number} from {sender_name}', 'pressylo' ),
+				'text'  => __( 'Dear {contact_name},', 'pressylo' ) . "\n\n" . __( 'Here is your invoice.', 'pressylo' ) . "\n\n{note}",
+			),
+			array(
+				'invoice_number' => __( 'Number of the invoice', 'pressylo' ),
+				'sender_name'    => __( 'Name of the publisher', 'pressylo' ),
+				'contact_name'   => __( 'Name of the customer', 'pressylo' ),
+				'note'           => __( 'Note on the invoice', 'pressylo' ),
+			)
+		);
+	}
+
+	/**
+	 * The email.
 	 *
 	 * @param array<string, mixed> $row  The invoice.
 	 * @param int                  $open What still has to be paid.
@@ -101,14 +126,23 @@ final class InvoiceEmail {
 		$facts[ __( 'Total', 'pressylo' ) ]        = $write( $row['total_amount'] );
 		$facts[ __( 'Still to pay', 'pressylo' ) ] = $write( $open );
 		$facts[ __( 'Pay until', 'pressylo' ) ]    = wp_date( (string) get_option( 'date_format' ), (int) strtotime( "{$row['due_on']} 12:00:00 UTC" ) ) . '';
+
+		$words = $this->texts->write(
+			'invoice',
+			get_locale(),
+			array(
+				'invoice_number' => $row['invoice_number'],
+				'sender_name'    => $row['parties']['from']['name'],
+				'contact_name'   => $row['parties']['to']['contact_name'] ? $row['parties']['to']['contact_name'] : $row['parties']['to']['name'],
+				'note'           => $row['note'],
+			)
+		);
 		return new EmailMessage(
 			(string) ( $row['parties']['to']['email'] ?? '' ),
 			'invoice',
 			get_locale(),
-			/* translators: 1: number of an invoice, 2: name of the newspaper. */
-			sprintf( __( 'Invoice %1$s from %2$s', 'pressylo' ), $row['invoice_number'], $row['parties']['from']['name'] ),
-			/* translators: %s: name of a person or company. */
-			array_values( array_filter( array( sprintf( __( 'Dear %s,', 'pressylo' ), $row['parties']['to']['contact_name'] ? $row['parties']['to']['contact_name'] : $row['parties']['to']['name'] ), __( 'Here is your invoice.', 'pressylo' ), $row['note'] ), static fn( string $line ): bool => '' !== $line ) ),
+			$words['subject'],
+			$words['lines'],
 			facts: $facts,
 			record_type: 'ad_invoice',
 			record_id: $row['id']
