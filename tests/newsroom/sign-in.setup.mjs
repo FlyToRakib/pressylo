@@ -33,7 +33,10 @@ test( 'an owner signs in and protects the account', async ( {
 	await expect( page.getByRole( 'dialog' ) ).toContainText( 'Welcome to' );
 	await takePicture( page, 'welcome' );
 	await page.getByRole( 'button', { name: 'Skip' } ).click();
-	await page.getByRole( 'link', { name: 'Set it up' } ).click();
+	await page
+		.locator( 'main' )
+		.getByRole( 'link', { name: 'Set it up' } )
+		.click();
 
 	await page.getByRole( 'button', { name: 'Set up' } ).first().click();
 	const confirmation = page.getByRole( 'dialog', {
