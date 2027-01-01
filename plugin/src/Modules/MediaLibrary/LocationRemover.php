@@ -127,7 +127,8 @@ final class LocationRemover {
 		// The photo and its small preview have one table each.
 		for ( $count = 0; $count < 5 && $table > 0; $count++ ) {
 			$entries = self::read_number( $data, $base + $table, 2, $is_little );
-			for ( $entry = 0; $entry < min( $entries, self::MOST_ENTRIES ); $entry++ ) {
+			$most    = min( $entries, self::MOST_ENTRIES );
+			for ( $entry = 0; $entry < $most; $entry++ ) {
 				$place = $base + $table + 2 + $entry * 12;
 				if ( self::GPS_TABLE === self::read_number( $data, $place, 2, $is_little ) ) {
 					self::clean_place( $data, $base, self::read_number( $data, $place + 8, 4, $is_little ), $is_little );

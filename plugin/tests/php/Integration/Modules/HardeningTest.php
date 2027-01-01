@@ -143,8 +143,8 @@ final class HardeningTest extends NewsroomTestCase {
 
 	public function test_a_picture_in_a_page_is_not_deleted(): void {
 		$this->sign_in();
-		$id   = self::create_picture( 'The river' );
-		$page = wp_insert_post(
+		$id    = self::create_picture( 'The river' );
+		$page  = wp_insert_post(
 			array(
 				'post_type'    => 'page',
 				'post_title'   => 'About us',

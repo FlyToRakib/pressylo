@@ -56,11 +56,12 @@ final class PublishingEdgesTest extends NewsroomTestCase {
 		foreach ( array( true, false ) as $is_descending ) {
 			$found  = array();
 			$cursor = '';
+			$turns  = 0;
 			do {
 				$page   = $details->list( AccessScope::everything(), new ListQuery( sort: 'published', is_descending: $is_descending, limit: 2, cursor: $cursor ) );
 				$found  = array( ...$found, ...array_column( $page->rows, 'id' ) );
 				$cursor = (string) $page->next_cursor;
-			} while ( '' !== $cursor && count( $found ) <= $all );
+			} while ( '' !== $cursor && ++$turns <= $all );
 			self::assertCount( $all, array_unique( $found ) );
 			self::assertCount( $all, $found );
 		}
@@ -71,7 +72,6 @@ final class PublishingEdgesTest extends NewsroomTestCase {
 		$reporter = $this->create_person( 'reporter' );
 		$this->open_session( $reporter );
 		$id = $this->write()['id'];
-		$this->sign_in();
 		wp_delete_user( $reporter->ID, $this->editor->ID );
 		self::assertSame( $this->editor->ID, self::get( ArticleDetailsRepository::class )->find( $id, AccessScope::everything() )['author_id'] ?? 0 );
 	}

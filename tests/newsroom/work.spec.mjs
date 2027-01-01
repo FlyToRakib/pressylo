@@ -719,6 +719,32 @@ test( 'the breaking bar shows a message', async ( { page } ) => {
 	expect( problems ).toEqual( [] );
 } );
 
+test( 'two people change the breaking bar, and nobody loses words', async ( {
+	page,
+} ) => {
+	const other = await page.context().newPage();
+	const addMessage = async ( tab, words ) => {
+		await tab.goto( `${ NEWSROOM }/breaking` );
+		await tab.getByRole( 'button', { name: 'Add a message' } ).click();
+		await tab.getByLabel( 'Text', { exact: true } ).last().fill( words );
+	};
+	const save = ( tab ) =>
+		tab.getByRole( 'button', { name: 'Save', exact: true } ).click();
+	await addMessage( page, 'My own words' );
+	await addMessage( other, 'Words of a colleague' );
+	await save( other );
+	await expect( other.getByText( 'Readers see the new bar.' ) ).toBeVisible();
+	await save( page );
+	await expect(
+		page.getByText( /^This was changed meanwhile/ ).first()
+	).toBeVisible();
+	const last = page.getByLabel( 'Text', { exact: true } ).last();
+	await expect( last ).toHaveValue( 'My own words' );
+	await page.getByRole( 'button', { name: 'Show the new version' } ).click();
+	await expect( last ).toHaveValue( 'Words of a colleague' );
+	await other.close();
+} );
+
 test( 'readers get a new entry of a live blog', async ( { page } ) => {
 	const id = await publishArticle( page, 'Election night', 'live_blog' );
 	const problems = watchProblems( page );

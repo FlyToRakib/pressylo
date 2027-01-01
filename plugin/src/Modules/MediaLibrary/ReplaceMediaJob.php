@@ -63,7 +63,7 @@ final class ReplaceMediaJob extends BackgroundJob {
 	public function run( array $arguments, JobProgress $progress ): void {
 		$addresses = self::get_addresses( $arguments['paths'] );
 		if ( ! $progress->get_position() ) {
-			foreach ( $this->uses->find_elsewhere( 0, array_keys( $arguments['paths'] ) ) as $id ) {
+			foreach ( $this->uses->find_elsewhere( 0, array_map( strval( ... ), array_keys( $arguments['paths'] ) ) ) as $id ) {
 				self::change_text( $id, $addresses );
 			}
 		}

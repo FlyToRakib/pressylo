@@ -71,6 +71,9 @@ final class BlockText {
 			// What is a comment here would be a block of WordPress.
 			$comments = ( new DOMXPath( $document ) )->query( '//comment()' );
 			foreach ( $comments ? iterator_to_array( $comments ) : array() as $comment ) {
+				if ( ! $comment instanceof DOMNode ) {
+					continue;
+				}
 				$comment->parentNode?->removeChild( $comment ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Name of PHP.
 			}
 			self::read( $body, $blocks );

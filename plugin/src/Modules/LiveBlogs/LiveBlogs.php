@@ -251,7 +251,8 @@ final class LiveBlogs {
 	/**
 	 * Checks what a person wrote.
 	 *
-	 * @param array<string, mixed> $input Fields of get_input_fields().
+	 * @param array<string, mixed> $input        Fields of get_input_fields().
+	 * @param int                  $old_image_id The picture that is there already.
 	 * @return array{headline: string, body: string, image_id: int, video_url: string, is_key_moment: bool}
 	 * @throws ActionException When it is empty or the picture does not exist.
 	 */

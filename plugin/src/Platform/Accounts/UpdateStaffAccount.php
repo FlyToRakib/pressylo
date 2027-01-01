@@ -64,7 +64,7 @@ final class UpdateStaffAccount extends StaffAction {
 	 * @throws ActionException When the address cannot be used, or the account also belongs to another website.
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$user    = $this->accounts->find( $input['user_id'], $context->actor );
+		$user = $this->accounts->find( $input['user_id'], $context->actor );
 		// Name and address are the same on all websites of a network. Somebody could take over an account of another one.
 		if ( is_multisite() && ! user_can( $context->actor->user_id, 'manage_network_users' ) && count( get_blogs_of_user( $user->ID ) ) > 1 ) {
 			throw new ActionException( 'account_of_network', esc_html__( 'This person also works on another website of this network. Please ask the administrator of the network.', 'pressylo' ), 403 );

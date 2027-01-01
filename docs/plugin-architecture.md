@@ -219,9 +219,9 @@ who is asking → rate limit → permission → second step → validate
 
 - Emails, webhooks and jobs start only after the transaction is saved.
 - WordPress's own hooks (`save_post`, `transition_post_status`) run **inside** the transaction. So our listeners on them only collect work and never contact anything outside.
-- **Two people editing:** records carry `lock_version`. A save with an old version is refused and shows a comparison.
+- **Two people editing:** records carry `lock_version`. A save with an old version is refused and shows a comparison. Forms with a button "Save" stay open when somebody else saves: what was typed stays, and a button shows the new version (`FormOfVersion` in `packages/app`).
 - **Repeated requests:** creating, publishing, sending and money accept an idempotency key.
-- **Locks for money and sold slots:** the row is locked first, always in the same order.
+- **Locks for money and sold slots:** the row is locked first, always in the same order. An action does this in `Action::lock()`, which runs at the start of the transaction, before anything is read.
 
 ### 5.3 REST form
 
