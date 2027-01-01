@@ -17,7 +17,7 @@ const FILES = [
 ];
 // Addresses that programs use, examples, and names of data formats.
 const NO_PAGES =
-	/example\.|localhost|127\.0\.0\.1|[{}$%<]|\/\/(api|graph|gmail|email|oauth2|generativelanguage|login)\.|www\.googleapis|accounts\.google|w3\.org|schema\.org|sitemaps\.org|google\.com\/schemas|yahoo\.com\/mrss|doubleclick|googlesyndication|googletagmanager|openai\.azure\.com|wa\.me|\/(share|sharer|intent)|microsoftonline/;
+	/example\.|localhost|127\.0\.0\.1|[{}$%<]|\/\/(api|graph|gmail|email|oauth2|generativelanguage|login)\.|www\.googleapis|accounts\.google|w3\.org|ns\.adobe\.com|schema\.org|sitemaps\.org|google\.com\/schemas|yahoo\.com\/mrss|doubleclick|googlesyndication|googletagmanager|openai\.azure\.com|wa\.me|\/(share|sharer|intent)|microsoftonline/;
 const found = new Map();
 for ( const file of FILES ) {
 	for ( const [ match ] of readFileSync( file, 'utf8' ).matchAll(
