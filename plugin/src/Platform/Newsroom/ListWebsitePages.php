@@ -70,6 +70,7 @@ final class ListWebsitePages extends Action {
 		}
 		return array( 'pages' => $items );
 	}
+
 	/**
 	 * Schema of the answer.
 	 *

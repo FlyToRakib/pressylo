@@ -163,6 +163,16 @@ test( 'an article is written, saved by itself and published', async ( {
 	await page.getByRole( 'button', { name: 'Publish' } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Publish' } );
 	await takePicture( page, 'work-publish' );
+
+	// A day typed by hand is the years 2, 20 and 202 first.
+	await dialog.getByText( 'Later', { exact: true } ).click();
+	await dialog.getByRole( 'spinbutton' ).first().click();
+	await page.keyboard.type( '12312099' );
+	await expect(
+		dialog.getByRole( 'button', { name: 'Publish later' } )
+	).toBeEnabled();
+	await dialog.getByText( 'Now', { exact: true } ).click();
+
 	await dialog.getByRole( 'button', { name: 'Publish now' } ).click();
 	await expect(
 		page.getByText( 'The article is on the website.' )

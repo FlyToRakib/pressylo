@@ -261,6 +261,15 @@ final class WorkflowTest extends NewsroomTestCase {
 		self::assertSame( array(), $list( 'standard' ) );
 	}
 
+	public function test_nothing_is_asked_about_a_missing_picture(): void {
+		$article = $this->write();
+		$list    = fn(): array => array_column( $this->run_action( 'workflow.get_article_progress', array( 'article_id' => $article['id'] ) )['checklist'], 'is_done', 'key' );
+		self::assertFalse( $list()['main_image'] );
+		self::assertArrayNotHasKey( 'image_credit', $list() );
+		set_post_thumbnail( $article['id'], self::create_picture( 'The river' ) );
+		self::assertTrue( $list()['main_image'] );
+	}
+
 	public function test_the_last_stage_cannot_be_taken_away(): void {
 		$this->sign_in_again();
 		$error = $this->run_refused(

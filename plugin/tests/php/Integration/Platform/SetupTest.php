@@ -96,6 +96,18 @@ final class SetupTest extends IntegrationTestCase {
 		}
 	}
 
+	public function test_drafts_can_be_chosen_as_pages_of_the_publication(): void {
+		$id    = wp_insert_post(
+			array(
+				'post_type'   => 'page',
+				'post_title'  => 'About the paper',
+				'post_status' => 'draft',
+			)
+		);
+		$pages = array_column( $this->run_action( 'platform.list_website_pages' )['pages'], 'title', 'id' );
+		self::assertSame( 'About the paper (draft)', $pages[ $id ] );
+	}
+
 	public function test_next_steps_read_what_is_there(): void {
 		$steps = array_column( $this->run_action( 'platform.get_setup_progress' )['next_steps'], 'is_done', 'key' );
 		self::assertFalse( $steps['second_step'] );
