@@ -726,7 +726,7 @@ test( 'two people change the breaking bar, and nobody loses words', async ( {
 	const addMessage = async ( tab, words ) => {
 		await tab.goto( `${ NEWSROOM }/breaking` );
 		await tab.getByRole( 'button', { name: 'Add a message' } ).click();
-		await tab.getByLabel( 'Text', { exact: true } ).last().fill( words );
+		await tab.getByLabel( 'Text', { exact: true } ).first().fill( words );
 	};
 	const save = ( tab ) =>
 		tab.getByRole( 'button', { name: 'Save', exact: true } ).click();
@@ -738,10 +738,10 @@ test( 'two people change the breaking bar, and nobody loses words', async ( {
 	await expect(
 		page.getByText( /^This was changed meanwhile/ ).first()
 	).toBeVisible();
-	const last = page.getByLabel( 'Text', { exact: true } ).last();
-	await expect( last ).toHaveValue( 'My own words' );
+	const text = page.getByLabel( 'Text', { exact: true } ).first();
+	await expect( text ).toHaveValue( 'My own words' );
 	await page.getByRole( 'button', { name: 'Show the new version' } ).click();
-	await expect( last ).toHaveValue( 'Words of a colleague' );
+	await expect( text ).toHaveValue( 'Words of a colleague' );
 	await other.close();
 } );
 
