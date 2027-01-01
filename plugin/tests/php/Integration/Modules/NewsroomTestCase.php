@@ -47,7 +47,7 @@ abstract class NewsroomTestCase extends IntegrationTestCase {
 		AddArticleDetailsJob::remember_finished();
 		$this->reporter   = $this->create_person( 'reporter' );
 		$this->editor     = $this->create_person( 'editor_in_chief' );
-		$this->section_id = (int) wp_insert_term( 'City ' . bin2hex( random_bytes( 3 ) ), 'category' )['term_id'];
+		$this->section_id = self::create_section( 'City' );
 	}
 
 	/**
@@ -63,7 +63,14 @@ abstract class NewsroomTestCase extends IntegrationTestCase {
 	}
 
 	protected function create_other_section(): int {
-		return (int) wp_insert_term( 'Sport ' . bin2hex( random_bytes( 3 ) ), 'category' )['term_id'];
+		return self::create_section( 'Sport' );
+	}
+
+	private static function create_section( string $name ): int {
+		global $wpdb;
+		$term = wp_insert_term( $name . ' ' . bin2hex( random_bytes( 3 ) ), 'category' );
+		self::assertIsArray( $term, is_wp_error( $term ) ? $term->get_error_code() . ': ' . $wpdb->last_error : '' );
+		return (int) $term['term_id'];
 	}
 
 	protected function write( array $input = array() ): array {
