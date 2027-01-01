@@ -14,8 +14,9 @@ const readJson = ( file ) => JSON.parse( fs.readFileSync( file, 'utf8' ) );
 
 /**
  * Packages can lie beside the one that needs them, or further up.
- * @param name
- * @param from
+ *
+ * @param {string} name Its name.
+ * @param {string} from Folder of the other one.
  */
 function findPackage( name, from ) {
 	for ( let folder = from; ; folder = path.dirname( folder ) ) {

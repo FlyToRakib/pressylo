@@ -16,7 +16,7 @@ export {
 } from './media-choice';
 export { NoAccess, NotFound } from './missing-pages';
 export { MomentField } from './moment-field';
-export { useOpened } from './newer-version';
+export { FormOfVersion, useOpened } from './newer-version';
 export { ColorField, Form, ListPage, SettingsForm } from './page-parts';
 export { PreferenceContext, usePreferences } from './preferences';
 export { Question } from './question';

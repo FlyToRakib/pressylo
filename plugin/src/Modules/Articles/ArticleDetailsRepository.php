@@ -85,6 +85,16 @@ final class ArticleDetailsRepository extends Repository {
 	}
 
 	/**
+	 * WordPress gave all articles of a deleted account to somebody else.
+	 *
+	 * @param int $user_id     The deleted account.
+	 * @param int $new_user_id Who has them now.
+	 */
+	public function follow_new_author( int $user_id, int $new_user_id ): void {
+		$this->database->execute( 'UPDATE %i SET author_id = %d WHERE author_id = %d', array( $this->get_full_table_name(), $new_user_id, $user_id ) );
+	}
+
+	/**
 	 * Articles from before Pressylo, the newest first.
 	 *
 	 * @param int $before_id Only with a smaller id.
@@ -98,13 +108,14 @@ final class ArticleDetailsRepository extends Repository {
 	}
 
 	/**
-	 * Published articles whose time is over and that are still in the lists.
+	 * Published articles whose time is over and that are still in the lists, or
+	 * that should have left the website.
 	 *
 	 * @param int $limit Most articles.
 	 * @return list<array<string, mixed>>
 	 */
 	public function find_expired( int $limit ): array {
-		$rows = $this->database->select_rows( "SELECT d.* FROM %i d JOIN %i s ON s.article_id = d.id WHERE d.expires_at <= %s AND d.post_status = 'publish' ORDER BY d.expires_at LIMIT %d", array( $this->get_full_table_name(), $this->database->get_table( 'article_search' ), gmdate( 'Y-m-d H:i:s' ), $limit ) );
+		$rows = $this->database->select_rows( "SELECT d.* FROM %i d LEFT JOIN %i s ON s.article_id = d.id WHERE d.expires_at <= %s AND d.post_status = 'publish' AND ( s.article_id IS NOT NULL OR d.expiry_action = %s ) ORDER BY d.expires_at LIMIT %d", array( $this->get_full_table_name(), $this->database->get_table( 'article_search' ), gmdate( 'Y-m-d H:i:s' ), ExpiryAction::Unpublish->value, $limit ) );
 		return array_map( $this->convert_row( ... ), $rows );
 	}
 
@@ -164,6 +175,15 @@ final class ArticleDetailsRepository extends Repository {
 			'published' => 'published_at',
 			'due'       => 'due_at',
 		);
+	}
+
+	/**
+	 * A draft is not published, and many articles have no deadline.
+	 *
+	 * @return list<string>
+	 */
+	protected function get_empty_sorts(): array {
+		return array( 'published', 'due' );
 	}
 
 	/**

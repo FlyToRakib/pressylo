@@ -7,6 +7,7 @@ import {
 	MediaDialog,
 	MediaField,
 	Question,
+	FormOfVersion,
 	useLeaveWarning,
 	useOpened,
 	WebsiteLink,
@@ -369,10 +370,9 @@ export default function EditionScreen() {
 							/>
 						}
 					/>
-					<EditionForm
-						key={ edition.data!.version }
-						edition={ edition.data! }
-					/>
+					<FormOfVersion record={ edition.data! }>
+						{ ( opened ) => <EditionForm edition={ opened } /> }
+					</FormOfVersion>
 				</>
 			) }
 		</Loaded>

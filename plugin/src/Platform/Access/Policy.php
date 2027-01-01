@@ -202,6 +202,18 @@ final class Policy {
 	}
 
 	/**
+	 * Whether WordPress or another plugin gives an account rights that else only
+	 * administrators have, for example to install plugins or to manage a shop.
+	 *
+	 * @param WP_User $user A user.
+	 */
+	private static function has_special_rights( WP_User $user ): bool {
+		$all     = array_filter( get_role( 'administrator' )->capabilities ?? array() );
+		$special = array_diff_key( $all, array_filter( get_role( 'editor' )->capabilities ?? array() ) ) + array_fill_keys( array( 'edit_users', 'promote_users', 'unfiltered_html' ), true );
+		return array() !== array_intersect_key( array_filter( $user->allcaps ), $special );
+	}
+
+	/**
 	 * Whether the person may change somebody else's account: only when that
 	 * account has no more power. Otherwise a new email address would be enough
 	 * to take over the account of the Owner.
@@ -210,9 +222,15 @@ final class Policy {
 	 * @param WP_User $user  Whose account.
 	 */
 	public function can_manage_account( Actor $actor, WP_User $user ): bool {
-		if ( self::is_administrator( $user ) || array_filter( array( 'edit_users', 'promote_users', 'unfiltered_html' ), static fn( string $right ): bool => ! empty( $user->allcaps[ $right ] ) ) ) {
-			$own = get_userdata( $actor->user_id );
-			return $actor->is_system || ( $own && self::is_administrator( $own ) );
+		if ( $actor->is_system ) {
+			return true;
+		}
+		$own = get_userdata( $actor->user_id );
+		if ( $own && self::is_administrator( $own ) ) {
+			return true;
+		}
+		if ( self::is_administrator( $user ) || self::has_special_rights( $user ) ) {
+			return false;
 		}
 		foreach ( $this->assignments->get_for( $user ) as $assignment ) {
 			$role = $this->roles->find( $assignment->role_key );

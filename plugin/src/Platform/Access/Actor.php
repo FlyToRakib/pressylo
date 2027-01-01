@@ -112,6 +112,16 @@ final readonly class Actor {
 	}
 
 	/**
+	 * The same one without some rights, for work whose answer goes to others.
+	 *
+	 * @param list<string> $permissions What it must not do.
+	 */
+	public function without( array $permissions ): self {
+		$limits = new ActorLimits( $this->limits?->permissions, $this->limits->section_ids ?? array(), array( ...( $this->limits->refused ?? array() ), ...$permissions ) );
+		return new self( $this->user_id, $this->name, $this->surface, $this->surface_id, address: $this->address, limits: $limits );
+	}
+
+	/**
 	 * Name of a user.
 	 *
 	 * @param WP_User $user A user.

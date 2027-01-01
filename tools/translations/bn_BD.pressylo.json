@@ -4154,7 +4154,6 @@
 	"This file cannot be cropped.": "এই ফাইল ক্রপ করা যায় না।",
 	"This part lies outside of the picture.": "এই অংশটি ছবির বাইরে পড়েছে।",
 	"Delete media": "মিডিয়া মুছুন",
-	"Deletes files forever. Files that an article shows are refused.": "ফাইল চিরতরে মুছে ফেলে। কোনো লেখায় ব্যবহৃত ফাইল মোছা যায় না।",
 	"\"%s\" is used in an article, so it cannot be deleted.": "“%s” একটি লেখায় ব্যবহৃত হচ্ছে, তাই মোছা যাবে না।",
 	"Show where a file is used": "ফাইল কোথায় ব্যবহৃত হয়েছে দেখান",
 	"Lists the articles that show a file. Drafts that you may not see are left out.": "কোন কোন লেখায় ফাইলটি দেখানো হয়, তার তালিকা দেয়। যে খসড়া দেখার অনুমতি আপনার নেই, তা বাদ থাকে।",
@@ -5508,5 +5507,15 @@
 	"All good": "সব ঠিক আছে",
 	"Your newspaper is made in the Newsroom. It has its own page, so your team never needs the WordPress admin area.": "আপনার পত্রিকা তৈরি হয় নিউজরুমে। এর নিজস্ব পাতা আছে, তাই আপনার দলের কখনো WordPress-এর অ্যাডমিন অংশে যেতে হয় না।",
 	"Good first steps": "শুরুতে যা করতে পারেন",
-	"Look at the status of Pressylo": "Pressylo-র অবস্থা দেখুন"
+	"Look at the status of Pressylo": "Pressylo-র অবস্থা দেখুন",
+	"Show the new version": "নতুন সংস্করণ দেখান",
+	"This was changed meanwhile. What you typed is still here. Copy what you need, then continue with the new version.": "এর মধ্যে এটি বদলানো হয়েছে। আপনি যা লিখেছেন তা এখনো এখানে আছে। যা দরকার কপি করে নিন, তারপর নতুন সংস্করণে কাজ করুন।",
+	"This article ends before it would be published. Please change its end first.": "প্রকাশের আগেই এই লেখার মেয়াদ শেষ হয়ে যায়। আগে এর শেষ সময় বদলান।",
+	"The server stopped every time while it worked on this item. Its picture may be too large.": "এটি নিয়ে কাজ করার সময় সার্ভার প্রতিবার থেমে গেছে। হয়তো এর ছবি খুব বড়।",
+	"Deletes files forever. Files that an article or a page shows are refused.": "ফাইল চিরতরে মুছে ফেলে। কোনো লেখা বা পাতায় ব্যবহৃত ফাইল মোছা যায় না।",
+	"\"%1$s\" is used in \"%2$s\", so it cannot be deleted.": "“%1$s” ব্যবহৃত হচ্ছে “%2$s”-এ, তাই মোছা যাবে না।",
+	"This picture is too large for the memory of the server.": "সার্ভারের মেমোরির তুলনায় ছবিটি খুব বড়।",
+	"This article is in the trash.": "এই লেখাটি ট্র্যাশে আছে।",
+	"This person also works on another website of this network. Please ask the administrator of the network.": "এই ব্যক্তি এই নেটওয়ার্কের আরেকটি ওয়েবসাইটেও কাজ করেন। নেটওয়ার্কের প্রশাসককে বলুন।",
+	"Please change your address on the page of your account. There it is confirmed.": "আপনার অ্যাকাউন্টের পাতায় ঠিকানা বদলান। সেখানে তা নিশ্চিত করা হয়।"
 }

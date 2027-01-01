@@ -219,6 +219,15 @@ final class UserSessionRepository {
 	public function end_all_with_programs( int $user_id ): void {
 		$this->end_all( $user_id );
 		WP_Application_Passwords::delete_all_application_passwords( $user_id );
+		/**
+		 * An account may be in the wrong hands, or is closed. Everything that works
+		 * without its password must end, such as keys for programs.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param int $user_id WordPress user.
+		 */
+		do_action( 'pressylo_account_programs_ended', $user_id );
 	}
 
 	/**

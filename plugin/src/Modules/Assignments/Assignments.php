@@ -404,8 +404,9 @@ final class Assignments {
 			$article['lock_version'],
 			array_filter(
 				array(
-					'main_section_id' => $row['section_id'],
-					'desk_id'         => $row['desk_id'],
+					// One of them may have been deleted since the assignment was written.
+					'main_section_id' => $row['section_id'] && term_exists( $row['section_id'], Terms::SECTION ) ? $row['section_id'] : 0,
+					'desk_id'         => $row['desk_id'] && $this->desks->find( $row['desk_id'], AccessScope::everything() ) ? $row['desk_id'] : 0,
 					'place_name'      => $row['place_name'],
 				)
 			),

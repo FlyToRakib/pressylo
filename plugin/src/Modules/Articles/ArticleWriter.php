@@ -125,10 +125,13 @@ final class ArticleWriter {
 			$changes['stage'] = $stage->value;
 			$core            += array( 'post_status' => $stage->get_post_status() );
 		}
+		if ( 'future' === $post->post_status && in_array( $core['post_status'] ?? '', array( 'draft', 'pending' ), true ) ) {
+			$core += self::get_empty_date();
+		}
 		$this->details->update( $id, $changes, $version );
 		$this->records->forget( $id );
 		if ( isset( $input['bylines'] ) ) {
-			$core += $this->save_bylines( $id, $input['bylines'] );
+			$core += $this->save_bylines( $post, $input['bylines'], $actor );
 		}
 		if ( isset( $input['topic_ids'] ) ) {
 			$this->check_terms( $input['topic_ids'], Terms::TOPIC, 'topic_ids' );
@@ -316,6 +319,8 @@ final class ArticleWriter {
 			$sections = $input['section_ids'] ?? array_values( array_diff( is_array( $sections ) ? $sections : array(), array( (int) get_option( 'default_category' ) ) ) );
 			// The main section is always one of the sections.
 			if ( $input['main_section_id'] && ! in_array( $input['main_section_id'], $sections, true ) ) {
+				// A new one takes the place of the old one.
+				$sections             = isset( $input['section_ids'] ) ? $sections : array_values( array_diff( $sections, array( $row['main_section_id'] ) ) );
 				$input['section_ids'] = array( $input['main_section_id'], ...$sections );
 			}
 		}
@@ -363,14 +368,29 @@ final class ArticleWriter {
 	}
 
 	/**
+	 * What was planned and taken back has no day any more. Else it would be
+	 * published with the old one later.
+	 *
+	 * @return array<string, mixed> Fields of WordPress.
+	 */
+	public static function get_empty_date(): array {
+		return array(
+			'edit_date'     => true,
+			'post_date'     => current_time( 'mysql' ),
+			'post_date_gmt' => '0000-00-00 00:00:00',
+		);
+	}
+
+	/**
 	 * Saves the names.
 	 *
-	 * @param int                                                      $id      The article.
+	 * @param WP_Post                                                  $post    The article.
 	 * @param list<array{author_profile_id: int, credit_role: string}> $bylines Authors in their order.
-	 * @return array<string, int> The first one with an account is the author in WordPress.
+	 * @param Actor                                                    $actor   Who does it.
+	 * @return array<string, int> The first one with an account is the author in WordPress. People who name a colleague first keep their own article.
 	 * @throws ActionException When one is missing.
 	 */
-	private function save_bylines( int $id, array $bylines ): array {
+	private function save_bylines( WP_Post $post, array $bylines, Actor $actor ): array {
 		$ids      = array_column( $bylines, 'author_profile_id' );
 		$profiles = $this->profiles->find_many( $ids, AccessScope::everything() );
 		if ( array_diff( $ids, array_keys( $profiles ) ) ) {
@@ -384,7 +404,10 @@ final class ArticleWriter {
 			}
 			$seen[ $key ] = true;
 		}
-		$this->bylines->save( $id, array_values( $bylines ) );
+		$this->bylines->save( $post->ID, array_values( $bylines ) );
+		if ( $actor->user_id > 0 && (int) $post->post_author === $actor->user_id && in_array( $actor->user_id, array_column( $profiles, 'user_id' ), true ) ) {
+			return array();
+		}
 		foreach ( $ids as $profile_id ) {
 			if ( $profiles[ $profile_id ]['user_id'] ) {
 				return array( 'post_author' => $profiles[ $profile_id ]['user_id'] );

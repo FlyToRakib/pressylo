@@ -78,6 +78,7 @@ final class SourceVisitor {
 		$hashes = array_map( static fn( array $entry ): string => ImportedItems::hash( (string) $entry['external_id'] ), $entries );
 		$known  = empty( $source['rules']['accepts_updates'] ) ? $this->table->find_known( $source['id'], $hashes ) : array();
 		$count  = 0;
+		$this->table->mark_seen( $source['id'], $hashes );
 		// The oldest first, so the newest article stands on top.
 		foreach ( array_reverse( $entries, true ) as $key => $entry ) {
 			if ( ! isset( $known[ $hashes[ $key ] ] ) && self::is_wanted( $entry, $source['rules'] ) ) {

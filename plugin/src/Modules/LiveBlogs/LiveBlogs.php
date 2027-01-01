@@ -255,7 +255,11 @@ final class LiveBlogs {
 	 * @return array{headline: string, body: string, image_id: int, video_url: string, is_key_moment: bool}
 	 * @throws ActionException When it is empty or the picture does not exist.
 	 */
-	public static function read( array $input ): array {
+	public static function read( array $input, int $old_image_id = 0 ): array {
+		// A picture that was deleted meanwhile does not hold up other changes.
+		if ( $old_image_id && $old_image_id === $input['image_id'] && ! wp_attachment_is_image( $old_image_id ) ) {
+			$input['image_id'] = 0;
+		}
 		$values = array(
 			'headline'      => sanitize_text_field( $input['headline'] ),
 			'body'          => trim( wp_kses( $input['body'], self::get_allowed_code() ) ),

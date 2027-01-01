@@ -74,12 +74,16 @@ final class RestoreArticle extends Action {
 			throw new ActionException( 'wrong_state', esc_html__( 'This article is not in the trash.', 'pressylo' ), 409 );
 		}
 		$this->details->update( $post->ID, array(), $input['version'] );
-		$as_draft = static fn(): string => 'draft';
+		$was_planned = 'future' === get_post_meta( $post->ID, '_wp_trash_meta_status', true );
+		$as_draft    = static fn(): string => 'draft';
 		add_filter( 'wp_untrash_post_status', $as_draft, PHP_INT_MAX );
 		try {
 			$is_done = (bool) wp_untrash_post( $post->ID );
 		} finally {
 			remove_filter( 'wp_untrash_post_status', $as_draft, PHP_INT_MAX );
+		}
+		if ( $is_done && $was_planned ) {
+			wp_update_post( array( 'ID' => $post->ID ) + ArticleWriter::get_empty_date() );
 		}
 		if ( ! $is_done ) {
 			throw new ActionException( 'not_saved', esc_html__( 'WordPress could not bring this article back.', 'pressylo' ), 409 );

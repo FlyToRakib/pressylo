@@ -25,6 +25,7 @@ final class EmailLogEntryRepository extends Repository {
 
 	public const PURPOSE        = 'email_log_entries';
 	private const CLAIM_SECONDS = 300;
+	private const MOST_CLAIMS   = 6;
 
 	/**
 	 * What is needed.
@@ -78,6 +79,8 @@ final class EmailLogEntryRepository extends Repository {
 		$claim = bin2hex( random_bytes( 8 ) );
 		$now   = time();
 		$table = $this->get_full_table_name();
+		// Each of these stopped its process again and again, or was sent but could not be noted.
+		$this->database->execute( "UPDATE %i SET status = 'failed', claim = '' WHERE status = 'sending' AND claimed_until < %d AND attempts >= %d", array( $table, $now, self::MOST_CLAIMS ) );
 		foreach ( array(
 			"status = 'queued' AND send_after <= %d",
 			// Without its text it was a code or link that somebody waited for. It is too late.

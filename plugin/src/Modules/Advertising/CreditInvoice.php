@@ -67,6 +67,13 @@ final class CreditInvoice extends Action {
 	}
 
 	/**
+	 * Two people never credit the same invoice.
+	 */
+	public function lock(): void {
+		$this->invoices->lock();
+	}
+
+	/**
 	 * Does the work.
 	 *
 	 * @param array<string, mixed> $input   Checked input.

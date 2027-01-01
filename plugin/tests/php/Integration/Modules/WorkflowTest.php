@@ -262,6 +262,7 @@ final class WorkflowTest extends NewsroomTestCase {
 	}
 
 	public function test_nothing_is_asked_about_a_missing_picture(): void {
+		$this->open_session( $this->editor );
 		$article = $this->write();
 		$list    = fn(): array => array_column( $this->run_action( 'workflow.get_article_progress', array( 'article_id' => $article['id'] ) )['checklist'], 'is_done', 'key' );
 		self::assertFalse( $list()['main_image'] );

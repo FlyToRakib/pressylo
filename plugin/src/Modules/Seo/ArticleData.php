@@ -103,7 +103,7 @@ final class ArticleData {
 				'name'  => $article['sponsor']['name'],
 			);
 		}
-		if ( ! $article['is_retracted'] ) {
+		if ( ! $article['is_retracted'] && ! post_password_required( $id ) ) {
 			$data += $this->describe_media( $page ) + $this->describe_format( $format, $article );
 		}
 		/**

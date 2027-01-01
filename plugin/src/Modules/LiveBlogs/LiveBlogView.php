@@ -61,7 +61,8 @@ final class LiveBlogView {
 	 * @return array{status: string, label: string, updates: list<array<string, mixed>>}
 	 */
 	public function get( int $article_id, int $limit = 50, int $offset = 0 ): array {
-		$row = $this->articles->describe( $article_id ) ? $this->live_blogs->find_for_article( $article_id ) : null;
+		$article = post_password_required( $article_id ) ? null : $this->articles->describe( $article_id );
+		$row     = $article && ! $article['is_retracted'] ? $this->live_blogs->find_for_article( $article_id ) : null;
 		if ( ! $row ) {
 			return array(
 				'status'  => '',

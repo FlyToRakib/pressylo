@@ -268,7 +268,7 @@ final class PublicRoutes {
 	 * @return array<string, mixed>|null
 	 */
 	private function describe_live_blog( int $id ): ?array {
-		if ( ! $this->is_on( 'live_blogs' ) ) {
+		if ( ! $this->is_on( 'live_blogs' ) || ! $this->data->describe_article( $id ) ) {
 			return null;
 		}
 		$live = $this->container->get( LiveBlogView::class )->get( $id );

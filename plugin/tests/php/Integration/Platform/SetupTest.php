@@ -90,7 +90,7 @@ final class SetupTest extends IntegrationTestCase {
 		$this->run_action( 'platform.finish_setup', array( 'has_pages' => true ) );
 		self::assertSame( $before + 6, $count() );
 		self::assertSame( 'draft', get_post_status( (int) get_option( 'wp_page_for_privacy_policy' ) ) );
-		self::assertSame( array( 'contact', 'corrections' ), array_keys( pressylo_get_publication()['pages'] ) );
+		self::assertSame( array( 'team', 'contact', 'corrections' ), array_keys( pressylo_get_publication()['pages'] ) );
 		foreach ( get_option( 'pressylo_setup' )['page_ids'] as $id ) {
 			wp_delete_post( $id, true );
 		}

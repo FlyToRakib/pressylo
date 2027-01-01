@@ -64,12 +64,21 @@ abstract class Repository {
 
 	/**
 	 * Columns that a list can be sorted by, by the name of the order. Each one
-	 * needs an index and must never be NULL.
+	 * needs an index.
 	 *
 	 * @return array<string, string>
 	 */
 	protected function get_sorts(): array {
 		return array( 'id' => 'id' );
+	}
+
+	/**
+	 * Orders whose column can be NULL. MySQL puts these rows before all others.
+	 *
+	 * @return list<string>
+	 */
+	protected function get_empty_sorts(): array {
+		return array();
 	}
 
 	/**
@@ -130,9 +139,17 @@ abstract class Repository {
 		if ( $position && 'id' === $sort_column ) {
 			$conditions[] = "id {$is_after} %d";
 			$values[]     = $position[1];
+		} elseif ( $position && '' === $position[0] && in_array( $query->sort, $this->get_empty_sorts(), true ) ) {
+			$conditions[] = $query->is_descending ? '%i IS NULL AND id < %d' : '( %i IS NOT NULL OR id > %d )';
+			array_push( $values, $sort_column, $position[1] );
 		} elseif ( $position ) {
-			$conditions[] = "%i {$is_after}= %s AND ( %i {$is_after} %s OR id {$is_after} %d )";
+			$condition = "%i {$is_after}= %s AND ( %i {$is_after} %s OR id {$is_after} %d )";
 			array_push( $values, $sort_column, $position[0], $sort_column, $position[0], $position[1] );
+			if ( $query->is_descending && in_array( $query->sort, $this->get_empty_sorts(), true ) ) {
+				$condition = "( ( {$condition} ) OR %i IS NULL )";
+				$values[]  = $sort_column;
+			}
+			$conditions[] = $condition;
 		}
 		$direction = $query->is_descending ? 'DESC' : 'ASC';
 		$limit     = min( max( 1, $query->limit ), ListQuery::MOST_ROWS );

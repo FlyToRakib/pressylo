@@ -168,7 +168,7 @@ final class SettingsTest extends IntegrationTestCase {
 
 	public function test_health_names_problems(): void {
 		$this->sign_in();
-		delete_option( 'pressylo_last_job_runs' );
+		update_option( 'pressylo_last_job_runs', array( 'minute' => time() - DAY_IN_SECONDS ) );
 		$checks = array_column( $this->run_action( 'platform.get_health' )['checks'], 'problems', 'key' );
 		self::assertSame( array(), $checks['platform.database'] );
 		self::assertSame( array(), $checks['platform.encryption_key'] );

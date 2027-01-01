@@ -52,6 +52,15 @@ final class MediaFiles {
 	}
 
 	/**
+	 * Paths of all its files.
+	 *
+	 * @return list<string>
+	 */
+	public function get_paths(): array {
+		return array_values( array_unique( array_filter( array( $this->path, ...array_values( $this->sizes ) ) ) ) );
+	}
+
+	/**
 	 * Gives these files to another entry.
 	 *
 	 * @param positive-int $id The entry.

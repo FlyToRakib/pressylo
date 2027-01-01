@@ -149,6 +149,10 @@ final class RemoveTermJob extends BackgroundJob {
 	 */
 	private function move( int $article_id, int $from, int $to, string $taxonomy ): void {
 		$is_added   = 0 === $to || ! is_wp_error( wp_set_object_terms( $article_id, $to, $taxonomy, true ) );
+		if ( $is_added && $to && Terms::SECTION === $taxonomy ) {
+			// The new one is also the main one. Else another section of the article would get its place.
+			$this->database->execute( 'UPDATE %i SET main_section_id = %d WHERE id = %d AND main_section_id = %d', array( $this->database->get_table( 'article_details' ), $to, $article_id, $from ) );
+		}
 		$is_removed = $is_added && true === wp_remove_object_terms( $article_id, $from, $taxonomy );
 		if ( ! $is_removed ) {
 			throw new RuntimeException( esc_html( "Article {$article_id} was not moved." ) );

@@ -33,6 +33,14 @@ abstract class Action implements Registrable {
 	abstract protected function define(): ActionDefinition;
 
 	/**
+	 * Takes the locks that the work needs. Comes before anything is read: in a
+	 * transaction MySQL shows everything as it was at the first reading.
+	 */
+	public function lock(): void {
+		// Most need none.
+	}
+
+	/**
 	 * Does the work. Runs in a transaction when it changes data.
 	 *
 	 * @param array<string, mixed> $input   Checked input.

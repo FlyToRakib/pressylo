@@ -12,6 +12,7 @@ namespace Pressylo\Modules\Articles;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
+use DOMXPath;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -67,6 +68,11 @@ final class BlockText {
 		$body   = $document->getElementsByTagName( 'body' )->item( 0 );
 		$blocks = array();
 		if ( $body ) {
+			// What is a comment here would be a block of WordPress.
+			$comments = ( new DOMXPath( $document ) )->query( '//comment()' );
+			foreach ( $comments ? iterator_to_array( $comments ) : array() as $comment ) {
+				$comment->parentNode?->removeChild( $comment ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Name of PHP.
+			}
 			self::read( $body, $blocks );
 		}
 		return implode( "\n\n", $blocks );

@@ -62,6 +62,13 @@ final class SuspendStaffAccount extends StaffAction {
 	}
 
 	/**
+	 * Two Owners cannot remove each other at the same moment.
+	 */
+	public function lock(): void {
+		$this->roles->lock();
+	}
+
+	/**
 	 * Does the work.
 	 *
 	 * @param array<string, mixed> $input   Checked input.
@@ -75,7 +82,6 @@ final class SuspendStaffAccount extends StaffAction {
 		if ( Policy::is_administrator( $user ) ) {
 			throw new ActionException( 'wordpress_administrator', esc_html__( 'This is an administrator of WordPress. Please take that role away in WordPress first.', 'pressylo' ), 409 );
 		}
-		$this->roles->lock();
 		$this->accounts->check_not_last_owner( $user );
 		$this->database->after_rollback( static fn() => clean_user_cache( $user->ID ) );
 		$before = AccountStatus::get( $user->ID );

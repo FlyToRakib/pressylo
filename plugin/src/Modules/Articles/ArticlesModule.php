@@ -104,6 +104,7 @@ final class ArticlesModule extends Module {
 		OutsideContent::register( $container );
 		$container->get( SiteAddresses::class )->register();
 		add_filter( 'pressylo_hand_over_work', static fn( mixed $count, int $user_id, int $new_user_id ): int => (int) $count + $container->get( ArticleDetailsRepository::class )->give_open_to( $user_id, $new_user_id ), 10, 3 );
+		add_action( 'deleted_user', static fn( int $user_id, ?int $new_user_id ) => $new_user_id && $container->get( ArticleDetailsRepository::class )->follow_new_author( $user_id, $new_user_id ), 10, 2 );
 		add_action( 'admin_init', static fn() => current_user_can( 'manage_options' ) && $container->get( SiteAddresses::class )->choose_for_new_site() );
 		add_filter( 'the_content', static fn( mixed $content ): string => $container->get( Corrections::class )->replace_retracted( (string) $content ), 100 );
 		// A draft may lose its last word, and an empty one can be thrown away.

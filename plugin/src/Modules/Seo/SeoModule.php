@@ -86,7 +86,8 @@ final class SeoModule extends Module {
 	 */
 	public function start( Container $container ): void {
 		add_filter( 'pressylo_next_steps', static fn( array $steps ): array => array( ...$steps, NextSteps::describe( 'search_console', __( 'Connect Google Search Console', 'pressylo' ), 'settings/search', '' !== $container->get( SearchSettings::class )->read()['google_code'] ) ) );
-		add_action( 'after_setup_theme', ShareImages::register( ... ), 20 );
+		// At once: after an update, modules start when "after_setup_theme" is over.
+		ShareImages::register();
 		// Other plugins are all there now.
 		add_action( 'init', static fn() => HeadTags::register( $container ) );
 		Sitemaps::register( $container );

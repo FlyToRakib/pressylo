@@ -2,7 +2,16 @@
  * Two people change the same record. Nobody overwrites the other: what only
  * one of them has changed is joined, and for the rest a person decides.
  */
-import { useState } from 'react';
+import { Button, Notice } from '@pressylo/ui';
+import { __ } from '@wordpress/i18n';
+import {
+	createContext,
+	Fragment,
+	type ReactNode,
+	useContext,
+	useEffect,
+	useState,
+} from 'react';
 
 export type Value = string | number | boolean;
 export type Values = Record< string, Value >;
@@ -42,4 +51,68 @@ export function joinVersions( first: Values, own: Values, others: Values ) {
 export function useOpened< Type >( record: Type ): Type {
 	const [ opened ] = useState( () => record );
 	return opened;
+}
+
+/** Tells the form around it whether there is something to lose. */
+const ReportChanges = createContext< ( isChanged: boolean ) => void >(
+	() => {}
+);
+
+/**
+ * Keeps a form from being replaced while it has unsaved changes.
+ *
+ * @param isChanged Whether there is something to lose.
+ */
+export function useReportChanges( isChanged: boolean ) {
+	const report = useContext( ReportChanges );
+	useEffect( () => {
+		report( isChanged );
+		return () => report( false );
+	}, [ report, isChanged ] );
+}
+
+/**
+ * A form that begins anew with each version of its record. When somebody else
+ * has saved while there are own changes, these stay, and the person decides.
+ * The form must use "useLeaveWarning".
+ *
+ * @param props          Properties.
+ * @param props.record   The newest version.
+ * @param props.children Makes the form.
+ */
+export function FormOfVersion< Type extends { version: number | string } >( {
+	record,
+	children,
+}: {
+	record: Type;
+	children: ( opened: Type ) => ReactNode;
+} ) {
+	const [ opened, setOpened ] = useState( record );
+	const [ isChanged, setChanged ] = useState( false );
+	const isNewer = record.version !== opened.version;
+	if ( isNewer && ! isChanged ) {
+		setOpened( record );
+	}
+	return (
+		<ReportChanges.Provider value={ setChanged }>
+			{ isNewer && isChanged && (
+				<div className="mb-4">
+					<Notice
+						tone="warning"
+						action={
+							<Button onPress={ () => setOpened( record ) }>
+								{ __( 'Show the new version', 'pressylo' ) }
+							</Button>
+						}
+					>
+						{ __(
+							'This was changed meanwhile. What you typed is still here. Copy what you need, then continue with the new version.',
+							'pressylo'
+						) }
+					</Notice>
+				</div>
+			) }
+			<Fragment key={ opened.version }>{ children( opened ) }</Fragment>
+		</ReportChanges.Provider>
+	);
 }

@@ -36,6 +36,14 @@ final class LocationRemover {
 	private const MOST_BYTES = 134217728;
 
 	/**
+	 * Real files stay far below these. A file that somebody made to keep the server busy does not.
+	 */
+	private const MOST_PLACES  = 32;
+	private const MOST_ENTRIES = 512;
+	private const MOST_LENGTH  = 4096;
+	private const MOST_PARTS   = 100000;
+
+	/**
 	 * Cleans a file.
 	 *
 	 * @param string $path Where it is.
@@ -80,7 +88,7 @@ final class LocationRemover {
 	 */
 	private static function clean_picture( string $data ): string {
 		preg_match_all( '/(?:Exif\x00\x00|EXIF.{4}|\x00{4})(?=II\x2A\x00|MM\x00\x2A)/s', $data, $found, PREG_OFFSET_CAPTURE );
-		foreach ( $found[0] as list( $sign, $offset ) ) {
+		foreach ( array_slice( $found[0], 0, self::MOST_PLACES ) as list( $sign, $offset ) ) {
 			self::clean_photo_data( $data, $offset + strlen( $sign ) );
 		}
 		return self::clean_text_data( $data );
@@ -119,10 +127,12 @@ final class LocationRemover {
 		// The photo and its small preview have one table each.
 		for ( $count = 0; $count < 5 && $table > 0; $count++ ) {
 			$entries = self::read_number( $data, $base + $table, 2, $is_little );
-			for ( $entry = 0; $entry < $entries; $entry++ ) {
+			for ( $entry = 0; $entry < min( $entries, self::MOST_ENTRIES ); $entry++ ) {
 				$place = $base + $table + 2 + $entry * 12;
 				if ( self::GPS_TABLE === self::read_number( $data, $place, 2, $is_little ) ) {
 					self::clean_place( $data, $base, self::read_number( $data, $place + 8, 4, $is_little ), $is_little );
+					// A photo has one place.
+					break;
 				}
 			}
 			$table = self::read_number( $data, $base + $table + 2 + $entries * 12, 4, $is_little );
@@ -160,8 +170,8 @@ final class LocationRemover {
 			return $data;
 		}
 		$blank = static fn( array $found ): string => $found[1] . str_repeat( ' ', strlen( $found[3] ) ) . $found[4];
-		$data  = (string) preg_replace_callback( '/(exif:GPS\w+\s*=\s*(["\']))([^"\']{0,200})(\2)/', $blank, $data );
-		return (string) preg_replace_callback( '/(<exif:GPS(\w+)[^>]*>)([^<]{0,200})(<\/exif:GPS\2>)/', $blank, $data );
+		$data  = preg_replace_callback( '/(exif:GPS\w{1,40}\s{0,9}=\s{0,9}(["\']))([^"\']{0,200})(\2)/', $blank, $data ) ?? $data;
+		return preg_replace_callback( '/(<exif:GPS(\w{1,40})[^>]{0,200}>)([^<]{0,200})(<\/exif:GPS\2>)/', $blank, $data ) ?? $data;
 	}
 
 	/**
@@ -178,6 +188,7 @@ final class LocationRemover {
 		$end    = (int) ( fstat( $file )['size'] ?? 0 );
 		$offset = 0;
 		$is_ok  = true;
+		$parts  = 0;
 		while ( $offset + 8 <= $end && 0 === fseek( $file, $offset ) ) {
 			$head = (string) fread( $file, 16 );
 			$size = self::read_number( $head, 0, 4, false );
@@ -191,6 +202,7 @@ final class LocationRemover {
 			if ( 'moov' === substr( $head, 4, 4 ) || 'meta' === substr( $head, 4, 4 ) ) {
 				$is_ok = $size <= self::MOST_BYTES && $this->clean_video_part( $file, $offset, $size );
 			}
+			$is_ok = $is_ok && ++$parts < self::MOST_PARTS;
 			if ( ! $is_ok ) {
 				break;
 			}
@@ -243,14 +255,14 @@ final class LocationRemover {
 	}
 
 	/**
-	 * Writes zeros, never behind the end of the file.
+	 * Writes zeros, never behind the end of the file. A value of a place is short.
 	 *
 	 * @param string $data   Content.
 	 * @param int    $offset Where.
 	 * @param int    $size   How many.
 	 */
 	private static function overwrite( string &$data, int $offset, int $size ): void {
-		$last = min( strlen( $data ), $offset + $size );
+		$last = min( strlen( $data ), $offset + min( self::MOST_LENGTH, $size ) );
 		for ( $place = max( 0, $offset ); $place < $last; $place++ ) {
 			$data[ $place ] = "\0";
 		}

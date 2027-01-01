@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Articles;
 
 use Pressylo\Modules\Authors\ArticleBylineRepository;
+use Pressylo\Modules\Taxonomy\DeskRepository;
+use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
@@ -33,11 +35,13 @@ final class DuplicateArticle extends Action {
 	 * @param Articles                $articles Finds and describes articles.
 	 * @param ArticleWriter           $writer   Saves articles.
 	 * @param ArticleBylineRepository $bylines  Names of authors.
+	 * @param DeskRepository          $desks    All desks.
 	 */
 	public function __construct(
 		private readonly Articles $articles,
 		private readonly ArticleWriter $writer,
 		private readonly ArticleBylineRepository $bylines,
+		private readonly DeskRepository $desks,
 	) {
 	}
 
@@ -70,6 +74,9 @@ final class DuplicateArticle extends Action {
 		$fields = array_intersect_key( $source, ArticleFields::get_input_fields() );
 		// The new one has its own times and its own address.
 		$fields = array_diff_key( $fields, array_flip( array( 'slug', 'due_at', 'embargo_until', 'expires_at', 'is_breaking' ) ) );
+		if ( $fields['desk_id'] && ! $this->desks->find( $fields['desk_id'], AccessScope::everything() ) ) {
+			$fields['desk_id'] = 0;
+		}
 		foreach ( array( 'lead_media', 'format_fields', 'search_settings' ) as $name ) {
 			$fields[ $name ] = (array) $fields[ $name ];
 		}

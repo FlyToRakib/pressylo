@@ -51,7 +51,7 @@ final class DeleteMedia extends Action {
 		return new ActionDefinition(
 			'media_library.delete_media',
 			__( 'Delete media', 'pressylo' ),
-			__( 'Deletes files forever. Files that an article shows are refused.', 'pressylo' ),
+			__( 'Deletes files forever. Files that an article or a page shows are refused.', 'pressylo' ),
 			ActionEffect::Destructive,
 			'upload_media',
 			InputFields::describe( array( 'attachment_ids' => InputFields::ids( 100, 1 ) ) ),
@@ -88,6 +88,11 @@ final class DeleteMedia extends Action {
 			if ( $this->uses->count_articles( $id ) > 0 ) {
 				/* translators: %s: title of a file. */
 				throw new ActionException( 'media_in_use', esc_html( sprintf( __( '"%s" is used in an article, so it cannot be deleted.', 'pressylo' ), get_the_title( $id ) ) ), 409, array( 'attachment_id' => $id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- A number.
+			}
+			$others = $this->uses->find_elsewhere( $id, MediaFiles::read( $id )->get_paths() );
+			if ( $others ) {
+				/* translators: 1: title of a file, 2: title of a page. */
+				throw new ActionException( 'media_in_use', esc_html( sprintf( __( '"%1$s" is used in "%2$s", so it cannot be deleted.', 'pressylo' ), get_the_title( $id ), get_the_title( $others[0] ) ) ), 409, array( 'attachment_id' => $id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- A number.
 			}
 			$context->record_change( RecordChange::create( 'attachment', $id, get_the_title( $id ), array( 'file_name' => wp_basename( (string) get_attached_file( $id ) ) ), array() ) );
 		}

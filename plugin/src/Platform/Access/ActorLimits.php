@@ -21,12 +21,14 @@ final readonly class ActorLimits {
 	/**
 	 * The limits.
 	 *
-	 * @param list<string> $permissions Only these permissions.
-	 * @param list<int>    $section_ids Only these sections. Empty for no limit.
+	 * @param list<string>|null $permissions Only these permissions. Null for no limit.
+	 * @param list<int>         $section_ids Only these sections. Empty for no limit.
+	 * @param list<string>      $refused     Never these permissions.
 	 */
 	public function __construct(
-		public array $permissions,
+		public ?array $permissions,
 		public array $section_ids = array(),
+		public array $refused = array(),
 	) {
 	}
 
@@ -38,7 +40,7 @@ final readonly class ActorLimits {
 	 * @param bool        $ignores_scope Whether it is not about records of sections.
 	 */
 	public function limit( AccessScope $scope, string $permission, bool $ignores_scope ): AccessScope {
-		if ( ! in_array( $permission, $this->permissions, true ) ) {
+		if ( in_array( $permission, $this->refused, true ) || ( null !== $this->permissions && ! in_array( $permission, $this->permissions, true ) ) ) {
 			return AccessScope::nothing();
 		}
 		if ( ! $this->section_ids || $ignores_scope ) {

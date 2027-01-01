@@ -26,6 +26,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ImportedItemRepository extends Repository {
 
 	/**
+	 * Every change counts the version up, and so does every try.
+	 */
+	private const MOST_VERSIONS = 4;
+
+	/**
 	 * An item by the number of its source.
 	 *
 	 * @param int    $source_id The source.
@@ -95,12 +100,15 @@ final class ImportedItemRepository extends Repository {
 	}
 
 	/**
-	 * Frees items whose process was stopped by the server.
+	 * Frees items whose process was stopped by the server. An item that stopped it
+	 * again and again waits for a person instead.
 	 *
 	 * @return int How many.
 	 */
 	public function free_lost(): int {
-		return $this->database->execute( "UPDATE %i SET status = 'received' WHERE status = 'working' AND updated_at < %s", array( $this->get_full_table_name(), gmdate( 'Y-m-d H:i:s', time() - 15 * MINUTE_IN_SECONDS ) ) );
+		$before = gmdate( 'Y-m-d H:i:s', time() - 15 * MINUTE_IN_SECONDS );
+		$this->database->execute( "UPDATE %i SET status = 'waiting', wait_reason = %s WHERE status = 'working' AND updated_at < %s AND lock_version >= %d", array( $this->get_full_table_name(), __( 'The server stopped every time while it worked on this item. Its picture may be too large.', 'pressylo' ), $before, self::MOST_VERSIONS ) );
+		return $this->database->execute( "UPDATE %i SET status = 'received' WHERE status = 'working' AND updated_at < %s", array( $this->get_full_table_name(), $before ) );
 	}
 
 	/**
@@ -177,12 +185,24 @@ final class ImportedItemRepository extends Repository {
 	}
 
 	/**
+	 * Remembers that a source still has these, so they are not forgotten and come again.
+	 *
+	 * @param int          $source_id The source.
+	 * @param list<string> $hashes    Hashes of numbers.
+	 */
+	public function mark_seen( int $source_id, array $hashes ): void {
+		if ( $hashes ) {
+			$this->database->execute( "UPDATE %i SET updated_at = %s WHERE source_id = %d AND updated_at < %s AND status <> 'working' AND item_hash IN (" . Database::list_placeholders( count( $hashes ), '%s' ) . ')', array( $this->get_full_table_name(), gmdate( 'Y-m-d H:i:s' ), $source_id, gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ), ...$hashes ) );
+		}
+	}
+
+	/**
 	 * How many are older.
 	 *
 	 * @param string $before Moment in UTC.
 	 */
 	public function count_old( string $before ): int {
-		return (int) $this->database->select_value( 'SELECT COUNT(*) FROM %i WHERE created_at < %s', array( $this->get_full_table_name(), $before ) );
+		return (int) $this->database->select_value( 'SELECT COUNT(*) FROM %i WHERE created_at < %s AND updated_at < %s', array( $this->get_full_table_name(), $before, $before ) );
 	}
 
 	/**
@@ -192,7 +212,7 @@ final class ImportedItemRepository extends Repository {
 	 * @param int    $most   At most so many.
 	 */
 	public function delete_old( string $before, int $most ): int {
-		return $this->database->execute( 'DELETE FROM %i WHERE created_at < %s ORDER BY created_at LIMIT %d', array( $this->get_full_table_name(), $before, $most ) );
+		return $this->database->execute( 'DELETE FROM %i WHERE created_at < %s AND updated_at < %s ORDER BY created_at LIMIT %d', array( $this->get_full_table_name(), $before, $before, $most ) );
 	}
 
 	/**
