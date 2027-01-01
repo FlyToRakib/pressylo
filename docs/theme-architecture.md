@@ -322,7 +322,7 @@ A **retracted** article shows only the explanation. The **print view** has text,
 | **Topics line** | Five to ten topics of the day, to swipe on phones. Disappears when there are none |
 | **Phone menu** | Full screen, opens from a real button, sections and subsections, works without JavaScript through a link to the footer menu |
 | **Breaking bar** | Text and link, can be closed for this item. No moving text |
-| **Widget areas** | Article side, section side, footer |
+| **Widget areas** | Article side, section side, footer (`page-end`: an area called `footer` gets the widgets that WordPress puts into a new website, such as Archives) |
 | **Comments** | Closed at first behind "Show comments", with number. Standard WordPress form |
 | **Footer** | Name, imprint (publisher, editor, address, registration number, from the plugin), social profiles, menus, copyright of the publication. A credit to the theme is off by default |
 | **Reader menu, share, save, forms** | Printed by the plugin's hooks, styled here |

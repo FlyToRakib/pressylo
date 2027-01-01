@@ -681,7 +681,7 @@ Each component has a page with all states, light and dark, phone width, English,
 
 A workflow is a setting, not a table: a list of stages with `key`, `label`, `approver_permission`, `checklist`, `time_limit_hours` and `needs_other_person`. Each section can choose one. Each article keeps the version it started with, so a change of rules never strands a running story.
 
-- Going forward needs the permission of the present stage and all blocking checklist items.
+- Going forward needs the permission of the present stage and all blocking checklist items. Rules about the picture (credit, alt text) appear only when there is one.
 - Returning needs a reason and goes to the writer or a chosen earlier stage.
 - A stage with nobody who can approve it is reported in Settings before it is saved.
 
@@ -975,6 +975,7 @@ request → number → article → may this person see it?
 
 - The check comes **before** any redirect. Otherwise the redirect would give away the words of a draft.
 - It covers `?p=48213` as well. The guessing of core for missing addresses is switched off for addresses with a number.
+- Before a website without readable addresses gets them, `ServerRules` lets WordPress write its rules for Apache and IIS and opens a test address. If the server answers 404, nothing is changed and the owner is told what to ask the host.
 - Known extra parts stay: page 2 of an article, print view, feed. Tracking parts are kept in the redirect, so analytics stay correct. The target is always our own `get_permalink()`, never something from the request.
 - Only one step, never a chain.
 - **Main section:** filter `post_link_category` with `main_section_id` from `article_details`, loaded for the whole list at once. No main section: core's choice.
