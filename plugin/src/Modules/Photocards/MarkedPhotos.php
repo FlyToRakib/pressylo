@@ -165,8 +165,8 @@ final class MarkedPhotos {
 		$made = array();
 		foreach ( $sizes as $name => $size ) {
 			// An older photo has JPEG files where a new one has WebP. Each keeps its format.
-			$type = $metadata['sizes'][ $name ]['mime-type'];
-			$keep = static fn(): array => array( (string) wp_get_image_mime( $path ) => $type );
+			$type  = $metadata['sizes'][ $name ]['mime-type'];
+			$keep  = static fn(): array => array( (string) wp_get_image_mime( $path ) => $type );
 			add_filter( 'image_editor_output_format', $keep, 20 );
 			$made += $editor->multi_resize( array( $name => $size ) );
 			remove_filter( 'image_editor_output_format', $keep, 20 );
