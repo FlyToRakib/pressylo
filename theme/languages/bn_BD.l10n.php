@@ -196,6 +196,7 @@ return array(
 		'Before' => 'আগের',
 		'Next' => 'পরের',
 		'Part %1$d of %2$d' => 'পর্ব %1$d, মোট %2$d',
+		'%s picture' => '%sটি ছবি' . "\0" . '%sটি ছবি',
 		'The first edition is being made' => 'প্রথম সংস্করণ তৈরি হচ্ছে',
 		'There are no articles yet. Please come back soon.' => 'এখনো কোনো লেখা নেই। কিছুদিন পর আবার আসুন।',
 		'Write the first article' => 'প্রথম লেখাটি লিখুন',

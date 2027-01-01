@@ -10,7 +10,7 @@
 	--pressylo-daily-accent-dark: #ff8a80;
 	--pressylo-daily-accent-hover: color-mix(in srgb, var(--pressylo-daily-accent) 80%, #000);
 	--pressylo-daily-accent-text: light-dark(var(--pressylo-daily-accent), var(--pressylo-daily-accent-dark));
-	--pressylo-daily-accent-soft: color-mix(in srgb, var(--pressylo-daily-accent-text) light-dark(6%, 16%), var(--pressylo-daily-page));
+	--pressylo-daily-accent-soft: light-dark(color-mix(in srgb, var(--pressylo-daily-accent) 6%, var(--pressylo-daily-page)), color-mix(in srgb, var(--pressylo-daily-accent-dark) 16%, var(--pressylo-daily-page)));
 	--pressylo-daily-on-accent: #fff;
 	--pressylo-daily-page: light-dark(#fff, #15171c);
 	--pressylo-daily-surface: light-dark(#f7f8fa, #1e2128);
@@ -25,6 +25,8 @@
 	--pressylo-block-line: var(--pressylo-daily-line);
 	--pressylo-block-surface: var(--pressylo-daily-surface);
 	--pressylo-block-accent: var(--pressylo-daily-accent-text);
+	--pressylo-block-accent-soft: var(--pressylo-daily-accent-soft);
+	--pressylo-block-muted: var(--pressylo-daily-muted);
 	--pressylo-form-button: var(--pressylo-daily-accent);
 	--pressylo-form-button-text: var(--pressylo-daily-on-accent);
 	--pressylo-form-line: var(--pressylo-daily-control);

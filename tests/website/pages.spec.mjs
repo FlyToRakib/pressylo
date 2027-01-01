@@ -327,6 +327,65 @@ for ( const [ name, address ] of Object.entries( PAGES ) ) {
 	} );
 }
 
+/**
+ * Where the parts of an article stand on a computer. "start" and "end" count
+ * from the side where reading begins, so they fit to Arabic too.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ */
+const measureArticle = ( page ) =>
+	page.evaluate( () => {
+		const { clientWidth } = document.documentElement;
+		const isRtl = document.dir === 'rtl';
+		const measure = ( selector ) => {
+			const box = document
+				.querySelector( `.pressylo-daily-article-grid > ${ selector }` )
+				?.getBoundingClientRect();
+			return (
+				box && {
+					width: box.width,
+					top: box.top + window.scrollY,
+					bottom: box.bottom + window.scrollY,
+					start: isRtl ? clientWidth - box.right : box.left,
+					end: isRtl ? clientWidth - box.left : box.right,
+				}
+			);
+		};
+		return {
+			head: measure( '.pressylo-daily-article-head' ),
+			lead: measure( '.pressylo-daily-article-lead' ),
+			text: measure( '.pressylo-daily-text' ),
+			side: measure( '.pressylo-daily-article-side' ),
+			ad: measure( '.pressylo-daily-article-side > .pressylo-ad' ),
+		};
+	} );
+
+test( 'an article shows more than its picture at first', async ( { page } ) => {
+	test.skip( ! isOurTheme || ! PAGES.article );
+	test.skip( page.viewportSize().width < 1332 );
+	await page.goto( PAGES.article );
+	const { head, lead, text, side, ad } = await measureArticle( page );
+	expect( lead.width ).toBe( 728 );
+	expect( lead.width ).toBe( text.width );
+	expect( lead.start ).toBe( text.start );
+	expect( side.top ).toBe( head.top );
+	expect( side.start ).toBeGreaterThanOrEqual( head.end );
+	// A long side column opens no gap between headline, picture and text.
+	expect( lead.top - head.bottom ).toBeLessThan( 40 );
+	if ( STATE === 'ads' ) {
+		expect( ad.top ).toBe( head.top );
+	}
+} );
+
+test( 'pictures of a gallery are larger than the text', async ( { page } ) => {
+	test.skip( ! isOurTheme || STATE === 'theme' || ! PAGES.gallery );
+	test.skip( page.viewportSize().width < 1332 );
+	await page.goto( PAGES.gallery );
+	const { lead, text, side } = await measureArticle( page );
+	expect( lead.width ).toBeGreaterThan( text.width );
+	expect( lead.end ).toBeLessThan( side.start );
+} );
+
 test.describe( 'tools of the page', () => {
 	test.skip( ! isOurTheme || STATE === 'ads' );
 
@@ -363,6 +422,22 @@ test.describe( 'tools of the page', () => {
 		const chosen = await root.getAttribute( 'data-color-mode' );
 		await page.reload();
 		await expect( root ).toHaveAttribute( 'data-color-mode', chosen );
+	} );
+
+	test( 'words on buttons can be read under the mouse', async ( { page }, {
+		project,
+	} ) => {
+		test.skip( ! PAGES.article || project.use.hasTouch );
+		await page.goto( PAGES.article );
+		const buttons = page.locator(
+			'.pressylo-daily-tools > :is(a, button), .pressylo-daily-tools summary'
+		);
+		for ( const button of await buttons.all() ) {
+			await button.hover();
+			// Colors may change softly.
+			await page.waitForTimeout( 300 );
+			await checkAccess( page );
+		}
 	} );
 
 	test( 'rating and result of a fact check', async ( { page } ) => {

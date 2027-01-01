@@ -200,12 +200,17 @@
 		color: var(--pressylo-daily-on-accent);
 		font-weight: 650;
 		text-decoration: none;
-
-		&:hover {
-			background: var(--pressylo-daily-accent-hover);
-		}
 	}
 
+	/* Not nested: a nested rule would be as strong as the strongest of the list, and paint quiet buttons too. */
+	.pressylo-daily-button:hover,
+	.pressylo-daily-text .wp-element-button:hover,
+	.search-submit:hover,
+	.comment-form .submit:hover {
+		background: var(--pressylo-daily-accent-hover);
+	}
+
+	/* For helpers such as "Share". The accent is only for the main action. */
 	.pressylo-daily-button--quiet {
 		min-height: 44px;
 		padding: 0 14px;
@@ -215,6 +220,7 @@
 		font-size: 0.875rem;
 
 		&:hover {
+			border-color: var(--pressylo-daily-muted);
 			background: var(--pressylo-daily-surface);
 		}
 
@@ -1082,7 +1088,7 @@
 		}
 
 		.pressylo-daily-page-head__text {
-			max-width: 720px;
+			max-width: 728px;
 			margin-top: 10px;
 			color: var(--pressylo-daily-muted);
 			font-size: 1.125rem;

@@ -37,7 +37,13 @@ $pressylo_daily_sizes   = array(
 		<div class="pressylo-daily-picture">
 			<?php pressylo_daily_show_picture( $pressylo_daily_picture, 'lead' === $pressylo_daily_kind ? 'pressylo-daily-lead' : 'pressylo-daily-card', $pressylo_daily_sizes[ $pressylo_daily_kind ], ! empty( $args['is_first'] ) ); ?>
 			<?php if ( $pressylo_daily_badge && 'compact' !== $pressylo_daily_kind ) : ?>
-				<span class="pressylo-daily-badge"><?php echo esc_html( $pressylo_daily_article['label'] ); ?></span>
+				<span class="pressylo-daily-badge">
+					<?php
+					$pressylo_daily_count = 'gallery' === $pressylo_daily_article['format'] ? count( $pressylo_daily_article['lead_media']['attachment_ids'] ?? array() ) : 0;
+					/* translators: %s: number of pictures in a photo gallery. */
+					echo esc_html( $pressylo_daily_count ? sprintf( _n( '%s picture', '%s pictures', $pressylo_daily_count, 'pressylo-daily' ), pressylo_daily_write_digits( number_format_i18n( $pressylo_daily_count ) ) ) : $pressylo_daily_article['label'] );
+					?>
+				</span>
 			<?php endif; ?>
 		</div>
 	<?php endif; ?>

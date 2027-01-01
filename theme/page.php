@@ -27,7 +27,7 @@ while ( have_posts() ) :
 			<?php
 			if ( has_post_thumbnail() ) {
 				echo '<figure>';
-				pressylo_daily_show_picture( (int) get_post_thumbnail_id(), 'large', '(min-width: 720px) 720px, 100vw', true, true );
+				pressylo_daily_show_picture( (int) get_post_thumbnail_id(), 'large', '(min-width: 760px) 728px, 100vw', true, true );
 				pressylo_daily_show_caption( (int) get_post_thumbnail_id() );
 				echo '</figure>';
 			}

@@ -87,7 +87,7 @@ The plugin holds the data, the theme gives it a face. Each line has both sides, 
 | Front page | `pressylo_get_front_page()` | §5, four layouts |
 | Sections and subsections | `pressylo_get_section_page()` | §6, two layouts |
 | Article of every format | `pressylo_get_article()` | §7 |
-| Contents list of a long article | `pressylo_get_article_outline()` | §7.1 |
+| Contents list of an article | `pressylo_get_article_outline()` | §7.1 |
 | Authors | `pressylo_get_byline()`, `pressylo_get_author()` | Byline, author page |
 | Breaking news | `pressylo_get_breaking_items()` | Breaking bar |
 | Live blogs | `pressylo_get_live_updates()` | Article, zone `live_now` |
@@ -136,7 +136,7 @@ A module that is switched off leaves no gap: its zone, menu entry and page disap
 | Key | Articles | Fill modes | Modern | Broadsheet | Magazine | Local |
 |---|---|---|---|---|---|---|
 | `topics_line` | – (5 to 10 topics) | by itself | ✓ | ✓ | – | ✓ |
-| `live_now` | 0 to 3 | live, manual | ✓ | ✓ | ✓ | ✓ |
+| `live_now` (with the three newest entries, or one each when there are several stories) | 0 to 3 | live, manual | ✓ | ✓ | ✓ | ✓ |
 | `in_depth` | 0 to 4 | newest, mixed | ✓ | ✓ | ✓ | – |
 | `audio` | 0 to 5 | newest, mixed | ✓ | – | ✓ | – |
 | `reader_service` | – (newsletter, e-paper, poll) | by itself | ✓ | ✓ | ✓ | ✓ |
@@ -261,7 +261,7 @@ The sample newspaper comes from the plugin, because themes may not import conten
 
 | Format | Header | Special |
 |---|---|---|
-| Standard, breaking, analysis, explainer, interview, fact-check, press release | Headline, standfirst, byline, picture | – |
+| Standard, breaking, analysis, explainer, interview, fact-check, press release | Headline, standfirst, byline, picture as wide as the text | – |
 | With wide picture | Picture over the full width, headline below | For long stories |
 | Video, audio | Player on top | Transcript |
 | Photo gallery | Large pictures with caption and credit | Keyboard, swipe, each picture has an address after `#`, so search engines see one page |
@@ -282,13 +282,24 @@ The sample newspaper comes from the plugin, because themes may not import conten
 9. Related stories, newsletter, comments
 10. Most read
 
+**Places on a computer.** One grid for all formats, so nothing jumps between two articles:
+
+| Place | What stands there |
+|---|---|
+| Over the text and the contents list | Headline, standfirst, byline, tools. For videos and photo galleries also the player or the pictures, because there the picture is the story |
+| In the middle, 728 px | Picture, ad `article_top`, text. 728 px is the usual wide ad, so it fits |
+| On the left | Contents list, beside the picture. Without a list the place stays free |
+| On the right, 300 px, from the height of the headline | Ad `article_side`, most read, widgets. The last part stays in view |
+
+The picture is small on purpose: headline, picture and the first ad are seen without scrolling, and the text begins sooner. The file of the picture stays 1280 px wide for sharp screens, and search engines get 1200 px.
+
 A **retracted** article shows only the explanation. The **print view** has text, pictures, byline, address and date, no ads or menus.
 
 ### 7.1 Long articles and long pages
 
 | Part | When | Behaviour |
 |---|---|---|
-| **Contents list** | From 1,200 words with three headings | Links to the parts. Beside the text on computers, folded above it on phones |
+| **Contents list** | From three main headings (H2), however long the text is. Not when the text is hidden: password, taken back | Links to the parts. Beside the text on computers, folded above it on phones |
 | **Key points** | When the editor or AI wrote them | Box above the text |
 | **Reading progress** | Long articles | Thin line |
 | **More of this series** | Article belongs to a special coverage | Previous, next, all parts |
@@ -301,7 +312,7 @@ A **retracted** article shows only the explanation. The **print view** has text,
 
 | Part | Detail |
 |---|---|
-| **Cards** | Six kinds (§2). One heading, one link that covers the card, no button inside a link. Time as "12 minutes ago" for today, made in the browser, with the full date in the HTML |
+| **Cards** | Six kinds (§2). A photo gallery says how many pictures it has. One heading, one link that covers the card, no button inside a link. Time as "12 minutes ago" for today, made in the browser, with the full date in the HTML |
 | **Date line** | Today's date, with the Bangla or Hijri date if chosen. The HTML contains today and tomorrow, and a tiny script shows the right one. So a cached page never shows yesterday's date after midnight |
 | **Masthead** | Logo or name in the headline font. Small and fixed after scrolling, can be switched off |
 | **Menus** | Places: main, footer 1 to 3, social, legal |
@@ -347,7 +358,7 @@ Files in the folder `pressylo/`, used as described in Plugin §22.5. They only a
 | `article_top` | Below the picture | 320×100 | 728×90 |
 | `article_inline` | Between paragraphs | 300×250 | 300×250, 336×280 |
 | `article_end` | After the text | 300×250 | 728×90 |
-| `article_side` | Beside the text | – | 300×600, 160×600, 300×250 |
+| `article_side` | Beside the headline, at the top. From 1120 px | – | 300×600, 160×600, 300×250 |
 | `phone_sticky` | Bottom edge, can be closed. **Only own ads, never Google** | 320×50 | – |
 
 These are the sizes at first. The ad team can add own sizes up to the largest width and height of each place. Tablets use the computer size that fits, otherwise the phone size.
@@ -421,7 +432,7 @@ All have the Open Font License and lie in the theme. **Two font files at most** 
 
 - Text 18 px on phones, 20 px on computers, 65 to 75 letters in a line.
 - Headline sizes grow smoothly with the screen.
-- Page 1280 px at most, text 720 px, steps of 4 px.
+- Page 1280 px at most, text 728 px, steps of 4 px.
 - Line height 1.6 for text, 1.75 for Bangla and Arabic, 1.2 for headlines, 1.4 for Bangla headlines, so no sign above or below a letter is cut.
 
 ### 11.5 Fully responsive
@@ -430,8 +441,8 @@ All have the Open Font License and lie in the theme. **Two font files at most** 
 |---|---|---|---|---|
 | **320 to 599 px** | One column, 16 px at the sides | 1, small ones with the picture beside the text | Below the text | Phone menu, sections as a line to swipe |
 | **600 to 899 px** | One or two columns | 2 | Below the text | Phone menu, sections as a line |
-| **900 to 1199 px** | Two columns | 3 | On the front page and in lists | Full menu |
-| **1200 px and more** | Full layout, 1280 px at most | 4 | In articles too | Full menu |
+| **900 to 1199 px** | Two columns | 3 | On the front page and in lists. In articles from 1120 px, where text and side column both have room | Full menu |
+| **1200 px and more** | Full layout, 1280 px at most | 4 | Everywhere. Articles also have the contents list on the left | Full menu |
 
 Cards adapt to their own space with container queries, so they fit in every zone and widget area.
 
@@ -449,6 +460,8 @@ Cards adapt to their own space with container queries, so they fit in every zone
 - Header, breaking bar, cookie message and phone ad together never cover more than a quarter of the screen. When the cookie message is open, the phone ad waits.
 - With a screen height below 480 px, such as a phone held sideways, nothing stays fixed.
 - Safe areas of phones are respected. Focus and jump targets never land behind the header.
+
+**Buttons.** Red is only for the main action of a place, such as "Subscribe" or "Search"; with the mouse over it gets darker, the text stays white. Helpers such as "Share", "Save", text size and "Load more" have a line around them; with the mouse over they get the color `surface` and a darker line, never red. One that is switched on, such as "Saved", stays pale red.
 
 **No pop-ups.** No newsletter, app or sign-in window covers the text. Google warns against it, and readers leave. Sign-up boxes stand in the page.
 

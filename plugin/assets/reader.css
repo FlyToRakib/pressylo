@@ -16,11 +16,13 @@
 }
 
 .pressylo-mark:hover {
+	border-color: var(--pressylo-block-muted, currentcolor);
 	background: var(--pressylo-block-surface, color-mix(in srgb, currentcolor 8%, transparent));
 }
 
 .pressylo-mark[aria-pressed="true"] {
 	border-color: var(--pressylo-block-accent, currentcolor);
+	background: var(--pressylo-block-accent-soft, transparent);
 	color: var(--pressylo-block-accent, inherit);
 }
 
@@ -173,10 +175,14 @@ button.pressylo-mark {
 	gap: 8px;
 }
 
-.pressylo-push-save {
+.pressylo-push .pressylo-push-save {
 	border-color: transparent;
 	background: var(--pressylo-form-button, CanvasText);
 	color: var(--pressylo-form-button-text, Canvas);
+}
+
+.pressylo-push .pressylo-push-save:hover {
+	background: color-mix(in srgb, var(--pressylo-form-button, CanvasText) 80%, #000);
 }
 
 @media print {

@@ -57,7 +57,7 @@ add_action( 'after_setup_theme', 'pressylo_daily_setup' );
  * Tells WordPress how wide videos and pictures in a text may be.
  */
 function pressylo_daily_set_content_width(): void {
-	$GLOBALS['content_width'] = 720; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Name from WordPress.
+	$GLOBALS['content_width'] = 728; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Name from WordPress.
 }
 add_action( 'after_setup_theme', 'pressylo_daily_set_content_width', 0 );
 
