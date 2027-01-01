@@ -1326,7 +1326,7 @@ Version 1. Constant `PRESSYLO_THEME_API`. Changes only add. Something removed ke
 | `pressylo_get_epaper_editions( $args )` | Editions, pages |
 | `pressylo_get_author( $id )`, `pressylo_get_authors( $args )` | Public profile, all public profiles |
 | `pressylo_get_breadcrumbs()` | `label`, `url` |
-| `pressylo_get_share_links( $post )` | `network`, `label`, `url`. Plain links, no foreign script |
+| `pressylo_get_share_links( $post )` | `network`, `label`, `url`. Plain links, no foreign script. The short address is `wp_get_shortlink()` of WordPress |
 | `pressylo_get_image_credit( $image_id )` | `credit`, `source`, `caption` |
 | `pressylo_get_lead_media( $post )` | Main video, sound or gallery: `kind`, `player_html`, `image_ids`, `caption`, `credit` |
 | `pressylo_prime_articles( $ids )` | Nothing. Loads everything for a list at once |

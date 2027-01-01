@@ -231,6 +231,19 @@
 		}
 	}
 
+	.pressylo-daily-button--icon {
+		width: 44px;
+		padding: 0;
+
+		&[aria-disabled="true"],
+		&[aria-disabled="true"]:hover {
+			border-color: var(--pressylo-daily-line);
+			background: none;
+			color: color-mix(in srgb, currentcolor 45%, transparent);
+			cursor: default;
+		}
+	}
+
 	:is(
 		input:not(
 			[type="checkbox"],

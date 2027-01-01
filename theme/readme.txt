@@ -49,6 +49,7 @@ Pressylo Daily, Copyright 2026 Degird, GPL-2.0-or-later. Everything that is not 
 * Inter, Copyright 2020 The Inter Project Authors, SIL Open Font License 1.1, [source](https://github.com/rsms/inter)
 * Source Serif 4, Copyright 2014 The Source Serif 4 Project Authors, SIL Open Font License 1.1, [source](https://github.com/adobe-fonts/source-serif)
 * Noto Sans Bengali and Noto Serif Bengali, Copyright 2022 The Noto Project Authors, SIL Open Font License 1.1, [source](https://github.com/notofonts/bengali)
+* Signs of Facebook, X, WhatsApp, Telegram and LinkedIn from Simple Icons, CC0 1.0, [source](https://github.com/simple-icons/simple-icons)
 * Noto Naskh Arabic, Copyright 2022 The Noto Project Authors, SIL Open Font License 1.1, [source](https://github.com/notofonts/arabic)
 
 The licence of each font lies beside it in `assets/fonts`.

@@ -81,6 +81,7 @@ final class SiteAddresses {
 		add_filter( 'post_link_category', $this->choose_section( ... ), 10, 3 );
 		add_filter( 'post_link', $this->leave_out_missing_words( ... ), 10, 2 );
 		add_filter( 'term_link', $this->write_section_address( ... ), 10, 3 );
+		add_filter( 'pre_get_shortlink', self::write_short_address( ... ), 10, 2 );
 		add_filter( 'request', self::use_only_the_number( ... ) );
 		add_filter( 'wp_insert_post_data', $this->add_words( ... ), 20, 2 );
 		add_action( 'template_redirect', $this->forward( ... ), 5 );
@@ -429,6 +430,22 @@ final class SiteAddresses {
 			$values['post_name'] = (string) $original['ID'];
 		}
 		return $values;
+	}
+
+	/**
+	 * The address without its words, for people who share it. The number finds
+	 * the article, and forward() leads to the full address.
+	 *
+	 * @param mixed $address False, or what another plugin has chosen.
+	 * @param mixed $id      The article. 0 for the present one.
+	 * @return mixed
+	 */
+	private static function write_short_address( mixed $address, mixed $id ): mixed {
+		$post = false === $address ? get_post( (int) $id ? (int) $id : null ) : null;
+		if ( ! $post instanceof WP_Post || 'post' !== $post->post_type || 'publish' !== $post->post_status ) {
+			return $address;
+		}
+		return preg_match( "~^(.*?/{$post->ID})(?:/[^/?#]*)?/?$~", (string) get_permalink( $post ), $found ) ? $found[1] : $address;
 	}
 
 	/**

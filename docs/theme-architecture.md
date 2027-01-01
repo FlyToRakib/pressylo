@@ -274,7 +274,7 @@ The sample newspaper comes from the plugin, because themes may not import conten
 1. Breadcrumbs and section
 2. Label, kicker, headline, standfirst, notice about paid links if there are any
 3. Byline, time of publication and update, reading time
-4. Share, save, text size
+4. Share, smaller text, larger text, save, print: five equal buttons with an icon, each with its name for the mouse and for screen readers. Print is not shown on phones
 5. Picture with caption and credit
 6. **Correction, if there is one, above the text**
 7. Text, with ad slots between paragraphs
@@ -292,6 +292,8 @@ The sample newspaper comes from the plugin, because themes may not import conten
 | On the right, 300 px, from the height of the headline | Ad `article_side`, most read, widgets. The last part stays in view |
 
 The picture is small on purpose: headline, picture and the first ad are seen without scrolling, and the text begins sooner. The file of the picture stays 1280 px wide for sharp screens, and search engines get 1200 px.
+
+**Share** opens a list at its own left edge, mirrored from right to left: the signs of the services in the color of the text, with their names, and "Copy link", which shows a green check mark when it has worked. On phones and tablets it opens the window of the device. "Copy link", WhatsApp and Telegram use the short address (`/national/212`), because people see it there. It leads to the full one, which stays the only address for search engines.
 
 A **retracted** article shows only the explanation. The **print view** has text, pictures, byline, address and date, no ads or menus.
 

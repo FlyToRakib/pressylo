@@ -32,13 +32,14 @@ final class ArticleDisplay {
 	private const HEADING = '~<h([23])((?:\s[^>]*)?)>(.*?)</h\1>~is';
 
 	/**
-	 * Services where an article can be shared. "%1$s" is the address, "%2$s" the headline.
+	 * Services where an article can be shared. "%1$s" is the address, "%2$s" the headline,
+	 * "%3$s" the short address, for services that show it to people as it is.
 	 */
 	private const SHARE_ADDRESSES = array(
 		'facebook' => array( 'Facebook', 'https://www.facebook.com/sharer/sharer.php?u=%1$s' ),
 		'x'        => array( 'X', 'https://x.com/intent/post?url=%1$s&text=%2$s' ),
-		'whatsapp' => array( 'WhatsApp', 'https://wa.me/?text=%2$s%%20%1$s' ),
-		'telegram' => array( 'Telegram', 'https://t.me/share/url?url=%1$s&text=%2$s' ),
+		'whatsapp' => array( 'WhatsApp', 'https://wa.me/?text=%2$s%%20%3$s' ),
+		'telegram' => array( 'Telegram', 'https://t.me/share/url?url=%3$s&text=%2$s' ),
 		'linkedin' => array( 'LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=%1$s' ),
 	);
 
@@ -146,15 +147,17 @@ final class ArticleDisplay {
 		 *
 		 * @since 1.0.0
 		 *
-		 * @param array<string, array{0: string, 1: string}> $services Name and address by key. "%1$s" is the address of the article, "%2$s" its headline.
+		 * @param array<string, array{0: string, 1: string}> $services Name and address by key. "%1$s" is the address of the article, "%2$s" its headline, "%3$s" its short address.
 		 */
 		$services = apply_filters( 'pressylo_share_services', self::SHARE_ADDRESSES );
+		$short    = (string) wp_get_shortlink( $id );
+		$short    = '' === $short ? $article['url'] : $short;
 		$links    = array();
 		foreach ( is_array( $services ) ? $services : array() as $network => $service ) {
 			$links[] = array(
 				'network' => (string) $network,
 				'label'   => (string) ( $service[0] ?? '' ),
-				'url'     => sprintf( (string) ( $service[1] ?? '' ), rawurlencode( $article['url'] ), rawurlencode( html_entity_decode( $article['headline'], ENT_QUOTES, 'UTF-8' ) ) ),
+				'url'     => sprintf( (string) ( $service[1] ?? '' ), rawurlencode( $article['url'] ), rawurlencode( html_entity_decode( $article['headline'], ENT_QUOTES, 'UTF-8' ) ), rawurlencode( $short ) ),
 			);
 		}
 		return $links;

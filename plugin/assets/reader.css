@@ -79,12 +79,19 @@
 	margin-inline-start: 8px;
 }
 
+.pressylo-save {
+	justify-content: center;
+	width: 44px;
+	padding: 0;
+}
+
 /* Keeps its place, so nothing jumps when the script is ready. */
 .pressylo-bell.is-waiting {
 	visibility: hidden;
 }
 
 .pressylo-bell[aria-pressed="true"] svg,
+.pressylo-save[aria-pressed="true"] svg,
 .pressylo-mark.is-on svg {
 	fill: currentcolor;
 }

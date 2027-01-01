@@ -440,6 +440,109 @@ test.describe( 'tools of the page', () => {
 		}
 	} );
 
+	test( 'tools of an article', async ( { page, context, browserName } ) => {
+		test.skip( ! isOurTheme || ! PAGES.article );
+		if ( browserName === 'chromium' ) {
+			await context.grantPermissions( [
+				'clipboard-read',
+				'clipboard-write',
+			] );
+		}
+		// Phones would open their own window.
+		await page.addInitScript( () => {
+			delete window.Navigator.prototype.share;
+			window.print = () => {
+				window.isPrinted = true;
+			};
+		} );
+		await page.goto( PAGES.article );
+		const tools = page.locator( '.pressylo-daily-tools' );
+
+		const readSize = () =>
+			page
+				.locator( '.pressylo-daily-text' )
+				.evaluate( ( text ) =>
+					parseFloat( window.getComputedStyle( text ).fontSize )
+				);
+		const smaller = tools.locator( '[data-text-size="-1"]' );
+		const larger = tools.locator( '[data-text-size="1"]' );
+		await expect( smaller ).toHaveText(
+			new RegExp( say( 'Smaller text' ) )
+		);
+		const normal = await readSize();
+		await larger.click();
+		const large = await readSize();
+		expect( large ).toBeGreaterThan( normal );
+		await page.reload();
+		expect( await readSize() ).toBe( large );
+		// One step back to normal, and one to the smallest.
+		await smaller.click();
+		expect( await readSize() ).toBe( normal );
+		await smaller.click();
+		expect( await readSize() ).toBeLessThan( normal );
+		await expect( smaller ).toHaveAttribute( 'aria-disabled', 'true' );
+		await expect( larger ).toHaveAttribute( 'aria-disabled', 'false' );
+
+		const print = tools.locator( '[data-print]' );
+		if ( page.viewportSize().width < 600 ) {
+			await expect( print ).toBeHidden();
+		} else {
+			await print.click();
+			expect( await page.evaluate( () => window.isPrinted ) ).toBe(
+				true
+			);
+		}
+
+		// The links come from the plugin.
+		if ( STATE === 'theme' ) {
+			return;
+		}
+		const opener = tools.locator( 'summary' );
+		const list = tools.locator( 'ul' );
+		await opener.click();
+		await checkAccess( page );
+		// The list begins where its button begins.
+		const [ button, box ] = [
+			await opener.boundingBox(),
+			await list.boundingBox(),
+		];
+		const isRtl = await page.evaluate( () => document.dir === 'rtl' );
+		expect(
+			isRtl
+				? button.x + button.width - box.x - box.width
+				: box.x - button.x
+		).toBeCloseTo( 0, 0 );
+		const address = await tools
+			.locator( '[data-share]' )
+			.getAttribute( 'data-share' );
+		expect( address ).toMatch( /\/\d+$/ );
+		const copy = list.locator( '[data-copy]' );
+		await copy.click();
+		if ( browserName === 'chromium' ) {
+			await expect( copy ).toHaveText( say( 'Link copied' ) );
+			const [ link, check ] = await copy.locator( 'svg' ).all();
+			await expect( check ).toBeVisible();
+			await expect( link ).toBeHidden();
+			await checkAccess( page );
+			expect(
+				await page.evaluate( () =>
+					window.navigator.clipboard.readText()
+				)
+			).toBe( address );
+		}
+		await page.keyboard.press( 'Escape' );
+		await expect( list ).toBeHidden();
+		await expect( opener ).toBeFocused();
+		await opener.click();
+		await page.locator( 'h1' ).click();
+		await expect( list ).toBeHidden();
+
+		// The short address leads to the full one.
+		const full = page.url();
+		await page.goto( address );
+		expect( page.url() ).toBe( full );
+	} );
+
 	test( 'rating and result of a fact check', async ( { page } ) => {
 		test.skip( ! PAGES.review || ! PAGES.fact_check );
 		const box = page.locator( '.pressylo-daily-format-box' );
