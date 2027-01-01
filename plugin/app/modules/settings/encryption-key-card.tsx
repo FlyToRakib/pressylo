@@ -21,10 +21,7 @@ export function EncryptionKeyCard() {
 		return null;
 	}
 	return (
-		<Card
-			title={ __( 'Encryption key', 'pressylo' ) }
-			className="mt-4"
-		>
+		<Card title={ __( 'Encryption key', 'pressylo' ) } className="mt-4">
 			<p>
 				{ __(
 					'It protects keys of other services, the second step and news tips.',

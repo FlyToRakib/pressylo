@@ -184,7 +184,7 @@ function readClock( moment: number ) {
 			.formatToParts( moment )
 			.map( ( { type, value } ) => [ type, value ] )
 	);
-	return `${ parts.year }-${ parts.month }-${ parts.day }T${ parts.hour }:${ parts.minute }`;
+	return `${ parts.year?.padStart( 4, '0' ) }-${ parts.month }-${ parts.day }T${ parts.hour }:${ parts.minute }`;
 }
 
 /**

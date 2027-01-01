@@ -6,6 +6,7 @@ import { FieldLabel, joinClasses } from '@pressylo/ui';
 import { type CalendarDate, parseDate } from '@internationalized/date';
 import { __ } from '@wordpress/i18n';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
 import {
 	Button,
 	Calendar,
@@ -36,6 +37,9 @@ const WEEK_DAYS = [ 'sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat' ] as const;
 const BUTTON =
 	'grid size-11 place-items-center rounded-md text-muted hover:bg-sunken md:size-9';
 
+/** Somebody who types "2027" is in the years 2, 20 and 202 first. */
+const FIRST_WHOLE_YEAR = 1000;
+
 const readDate = ( value: string ): CalendarDate | null => {
 	try {
 		return value ? parseDate( value ) : null;
@@ -52,11 +56,17 @@ export default function DateField( {
 	value,
 	onChange,
 }: DateFieldProps ) {
+	const [ halfTyped, setHalfTyped ] = useState< CalendarDate | null >( null );
+	const change = ( date: CalendarDate | null ) => {
+		const isHalf = date !== null && date.year < FIRST_WHOLE_YEAR;
+		setHalfTyped( isHalf ? date : null );
+		onChange( date && ! isHalf ? date.toString() : '' );
+	};
 	return (
 		<DatePicker
 			shouldForceLeadingZeros
-			value={ readDate( value ) }
-			onChange={ ( date ) => onChange( date?.toString() ?? '' ) }
+			value={ readDate( value ) ?? halfTyped }
+			onChange={ change }
 			isRequired={ isRequired ?? false }
 			isInvalid={ Boolean( error ) }
 			validationBehavior="aria"

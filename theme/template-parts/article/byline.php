@@ -43,8 +43,10 @@ $pressylo_daily_links   = $pressylo_daily_article['is_retracted'] ? array() : pr
 			<?php if ( '' !== $pressylo_daily_place ) : ?>
 				<span><?php echo esc_html( $pressylo_daily_place ); ?></span>
 			<?php endif; ?>
-			<span><?php esc_html_e( 'Published', 'pressylo-daily' ); ?> <?php pressylo_daily_show_time( $pressylo_daily_article['published_at'], 'full' ); ?></span>
-			<?php if ( strtotime( $pressylo_daily_article['updated_at'] ) > strtotime( $pressylo_daily_article['published_at'] ) ) : ?>
+			<?php if ( (int) strtotime( $pressylo_daily_article['published_at'] ) > 0 ) : // A shared draft has no such time. ?>
+				<span><?php esc_html_e( 'Published', 'pressylo-daily' ); ?> <?php pressylo_daily_show_time( $pressylo_daily_article['published_at'], 'full' ); ?></span>
+			<?php endif; ?>
+			<?php if ( (int) strtotime( $pressylo_daily_article['updated_at'] ) > (int) strtotime( $pressylo_daily_article['published_at'] ) ) : ?>
 				<span><?php esc_html_e( 'Updated', 'pressylo-daily' ); ?> <?php pressylo_daily_show_time( $pressylo_daily_article['updated_at'], 'full' ); ?></span>
 			<?php endif; ?>
 			<span>

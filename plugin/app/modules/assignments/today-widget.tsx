@@ -9,6 +9,16 @@ import { addDays } from './calendar-days';
 
 const MOST = 8;
 
+/** On a full day, the last ones that are over and then what still comes. */
+const chooseShown = < Item extends { moment: string } >( items: Item[] ) => {
+	const now = Date.now();
+	const over = items.filter(
+		( { moment } ) => Date.parse( moment ) < now
+	).length;
+	const start = Math.max( 0, Math.min( over - 3, items.length - MOST ) );
+	return items.slice( start, start + MOST );
+};
+
 const getKinds = (): Record< string, string > => ( {
 	publication: __( 'On the website', 'pressylo' ),
 	deadline: __( 'Article is due', 'pressylo' ),
@@ -40,7 +50,7 @@ export default function TodayWidget() {
 				</Link>
 			}
 		>
-			{ items.slice( 0, MOST ).map( ( item ) => (
+			{ chooseShown( items ).map( ( item ) => (
 				<Row
 					key={ `${ item.kind }-${ item.record_id }` }
 					title={

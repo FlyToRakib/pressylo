@@ -84,7 +84,9 @@ export default function MediaDialog( {
 	// Whoever uploads a file wants to use it.
 	const found = items.filter( ( { id } ) => added.includes( id ) );
 	if ( found.length ) {
-		setAdded( added.filter( ( id ) => ! found.some( ( one ) => one.id === id ) ) );
+		setAdded(
+			added.filter( ( id ) => ! found.some( ( one ) => one.id === id ) )
+		);
 		setChosen( isMultiple ? [ ...chosen, ...found ] : found.slice( 0, 1 ) );
 	}
 	const toggle = ( item: MediaItem ) =>
