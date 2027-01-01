@@ -249,7 +249,7 @@ function pressylo_daily_get_appearance_fields(): array {
 			'label'   => __( 'Headlines', 'pressylo-daily' ),
 			'kind'    => 'choice',
 			'choices' => array(
-				'serif' => __( 'With small feet, like a printed newspaper', 'pressylo-daily' ),
+				'serif' => __( 'Classic, like a printed newspaper', 'pressylo-daily' ),
 				'sans'  => __( 'Plain', 'pressylo-daily' ),
 			),
 			'default' => 'serif',
@@ -259,7 +259,7 @@ function pressylo_daily_get_appearance_fields(): array {
 			'kind'    => 'choice',
 			'choices' => array(
 				'sans'  => __( 'Plain', 'pressylo-daily' ),
-				'serif' => __( 'With small feet, like a printed newspaper', 'pressylo-daily' ),
+				'serif' => __( 'Classic, like a printed newspaper', 'pressylo-daily' ),
 			),
 			'default' => 'sans',
 		),

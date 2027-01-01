@@ -20,7 +20,7 @@ interface Question {
 }
 
 /** Trying again does not help here, so this shows the way out. */
-const SecondStepNeeded = ( { error }: { error: Error } ) => (
+export const SecondStepNeeded = ( { children }: { children: ReactNode } ) => (
 	<div role="alert">
 		<EmptyState
 			icon={ ShieldCheck }
@@ -34,7 +34,7 @@ const SecondStepNeeded = ( { error }: { error: Error } ) => (
 				</Link>
 			}
 		>
-			{ error.message }
+			{ children }
 		</EmptyState>
 	</div>
 );
@@ -52,7 +52,7 @@ export function Loaded( {
 		failed?.error instanceof ActionError &&
 		failed.error.code === 'second_step_setup_required'
 	) {
-		return <SecondStepNeeded error={ failed.error } />;
+		return <SecondStepNeeded>{ failed.error.message }</SecondStepNeeded>;
 	}
 	if ( failed?.error ) {
 		return (

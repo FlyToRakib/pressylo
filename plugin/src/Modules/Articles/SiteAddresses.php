@@ -34,6 +34,9 @@ final class SiteAddresses {
 
 	private const TOPIC_BASE = 'topic';
 
+	/** What WordPress itself proposes. */
+	private const STANDARD_PATTERN = '/%year%/%monthnum%/%day%/%postname%/';
+
 	private const MOST_OLD_ONES = 5;
 
 	/**
@@ -203,7 +206,7 @@ final class SiteAddresses {
 		$new_pattern = $style->get_pattern();
 		if ( '' === $new_pattern ) {
 			// Back to what the site had before Pressylo.
-			$new_pattern = array_shift( $stored['old_patterns'] ) ?? '/%year%/%monthnum%/%day%/%postname%/';
+			$new_pattern = array_shift( $stored['old_patterns'] ) ?? self::STANDARD_PATTERN;
 			$topic_base  = array_shift( $stored['old_topic_bases'] ) ?? '';
 			$topic_base  = 'tag' === $topic_base ? '' : $topic_base;
 		} else {
@@ -317,12 +320,46 @@ final class SiteAddresses {
 	 * @param WP_Post|null $post  A published article, when there is one.
 	 */
 	public function write_example( AddressStyle $style, ?WP_Post $post ): string {
+		if ( AddressStyle::WordPress === $style ) {
+			return $this->write_own_example( $post );
+		}
 		$number   = $post->ID ?? 48213;
 		$headline = $post->post_title ?? __( 'New bridge opens', 'pressylo' );
 		$section  = $post ? get_term( $this->records->get( $post )['main_section_id'], Terms::SECTION ) : null;
 		$path     = $section instanceof WP_Term ? self::get_section_path( $section ) : 'news';
 		$words    = AddressStyle::OwnScript === $style ? urldecode( sanitize_title( $headline ) ) : AddressWords::create( $headline );
 		return "/{$path}/{$number}/" . ( AddressStyle::SectionNumber === $style || '' === $words ? '' : "{$words}/" );
+	}
+
+	/**
+	 * The same for the addresses that the website had before ours.
+	 *
+	 * @param WP_Post|null $post A published article, when there is one.
+	 */
+	private function write_own_example( ?WP_Post $post ): string {
+		$pattern = $this->is_active() ? ( $this->read()['old_patterns'][0] ?? self::STANDARD_PATTERN ) : (string) get_option( 'permalink_structure' );
+		$number  = (string) ( $post->ID ?? 48213 );
+		if ( '' === $pattern ) {
+			return "/?p={$number}";
+		}
+		$day     = $post ? get_post_datetime( $post ) : false;
+		$day     = $day ? $day : current_datetime();
+		$section = $post ? get_term( $this->records->get( $post )['main_section_id'], Terms::SECTION ) : null;
+		return strtr(
+			$pattern,
+			array(
+				'%year%'     => $day->format( 'Y' ),
+				'%monthnum%' => $day->format( 'm' ),
+				'%day%'      => $day->format( 'd' ),
+				'%hour%'     => $day->format( 'H' ),
+				'%minute%'   => $day->format( 'i' ),
+				'%second%'   => $day->format( 's' ),
+				'%post_id%'  => $number,
+				'%postname%' => urldecode( $post->post_name ?? sanitize_title( __( 'New bridge opens', 'pressylo' ) ) ),
+				'%category%' => $section instanceof WP_Term ? self::get_section_path( $section ) : 'news',
+				'%author%'   => $post ? (string) get_the_author_meta( 'user_nicename', (int) $post->post_author ) : 'anna',
+			)
+		);
 	}
 
 	/**

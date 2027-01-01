@@ -292,8 +292,7 @@ final class PlatformModule extends Module {
 				'platform',
 				static function () use ( $container ): array {
 					$problems = array();
-					$last_run = $container->get( RecurringJobs::class )->get_last_runs()['minute'] ?? 0;
-					if ( time() - $last_run > HOUR_IN_SECONDS ) {
+					if ( time() - $container->get( RecurringJobs::class )->get_last_sign() > HOUR_IN_SECONDS ) {
 						$problems[] = __( 'Background jobs have not run for more than one hour. Ask your hosting company for a real cron.', 'pressylo' );
 					}
 					$failed_count = $container->get( JobRepository::class )->count_failed();

@@ -245,7 +245,17 @@ function SearchQuestions( {
 	counting,
 }: FoundProps ) {
 	const { setup } = useStep();
-	const [ style, setStyle ] = useState( addresses.style );
+	// A new website starts with good addresses, also when WordPress has only numbers.
+	const isFirstTime =
+		! setup.has_articles &&
+		setup.steps.some(
+			( { key, state } ) => key === 'search' && state === 'open'
+		);
+	const [ style, setStyle ] = useState(
+		isFirstTime && addresses.style === 'wordpress'
+			? 'section_number_words'
+			: addresses.style
+	);
 	const oldRefused = search.refused_robots as string[];
 	const getNames = ( purposes: string[] ) =>
 		robots

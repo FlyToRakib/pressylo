@@ -81,7 +81,7 @@ return array(
 		'It counts until you choose another layout under "Front page".' => '“প্রথম পাতা”-র নিচে অন্য বিন্যাস বেছে না নেওয়া পর্যন্ত এটি চলে।',
 		'Brand color' => 'ব্র্যান্ডের রং',
 		'Headlines' => 'শিরোনাম',
-		'With small feet, like a printed newspaper' => 'অক্ষরের মাথায় ছোট দাগসহ, ছাপা পত্রিকার মতো',
+		'Classic, like a printed newspaper' => 'অক্ষরের মাথায় ছোট দাগসহ, ছাপা পত্রিকার মতো',
 		'Plain' => 'সাদামাটা',
 		'Text of articles' => 'লেখার মূল অংশ',
 		'Name at the top' => 'ওপরের নাম',
