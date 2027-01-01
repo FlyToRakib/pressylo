@@ -86,11 +86,21 @@ final class ArticleChecklist {
 		$image_id = (int) get_post_thumbnail_id( $article_id );
 		return match ( $rule ) {
 			ChecklistRule::MainImage   => $image_id > 0,
-			ChecklistRule::ImageCredit => '' !== ( $this->media->find_by_attachments( array( $image_id ), AccessScope::everything() )[ $image_id ]['credit'] ?? '' ),
+			ChecklistRule::ImageCredit => $this->has_credit( $image_id ),
 			ChecklistRule::AltText     => '' !== trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ),
 			ChecklistRule::Standfirst  => '' !== trim( get_post( $article_id )->post_excerpt ?? '' ),
 			ChecklistRule::Topic       => has_term( '', Terms::TOPIC, $article_id ),
 			default                    => false,
 		};
+	}
+
+	/**
+	 * Whether somebody is named for a picture.
+	 *
+	 * @param int $image_id The picture.
+	 */
+	private function has_credit( int $image_id ): bool {
+		$details = $this->media->find_by_attachments( array( $image_id ), AccessScope::everything() )[ $image_id ] ?? array();
+		return '' !== ( $details['credit'] ?? '' );
 	}
 }

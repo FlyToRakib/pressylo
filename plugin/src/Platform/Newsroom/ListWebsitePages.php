@@ -48,17 +48,16 @@ final class ListWebsitePages extends Action {
 	 * @return array<string, mixed>
 	 */
 	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- It is the same for everybody who may see it.
-		$pages = get_posts(
+		$pages = get_pages(
 			array(
-				'post_type'   => 'page',
-				'post_status' => array( 'publish', 'draft' ),
-				'numberposts' => 200,
-				'orderby'     => 'title',
-				'order'       => 'ASC',
+				'post_status'  => array( 'publish', 'draft' ),
+				'number'       => 200,
+				'hierarchical' => false,
+				'sort_column'  => 'post_title',
 			)
 		);
 		$items = array();
-		foreach ( $pages as $page ) {
+		foreach ( $pages ? $pages : array() as $page ) {
 			if ( $page instanceof WP_Post ) {
 				$title   = html_entity_decode( get_the_title( $page ), ENT_QUOTES, 'UTF-8' );
 				$items[] = array(
