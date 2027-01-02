@@ -89,7 +89,14 @@ final class WebsitePictures {
 			add_filter( $hook, static fn( mixed $sizes, mixed $metadata, int $id ): mixed => self::look_for_brand( $sizes, $id, $brand ), 10, 3 );
 		}
 		foreach ( array( 'added_option', 'updated_option' ) as $hook ) {
-			add_action( $hook, static fn( string $option ) => in_array( $option, array( 'pressylo_brand', 'site_icon', 'theme_mods_' . get_stylesheet() ), true ) ? self::restore_brand( $brand ) : null );
+			add_action(
+				$hook,
+				static function ( string $option ) use ( $brand ): void {
+					if ( in_array( $option, array( 'pressylo_brand', 'site_icon', 'theme_mods_' . get_stylesheet() ), true ) ) {
+						self::restore_brand( $brand );
+					}
+				}
+			);
 		}
 	}
 
