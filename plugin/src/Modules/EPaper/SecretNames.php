@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\EPaper;
 
 use Pressylo\Modules\MediaLibrary\MediaUseRepository;
+use Pressylo\Modules\MediaLibrary\WebsitePictures;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -43,7 +44,8 @@ final readonly class SecretNames {
 			return;
 		}
 		$start = strtolower( wp_generate_password( 16, false ) ) . '-';
-		$files = array_filter( array( wp_basename( $path ), $image['original_image'] ?? '', ...array_column( $image['sizes'] ?? array(), 'file' ) ) );
+		$kept  = WebsitePictures::get_kept_files( $id );
+		$files = array_filter( array( wp_basename( $path ), $image['original_image'] ?? '', ...array_column( $image['sizes'] ?? array(), 'file' ), ...array_column( $kept, 'file' ) ) );
 		$done  = array();
 		foreach ( array_unique( $files ) as $file ) {
 			$old = path_join( dirname( $path ), $file );
@@ -65,6 +67,9 @@ final readonly class SecretNames {
 		}
 		update_attached_file( $id, path_join( dirname( $path ), $start . wp_basename( $path ) ) );
 		wp_update_attachment_metadata( $id, $image );
+		if ( $kept ) {
+			WebsitePictures::rename_kept_files( $id, $start );
+		}
 		update_post_meta( $id, self::MARK, 1 );
 		array_map( wp_delete_file( ... ), array_keys( $done ) );
 	}

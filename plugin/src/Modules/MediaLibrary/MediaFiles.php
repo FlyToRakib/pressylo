@@ -25,12 +25,14 @@ final class MediaFiles {
 	 * @param string                $mime_type E.g. "image/jpeg".
 	 * @param array<string, mixed>  $metadata  From WordPress.
 	 * @param array<string, string> $sizes     Further files by size.
+	 * @param array<string, string> $kept      Size of each file that was replaced. Articles can still show it.
 	 */
 	private function __construct(
 		public readonly string $path,
 		private readonly string $mime_type,
 		private readonly array $metadata,
 		private readonly array $sizes,
+		private readonly array $kept,
 	) {
 	}
 
@@ -48,7 +50,12 @@ final class MediaFiles {
 		if ( isset( $metadata['original_image'] ) ) {
 			$sizes['original_image'] = $folder . $metadata['original_image'];
 		}
-		return new self( $path, (string) get_post_mime_type( $id ), $metadata, $sizes );
+		$kept = array();
+		foreach ( WebsitePictures::get_kept_files( $id ) as $name => $size ) {
+			// "large-1024x683.jpg" is an old file of "large".
+			$kept[ $folder . $size['file'] ] = (string) preg_replace( '/-[^-]+$/', '', $name );
+		}
+		return new self( $path, (string) get_post_mime_type( $id ), $metadata, $sizes, $kept );
 	}
 
 	/**
@@ -57,7 +64,7 @@ final class MediaFiles {
 	 * @return list<string>
 	 */
 	public function get_paths(): array {
-		return array_values( array_unique( array_filter( array( $this->path, ...array_values( $this->sizes ) ) ) ) );
+		return array_values( array_unique( array_filter( array( $this->path, ...array_values( $this->sizes ), ...array_keys( $this->kept ) ) ) ) );
 	}
 
 	/**
@@ -85,6 +92,9 @@ final class MediaFiles {
 	 */
 	public function map_to( self $others ): array {
 		$paths = array( $this->path => $others->path );
+		foreach ( $this->kept as $path => $name ) {
+			$paths[ $path ] = $others->sizes[ $name ] ?? $others->path;
+		}
 		foreach ( $this->sizes as $name => $path ) {
 			$paths[ $path ] = $others->sizes[ $name ] ?? $others->path;
 		}

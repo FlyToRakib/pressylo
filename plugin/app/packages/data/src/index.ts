@@ -12,7 +12,7 @@ export {
 	setRequestQuestions,
 } from './client';
 export { saveFile } from './files';
-export { type UploadedFile, uploadFile } from './media';
+export { prepareUploads, type UploadedFile, uploadFile } from './media';
 export {
 	formatDate,
 	formatDateTime,

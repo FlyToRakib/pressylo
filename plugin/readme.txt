@@ -41,6 +41,7 @@ Everything is free. There is no paid version, and nothing is locked.
 
 **For automation**
 
+* Makes images smaller and turns them into WebP by itself, new ones and, if you want, those you have already
 * Automations, photocards, social posts, webhooks, an API with keys and import from other apps
 * AI from the service of your choice, for example for headlines, translation and drafts. People decide what is published. It is off until you connect a service
 * AI apps can work with your newspaper over MCP, with your permission for each app

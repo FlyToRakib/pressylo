@@ -177,11 +177,11 @@ final class PhotocardsModule extends Module {
 		};
 		add_action( 'add_option_pressylo_brand', $renew_all );
 		add_action( 'update_option_pressylo_brand', $renew_all );
-		// Another plugin has cut all sizes again.
+		// Sizes were cut again, perhaps not all of them.
 		add_filter(
 			'wp_generate_attachment_metadata',
 			static function ( mixed $metadata, int $id ) use ( $container ): mixed {
-				if ( delete_post_meta( max( 1, $id ), MarkedPhotos::META ) ) {
+				if ( MarkedPhotos::forget_version( $id ) ) {
 					$container->get( JobRunner::class )->add( MarkPhotosJob::KEY, array( 'attachment_ids' => array( $id ) ) );
 				}
 				return $metadata;

@@ -132,6 +132,7 @@ Addresses of articles, sections and topics are in §16.10. All in this table are
 | `Taxonomy` | – | Always on | Sections, topics, desks |
 | `Authors` | – | Always on | Profiles, bylines |
 | `MediaLibrary` | – | Always on | Credits, rights, collections, uses |
+| `ImageOptimization` | MediaLibrary | | WebP files for new and existing pictures, smaller photos before the upload |
 | `FrontPage` | Articles | | Zones, breaking bar, menus, pages, `/latest/` |
 | `LiveBlogs` | Articles | | Live updates |
 | `Coverage` | Articles | | Special coverage |
@@ -558,6 +559,7 @@ Names are fixed now, the exact fields in each phase. **R** read, **W** write, **
 | **Taxonomy** | R `list_sections`, `list_topics`, `list_desks` · W `create_section`, `update_section`, `create_topic`, `update_topic` · C `merge_topics`, `delete_section`, `delete_topic` · I `create_desk`, `update_desk`, `delete_desk` |
 | **Authors** | R `list_author_profiles`, `get_author_profile`, `get_old_authors` · W `create_author_profile`, `update_author_profile`, `take_over_old_authors` · C `merge_author_profiles` |
 | **MediaLibrary** | R `list_media`, `list_media_collections`, `get_media_uses` · W `upload_media` (people use the upload of WordPress; this one takes a web address, for AI and imports), `update_media`, `crop_media`, `replace_media` · I `delete_media` |
+| **ImageOptimization** | R `get_image_work` · C `start_image_work` · W `pause_image_work` |
 | **FrontPage** | R `get_front_page`, `list_front_page_versions`, `get_breaking_bar`, `list_pages`, `get_page`, `list_menus` · W `save_front_page_draft`, `discard_front_page_draft`, `update_menu`, `create_page`, `update_page` · C `publish_front_page`, `restore_front_page_version`, `update_breaking_bar`, `publish_page` · W `restore_page` · D `trash_page` · I `update_appearance` |
 | **LiveBlogs** | R `list_live_updates` · C `publish_live_update` · W `start_live_blog`, `update_live_update`, `pin_live_update`, `end_live_blog` · D `remove_live_update` |
 | **EPaper** | R `list_epaper_editions`, `get_epaper_edition` · W `create_epaper_edition`, `update_epaper_edition` · C `publish_epaper_edition`, `unpublish_epaper_edition`, `delete_epaper_edition` |
@@ -1397,7 +1399,7 @@ Action Scheduler, group `pressylo`. Each job handles a small batch, saves its po
 | Every 5 minutes | Most read, import sources that are due, deadlines near or missed, approvals that wait too long |
 | Every hour | Campaign weights, unpaid invoices, expiring tokens |
 | Every day | Clean-up by retention, orphan check, summaries, unconfirmed readers, media licences, health |
-| On demand | Publishing follow-ups, photocards, IndexNow, newsletter, import, export, AI transcripts |
+| On demand | Publishing follow-ups, photocards, optimization of existing pictures, IndexNow, newsletter, import, export, AI transcripts |
 
 Order: publishing and sign-in codes, then photocards and social, then normal, then bulk. `wp pressylo run-jobs` exists for real cron. Health warns when jobs did not **run**, not only when they are missing.
 
@@ -1459,6 +1461,7 @@ Places in pages are in §22, networks and page data in §14.4 and §16. The othe
 | `pressylo_reader_home` | Where readers land who open the Newsroom |
 | `pressylo_push_services`, `pressylo_prints_web_app_manifest` | Allowed push services, and whether we print the manifest |
 | `pressylo_media_delete_problem`, `pressylo_media_replace_problem` | Why a file must stay, or stay as it is |
+| `pressylo_makes_pictures_smaller` | Whether a part of Pressylo makes pictures smaller. The page “Speed” warns when another plugin does it, too |
 | `pressylo_stage_after_change` | Where an article stands after its text or section was changed. A writer who changes an approved text needs the approvals again. An editor who may approve one of them does not |
 | `pressylo_email_dkim_selectors`, `pressylo_private_mail_servers` | Names for the check of the domain, mail servers inside the own network |
 | `pressylo_newsroom_counters`, `pressylo_newsroom_word_folders` | Numbers in the menu, folders with translations |

@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace Pressylo\Tests\Integration\Modules;
 
 use Pressylo\Modules\MediaLibrary\MediaUseRepository;
-use Pressylo\Modules\MediaLibrary\WebsitePictures;
 use Pressylo\Tests\Integration\IntegrationTestCase;
 
 /**
@@ -129,43 +128,6 @@ final class MediaLibraryTest extends IntegrationTestCase {
 		self::assertSame( 'media_in_use', $this->run_refused( 'media_library.replace_media', $swap )->error_code );
 		self::assertSame( array(), $this->run_action( 'media_library.get_media_uses', array( 'attachment_id' => $old ) )['items'], 'The draft stays a secret.' );
 		wp_delete_post( $draft, true );
-	}
-
-	public function test_a_photo_gets_light_files_for_the_website(): void {
-		if ( ! wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
-			self::markTestSkipped( 'This server cannot write WebP.' );
-		}
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		$image = imagecreatetruecolor( 1600, 900 );
-		self::assertNotFalse( $image );
-		$file = wp_upload_bits( 'river-' . bin2hex( random_bytes( 4 ) ) . '.jpg', null, '' );
-		imagejpeg( $image, $file['file'] );
-		$id = wp_insert_attachment(
-			array(
-				'post_title'     => 'River',
-				'post_mime_type' => 'image/jpeg',
-			),
-			$file['file']
-		);
-		wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $file['file'] ) );
-		self::assertSame( $file['file'], get_attached_file( $id ), 'The photo itself stays.' );
-		$sizes = wp_get_attachment_metadata( $id )['sizes'];
-		foreach ( array(
-			'large'               => 'image/webp',
-			'thumbnail'           => 'image/webp',
-			'medium'              => 'image/jpeg',
-			'pressylo-wide'       => 'image/jpeg',
-			WebsitePictures::POST => 'image/jpeg',
-		) as $name => $type ) {
-			self::assertSame( $type, $sizes[ $name ]['mime-type'], $name );
-			self::assertSame( $type, wp_get_image_mime( dirname( $file['file'] ) . "/{$sizes[ $name ]['file']}" ), $name );
-		}
-		self::assertSame( WebsitePictures::POST, WebsitePictures::find_post_size( $id ) );
-		$sources = (string) wp_get_attachment_image_srcset( $id, 'large' );
-		self::assertStringContainsString( $sizes['large']['file'], $sources );
-		self::assertStringNotContainsString( $sizes[ WebsitePictures::POST ]['file'], $sources );
-		$folder = dirname( $file['file'] );
-		self::assertSame( pathinfo( $file['file'], PATHINFO_FILENAME ) . '-1.webp', wp_unique_filename( $folder, pathinfo( $file['file'], PATHINFO_FILENAME ) . '.webp' ) );
 	}
 
 	public function test_a_file_in_an_article_stays(): void {

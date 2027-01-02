@@ -1,6 +1,6 @@
 <?php
 /**
- * Light files for the website.
+ * Which file of a picture goes where.
  *
  * @package Pressylo
  */
@@ -9,15 +9,16 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\MediaLibrary;
 
+use Pressylo\Platform\Brand\Brand;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * WordPress cuts the sizes of a JPEG photo as WebP, once, when it is uploaded.
- * The photo itself stays JPEG, and so do the sizes for emails, networks and
- * search engines, because not all of them can read WebP. A server that cannot
- * write WebP goes on with JPEG.
+ * A picture can have light files (WebP) for the website, next to files in its
+ * own format. The module "Image optimization" makes them. This works without
+ * it, so pictures stay right when the module is switched off.
  */
 final class WebsitePictures {
 
@@ -29,44 +30,53 @@ final class WebsitePictures {
 	private const POST_LENGTH = 1080;
 
 	/**
-	 * Sizes that leave the website. They stay JPEG.
-	 */
-	private const SHARED = array( self::POST, 'pressylo-wide', 'pressylo-standard', 'pressylo-square' );
-
-	/**
 	 * Small pictures in emails, and at the same time for the website.
 	 */
 	private const SMALL = 'medium';
 
 	/**
-	 * Clearly smaller than JPEG, and nobody sees a difference.
+	 * Sizes for emails, networks and search engines. Not all of them can read
+	 * WebP, so these keep the format of the picture.
 	 */
-	private const QUALITY = 82;
+	public const SHARED = array( self::SMALL, self::POST, 'pressylo-wide', 'pressylo-standard', 'pressylo-square' );
 
 	/**
-	 * Endings of files whose sizes could get the same names.
+	 * Files that WordPress deletes together with the picture.
 	 */
-	private const ENDINGS = array( 'jpg', 'jpeg', 'jpe', 'webp' );
+	private const KEPT = '_wp_attachment_backup_sizes';
 
 	/**
-	 * Width, height and crop of the size that is cut now.
-	 *
-	 * @var array{int, int, bool}|null
+	 * Name for an old file among the sizes, only while files are chosen.
 	 */
-	private static ?array $wanted = null;
+	private const OLD = 'pressylo-old';
+
+	/**
+	 * A light file of this width is enough, so no browser needs a heavy PNG.
+	 */
+	private const ENOUGH_WIDTH = 1024;
 
 	/**
 	 * Connects it with WordPress.
+	 *
+	 * @param Brand $brand Knows logos and icons.
 	 */
-	public static function register(): void {
+	public static function register( Brand $brand ): void {
 		// At once: after an update, modules start when "after_setup_theme" is over.
 		add_image_size( self::POST, self::POST_LENGTH, self::POST_LENGTH );
-		// WordPress does not tell the format filter which size it saves, but it asks for the measures directly before.
-		add_filter( 'image_resize_dimensions', self::remember_size( ... ), 10, 6 );
-		add_filter( 'image_editor_output_format', self::choose_format( ... ), 10, 2 );
-		add_filter( 'wp_editor_set_quality', static fn( mixed $quality, string $type ): mixed => 'image/webp' === $type ? self::QUALITY : $quality, 10, 2 );
-		add_filter( 'wp_unique_filename', self::choose_name( ... ), 10, 3 );
-		add_filter( 'wp_calculate_image_srcset_meta', self::leave_out_shared( ... ), 10, 3 );
+		add_filter( 'wp_calculate_image_srcset_meta', self::choose_files( ... ), 10, 4 );
+		add_filter( 'wp_calculate_image_srcset', self::choose_sources( ... ), 10, 4 );
+		add_filter( 'wp_image_src_get_dimensions', static fn( mixed $size, string $url, mixed $metadata, int $id ): mixed => $size ? $size : self::find_old_size( $id, $url ), 10, 4 );
+		add_filter( 'wp_image_file_matches_image_meta', static fn( bool $is_known, string $url, mixed $metadata, int $id ): bool => $is_known || null !== self::find_old_file( $id, $url ), 10, 4 );
+		foreach ( array( 'added_option', 'updated_option' ) as $hook ) {
+			add_action(
+				$hook,
+				static function ( string $option ) use ( $brand ): void {
+					if ( in_array( $option, array( 'pressylo_brand', 'site_icon', 'theme_mods_' . get_stylesheet() ), true ) ) {
+						self::restore_brand( $brand );
+					}
+				}
+			);
+		}
 	}
 
 	/**
@@ -85,81 +95,147 @@ final class WebsitePictures {
 	}
 
 	/**
-	 * Notes which size comes next.
+	 * Cuts logos and icons again in their own format. A picture becomes one only
+	 * after it was uploaded.
 	 *
-	 * @param mixed $result      Of other filters. It stays.
-	 * @param int   $from_width  Width of the photo.
-	 * @param int   $from_height Its height.
-	 * @param mixed $width       Wanted width.
-	 * @param mixed $height      Wanted height.
-	 * @param mixed $crop        Whether it is cropped, or where.
+	 * @param Brand $brand Knows them.
 	 */
-	private static function remember_size( mixed $result, int $from_width, int $from_height, mixed $width, mixed $height, mixed $crop ): mixed {
-		self::$wanted = array( (int) $width, (int) $height, (bool) $crop );
-		return $result;
+	public static function restore_brand( Brand $brand ): void {
+		foreach ( array_unique( array_filter( $brand->get_picture_ids() ) ) as $id ) {
+			$metadata = wp_get_attachment_metadata( $id, true );
+			$sizes    = is_array( $metadata ) ? $metadata['sizes'] ?? array() : array();
+			$light    = array_filter( $sizes, static fn( array $size ): bool => 'image/webp' === ( $size['mime-type'] ?? '' ) );
+			if ( ! is_array( $metadata ) || ! $light || 'image/webp' === get_post_mime_type( $id ) ) {
+				continue;
+			}
+			self::keep_files( $id, $light );
+			$metadata['sizes'] = array_diff_key( $sizes, $light );
+			wp_update_attachment_metadata( $id, $metadata );
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+			wp_update_image_subsizes( $id );
+		}
 	}
 
 	/**
-	 * Says in which format a size is saved.
+	 * Files that were replaced, e.g. "large-1024x683.jpg".
 	 *
-	 * @param mixed $formats New type for each type.
-	 * @param mixed $file    Name of the new file. Empty for a size of a photo.
+	 * @param int $id The picture.
+	 * @return array<string, array<string, mixed>>
 	 */
-	private static function choose_format( mixed $formats, mixed $file ): mixed {
-		$wanted = self::$wanted;
-		if ( ! is_array( $formats ) || $file || ! $wanted ) {
-			return $formats;
+	public static function get_kept_files( int $id ): array {
+		$kept = get_post_meta( $id, self::KEPT, true );
+		return is_array( $kept ) ? array_filter( $kept, static fn( mixed $size ): bool => is_array( $size ) && isset( $size['file'] ) ) : array();
+	}
+
+	/**
+	 * Keeps files that other ones replace, because articles can show them.
+	 *
+	 * @param int                                 $id    The picture.
+	 * @param array<string, array<string, mixed>> $sizes Its files by size.
+	 */
+	public static function keep_files( int $id, array $sizes ): void {
+		$kept = self::get_kept_files( $id );
+		foreach ( $sizes as $name => $size ) {
+			$kept[ "{$name}-{$size['width']}x{$size['height']}." . pathinfo( $size['file'], PATHINFO_EXTENSION ) ] = $size;
 		}
-		self::$wanted = null;
-		$sizes        = wp_get_registered_image_subsizes();
-		foreach ( array( self::SMALL, ...self::SHARED ) as $name ) {
-			$size = $sizes[ $name ] ?? null;
-			if ( $size && array( (int) $size['width'], (int) $size['height'], (bool) $size['crop'] ) === $wanted ) {
-				return $formats;
+		update_post_meta( $id, self::KEPT, wp_slash( $kept ) );
+	}
+
+	/**
+	 * Notes that these files have got new names.
+	 *
+	 * @param int    $id    The picture.
+	 * @param string $start Comes before each name.
+	 */
+	public static function rename_kept_files( int $id, string $start ): void {
+		update_post_meta( $id, self::KEPT, wp_slash( array_map( static fn( array $size ): array => array( 'file' => $start . $size['file'] ) + $size, self::get_kept_files( $id ) ) ) );
+	}
+
+	/**
+	 * The entry of a file that was replaced.
+	 *
+	 * @param int    $id  The picture.
+	 * @param string $url Address in a text.
+	 * @return array<string, mixed>|null
+	 */
+	private static function find_old_file( int $id, string $url ): ?array {
+		$name = wp_basename( explode( '?', $url )[0] );
+		foreach ( $id ? self::get_kept_files( $id ) : array() as $size ) {
+			if ( $size['file'] === $name ) {
+				return $size;
 			}
 		}
-		return array( 'image/jpeg' => 'image/webp' ) + $formats;
+		return null;
 	}
 
 	/**
-	 * Keeps the sizes of "boat.jpg" and "boat.webp" apart.
+	 * Width and height of a file that was replaced. Without them, WordPress
+	 * names no other files and the page jumps.
 	 *
-	 * @param string $name   Name that is free.
-	 * @param string $ending With the dot.
-	 * @param string $folder Where the file comes.
+	 * @param int    $id  The picture.
+	 * @param string $url Address in a text.
+	 * @return array{int, int}|false
 	 */
-	private static function choose_name( string $name, string $ending, string $folder ): string {
-		$type = strtolower( ltrim( $ending, '.' ) );
-		if ( ! in_array( $type, self::ENDINGS, true ) ) {
-			return $name;
-		}
-		$start  = pathinfo( $name, PATHINFO_FILENAME );
-		$free   = $start;
-		$number = 0;
-		while ( array_filter( self::ENDINGS, static fn( string $other ): bool => file_exists( "{$folder}/{$free}.{$other}" ) ) ) {
-			++$number;
-			$free = "{$start}-{$number}";
-		}
-		return $free === $start ? $name : "{$free}.{$type}";
+	private static function find_old_size( int $id, string $url ): array|false {
+		$size = self::find_old_file( $id, $url );
+		return $size ? array( (int) $size['width'], (int) $size['height'] ) : false;
 	}
 
 	/**
-	 * Browsers choose only between light files.
+	 * Lets browsers choose only between light files, also in an older article.
 	 *
-	 * @param mixed  $metadata About the photo.
+	 * @param mixed  $metadata About the picture.
 	 * @param mixed  $size     Width and height on the page.
 	 * @param string $url      The file that the page names.
+	 * @param int    $id       The picture.
 	 */
-	private static function leave_out_shared( mixed $metadata, mixed $size, string $url ): mixed {
+	private static function choose_files( mixed $metadata, mixed $size, string $url, int $id ): mixed {
 		if ( ! is_array( $metadata ) || ! is_array( $metadata['sizes'] ?? null ) || ! in_array( 'image/webp', array_column( $metadata['sizes'], 'mime-type' ), true ) ) {
 			return $metadata;
 		}
-		foreach ( self::SHARED as $name ) {
-			$shared = $metadata['sizes'][ $name ] ?? null;
-			if ( $shared && 'image/jpeg' === $shared['mime-type'] && ! str_ends_with( $url, "/{$shared['file']}" ) ) {
+		$named = wp_basename( $url );
+		foreach ( $metadata['sizes'] as $name => $file ) {
+			if ( 'image/webp' !== ( $file['mime-type'] ?? '' ) && self::SMALL !== $name && $named !== $file['file'] ) {
 				unset( $metadata['sizes'][ $name ] );
 			}
 		}
+		// WordPress names other files only when it knows this one.
+		if ( ! in_array( $named, array_column( $metadata['sizes'], 'file' ), true ) ) {
+			$old = self::find_old_file( $id, $url );
+			if ( $old ) {
+				$metadata['sizes'][ self::OLD ] = $old;
+			}
+		}
 		return $metadata;
+	}
+
+	/**
+	 * Names the light file in the place of an old one, and no large PNG.
+	 *
+	 * @param mixed  $sources  Files by width.
+	 * @param mixed  $size     Width and height on the page.
+	 * @param string $url      The file that the page names.
+	 * @param mixed  $metadata About the picture.
+	 */
+	private static function choose_sources( mixed $sources, mixed $size, string $url, mixed $metadata ): mixed {
+		if ( ! is_array( $sources ) || ! is_array( $metadata ) ) {
+			return $sources;
+		}
+		$old = $metadata['sizes'][ self::OLD ] ?? null;
+		foreach ( $old ? $metadata['sizes'] : array() as $name => $file ) {
+			$width = (int) $file['width'];
+			if ( self::OLD !== $name && isset( $sources[ $width ] ) && $width === (int) $old['width'] && abs( $file['height'] - $old['height'] ) <= 1 ) {
+				$sources[ $width ]['url'] = str_replace( $old['file'], $file['file'], $sources[ $width ]['url'] );
+				break;
+			}
+		}
+		$name = wp_basename( (string) ( $metadata['file'] ?? '' ) );
+		if ( ! str_ends_with( strtolower( $name ), '.png' ) ) {
+			return $sources;
+		}
+		$light = array_filter( $sources, static fn( array $source ): bool => $source['value'] >= self::ENOUGH_WIDTH && str_ends_with( $source['url'], '.webp' ) );
+		$rest  = array_filter( $sources, static fn( array $source ): bool => wp_basename( $source['url'] ) !== $name );
+		// WordPress names no files when there is only one.
+		return $light && count( $rest ) > 1 ? $rest : $sources;
 	}
 }

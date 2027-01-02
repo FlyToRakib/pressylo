@@ -17,6 +17,7 @@ use Pressylo\Extension\RecordType;
 use Pressylo\Extension\RecurringTask;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Access\Policy;
+use Pressylo\Platform\Brand\Brand;
 use Pressylo\Platform\Data\Migration;
 use Pressylo\Platform\Events\Events;
 use Pressylo\Platform\Jobs\JobRunner;
@@ -76,7 +77,7 @@ final class MediaLibraryModule extends Module {
 	 */
 	public function start( Container $container ): void {
 		add_action( 'init', self::register_collections( ... ) );
-		WebsitePictures::register();
+		WebsitePictures::register( $container->get( Brand::class ) );
 		add_filter( 'wp_handle_upload', static fn( array $file ): array => self::remove_place( $container, $file ) );
 		foreach ( array( 'add_attachment', 'attachment_updated' ) as $hook ) {
 			add_action( $hook, static fn( int $id ) => $container->get( MediaItems::class )->add_details( $id ) );
