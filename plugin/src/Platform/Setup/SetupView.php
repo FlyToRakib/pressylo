@@ -12,6 +12,7 @@ namespace Pressylo\Platform\Setup;
 use Pressylo\Extension\ModuleRegistry;
 use Pressylo\Platform\Access\Actor;
 use Pressylo\Platform\Actions\InputFields;
+use Pressylo\Platform\Settings\WebsiteLanguages;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -129,7 +130,7 @@ final class SetupView {
 			'time_zone'             => (string) get_option( 'timezone_string' ),
 			'countries'             => Countries::get_all(),
 			'language'              => get_locale(),
-			'languages'             => array_values( array_unique( array( 'en_US', get_locale(), ...get_available_languages() ) ) ),
+			'languages'             => WebsiteLanguages::get_all(),
 			'is_our_theme'          => 'pressylo-daily' === $theme,
 			'themes_url'            => admin_url( 'theme-install.php?search=pressylo-daily' ),
 			'next_steps'            => $this->next_steps->get_all( $actor ),

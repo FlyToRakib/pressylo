@@ -17,7 +17,7 @@
 3. **The same page for every reader,** so it can be cached.
 4. **It works without the plugin** as a good news theme (§17).
 5. **Its own design.** No copy of an existing newspaper.
-6. **Ready at once, then easy to change.** A complete newspaper without any setting. Ready styles and seven clear choices instead of a hundred options (§12).
+6. **Ready at once, then easy to change.** A complete newspaper without any setting. Ready styles and eight clear choices instead of a hundred options (§12).
 7. **A full newspaper, not a minimal theme.** Every kind of content has its own place and look (§3.2).
 
 ---
@@ -153,7 +153,8 @@ A module that is switched off leaves no gap: its zone, menu entry and page disap
 - **Built simpler:** every layout has all of these zones, and an editor hides what is not wanted. The marks above show where a zone fits best.
 - Keys are the same in all layouts, so changing the layout keeps the placements.
 - **Too few articles,** for example on a new site: a zone shows what there is, and a zone without any disappears. A site without articles shows one friendly sentence, never an empty frame.
-- The headings of `latest`, `video` and `gallery` lead to `/latest/`, `/latest/video/` and `/latest/gallery/`.
+- The headings of `latest`, `video`, `gallery` and `opinion` lead to `/latest/`, `/latest/video/`, `/latest/gallery/` and `/latest/opinion/`.
+- Fewer than three picture stories do not fill a row. They then stand at the end of `video`, when there are videos.
 - An empty zone with minimum 0 disappears completely. Section rows without a chosen section use the largest sections.
 
 ### 5.3 Eight ways to show a block
@@ -366,7 +367,7 @@ Files in the folder `pressylo/`, used as described in Plugin §22.5. They only a
 These are the sizes at first. The ad team can add own sizes up to the largest width and height of each place. Tablets use the computer size that fits, otherwise the phone size.
 
 - The theme only fires the hook with the key. The plugin puts `article_inline` between paragraphs by itself, and it alone decides whether a page may have ads (Plugin §14.1).
-- The height of the largest size chosen for the slot is reserved, so nothing jumps. An empty slot that is known on the server takes no space.
+- The height of the largest size chosen for the slot is reserved, so nothing jumps. A smaller ad gives back the rest while its slot is still below the view. An empty slot that is known on the server takes no space.
 - `header_top` and `below_header` are never used together by default.
 - Own slots of the ad team work in the widget areas and in the text, through the block "Ad slot".
 
@@ -375,7 +376,7 @@ These are the sizes at first. The ad team can add own sizes up to the largest wi
 | Page | Ready places |
 |---|---|
 | Every page that may have ads | `header_top` or `below_header`, `phone_sticky` |
-| Front page | `front_side`, `front_1` after the 2nd block, `front_2` after the 5th, `front_3` after the 9th. Counted by position, so moving blocks never breaks it. Fewer blocks, fewer ads |
+| Front page | `front_side`, `front_1` after the 1st block, `front_2` after the 4th, `front_3` after the 9th. Counted by position, so moving blocks never breaks it. Fewer blocks, fewer ads |
 | Section | `sponsor_line`, `section_top`, `list_inline` |
 | Topic, author, latest, date, search | `section_top`, `list_inline` |
 | Article of every format | `article_top`, `article_inline`, `article_end`, `article_side` |
@@ -479,7 +480,7 @@ Cards adapt to their own space with container queries, so they fit in every zone
 - No dark logo: the normal one on a small light area with round corners. No logo at all: the name in the headline font.
 - A logo may be wide or square. Height 28 to 56 px, width at most 60% of the phone, never stretched.
 - Without the plugin, WordPress's logo and icon are used with the same rule for dark.
-- The color of the browser bar follows the mode. The switch in the header has a name for screen readers and three states: light, dark, device.
+- The color of the browser bar follows the mode. The switch in the header has a name for screen readers and two states: light and dark. Until the reader presses it, the page follows the device. It shows a moon on a light page and a sun on a dark one.
 - Ads, embeds and graphics with a transparent background stand on a light area in dark mode.
 - Print is always light.
 
@@ -487,13 +488,14 @@ Cards adapt to their own space with container queries, so they fit in every zone
 
 ## 12. Appearance settings
 
-Seven, all visible in the Newsroom under "Appearance" and in the WordPress Customizer. Both change the same values.
+Eight, all visible in the Newsroom under "Appearance" and in the WordPress Customizer. Both change the same values.
 
 | Key | Choices | Default |
 |---|---|---|
 | `style_preset` | Classic red, Ocean blue, Forest green, Ink. Sets the others with one click. Chosen in the Newsroom, not in the Customizer | Classic red |
 | `accent_color` | Any color with enough contrast | `#B80000` |
 | `headline_font` | Serif, sans | Serif |
+| `article_title_size` | Small 26 to 36 px, normal 28 to 40 px, large 32 to 48 px, from phone to computer. Only the title on the page of an article | Normal |
 | `body_font` | Sans, serif | Sans |
 | `masthead_style` | Left, centered, compact | Left |
 | `color_mode` | By device with switch, always light, always dark | By device with switch |

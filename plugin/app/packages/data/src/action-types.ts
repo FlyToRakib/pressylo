@@ -10964,7 +10964,7 @@ export interface ActionTypes {
 	'platform.update_regional_settings': {
 		method: 'POST';
 		input: {
-			language?: 'en_US';
+			language?: 'en_US' | 'bn_BD';
 			time_zone?: string;
 			date_format?:
 				'j F Y' | 'F j, Y' | 'Y-m-d' | 'd/m/Y' | 'm/d/Y' | 'd.m.Y';

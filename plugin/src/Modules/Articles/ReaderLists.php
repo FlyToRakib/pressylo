@@ -13,8 +13,10 @@ use DateTimeImmutable;
 use Pressylo\Core\Container;
 use Pressylo\Modules\Authors\PublicAuthors;
 use Pressylo\Modules\Taxonomy\Terms;
+use Pressylo\Platform\Brand\DateLine;
 use Pressylo\Platform\Cache\ObjectCache;
 use Pressylo\Platform\Cache\PreparedLists;
+use Pressylo\Platform\Data\Database;
 use WP_Block_Type_Registry;
 use WP_Post;
 use WP_Query;
@@ -62,6 +64,11 @@ final class ReaderLists {
 	public const UNTIL_PARAMETER = 'until_day';
 
 	/**
+	 * When an older month got its first article or lost one, in seconds.
+	 */
+	private const MONTHS_CHANGED_AT = 'pressylo_months_changed_at';
+
+	/**
 	 * The author whose page is shown.
 	 *
 	 * @var array<string, mixed>|null
@@ -76,6 +83,7 @@ final class ReaderLists {
 	 * @param PublicAuthors        $authors  Profiles.
 	 * @param PreparedLists        $prepared Lists that are made before somebody asks.
 	 * @param ObjectCache          $cache    Numbers of articles.
+	 * @param Database             $database Tells when a change is complete.
 	 */
 	public function __construct(
 		private readonly ReaderListRepository $lists,
@@ -83,6 +91,7 @@ final class ReaderLists {
 		private readonly PublicAuthors $authors,
 		private readonly PreparedLists $prepared,
 		private readonly ObjectCache $cache,
+		private readonly Database $database,
 	) {
 	}
 
@@ -118,6 +127,9 @@ final class ReaderLists {
 			3
 		);
 		add_filter( 'pre_render_block', static fn( mixed $html, array $block ): mixed => null === $html && 'core/archives' === ( $block['blockName'] ?? '' ) ? $container->get( self::class )->remember_months( $block ) : $html, 10, 2 );
+		add_action( 'wp_after_insert_post', static fn( int $id, WP_Post $post, bool $is_old, ?WP_Post $before ) => $container->get( self::class )->note_months( $before, $post ), 10, 4 );
+		add_action( 'deleted_post', static fn( int $id, WP_Post $post ) => $container->get( self::class )->note_months( $post, null ), 10, 2 );
+		add_filter( 'get_archives_link', static fn( string $link ): string => self::write_archive_digits( $link ) );
 		add_filter( 'pre_handle_404', static fn( mixed $is_handled ): bool => true === $is_handled || ( is_author() && null !== $container->get( self::class )->get_author() ) );
 		add_filter( 'wp_get_attachment_image_attributes', static fn( array $attributes, WP_Post $picture ): array => $container->get( PublicArticles::class )->add_focal_point( $attributes, $picture ), 10, 2 );
 		add_filter( 'author_link', static fn( string $url, mixed $user_id ): string => $container->get( PublicAuthors::class )->replace_url( $url, (int) $user_id ), 10, 2 );
@@ -133,7 +145,7 @@ final class ReaderLists {
 	/**
 	 * The block "Archives" lists all months. WordPress reads every article for
 	 * it, on each page that has it. The list only changes when an article of a
-	 * new month comes, or when all older ones of a month are gone.
+	 * new month comes, or when all of a month are gone: see note_months().
 	 *
 	 * @param array<string, mixed> $block The block.
 	 * @return string|null Null when WordPress shall make it.
@@ -143,7 +155,9 @@ final class ReaderLists {
 		if ( $is_making ) {
 			return null;
 		}
-		$key   = 'pressylo_months_' . md5( (string) wp_json_encode( $block['attrs'] ?? array() ) . determine_locale() . substr( $this->lists->find_last_day(), 0, 7 ) );
+		$last  = $this->lists->find_last_day();
+		$month = '' === $last ? '' : substr( get_date_from_gmt( $last ), 0, 7 );
+		$key   = 'pressylo_months_' . md5( (string) wp_json_encode( array( $block['attrs'] ?? array(), determine_locale(), $month, get_option( self::MONTHS_CHANGED_AT, '' ) ) ) );
 		$saved = get_transient( $key );
 		if ( is_string( $saved ) ) {
 			// WordPress loads the styles of a block only when it makes the block itself.
@@ -157,6 +171,36 @@ final class ReaderLists {
 		$is_making = false;
 		set_transient( $key, $html, DAY_IN_SECONDS );
 		return $html;
+	}
+
+	/**
+	 * Lets the list of months be made again when an article comes to an older
+	 * month or leaves it. The newest month is part of the key of the list, so
+	 * the news of today costs nothing.
+	 *
+	 * @param WP_Post|null $before The article before the change.
+	 * @param WP_Post|null $after  The article now.
+	 */
+	private function note_months( ?WP_Post $before, ?WP_Post $after ): void {
+		$read   = static fn( ?WP_Post $post ): string => $post && 'post' === $post->post_type && 'publish' === $post->post_status ? substr( $post->post_date, 0, 7 ) : '';
+		$months = array( $read( $before ), $read( $after ) );
+		if ( $months[0] !== $months[1] && array_diff( $months, array( '', wp_date( 'Y-m' ) ) ) ) {
+			$this->database->after_commit(
+				static function (): void {
+					update_option( self::MONTHS_CHANGED_AT, (string) microtime( true ), true );
+				}
+			);
+		}
+	}
+
+	/**
+	 * Digits of the archive list as the language of the site writes them.
+	 * Addresses and signs such as "&#8217;" stay as they are.
+	 *
+	 * @param string $link One link of the list, or one choice.
+	 */
+	private static function write_archive_digits( string $link ): string {
+		return (string) preg_replace_callback( '/<[^>]*>|&#?\w+;|[^<&]+/', static fn( array $part ): string => in_array( $part[0][0], array( '<', '&' ), true ) ? $part[0] : DateLine::write_digits( $part[0] ), $link );
 	}
 
 	/**

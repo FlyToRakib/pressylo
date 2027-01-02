@@ -19,8 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 $pressylo_daily_zones = $args['zones'];
 $pressylo_daily_count = 0;
 $pressylo_daily_ads   = array(
-	2 => 'front_1',
-	5 => 'front_2',
+	1 => 'front_1',
+	4 => 'front_2',
 	9 => 'front_3',
 );
 

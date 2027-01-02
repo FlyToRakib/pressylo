@@ -377,6 +377,62 @@ test( 'an article shows more than its picture at first', async ( { page } ) => {
 	}
 } );
 
+test( 'blocks of the front page stand where they belong', async ( {
+	page,
+} ) => {
+	test.skip( ! [ 'both', 'ads' ].includes( STATE ) );
+	await page.goto( '/' );
+	const live = page.locator( '.pressylo-daily-live' );
+	const title = await live.locator( 'h2' ).boundingBox();
+	const entries = await live.locator( 'li ul' ).boundingBox();
+	if ( page.viewportSize().width < 900 ) {
+		expect( entries.y ).toBeGreaterThanOrEqual( title.y + title.height );
+	} else {
+		expect( entries.x ).toBeGreaterThanOrEqual( title.x + title.width );
+	}
+	await expect(
+		page.locator( '.pressylo-daily-block__more[href$="/latest/opinion/"]' )
+	).toBeVisible();
+	// The only picture story of the sample newspaper stands with the videos.
+	await expect(
+		page.locator( '.pressylo-daily-swipe .pressylo-daily-card' )
+	).toHaveCount( 4 );
+	await expect(
+		page.locator( 'main a[href$="/latest/gallery/"]' )
+	).toHaveCount( 0 );
+	if ( STATE === 'ads' ) {
+		await expect(
+			page.locator( '.pressylo-daily-live + [data-slot="front_1"]' )
+		).toBeAttached();
+		await expect(
+			page.locator( '.pressylo-daily-dark + [data-slot="front_2"]' )
+		).toBeAttached();
+	}
+} );
+
+test( 'a small ad leaves no empty room below it', async ( { page } ) => {
+	test.skip( STATE !== 'ads' );
+	// The draw takes the last possible ad, which is not the largest.
+	await page.addInitScript( () => {
+		Math.random = () => 0.999;
+	} );
+	await page.goto( '/' );
+	await readToTheEnd( page );
+	const rooms = await page
+		.locator( '[data-slot^="front_"].is-filled' )
+		.evaluateAll( ( all ) =>
+			all
+				.filter( ( place ) => place.dataset.slot !== 'front_side' )
+				.map(
+					( place ) =>
+						place.getBoundingClientRect().bottom -
+						place.lastElementChild.getBoundingClientRect().bottom
+				)
+		);
+	expect( rooms.length ).toBeGreaterThan( 0 );
+	expect( Math.max( ...rooms ) ).toBeLessThan( 2 );
+} );
+
 test( 'pictures of a gallery are larger than the text', async ( { page } ) => {
 	test.skip( ! isOurTheme || STATE === 'theme' || ! PAGES.gallery );
 	test.skip( page.viewportSize().width < 1332 );
@@ -416,12 +472,20 @@ test.describe( 'tools of the page', () => {
 		test.skip( STATE === 'child', 'The owner chose dark for everybody.' );
 		const root = page.locator( 'html' );
 		await page.goto( '/' );
-		await page
-			.getByRole( 'button', { name: say( 'Light or dark' ) } )
-			.click();
+		const modeSwitch = page.getByRole( 'button', {
+			name: say( 'Light or dark' ),
+		} );
+		const sun = modeSwitch.locator( '.pressylo-daily-icon--sun' );
+		const moon = modeSwitch.locator( '.pressylo-daily-icon--moon' );
+		const wasDark = await sun.isVisible();
+		await expect( moon ).toBeVisible( { visible: ! wasDark } );
+		await modeSwitch.click();
 		const chosen = await root.getAttribute( 'data-color-mode' );
+		expect( chosen ).toBe( wasDark ? 'light' : 'dark' );
 		await page.reload();
 		await expect( root ).toHaveAttribute( 'data-color-mode', chosen );
+		await expect( sun ).toBeVisible( { visible: ! wasDark } );
+		await expect( moon ).toBeVisible( { visible: wasDark } );
 	} );
 
 	test( 'words on buttons can be read under the mouse', async ( { page }, {

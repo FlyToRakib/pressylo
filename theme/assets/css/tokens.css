@@ -1,6 +1,6 @@
 /*
  * Colors, fonts and measures. The only place with color values.
- * "--pressylo-daily-accent" and "--pressylo-daily-accent-dark" come from the settings.
+ * "--pressylo-daily-accent", "--pressylo-daily-accent-dark" and "--pressylo-daily-title-size" come from the settings.
  * Each color has a light and a dark value; the browser takes the one that fits to "color-scheme".
  */
 :root {
@@ -36,6 +36,7 @@
 	--pressylo-daily-headline-font: var(--wp--preset--font-family--serif);
 	--pressylo-daily-body-font: var(--wp--preset--font-family--sans);
 	--pressylo-daily-interface-font: var(--wp--preset--font-family--sans);
+	--pressylo-daily-title-size: clamp(1.75rem, 3.7vw, 2.5rem);
 	--pressylo-daily-headline-height: 1.2;
 	--pressylo-daily-headline-spacing: -0.015em;
 	--pressylo-daily-text-height: 1.65;

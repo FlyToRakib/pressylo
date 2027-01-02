@@ -15,7 +15,7 @@ use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Audit\RecordChange;
-use Pressylo\Platform\Data\Database;
+use Pressylo\Platform\Settings\WebsiteLanguages;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -25,16 +25,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * WordPress keeps both, so they count everywhere.
  */
 final class UpdateOwnAccount extends OwnAccountAction {
-
-	/**
-	 * What is needed.
-	 *
-	 * @param Database $database Transactions.
-	 */
-	public function __construct(
-		private readonly Database $database,
-	) {
-	}
 
 	/**
 	 * Describes the action.
@@ -52,7 +42,8 @@ final class UpdateOwnAccount extends OwnAccountAction {
 			array(
 				'display_name' => array( 'type' => 'string' ),
 				'locale'       => array( 'type' => 'string' ),
-			)
+			),
+			saves_itself: true
 		);
 	}
 
@@ -66,8 +57,8 @@ final class UpdateOwnAccount extends OwnAccountAction {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$user = self::get_user( $context );
-		if ( ! in_array( $input['locale'], array( '', 'en_US', ...get_available_languages() ), true ) ) {
-			throw ActionException::invalid_input( array( 'locale' => esc_html__( 'This language is not installed.', 'pressylo' ) ) );
+		if ( '' !== $input['locale'] && $user->locale !== $input['locale'] ) {
+			WebsiteLanguages::install( $input['locale'], 'locale' );
 		}
 		$before = array(
 			'display_name' => $user->display_name,
@@ -77,7 +68,6 @@ final class UpdateOwnAccount extends OwnAccountAction {
 			'display_name' => sanitize_text_field( $input['display_name'] ),
 			'locale'       => $input['locale'],
 		);
-		$this->database->after_rollback( static fn() => clean_user_cache( $user->ID ) );
 		$result = wp_update_user( array( 'ID' => $user->ID ) + $after );
 		if ( is_wp_error( $result ) ) {
 			throw new ActionException( 'account_not_saved', esc_html( $result->get_error_message() ), 409 );

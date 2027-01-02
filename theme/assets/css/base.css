@@ -417,6 +417,36 @@
 		}
 	}
 
+	/* The switch shows what a press leads to: the moon on a light page, the sun on a dark one. */
+	.pressylo-daily-tool .pressylo-daily-icon--sun {
+		display: none;
+	}
+
+	:root[data-color-mode="dark"] .pressylo-daily-tool {
+
+		.pressylo-daily-icon--moon {
+			display: none;
+		}
+
+		.pressylo-daily-icon--sun {
+			display: block;
+		}
+	}
+
+	@media (prefers-color-scheme: dark) {
+
+		:root:not([data-color-mode]) .pressylo-daily-tool {
+
+			.pressylo-daily-icon--moon {
+				display: none;
+			}
+
+			.pressylo-daily-icon--sun {
+				display: block;
+			}
+		}
+	}
+
 	.pressylo-daily-sections {
 		overflow-x: auto;
 		scrollbar-width: none;

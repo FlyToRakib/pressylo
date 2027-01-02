@@ -6,7 +6,7 @@
 
 		h1 {
 			margin-block: 8px 14px;
-			font-size: clamp(2rem, 4.4vw, 3rem);
+			font-size: var(--pressylo-daily-title-size);
 			font-weight: 750;
 			letter-spacing: var(--pressylo-daily-headline-spacing);
 			line-height: calc(var(--pressylo-daily-headline-height) - 0.08);

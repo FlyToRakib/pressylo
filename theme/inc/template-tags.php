@@ -16,7 +16,8 @@ const PRESSYLO_DAILY_ICONS = array(
 	'search'   => '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
 	'menu'     => '<path d="M4 7h16M4 12h16M4 17h16"/>',
 	'close'    => '<path d="M6 6l12 12M18 6L6 18"/>',
-	'mode'     => '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+	'sun'      => '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+	'moon'     => '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
 	'share'    => '<path d="M12 15V4M8 7.5l4-3.5 4 3.5M5 12v7h14v-7"/>',
 	'feed'     => '<path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8"/><circle cx="6" cy="18" r="1"/>',
 	'back'     => '<path d="M15 5l-7 7 7 7"/>',
@@ -52,7 +53,7 @@ function pressylo_daily_is_front_page(): bool {
  * @param string $name Its name.
  */
 function pressylo_daily_show_icon( string $name ): void {
-	echo '<svg class="pressylo-daily-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . PRESSYLO_DAILY_ICONS[ $name ] . '</svg>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Drawings of this file.
+	echo '<svg class="pressylo-daily-icon pressylo-daily-icon--' . esc_attr( $name ) . '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . PRESSYLO_DAILY_ICONS[ $name ] . '</svg>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Drawings of this file.
 }
 
 /**
@@ -281,6 +282,11 @@ function pressylo_daily_show_times( array $ids ): void {
  * @return list<array<string, mixed>> What each block needs, with "part" as name of its file.
  */
 function pressylo_daily_group_zones( array $zones ): array {
+	// One or two picture stories would leave most of their row empty, so they stand at the end of the videos.
+	if ( ! empty( $zones['video']['articles'] ) && count( $zones['gallery']['articles'] ?? array() ) < 3 ) {
+		$zones['video']['articles'] = array( ...$zones['video']['articles'], ...( $zones['gallery']['articles'] ?? array() ) );
+		unset( $zones['gallery'] );
+	}
 	$blocks  = array();
 	$columns = array();
 	$close   = static fn( array $columns ): array => array_map(

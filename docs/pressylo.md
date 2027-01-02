@@ -1689,7 +1689,7 @@ Header with date · main and section menu · large menu with all sections · top
 
 **Ready, then changeable**
 - Both installed: a complete newspaper without any setting. The setup wizard adds name, logo, sections, pages and, if wanted, a sample newspaper of about 40 articles.
-- Four ready styles and seven choices: style, color, two fonts, header, light or dark, fixed header. More is not needed, because the design is finished. Every combination is tested.
+- Four ready styles and eight choices: style, color, two fonts, size of article titles, header, light or dark, fixed header. More is not needed, because the design is finished. Every combination is tested.
 - **All ad places are ready** on every page type. An ad place stays invisible until it has an ad.
 - For more: patterns, widgets, own CSS, child theme.
 

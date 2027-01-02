@@ -163,6 +163,52 @@ final class WebsiteTest extends NewsroomTestCase {
 		self::assertLessThanOrEqual( $before + 2, $GLOBALS['wpdb']->num_queries );
 	}
 
+	public function test_an_older_month_comes_and_goes_at_once(): void {
+		$this->publish();
+		$read = static fn(): string => render_block(
+			array(
+				'blockName'    => 'core/archives',
+				'attrs'        => array(),
+				'innerBlocks'  => array(),
+				'innerHTML'    => '',
+				'innerContent' => array(),
+			)
+		);
+		$old  = (string) get_month_link( 2019, 3 );
+		self::assertStringNotContainsString( esc_url( $old ), $read() );
+
+		$id = wp_insert_post(
+			array(
+				'post_title'   => 'An old bridge',
+				'post_content' => 'It was opened long ago.',
+				'post_status'  => 'publish',
+				'post_date'    => '2019-03-05 10:00:00',
+			)
+		);
+		self::assertStringContainsString( esc_url( $old ), $read() );
+
+		wp_update_post(
+			array(
+				'ID'            => $id,
+				'post_date'     => '2018-07-05 10:00:00',
+				'post_date_gmt' => '2018-07-05 10:00:00',
+				'edit_date'     => true,
+			)
+		);
+		self::assertStringNotContainsString( esc_url( $old ), $read() );
+		self::assertStringContainsString( esc_url( (string) get_month_link( 2018, 7 ) ), $read() );
+
+		wp_delete_post( $id, true );
+		self::assertStringNotContainsString( esc_url( (string) get_month_link( 2018, 7 ) ), $read() );
+	}
+
+	public function test_years_of_the_archive_are_written_in_the_script_of_the_site(): void {
+		$write = static fn(): string => get_archives_link( 'https://example.com/date/2026/10/', 'October 2026', 'html', '', '&nbsp;(12)&#8217;' );
+		self::assertStringContainsString( "<a href='https://example.com/date/2026/10/'>October 2026</a>&nbsp;(12)", $write() );
+		add_filter( 'pre_determine_locale', static fn(): string => 'bn_BD' );
+		self::assertStringContainsString( "<a href='https://example.com/date/2026/10/'>October ২০২৬</a>&nbsp;(১২)&#8217;", $write() );
+	}
+
 	public function test_readers_get_only_what_is_public(): void {
 		$id = $this->publish();
 		self::assertSame( array( $id ), pressylo_get_latest_articles() );
@@ -261,6 +307,16 @@ final class WebsiteTest extends NewsroomTestCase {
 		self::assertSame( '#0b4f9e', pressylo_get_brand()['accent_color'] );
 		self::assertSame( 'invalid_input', $this->run_refused( 'front_page.update_appearance', array( 'values' => array( 'accent_color' => '#ffff00' ) ) )->error_code );
 		self::assertSame( 'invalid_input', $this->run_refused( 'front_page.update_appearance', array( 'values' => array( 'masthead_style' => 'upside_down' ) ) )->error_code );
+	}
+
+	public function test_the_title_of_an_article_has_three_sizes(): void {
+		$this->sign_in();
+		self::assertStringContainsString( '--pressylo-daily-title-size:' . PRESSYLO_DAILY_TITLE_SIZES['normal'] . ';', pressylo_daily_write_variables() );
+		foreach ( PRESSYLO_DAILY_TITLE_SIZES as $name => $size ) {
+			$this->run_action( 'front_page.update_appearance', array( 'values' => array( 'article_title_size' => $name ) ) );
+			self::assertStringContainsString( "--pressylo-daily-title-size:{$size};", pressylo_daily_write_variables() );
+		}
+		self::assertSame( 'invalid_input', $this->run_refused( 'front_page.update_appearance', array( 'values' => array( 'article_title_size' => 'huge' ) ) )->error_code );
 	}
 
 	public function test_the_sample_newspaper_comes_and_goes(): void {
