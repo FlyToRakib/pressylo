@@ -1009,9 +1009,10 @@
 			}
 
 			li {
-				min-width: var(--pressylo-daily-headline-width);
-				max-width: none;
+				overflow: hidden;
+				max-width: 41em; /* About 80 letters. */
 				padding-inline: 24px;
+				text-overflow: ellipsis;
 				border-block: 0;
 				border-inline-start: 0;
 				border-inline-end: 1px solid currentcolor;

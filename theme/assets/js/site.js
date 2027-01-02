@@ -93,11 +93,20 @@
 			pause.hidden = true;
 		}
 		const isScrolling = bar.dataset.motion === 'scroll';
-		// So wide that the line is full while one of them goes to the end.
-		list.style.setProperty(
-			'--pressylo-daily-headline-width',
-			`${ 100 / ( list.children.length - 1 ) }%`
-		);
+		// Few headlines repeat, so that the line is full while one goes to the end.
+		const fillLine = () => {
+			while (
+				list.scrollWidth - list.firstElementChild.offsetWidth <
+				list.clientWidth
+			) {
+				for ( const item of [ ...list.children ] ) {
+					const copy = item.cloneNode( true );
+					copy.setAttribute( 'aria-hidden', 'true' );
+					copy.querySelector( 'a' )?.setAttribute( 'tabindex', '-1' );
+					list.append( copy );
+				}
+			}
+		};
 		let turn;
 		let isPointedAt = false;
 		const update = () =>
@@ -108,9 +117,16 @@
 				? turn.pause()
 				: turn.play();
 		const start = () => {
+			turn?.cancel();
+			// Closed, so nothing has to move.
+			if ( bar.hidden ) {
+				return;
+			}
+			if ( isScrolling ) {
+				fillLine();
+			}
 			const width = list.firstElementChild.offsetWidth;
 			const isRtl = window.getComputedStyle( list ).direction === 'rtl';
-			turn?.cancel();
 			turn = list.animate(
 				isScrolling
 					? { transform: `translateX(${ isRtl ? width : -width }px)` }

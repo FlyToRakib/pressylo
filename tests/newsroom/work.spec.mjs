@@ -763,6 +763,8 @@ test( 'several breaking messages slide or scroll, and readers can stop them', as
 	const first = await getPlace();
 	await expect.poll( getPlace ).not.toBe( first );
 	await pause.click();
+	// It stops with the next picture that the browser draws.
+	await page.waitForTimeout( 100 );
 	const stopped = await getPlace();
 	await page.waitForTimeout( 300 );
 	expect( await getPlace() ).toBe( stopped );
