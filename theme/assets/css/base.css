@@ -984,12 +984,11 @@
 				grid-area: 1 / 1;
 				padding-inline-start: 0;
 				border: 0;
-				transition: opacity 0.3s, translate 0.3s;
+				transition: translate 0.3s;
 
 				&:not(:first-child) {
 					visibility: hidden;
-					opacity: 0;
-					translate: 0 8px;
+					translate: 0 100%;
 					transition: none;
 				}
 			}

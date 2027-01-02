@@ -212,7 +212,7 @@ return array(
 		'Contact and profiles' => 'যোগাযোগ ও প্রোফাইল',
 		'Email' => 'ইমেইল',
 		'Breaking news' => 'ব্রেকিং নিউজ',
-		'Breaking' => 'ব্রেকিং',
+		'Breaking:' => 'ব্রেকিং:',
 		'Previous headline' => 'আগের শিরোনাম',
 		'Pause headlines' => 'শিরোনাম থামান',
 		'Next headline' => 'পরের শিরোনাম',

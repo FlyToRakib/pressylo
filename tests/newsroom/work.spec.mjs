@@ -750,7 +750,10 @@ test( 'several breaking messages slide or scroll, and readers can stop them', as
 	await expect( shown ).toHaveText( words[ 1 ] );
 
 	await page.goto( `${ NEWSROOM }/breaking` );
-	await page.getByText( 'Scroll', { exact: true } ).click();
+	await page
+		.getByRole( 'radio', { name: /^Scroll/ } )
+		.check( { force: true } );
+	await takePicture( page, 'work-breaking-movement' );
 	await save();
 	await page.goto( '/' );
 	await expect( bar ).toHaveAttribute( 'data-motion', 'scroll' );

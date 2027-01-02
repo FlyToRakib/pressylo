@@ -228,6 +228,7 @@ final class FrontPageTest extends NewsroomTestCase {
 	}
 
 	public function test_the_bar_moves_as_editors_want_it(): void {
+		$this->open_session( $this->editor );
 		$look = array(
 			'motion'  => 'slide',
 			'seconds' => 5,

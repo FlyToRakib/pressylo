@@ -33,7 +33,7 @@ $pressylo_daily_motion = $pressylo_daily_moves ? $pressylo_daily_look['motion'] 
 			<?php if ( $pressylo_daily_look['has_dot'] ) : ?>
 				<span class="pressylo-daily-breaking__dot" aria-hidden="true"></span>
 			<?php endif; ?>
-			<?php esc_html_e( 'Breaking', 'pressylo-daily' ); ?>
+			<?php esc_html_e( 'Breaking:', 'pressylo-daily' ); ?>
 		</strong>
 		<div class="pressylo-daily-breaking__window">
 			<ul class="pressylo-daily-plain-list">
