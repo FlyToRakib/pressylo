@@ -877,15 +877,16 @@
 		}
 
 		strong {
+			display: flex;
 			flex: none;
+			align-items: center;
+			gap: 10px;
 			font-weight: 800;
 		}
 
 		ul {
 			display: flex;
-			flex: 1;
 			gap: 24px;
-			min-width: 0;
 			overflow-x: auto;
 			scrollbar-width: none;
 		}
@@ -918,6 +919,7 @@
 
 		:focus-visible {
 			outline-color: currentcolor;
+			outline-offset: -2px;
 		}
 
 		@media (max-width: 599px) {
@@ -933,6 +935,111 @@
 					padding-inline-start: 0;
 					border-inline-start: 0;
 					border-top: 1px solid currentcolor;
+				}
+			}
+		}
+	}
+
+	.pressylo-daily-breaking__window {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.pressylo-daily-breaking__dot {
+		width: 8px;
+		height: 8px;
+		margin-inline-start: 6px;
+		border-radius: 50%;
+		background: currentcolor;
+		animation: pressylo-daily-glow 1.8s ease-out infinite;
+	}
+
+	.pressylo-daily-breaking__tools {
+		display: flex;
+		flex: none;
+
+		button {
+			width: 36px;
+		}
+
+		[aria-pressed="false"] .pressylo-daily-icon--play,
+		[aria-pressed="true"] .pressylo-daily-icon--pause {
+			display: none;
+		}
+	}
+
+	/* Without a script all headlines stand there. */
+	@media not (scripting: none) {
+
+		/* All lie on each other, so the bar is as high as the longest one and nothing jumps. */
+		.pressylo-daily-breaking[data-motion="slide"] {
+
+			ul {
+				display: grid;
+				align-items: center;
+				overflow: clip;
+			}
+
+			li {
+				grid-area: 1 / 1;
+				padding-inline-start: 0;
+				border: 0;
+				transition: opacity 0.3s, translate 0.3s;
+
+				&:not(:first-child) {
+					visibility: hidden;
+					opacity: 0;
+					translate: 0 8px;
+					transition: none;
+				}
+			}
+		}
+
+		.pressylo-daily-breaking[data-motion="scroll"] {
+
+			.pressylo-daily-breaking__window {
+				overflow: clip;
+			}
+
+			ul {
+				display: flex;
+				gap: 0;
+				position: relative;
+				width: 100%;
+				overflow: visible;
+			}
+
+			li {
+				min-width: var(--pressylo-daily-headline-width);
+				max-width: none;
+				padding-inline: 24px;
+				border-block: 0;
+				border-inline-start: 0;
+				border-inline-end: 1px solid currentcolor;
+				white-space: nowrap;
+			}
+		}
+
+		@media (max-width: 599px) {
+
+			.pressylo-daily-breaking:is([data-motion="slide"], [data-motion="scroll"]) {
+
+				> div {
+					flex-wrap: wrap;
+					gap: 0 4px;
+				}
+
+				strong {
+					flex: 1;
+				}
+
+				li {
+					padding-block: 0 10px;
+				}
+
+				.pressylo-daily-breaking__window {
+					flex-basis: 100%;
+					order: 1;
 				}
 			}
 		}
@@ -1420,6 +1527,17 @@
 		a:hover {
 			text-decoration: underline;
 		}
+	}
+}
+
+@keyframes pressylo-daily-glow {
+
+	from {
+		box-shadow: 0 0 0 0 currentcolor;
+	}
+
+	to {
+		box-shadow: 0 0 0 9px transparent;
 	}
 }
 

@@ -1320,6 +1320,7 @@ Version 1. Constant `PRESSYLO_THEME_API`. Changes only add. Something removed ke
 | `pressylo_get_related_articles( $post, $limit )` | Article ids, by hand first, then topic and section |
 | `pressylo_get_most_read( $args )` | Article ids. Empty while counting is off, then the theme shows "Latest" |
 | `pressylo_get_breaking_items()` | `text`, `url`, `article_id` |
+| `pressylo_get_breaking_look()` | How the bar moves: `motion` (`slide`, `scroll`, `still`), `seconds`, `speed`, `has_dot` |
 | `pressylo_get_corrections( $post )` | `type`, `label`, `body_html`, `published_at` |
 | `pressylo_get_live_updates( $article_id, $limit )` | `status`, `label`, `updates` |
 | `pressylo_get_coverage( $args )` | Newest special coverages: title, introduction, cover, articles |

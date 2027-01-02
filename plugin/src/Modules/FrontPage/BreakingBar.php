@@ -24,6 +24,18 @@ final class BreakingBar {
 
 	public const MOST_ITEMS = 5;
 
+	/**
+	 * One headline after the other, all in one moving line, or nothing moves.
+	 */
+	public const MOTIONS = array( 'slide', 'scroll', 'still' );
+
+	public const SPEEDS = array( 'slow', 'normal', 'fast' );
+
+	/**
+	 * How long a headline stays at least and at most before the next one comes.
+	 */
+	public const SECONDS = array( 3, 15 );
+
 	private const OPTION = 'pressylo_breaking_bar';
 
 	/**
@@ -46,7 +58,7 @@ final class BreakingBar {
 	/**
 	 * Everything that is saved.
 	 *
-	 * @return array{version: int, adds_articles: bool, items: list<array{text: string, url: string, article_id: int, ends_at: string|null}>}
+	 * @return array{version: int, adds_articles: bool, motion: string, seconds: int, speed: string, has_dot: bool, items: list<array{text: string, url: string, article_id: int, ends_at: string|null}>}
 	 */
 	public function get(): array {
 		$saved = get_option( self::OPTION );
@@ -55,6 +67,10 @@ final class BreakingBar {
 		return array(
 			'version'       => (int) ( $saved['version'] ?? 0 ),
 			'adds_articles' => (bool) ( $saved['adds_articles'] ?? true ),
+			'motion'        => (string) ( $saved['motion'] ?? 'slide' ),
+			'seconds'       => (int) ( $saved['seconds'] ?? 5 ),
+			'speed'         => (string) ( $saved['speed'] ?? 'normal' ),
+			'has_dot'       => (bool) ( $saved['has_dot'] ?? true ),
 			'items'         => array_values( array_filter( (array) ( $saved['items'] ?? array() ), static fn( array $item ): bool => null === $item['ends_at'] || $item['ends_at'] > $now ) ),
 		);
 	}
@@ -62,7 +78,7 @@ final class BreakingBar {
 	/**
 	 * Saves it.
 	 *
-	 * @param array{version: int, adds_articles: bool, items: list<array{text: string, url: string, article_id: int, ends_at: string|null}>} $bar New content.
+	 * @param array{version: int, adds_articles: bool, motion: string, seconds: int, speed: string, has_dot: bool, items: list<array{text: string, url: string, article_id: int, ends_at: string|null}>} $bar New content.
 	 */
 	public function save( array $bar ): void {
 		++$bar['version'];
@@ -92,6 +108,21 @@ final class BreakingBar {
 		$bar['items'] = array_slice( $bar['items'], 0, self::MOST_ITEMS );
 		$this->save( $bar );
 		return true;
+	}
+
+	/**
+	 * How the line moves, for the theme.
+	 *
+	 * @return array{motion: string, seconds: int, speed: string, has_dot: bool}
+	 */
+	public function get_look(): array {
+		$bar = $this->get();
+		return array(
+			'motion'  => $bar['motion'],
+			'seconds' => $bar['seconds'],
+			'speed'   => $bar['speed'],
+			'has_dot' => $bar['has_dot'],
+		);
 	}
 
 	/**

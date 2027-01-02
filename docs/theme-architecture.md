@@ -89,7 +89,7 @@ The plugin holds the data, the theme gives it a face. Each line has both sides, 
 | Article of every format | `pressylo_get_article()` | §7 |
 | Contents list of an article | `pressylo_get_article_outline()` | §7.1 |
 | Authors | `pressylo_get_byline()`, `pressylo_get_author()` | Byline, author page |
-| Breaking news | `pressylo_get_breaking_items()` | Breaking bar |
+| Breaking news | `pressylo_get_breaking_items()`, `pressylo_get_breaking_look()` | Breaking bar: slides, scrolls or stands still |
 | Live blogs | `pressylo_get_live_updates()` | Article, zone `live_now` |
 | Topics of the day | `pressylo_get_trending_topics()` | Line below the menu, zone `topics_line` |
 | Special coverage | `pressylo_get_coverage()` | Own page and zone |

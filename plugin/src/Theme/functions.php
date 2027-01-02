@@ -258,6 +258,16 @@ function pressylo_get_breaking_items(): array {
 }
 
 /**
+ * How breaking news moves: "motion" ("slide", "scroll" or "still"), "seconds"
+ * for each headline, "speed" ("slow", "normal" or "fast") and "has_dot".
+ *
+ * @return array<string, mixed>
+ */
+function pressylo_get_breaking_look(): array {
+	return Plugin::get_container()->get( BreakingBar::class )->get_look();
+}
+
+/**
  * Topics with the most new articles.
  *
  * @param array<string, mixed> $args "limit" (8).

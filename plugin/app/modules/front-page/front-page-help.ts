@@ -30,9 +30,16 @@ const getArticles = (): HelpArticle[] => [
 				'Choose an article or write a short text, and say how long it stays.',
 				'pressylo'
 			),
+			__(
+				'Under "How the bar moves", choose whether messages slide, scroll or stand still.',
+				'pressylo'
+			),
 			__( 'Press "Save". The bar is above every page.', 'pressylo' ),
 		],
-		keywords: __( 'alert urgent ticker', 'pressylo' ),
+		keywords: __(
+			'alert urgent ticker marquee carousel scroll slide',
+			'pressylo'
+		),
 	},
 ];
 

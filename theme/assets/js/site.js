@@ -78,6 +78,97 @@
 		}
 	}
 
+	// Several headlines slide or scroll: the first one has its time, or passes
+	// by, and goes to the end of the list. They wait while somebody points at
+	// them or walks through them with the keyboard.
+	const PIXELS_A_SECOND = { slow: 40, normal: 70, fast: 110 };
+	const moveHeadlines = ( bar, tools ) => {
+		const list = bar.querySelector( 'ul' );
+		const pause = tools.querySelector( '[data-pause-headlines]' );
+		const isCalm = window.matchMedia(
+			'(prefers-reduced-motion: reduce)'
+		).matches;
+		if ( isCalm ) {
+			bar.dataset.motion = 'slide';
+			pause.hidden = true;
+		}
+		const isScrolling = bar.dataset.motion === 'scroll';
+		// So wide that the line is full while one of them goes to the end.
+		list.style.setProperty(
+			'--pressylo-daily-headline-width',
+			`${ 100 / ( list.children.length - 1 ) }%`
+		);
+		let turn;
+		let isPointedAt = false;
+		const update = () =>
+			isCalm ||
+			isPointedAt ||
+			pause.getAttribute( 'aria-pressed' ) === 'true' ||
+			bar.querySelector( ':focus-visible' )
+				? turn.pause()
+				: turn.play();
+		const start = () => {
+			const width = list.firstElementChild.offsetWidth;
+			const isRtl = window.getComputedStyle( list ).direction === 'rtl';
+			turn?.cancel();
+			turn = list.animate(
+				isScrolling
+					? { transform: `translateX(${ isRtl ? width : -width }px)` }
+					: {},
+				{
+					duration:
+						1000 *
+						( isScrolling
+							? width / PIXELS_A_SECOND[ bar.dataset.speed ]
+							: bar.dataset.seconds ),
+					fill: 'forwards',
+				}
+			);
+			turn.onfinish = () => go( 1 );
+			update();
+		};
+		const go = ( step ) => {
+			if ( step > 0 ) {
+				list.append( list.firstElementChild );
+			} else {
+				list.prepend( list.lastElementChild );
+			}
+			start();
+		};
+		start();
+		tools.addEventListener( 'click', ( { target } ) => {
+			const button = target.closest( 'button' );
+			if ( button === pause ) {
+				pause.setAttribute(
+					'aria-pressed',
+					String( pause.getAttribute( 'aria-pressed' ) !== 'true' )
+				);
+				update();
+			} else if ( button ) {
+				go( Number( button.dataset.headline ) );
+			}
+		} );
+		// A finger stays nowhere, so only a mouse counts.
+		const point = ( { type, pointerType } ) => {
+			isPointedAt = type === 'pointerenter' && pointerType === 'mouse';
+			update();
+		};
+		bar.addEventListener( 'pointerenter', point );
+		bar.addEventListener( 'pointerleave', point );
+		bar.addEventListener( 'focusin', ( { target } ) => {
+			update();
+			// A link outside of the line comes into it.
+			if ( isScrolling && target.matches( 'li :focus-visible' ) ) {
+				turn.currentTime = 0;
+				list.style.left = `${ -target.closest( 'li' ).offsetLeft }px`;
+			}
+		} );
+		bar.addEventListener( 'focusout', () => {
+			list.style.left = '';
+			update();
+		} );
+	};
+
 	// Breaking news: what has ended goes, and who has closed it sees it again
 	// only when there is something new.
 	const breaking = document.querySelector( '[data-breaking]' );
@@ -99,6 +190,15 @@
 		breaking.hidden =
 			! breaking.querySelector( 'li' ) ||
 			readClosed() === breaking.dataset.breaking;
+		const tools = breaking.querySelector(
+			'.pressylo-daily-breaking__tools'
+		);
+		if ( tools && breaking.querySelectorAll( 'li' ).length > 1 ) {
+			moveHeadlines( breaking, tools );
+		} else {
+			tools?.remove();
+			breaking.dataset.motion = 'still';
+		}
 		breaking
 			.querySelector( '[data-close-breaking]' )
 			.addEventListener( 'click', () => {

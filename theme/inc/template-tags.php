@@ -23,6 +23,7 @@ const PRESSYLO_DAILY_ICONS = array(
 	'back'     => '<path d="M15 5l-7 7 7 7"/>',
 	'next'     => '<path d="M9 5l7 7-7 7"/>',
 	'play'     => '<path d="M8 5l11 7-11 7z"/>',
+	'pause'    => '<path d="M8 5v14M16 5v14"/>',
 	'pictures' => '<rect x="3" y="6" width="14" height="12" rx="1"/><path d="M7 3h14v12"/>',
 	'print'    => '<path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/>',
 	'check'    => '<path d="M5 12.5l4.5 4.5L19 7.5"/>',

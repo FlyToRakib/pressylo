@@ -20,7 +20,9 @@ import {
 	Card,
 	EmptyState,
 	Notice,
+	NumberField,
 	PageHeader,
+	RadioField,
 	Switch,
 	TextField,
 	UnsavedChanges,
@@ -35,6 +37,7 @@ import { getBreaking, updateBreaking } from './planner-actions';
 type Bar = ActionOutput< 'front_page.get_breaking_bar' >;
 type Item = Bar[ 'items' ][ number ];
 
+const SECONDS = [ 3, 15 ] as const;
 const MOST = 5;
 const HOURS = 3;
 
@@ -80,6 +83,103 @@ function BarForm( { bar }: { bar: Bar } ) {
 						'pressylo'
 					) }
 				</Switch>
+			</Card>
+			<Card title={ __( 'How the bar moves', 'pressylo' ) }>
+				<div className="grid gap-4">
+					<RadioField
+						label={ __( 'Movement', 'pressylo' ) }
+						help={ __(
+							'A single message always stands still. Readers who switched off movement on their device see none.',
+							'pressylo'
+						) }
+						choices={ [
+							{
+								value: 'slide',
+								label: __( 'Slide', 'pressylo' ),
+								help: __(
+									'One message, then the next one.',
+									'pressylo'
+								),
+							},
+							{
+								value: 'scroll',
+								label: __( 'Scroll', 'pressylo' ),
+								help: __(
+									'All messages pass by in one line.',
+									'pressylo'
+								),
+							},
+							{
+								value: 'still',
+								label: __( 'Still', 'pressylo' ),
+								help: __(
+									'All messages stand side by side.',
+									'pressylo'
+								),
+							},
+						] }
+						value={ values.motion }
+						onChange={ ( motion ) =>
+							setValues( {
+								...values,
+								motion: motion as Bar[ 'motion' ],
+							} )
+						}
+					/>
+					{ values.motion === 'slide' && (
+						<NumberField
+							label={ __( 'Time for each message', 'pressylo' ) }
+							unit={ __( 'seconds', 'pressylo' ) }
+							value={ values.seconds }
+							minValue={ SECONDS[ 0 ] }
+							maxValue={ SECONDS[ 1 ] }
+							error={ errors.seconds }
+							onChange={ ( seconds ) =>
+								setValues( {
+									...values,
+									seconds: Math.round( seconds ),
+								} )
+							}
+						/>
+					) }
+					{ values.motion === 'scroll' && (
+						<RadioField
+							label={ __( 'Speed', 'pressylo' ) }
+							choices={ [
+								{
+									value: 'slow',
+									label: __( 'Slow', 'pressylo' ),
+								},
+								{
+									value: 'normal',
+									label: __( 'Normal', 'pressylo' ),
+								},
+								{
+									value: 'fast',
+									label: __( 'Fast', 'pressylo' ),
+								},
+							] }
+							value={ values.speed }
+							onChange={ ( speed ) =>
+								setValues( {
+									...values,
+									speed: speed as Bar[ 'speed' ],
+								} )
+							}
+						/>
+					) }
+					<Switch
+						isSelected={ values.has_dot }
+						onChange={ ( isOn ) =>
+							setValues( { ...values, has_dot: isOn } )
+						}
+					>
+						{ __(
+							'A glowing dot beside the word “Breaking”',
+							'pressylo'
+						) }
+					</Switch>
+				</div>
 			</Card>
 			{ ! values.items.length && (
 				<EmptyState
@@ -193,6 +293,10 @@ function BarForm( { bar }: { bar: Bar } ) {
 						{
 							version: first.version,
 							adds_articles: values.adds_articles,
+							motion: values.motion,
+							seconds: values.seconds,
+							speed: values.speed,
+							has_dot: values.has_dot,
 							items: values.items.map(
 								( { headline: _headline, ...item } ) => item
 							),
