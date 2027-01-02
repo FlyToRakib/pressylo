@@ -11,8 +11,13 @@
 	let state = null;
 
 	const show = ( button, isOn ) => {
-		button.dataset.off ??= button.textContent;
-		button.textContent = isOn ? button.dataset.on : button.dataset.off;
+		// Beside an icon the words are only for screen readers and the mouse.
+		const words = button.querySelector( '.screen-reader-text' ) ?? button;
+		button.dataset.off ??= words.textContent;
+		words.textContent = isOn ? button.dataset.on : button.dataset.off;
+		if ( words !== button ) {
+			button.title = words.textContent;
+		}
 		button.setAttribute( 'role', 'button' );
 		button.setAttribute( 'aria-pressed', String( isOn ) );
 	};

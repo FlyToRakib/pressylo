@@ -231,6 +231,19 @@
 		}
 	}
 
+	.pressylo-daily-button--icon {
+		width: 44px;
+		padding: 0;
+
+		&[aria-disabled="true"],
+		&[aria-disabled="true"]:hover {
+			border-color: var(--pressylo-daily-line);
+			background: none;
+			color: color-mix(in srgb, currentcolor 45%, transparent);
+			cursor: default;
+		}
+	}
+
 	:is(
 		input:not(
 			[type="checkbox"],
@@ -400,6 +413,36 @@
 				height: 1px;
 				overflow: hidden;
 				clip-path: inset(50%);
+			}
+		}
+	}
+
+	/* The switch shows what a press leads to: the moon on a light page, the sun on a dark one. */
+	.pressylo-daily-tool .pressylo-daily-icon--sun {
+		display: none;
+	}
+
+	:root[data-color-mode="dark"] .pressylo-daily-tool {
+
+		.pressylo-daily-icon--moon {
+			display: none;
+		}
+
+		.pressylo-daily-icon--sun {
+			display: block;
+		}
+	}
+
+	@media (prefers-color-scheme: dark) {
+
+		:root:not([data-color-mode]) .pressylo-daily-tool {
+
+			.pressylo-daily-icon--moon {
+				display: none;
+			}
+
+			.pressylo-daily-icon--sun {
+				display: block;
 			}
 		}
 	}

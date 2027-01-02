@@ -74,6 +74,10 @@ Your articles, sections, topics, pictures and addresses stay as they are. Pressy
 
 Pressylo works without any outside service. Each service below is contacted only after somebody of the newspaper connects it or switches it on.
 
+= WordPress.org =
+
+Used when somebody chooses a language that Pressylo brings along and WordPress does not have yet. WordPress then fetches its own words for it, as it does under Settings, General. The version of WordPress and what WordPress always sends to WordPress.org are sent: [privacy](https://wordpress.org/about/privacy/)
+
 = AI services =
 
 Used when you connect one and somebody uses an AI function, or a task that you allowed runs by itself. The text of the article or question in work, pictures for descriptions, and the files and notes that you choose as material are sent. So are texts from import sources for which you switched AI on. With web search, search words are sent too.

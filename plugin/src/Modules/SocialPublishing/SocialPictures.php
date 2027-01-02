@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\SocialPublishing;
 
+use Pressylo\Modules\MediaLibrary\WebsitePictures;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -18,8 +20,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class SocialPictures {
 
-	private const SIZE = 'large';
-
 	/**
 	 * The photo of an article.
 	 *
@@ -27,7 +27,7 @@ final class SocialPictures {
 	 * @return array{url: string, path: string} Empty texts for none.
 	 */
 	public static function find( int $id ): array {
-		$url  = $id ? wp_get_attachment_image_url( $id, self::SIZE ) : false;
+		$url  = $id ? wp_get_attachment_image_url( $id, WebsitePictures::find_post_size( $id ) ) : false;
 		$full = $id ? get_attached_file( $id ) : false;
 		if ( ! $url || ! $full ) {
 			return array(

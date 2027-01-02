@@ -37,6 +37,15 @@ const PRESSYLO_DAILY_STYLES = array(
 );
 
 /**
+ * Sizes of the title of an article: on a phone, growing with the screen, on a computer.
+ */
+const PRESSYLO_DAILY_TITLE_SIZES = array(
+	'small'  => 'clamp(1.625rem, 3.3vw, 2.25rem)',
+	'normal' => 'clamp(1.75rem, 3.7vw, 2.5rem)',
+	'large'  => 'clamp(2rem, 4.4vw, 3rem)',
+);
+
+/**
  * Value of a setting.
  *
  * @param string $key Name of the setting.
@@ -48,7 +57,7 @@ function pressylo_daily_get_setting( string $key ): string|bool {
 }
 
 /**
- * Colors and fonts of this website for the style files.
+ * Colors, fonts and sizes of this website for the style files.
  */
 function pressylo_daily_write_variables(): string {
 	$brand  = pressylo_daily_get_brand();
@@ -58,6 +67,7 @@ function pressylo_daily_write_variables(): string {
 		'accent-dark'   => $brand['accent_color_dark'],
 		'headline-font' => 'var(--wp--preset--font-family--' . $font( 'headline_font' ) . ')',
 		'body-font'     => 'var(--wp--preset--font-family--' . $font( 'body_font' ) . ')',
+		'title-size'    => PRESSYLO_DAILY_TITLE_SIZES[ (string) pressylo_daily_get_setting( 'article_title_size' ) ] ?? PRESSYLO_DAILY_TITLE_SIZES['normal'],
 	);
 	$lines  = '';
 	foreach ( $values as $name => $value ) {

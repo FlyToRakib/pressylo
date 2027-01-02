@@ -770,7 +770,7 @@ Short entries with time, author, media and "key moment". Pin, edit, delete. Read
 
 ### 12.5 Media
 
-Folders by collection, credit and licence with expiry date, **credit required before publishing** (a rule of the checklist, for the main picture), focal point, crop shapes for the theme, bulk edit, search by caption and credit, find where a picture is used, replace a file everywhere. WebP and AVIF files are accepted; converting is the work of WordPress or a cache plugin. Hidden location data is removed from uploads, which protects sources.
+Folders by collection, credit and licence with expiry date, **credit required before publishing** (a rule of the checklist, for the main picture), focal point, crop shapes for the theme, bulk edit, search by caption and credit, find where a picture is used, replace a file everywhere. WebP and AVIF files are accepted. Light files are made once, at the upload, with the tools of browser and server and without a library: the Newsroom makes a JPEG photo smaller to 2560 pixels before it sends it, and WordPress cuts its sizes for the website as WebP. The photo itself and the sizes for emails, networks and search engines stay JPEG. PNG, GIF and older photos are not changed. Hidden location data is removed from uploads, which protects sources.
 
 ### 12.6 Authors
 
@@ -1689,7 +1689,7 @@ Header with date · main and section menu · large menu with all sections · top
 
 **Ready, then changeable**
 - Both installed: a complete newspaper without any setting. The setup wizard adds name, logo, sections, pages and, if wanted, a sample newspaper of about 40 articles.
-- Four ready styles and seven choices: style, color, two fonts, header, light or dark, fixed header. More is not needed, because the design is finished. Every combination is tested.
+- Four ready styles and eight choices: style, color, two fonts, size of article titles, header, light or dark, fixed header. More is not needed, because the design is finished. Every combination is tested.
 - **All ad places are ready** on every page type. An ad place stays invisible until it has an ad.
 - For more: patterns, widgets, own CSS, child theme.
 

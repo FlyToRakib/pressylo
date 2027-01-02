@@ -40,7 +40,8 @@ final class UpdateRegionalSettings extends Action {
 			'manage_settings',
 			InputFields::describe( RegionalSettings::get_fields(), array() ),
 			RegionalSettings::get_schema(),
-			AuditGroup::Administration
+			AuditGroup::Administration,
+			saves_itself: true
 		);
 	}
 
@@ -50,12 +51,15 @@ final class UpdateRegionalSettings extends Action {
 	 * @param array<string, mixed> $input   New values.
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
-	 * @throws ActionException When the time zone is not known.
+	 * @throws ActionException When the time zone is not known or the language cannot be installed.
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$before = RegionalSettings::read();
 		if ( isset( $input['time_zone'] ) && $before['time_zone'] !== $input['time_zone'] && ! in_array( $input['time_zone'], DateTimeZone::listIdentifiers(), true ) ) {
 			throw ActionException::invalid_input( array( 'time_zone' => esc_html__( 'Please choose a time zone from the list.', 'pressylo' ) ) );
+		}
+		if ( isset( $input['language'] ) && $before['language'] !== $input['language'] ) {
+			WebsiteLanguages::install( $input['language'], 'language' );
 		}
 		RegionalSettings::save( $input );
 		$change = RecordChange::create( 'settings', 0, __( 'Language and time', 'pressylo' ), $before, RegionalSettings::read() );
