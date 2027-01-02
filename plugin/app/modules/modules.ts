@@ -21,6 +21,7 @@ import { registerFrontPage } from './front-page/register';
 import { registerHealth } from './health/register';
 import { registerHelp } from './help/register';
 import { registerHome } from './home/register';
+import { registerImageOptimization } from './image-optimization/register';
 import { registerLiveBlogs } from './live-blogs/register';
 import { registerMediaLibrary } from './media-library/register';
 import { registerMyAccount } from './my-account/register';
@@ -50,6 +51,7 @@ export function registerModules() {
 	registerCoverage();
 	registerAssignments();
 	registerMediaLibrary();
+	registerImageOptimization();
 	registerTaxonomy();
 	registerAuthors();
 	registerPeople();

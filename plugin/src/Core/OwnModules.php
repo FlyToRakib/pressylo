@@ -24,6 +24,7 @@ use Pressylo\Modules\ContentImport\ContentImportModule;
 use Pressylo\Modules\Coverage\CoverageModule;
 use Pressylo\Modules\EPaper\EPaperModule;
 use Pressylo\Modules\FrontPage\FrontPageModule;
+use Pressylo\Modules\ImageOptimization\ImageOptimizationModule;
 use Pressylo\Modules\LiveBlogs\LiveBlogsModule;
 use Pressylo\Modules\Mcp\McpModule;
 use Pressylo\Modules\MediaLibrary\MediaLibraryModule;
@@ -68,6 +69,7 @@ final class OwnModules {
 		$modules->add( new TaxonomyModule() );
 		$modules->add( new AuthorsModule() );
 		$modules->add( new MediaLibraryModule() );
+		$modules->add( new ImageOptimizationModule() );
 		$modules->add( new ArticlesModule() );
 		$modules->add( new WorkflowModule() );
 		$modules->add( new AssignmentsModule() );

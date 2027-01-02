@@ -287,6 +287,11 @@ final class PhotocardsTest extends NewsroomTestCase {
 		$sources = (string) wp_get_attachment_image_srcset( $ours, 'large' );
 		self::assertStringNotContainsString( wp_basename( (string) get_attached_file( $ours ) ) . ' ', $sources );
 
+		// Sizes were cut again. Every one gets the mark once.
+		wp_update_attachment_metadata( $ours, apply_filters( 'wp_generate_attachment_metadata', wp_get_attachment_metadata( $ours ), $ours, 'update' ) );
+		$this->run_jobs();
+		self::assertSame( $now, $read( $ours ) );
+
 		$brand->save( array( 'watermark' => $old ) );
 		$this->run_jobs();
 		self::assertSame( $first['large'], $read( $ours )['large'] );

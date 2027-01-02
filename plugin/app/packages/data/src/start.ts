@@ -53,6 +53,8 @@ export interface AppStart extends Place {
 	used_formats: string[];
 	/** Modules that are switched on. */
 	modules: string[];
+	/** Whether large photos are made smaller before they are sent. */
+	shrinks_photos?: boolean;
 	/** Empty without access to wp-admin. */
 	admin_url: string;
 	website_url: string;

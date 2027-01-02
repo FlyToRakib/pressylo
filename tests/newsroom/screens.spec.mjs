@@ -132,6 +132,7 @@ const SCREENS = [
 	'settings/counting',
 	'settings/email',
 	'settings/email-log',
+	'settings/images',
 	'settings/message-texts',
 	'settings/modules',
 	'settings/notifications',

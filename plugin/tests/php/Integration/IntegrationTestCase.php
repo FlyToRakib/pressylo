@@ -83,7 +83,7 @@ abstract class IntegrationTestCase extends TestCase {
 		foreach ( array_diff( $database->list_tables(), array( 'database_migrations' ) ) as $table ) {
 			$database->execute( 'DELETE FROM %i', array( $database->get_table( $table ) ) );
 		}
-		foreach ( array( 'pressylo_retention', 'pressylo_sample_settings', 'pressylo_emptied_addresses', 'pressylo_recent_errors', 'pressylo_workflow_settings', 'pressylo_workflow_last_look', 'pressylo_addresses', 'pressylo_page_rules', 'pressylo_sample_newspaper', 'pressylo_lists_changed_at', 'pressylo_months_changed_at', 'pressylo_breaking_bar', 'pressylo_advertising_settings', 'pressylo_analytics_settings', 'pressylo_ad_networks', 'pressylo_ads_txt', 'pressylo_ad_reports_month', 'pressylo_photocards_settings', 'pressylo_readers_settings', 'pressylo_email_settings', 'pressylo_api_settings', 'pressylo_webhook_events' ) as $option ) {
+		foreach ( array( 'pressylo_retention', 'pressylo_sample_settings', 'pressylo_emptied_addresses', 'pressylo_recent_errors', 'pressylo_workflow_settings', 'pressylo_workflow_last_look', 'pressylo_addresses', 'pressylo_page_rules', 'pressylo_sample_newspaper', 'pressylo_lists_changed_at', 'pressylo_months_changed_at', 'pressylo_breaking_bar', 'pressylo_advertising_settings', 'pressylo_analytics_settings', 'pressylo_ad_networks', 'pressylo_ads_txt', 'pressylo_ad_reports_month', 'pressylo_photocards_settings', 'pressylo_readers_settings', 'pressylo_email_settings', 'pressylo_image_optimization_settings', 'pressylo_image_work', 'pressylo_image_work_numbers', 'pressylo_api_settings', 'pressylo_webhook_events' ) as $option ) {
 			delete_option( $option );
 		}
 		delete_metadata( 'term', 0, 'pressylo_workflow', '', true );

@@ -48,6 +48,16 @@ final class PictureWork {
 		if ( $light && get_option( 'litespeed.conf.img_optm-auto' ) ) {
 			$smaller[] = 'LiteSpeed Cache';
 		}
+		/**
+		 * Whether a part of Pressylo makes pictures smaller.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param bool $is_done True when one does.
+		 */
+		if ( apply_filters( 'pressylo_makes_pictures_smaller', false ) ) {
+			$smaller[] = 'Pressylo';
+		}
 		if ( $light && get_option( 'litespeed.conf.media-lazy' ) ) {
 			$late[] = 'LiteSpeed Cache';
 		}

@@ -8290,6 +8290,42 @@ export interface ActionTypes {
 			content: string;
 		};
 	};
+	'image_optimization.get_image_work': {
+		method: 'GET';
+		input: Record< string, never >;
+		output: {
+			state: 'new' | 'running' | 'paused' | 'finished';
+			is_possible: boolean;
+			total_count: number;
+			checked_count: number;
+			optimized_count: number;
+			skipped_count: number;
+		};
+	};
+	'image_optimization.pause_image_work': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			state: 'new' | 'running' | 'paused' | 'finished';
+			is_possible: boolean;
+			total_count: number;
+			checked_count: number;
+			optimized_count: number;
+			skipped_count: number;
+		};
+	};
+	'image_optimization.start_image_work': {
+		method: 'POST';
+		input: Record< string, never >;
+		output: {
+			state: 'new' | 'running' | 'paused' | 'finished';
+			is_possible: boolean;
+			total_count: number;
+			checked_count: number;
+			optimized_count: number;
+			skipped_count: number;
+		};
+	};
 	'live_blogs.end_live_blog': {
 		method: 'POST';
 		input: {

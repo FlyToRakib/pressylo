@@ -96,6 +96,7 @@ Modules can be switched on and off, except those that are always on. The front p
 |---|---|---|
 | **Platform** (always on) | Accounts, Access, Settings, Notifications, Email, Audit log, Search, Health, Jobs | On |
 | **Editorial** (always on) | Articles, Workflow, Assignments, Editorial calendar, Media, Sections and topics, Authors | On |
+| **Media** | Image optimization | On |
 | **Publishing** | Front page, Breaking news, Live blogs, Corrections, Special coverage, E-paper, Polls | On, except E-paper and Polls |
 | **Revenue** | Advertising, Sponsored content, Classifieds and notices | On, except Classifieds |
 | **Audience** | Reader accounts, Comments, Newsletters, Web push, Photocards, Social publishing, News tips | Comments and Photocards on, others off |
@@ -770,7 +771,23 @@ Short entries with time, author, media and "key moment". Pin, edit, delete. Read
 
 ### 12.5 Media
 
-Folders by collection, credit and licence with expiry date, **credit required before publishing** (a rule of the checklist, for the main picture), focal point, crop shapes for the theme, bulk edit, search by caption and credit, find where a picture is used, replace a file everywhere. WebP and AVIF files are accepted. Light files are made once, at the upload, with the tools of browser and server and without a library: the Newsroom makes a JPEG photo smaller to 2560 pixels before it sends it, and WordPress cuts the sizes of JPEG and PNG pictures for the website as WebP. The picture itself and the sizes for emails, networks and search engines keep their format, and so do logos and icons in all sizes. GIF and older pictures are not changed. Hidden location data is removed from uploads, which protects sources.
+Folders by collection, credit and licence with expiry date, **credit required before publishing** (a rule of the checklist, for the main picture), focal point, crop shapes for the theme, bulk edit, search by caption and credit, find where a picture is used, replace a file everywhere. WebP and AVIF files are accepted. Light files come from the module Image optimization (§12.5.1). Hidden location data is removed from uploads, which protects sources.
+
+#### 12.5.1 Image optimization
+
+An own module, on from the start. Nobody has to set anything. It uses the tools of browser and server, no library and no outside service.
+
+| Setting | At first | What it does |
+|---|---|---|
+| **Optimize every new image** | On | WordPress cuts the sizes of JPEG and PNG pictures for the website as WebP, in the same step in which it makes them smaller. It counts for every upload: Newsroom, media library of WordPress, imports |
+| **Make large JPG photos smaller before the upload** | On | The browser sends at most 2560 pixels. Uploads in wp-admin are not changed before |
+| **Quality** | Balanced | Smaller (74), balanced (82) or best (90) |
+| **Existing images** | Not started | A person starts and pauses it. Runs in the background, one picture after the other, the newest first |
+
+- The picture itself and the sizes for emails, networks and search engines keep their format, and so do logos and icons in all sizes. GIF is not changed.
+- **Existing pictures** are changed all or nothing: WordPress hears of the new files when all of them are made. The old files stay, because published articles name them. These articles use the light files at once through `srcset`, and their text is not changed. Old files are deleted together with the picture.
+- A picture that is missing, broken, too large for the memory or has the same name as another one stays as it was and is counted. One that stopped the server twice is left out.
+- **Module off:** new uploads work as in WordPress. Light files that exist stay in use.
 
 ### 12.6 Authors
 

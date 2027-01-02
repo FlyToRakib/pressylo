@@ -29,6 +29,11 @@ final class MarkedPhotos {
 	public const META = '_pressylo_watermark';
 
 	/**
+	 * Version of a photo whose files are not those that got the mark.
+	 */
+	private const CHANGED = 'changed';
+
+	/**
 	 * Smaller pictures stay without it: nobody could read it.
 	 */
 	private const LEAST_WIDTH = 640;
@@ -68,6 +73,22 @@ final class MarkedPhotos {
 			'version' => (string) ( $saved['version'] ?? '' ),
 			'sizes'   => array_values( array_map( strval( ... ), (array) ( $saved['sizes'] ?? array() ) ) ),
 		);
+	}
+
+	/**
+	 * Notes that files of a photo have changed. All of them are cut clean before
+	 * they get the mark, so none gets it twice.
+	 *
+	 * @param int $id The photo.
+	 * @return bool Whether it had the mark.
+	 */
+	public static function forget_version( int $id ): bool {
+		$saved = self::read( $id );
+		if ( '' === $saved['version'] ) {
+			return false;
+		}
+		update_post_meta( $id, self::META, array( 'version' => self::CHANGED ) + $saved );
+		return true;
 	}
 
 	/**
