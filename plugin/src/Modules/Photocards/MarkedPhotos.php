@@ -140,8 +140,10 @@ final class MarkedPhotos {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function find_sizes( array $metadata ): array {
+		// A drawing has light files, too.
+		$is_drawing = str_ends_with( strtolower( (string) ( $metadata['file'] ?? '' ) ), '.png' );
 		return array_filter(
-			$metadata['sizes'] ?? array(),
+			$is_drawing ? array() : $metadata['sizes'] ?? array(),
 			static fn( array $size, string $name ): bool => $size['width'] >= self::LEAST_WIDTH && isset( self::WRITERS[ $size['mime-type'] ?? '' ] ) && ! in_array( $name, array( 'pressylo-wide', 'pressylo-standard', 'pressylo-square' ), true ),
 			ARRAY_FILTER_USE_BOTH
 		);

@@ -17,6 +17,7 @@ use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Audit\AuditGroup;
 use Pressylo\Platform\Audit\RecordChange;
+use Pressylo\Platform\Brand\Brand;
 use Pressylo\Platform\Jobs\JobRunner;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,12 +39,14 @@ final class ReplaceMedia extends Action {
 	 * @param MediaUseRepository $uses  Which article shows which file.
 	 * @param MediaScope         $scope Who may change which.
 	 * @param JobRunner          $jobs  Changes the texts.
+	 * @param Brand              $brand Knows logos and icons.
 	 */
 	public function __construct(
 		private readonly MediaItems $items,
 		private readonly MediaUseRepository $uses,
 		private readonly MediaScope $scope,
 		private readonly JobRunner $jobs,
+		private readonly Brand $brand,
 	) {
 	}
 
@@ -98,6 +101,7 @@ final class ReplaceMedia extends Action {
 		delete_post_meta( $other, '_wp_attached_file' );
 		delete_post_meta( $other, '_wp_attachment_metadata' );
 		wp_delete_attachment( $other, true );
+		WebsitePictures::restore_brand( $this->brand );
 		$this->jobs->add(
 			ReplaceMediaJob::KEY,
 			array(

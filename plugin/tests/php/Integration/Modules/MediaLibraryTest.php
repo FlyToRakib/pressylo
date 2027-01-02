@@ -168,6 +168,48 @@ final class MediaLibraryTest extends IntegrationTestCase {
 		self::assertSame( pathinfo( $file['file'], PATHINFO_FILENAME ) . '-1.webp', wp_unique_filename( $folder, pathinfo( $file['file'], PATHINFO_FILENAME ) . '.webp' ) );
 	}
 
+	public function test_a_png_gets_light_files_until_it_is_a_logo(): void {
+		if ( ! wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
+			self::markTestSkipped( 'This server cannot write WebP.' );
+		}
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		$image = imagecreatetruecolor( 1400, 800 );
+		self::assertNotFalse( $image );
+		imagealphablending( $image, false );
+		imagesavealpha( $image, true );
+		imagefill( $image, 0, 0, (int) imagecolorallocatealpha( $image, 0, 0, 0, 127 ) );
+		$file = wp_upload_bits( 'sign-' . bin2hex( random_bytes( 4 ) ) . '.png', null, '' );
+		imagepng( $image, $file['file'] );
+		$before = md5_file( $file['file'] );
+		$id     = wp_insert_attachment(
+			array(
+				'post_title'     => 'Sign',
+				'post_mime_type' => 'image/png',
+			),
+			$file['file']
+		);
+		wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $file['file'] ) );
+		$folder = dirname( $file['file'] );
+		$types  = static fn(): array => array_map( static fn( array $size ): string => (string) wp_get_image_mime( "{$folder}/{$size['file']}" ), wp_get_attachment_metadata( $id )['sizes'] );
+		$found  = $types();
+		self::assertSame( array( 'image/webp', 'image/png', 'image/png' ), array( $found['large'], $found['medium'], $found[ WebsitePictures::POST ] ) );
+		$light = "{$folder}/" . wp_get_attachment_metadata( $id )['sizes']['large']['file'];
+		$clear = imagecreatefromwebp( $light );
+		self::assertNotFalse( $clear );
+		self::assertSame( 127, imagecolorsforindex( $clear, (int) imagecolorat( $clear, 5, 5 ) )['alpha'], 'What was clear stays clear.' );
+		self::assertStringNotContainsString( wp_basename( $file['file'] ), (string) wp_get_attachment_image_srcset( $id, 'full' ) );
+
+		$old = (int) get_theme_mod( 'custom_logo' );
+		set_theme_mod( 'custom_logo', $id );
+		self::assertSame( array( 'image/png' ), array_values( array_unique( $types() ) ) );
+		self::assertSame( array_keys( $found ), array_keys( array_intersect_key( $found, $types() ) ) );
+		self::assertFileExists( $light, 'An article may show it.' );
+		self::assertSame( $before, md5_file( $file['file'] ) );
+		$old ? set_theme_mod( 'custom_logo', $old ) : remove_theme_mod( 'custom_logo' );
+		wp_delete_attachment( $id, true );
+		self::assertFileDoesNotExist( $light );
+	}
+
 	public function test_a_file_in_an_article_stays(): void {
 		$id = self::create_picture( 'Boats' );
 		self::get( MediaUseRepository::class )->save( 77, array( $id ) );

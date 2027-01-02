@@ -770,7 +770,7 @@ Short entries with time, author, media and "key moment". Pin, edit, delete. Read
 
 ### 12.5 Media
 
-Folders by collection, credit and licence with expiry date, **credit required before publishing** (a rule of the checklist, for the main picture), focal point, crop shapes for the theme, bulk edit, search by caption and credit, find where a picture is used, replace a file everywhere. WebP and AVIF files are accepted. Light files are made once, at the upload, with the tools of browser and server and without a library: the Newsroom makes a JPEG photo smaller to 2560 pixels before it sends it, and WordPress cuts its sizes for the website as WebP. The photo itself and the sizes for emails, networks and search engines stay JPEG. PNG, GIF and older photos are not changed. Hidden location data is removed from uploads, which protects sources.
+Folders by collection, credit and licence with expiry date, **credit required before publishing** (a rule of the checklist, for the main picture), focal point, crop shapes for the theme, bulk edit, search by caption and credit, find where a picture is used, replace a file everywhere. WebP and AVIF files are accepted. Light files are made once, at the upload, with the tools of browser and server and without a library: the Newsroom makes a JPEG photo smaller to 2560 pixels before it sends it, and WordPress cuts the sizes of JPEG and PNG pictures for the website as WebP. The picture itself and the sizes for emails, networks and search engines keep their format, and so do logos and icons in all sizes. GIF and older pictures are not changed. Hidden location data is removed from uploads, which protects sources.
 
 ### 12.6 Authors
 
