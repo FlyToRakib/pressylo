@@ -895,11 +895,17 @@
 			flex: none;
 			max-width: 100%;
 			padding-block: 11px;
-			font-weight: 600;
+			font-weight: 700;
 
-			& + li {
-				padding-inline-start: 24px;
-				border-inline-start: 1px solid currentcolor;
+			/* A square tells where the next headline begins. */
+			&:not(:only-child)::before {
+				content: "";
+				display: inline-block;
+				width: 7px;
+				height: 7px;
+				margin-inline-end: 10px;
+				background: currentcolor;
+				vertical-align: 0.1em;
 			}
 		}
 
@@ -931,9 +937,11 @@
 			li {
 				padding-block: 8px;
 
+				&:not(:only-child)::before {
+					content: none;
+				}
+
 				& + li {
-					padding-inline-start: 0;
-					border-inline-start: 0;
 					border-top: 1px solid currentcolor;
 				}
 			}
@@ -957,9 +965,17 @@
 	.pressylo-daily-breaking__tools {
 		display: flex;
 		flex: none;
+		gap: 6px;
 
 		button {
 			width: 36px;
+			height: 36px;
+			border-radius: 4px;
+			background: rgb(0 0 0 / 20%);
+
+			&:hover {
+				background: rgb(0 0 0 / 35%);
+			}
 		}
 
 		[aria-pressed="false"] .pressylo-daily-icon--play,
@@ -982,9 +998,12 @@
 
 			li {
 				grid-area: 1 / 1;
-				padding-inline-start: 0;
 				border: 0;
 				transition: translate 0.3s;
+
+				&:not(:only-child)::before {
+					content: none;
+				}
 
 				&:not(:first-child) {
 					visibility: hidden;
@@ -1011,12 +1030,14 @@
 			li {
 				overflow: hidden;
 				max-width: 41em; /* About 80 letters. */
-				padding-inline: 24px;
+				padding-inline-end: 28px;
+				border: 0;
 				text-overflow: ellipsis;
-				border-block: 0;
-				border-inline-start: 0;
-				border-inline-end: 1px solid currentcolor;
 				white-space: nowrap;
+
+				&:not(:only-child)::before {
+					content: "";
+				}
 			}
 		}
 
