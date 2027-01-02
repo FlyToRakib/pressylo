@@ -5,6 +5,7 @@ import {
 	Loaded,
 	MomentField,
 	Question,
+	FormOfVersion,
 	useLeaveWarning,
 	useOpened,
 	RecordHistory,
@@ -102,7 +103,7 @@ function PollForm( { poll: current }: { poll?: Poll } ) {
 	const update = useChange( updatePoll, saved );
 	const publish = useChange( publishPoll, saved );
 	const archive = useChange( archivePoll, saved );
-	useLeaveWarning( isChanged && ! create.isSuccess );
+	useLeaveWarning( isChanged && ! create.isSuccess && ! update.isSuccess );
 	const save = poll ? update : create;
 	const errors = save.error instanceof ActionError ? save.error.fields : {};
 	const hasVotes = Boolean( poll?.vote_count );
@@ -322,7 +323,9 @@ export default function PollScreen() {
 	) : (
 		<Loaded questions={ [ poll ] }>
 			{ () => (
-				<PollForm key={ poll.data!.version } poll={ poll.data! } />
+				<FormOfVersion record={ poll.data! }>
+					{ ( opened ) => <PollForm poll={ opened } /> }
+				</FormOfVersion>
 			) }
 		</Loaded>
 	);

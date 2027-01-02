@@ -168,7 +168,7 @@ final class SettingsTest extends IntegrationTestCase {
 
 	public function test_health_names_problems(): void {
 		$this->sign_in();
-		delete_option( 'pressylo_last_job_runs' );
+		update_option( 'pressylo_last_job_runs', array( 'minute' => time() - DAY_IN_SECONDS ) );
 		$checks = array_column( $this->run_action( 'platform.get_health' )['checks'], 'problems', 'key' );
 		self::assertSame( array(), $checks['platform.database'] );
 		self::assertSame( array(), $checks['platform.encryption_key'] );
@@ -204,6 +204,62 @@ final class SettingsTest extends IntegrationTestCase {
 			'start_of_week'   => $before['first_day_of_week'],
 		) as $option => $value ) {
 			update_option( $option, $value );
+		}
+	}
+
+	public function test_bangla_is_always_offered_and_only_saved_when_it_is_installed(): void {
+		$this->sign_in();
+		if ( in_array( 'bn_BD', get_available_languages(), true ) ) {
+			self::markTestSkipped( 'WordPress has Bangla already.' );
+		}
+		self::assertContains( 'bn_BD', $this->run_action( 'platform.get_regional_settings' )['languages'] );
+		$before = get_option( 'WPLANG' );
+		$asked  = array();
+		$block  = static function ( mixed $answer, array $options, string $url ) use ( &$asked ): array {
+			$asked[] = (string) wp_parse_url( $url, PHP_URL_HOST );
+			// Without an answer WordPress would also print a warning.
+			return array(
+				'headers'  => array(),
+				'body'     => '',
+				'response' => array(
+					'code'    => 503,
+					'message' => '',
+				),
+				'cookies'  => array(),
+			);
+		};
+		delete_site_transient( 'available_translations' );
+		add_filter( 'pre_http_request', $block, 10, 3 );
+		try {
+			self::assertArrayHasKey( 'language', $this->run_refused( 'platform.update_regional_settings', array( 'language' => 'bn_BD' ) )->details['field_errors'] );
+			self::assertSame( array( 'api.wordpress.org' ), array_values( array_unique( $asked ) ) );
+			$asked   = array();
+			$account = array( 'display_name' => wp_get_current_user()->display_name );
+			self::assertArrayHasKey( 'locale', $this->run_refused( 'accounts.update_own_account', $account + array( 'locale' => 'bn_BD' ) )->details['field_errors'] );
+			self::assertNotSame( array(), $asked );
+			$asked = array();
+			self::assertArrayHasKey( 'locale', $this->run_refused( 'accounts.update_own_account', $account + array( 'locale' => 'fr_FR' ) )->details['field_errors'] );
+			self::assertSame( array(), $asked, 'Only our own languages are fetched.' );
+		} finally {
+			remove_filter( 'pre_http_request', $block );
+		}
+		self::assertSame( $before, get_option( 'WPLANG' ) );
+		self::assertSame( '', wp_get_current_user()->locale );
+	}
+
+	public function test_a_new_language_counts_at_once_and_stands_in_the_audit_log(): void {
+		$this->sign_in();
+		$before = $this->run_action( 'platform.get_regional_settings' )['language'];
+		$add    = static fn( array $languages ): array => array( ...$languages, 'bn_BD' );
+		add_filter( 'get_available_languages', $add );
+		try {
+			self::assertSame( 'bn_BD', $this->run_action( 'platform.update_regional_settings', array( 'language' => 'bn_BD' ) )['language'] );
+			self::assertStringContainsString( 'bn_BD', (string) wp_json_encode( self::read_rows( 'audit_log_entries' ) ) );
+			self::assertSame( $before, $this->run_action( 'platform.update_regional_settings', array( 'language' => $before ) )['language'] );
+		} finally {
+			remove_filter( 'get_available_languages', $add );
+			update_option( 'WPLANG', 'en_US' === $before ? '' : $before );
+			unset( $GLOBALS['locale'] );
 		}
 	}
 }

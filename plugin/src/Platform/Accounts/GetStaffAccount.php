@@ -61,7 +61,7 @@ final class GetStaffAccount extends Action {
 	 * @return array<string, mixed>
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$user = StaffAccounts::read( $input['user_id'] );
+		$user = $this->accounts->read( $input['user_id'] );
 		return array( 'can_be_changed' => $this->policy->can_manage_account( $context->actor, $user ) ) + $this->accounts->describe( $user );
 	}
 }

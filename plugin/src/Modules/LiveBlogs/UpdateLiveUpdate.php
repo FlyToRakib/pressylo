@@ -71,7 +71,7 @@ final class UpdateLiveUpdate extends Action {
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$row     = $this->live->find_update( $input['live_update_id'], $context->actor );
-		$changes = LiveBlogs::read( $input + $row );
+		$changes = LiveBlogs::read( $input + $row, $row['image_id'] );
 		$this->updates->update( $row['id'], $changes, $input['version'] );
 		$this->live->change( $row['article_id'] );
 		$context->record_change( RecordChange::create( 'live_update', $row['id'], get_the_title( $row['article_id'] ), array_intersect_key( $row, $changes ), $changes ) );

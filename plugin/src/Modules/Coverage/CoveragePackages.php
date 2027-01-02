@@ -121,10 +121,12 @@ final class CoveragePackages {
 			$values['slug'] = $slug;
 		}
 		if ( isset( $input['cover_id'] ) ) {
-			if ( $input['cover_id'] && ! wp_attachment_is_image( $input['cover_id'] ) ) {
+			// A picture that was deleted meanwhile does not hold up other changes.
+			$is_gone = $input['cover_id'] && ! wp_attachment_is_image( $input['cover_id'] );
+			if ( $is_gone && ( $row['cover_id'] ?? 0 ) !== $input['cover_id'] ) {
 				throw ActionException::invalid_input( array( 'cover_id' => esc_html__( 'This picture does not exist.', 'pressylo' ) ) );
 			}
-			$values['cover_id'] = $input['cover_id'];
+			$values['cover_id'] = $is_gone ? 0 : $input['cover_id'];
 		}
 		if ( isset( $input['live_article_id'] ) ) {
 			$this->check_articles( array_filter( array( $input['live_article_id'] ) ), array( $row['live_article_id'] ?? 0 ), 'live_article_id', $actor );
@@ -167,11 +169,13 @@ final class CoveragePackages {
 	public function save_articles( int $id, array $article_ids, Actor $actor ): void {
 		$article_ids = array_values( array_unique( $article_ids ) );
 		$this->check_articles( $article_ids, $this->articles->find_articles( $id ), 'article_ids', $actor );
+		$article_ids = array_values( array_filter( $article_ids, static fn( int $article_id ): bool => null !== get_post( $article_id ) ) );
 		$this->articles->replace( $id, $article_ids );
 	}
 
 	/**
-	 * Refuses what is no article, or none that this person may know.
+	 * Refuses what is no article, or none that this person may know. What is there
+	 * already may have been moved to the trash.
 	 *
 	 * @param int[]  $ids   Articles.
 	 * @param int[]  $old   Those that are there already.
@@ -182,8 +186,11 @@ final class CoveragePackages {
 	private function check_articles( array $ids, array $old, string $field, Actor $actor ): void {
 		_prime_post_caches( $ids, false, false );
 		foreach ( $ids as $id ) {
+			if ( in_array( $id, $old, true ) ) {
+				continue;
+			}
 			$post = get_post( $id );
-			if ( ! $post || 'post' !== $post->post_type || 'trash' === $post->post_status || ( ! in_array( $id, $old, true ) && ! $this->all->may_know( $id, $actor ) ) ) {
+			if ( ! $post || 'post' !== $post->post_type || 'trash' === $post->post_status || ! $this->all->may_know( $id, $actor ) ) {
 				throw ActionException::invalid_input( array( $field => esc_html__( 'One of these articles does not exist any more.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- A name from the code.
 			}
 		}

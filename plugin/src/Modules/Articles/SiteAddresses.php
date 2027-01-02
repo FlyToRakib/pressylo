@@ -34,6 +34,9 @@ final class SiteAddresses {
 
 	private const TOPIC_BASE = 'topic';
 
+	/** What WordPress itself proposes. */
+	private const STANDARD_PATTERN = '/%year%/%monthnum%/%day%/%postname%/';
+
 	private const MOST_OLD_ONES = 5;
 
 	/**
@@ -81,6 +84,7 @@ final class SiteAddresses {
 		add_filter( 'post_link_category', $this->choose_section( ... ), 10, 3 );
 		add_filter( 'post_link', $this->leave_out_missing_words( ... ), 10, 2 );
 		add_filter( 'term_link', $this->write_section_address( ... ), 10, 3 );
+		add_filter( 'pre_get_shortlink', self::write_short_address( ... ), 10, 2 );
 		add_filter( 'request', self::use_only_the_number( ... ) );
 		add_filter( 'wp_insert_post_data', $this->add_words( ... ), 20, 2 );
 		add_action( 'template_redirect', $this->forward( ... ), 5 );
@@ -202,7 +206,7 @@ final class SiteAddresses {
 		$new_pattern = $style->get_pattern();
 		if ( '' === $new_pattern ) {
 			// Back to what the site had before Pressylo.
-			$new_pattern = array_shift( $stored['old_patterns'] ) ?? '/%year%/%monthnum%/%day%/%postname%/';
+			$new_pattern = array_shift( $stored['old_patterns'] ) ?? self::STANDARD_PATTERN;
 			$topic_base  = array_shift( $stored['old_topic_bases'] ) ?? '';
 			$topic_base  = 'tag' === $topic_base ? '' : $topic_base;
 		} else {
@@ -303,8 +307,8 @@ final class SiteAddresses {
 			return;
 		}
 		update_option( self::OPTION, array( 'style' => AddressStyle::WordPress->value ), true );
-		// One is the "Hello world!" of WordPress.
-		if ( (int) ( wp_count_posts()->publish ?? 0 ) <= 1 ) {
+		// WordPress begins with one post and one page. More of them means that people know the addresses.
+		if ( (int) ( wp_count_posts()->publish ?? 0 ) <= 1 && (int) ( wp_count_posts( 'page' )->publish ?? 0 ) <= 1 ) {
 			$this->change_style( AddressStyle::SectionNumberWords );
 		}
 	}
@@ -316,12 +320,46 @@ final class SiteAddresses {
 	 * @param WP_Post|null $post  A published article, when there is one.
 	 */
 	public function write_example( AddressStyle $style, ?WP_Post $post ): string {
+		if ( AddressStyle::WordPress === $style ) {
+			return $this->write_own_example( $post );
+		}
 		$number   = $post->ID ?? 48213;
 		$headline = $post->post_title ?? __( 'New bridge opens', 'pressylo' );
 		$section  = $post ? get_term( $this->records->get( $post )['main_section_id'], Terms::SECTION ) : null;
 		$path     = $section instanceof WP_Term ? self::get_section_path( $section ) : 'news';
 		$words    = AddressStyle::OwnScript === $style ? urldecode( sanitize_title( $headline ) ) : AddressWords::create( $headline );
 		return "/{$path}/{$number}/" . ( AddressStyle::SectionNumber === $style || '' === $words ? '' : "{$words}/" );
+	}
+
+	/**
+	 * The same for the addresses that the website had before ours.
+	 *
+	 * @param WP_Post|null $post A published article, when there is one.
+	 */
+	private function write_own_example( ?WP_Post $post ): string {
+		$pattern = $this->is_active() ? ( $this->read()['old_patterns'][0] ?? self::STANDARD_PATTERN ) : (string) get_option( 'permalink_structure' );
+		$number  = (string) ( $post->ID ?? 48213 );
+		if ( '' === $pattern ) {
+			return "/?p={$number}";
+		}
+		$day     = $post ? get_post_datetime( $post ) : false;
+		$day     = $day ? $day : current_datetime();
+		$section = $post ? get_term( $this->records->get( $post )['main_section_id'], Terms::SECTION ) : null;
+		return strtr(
+			$pattern,
+			array(
+				'%year%'     => $day->format( 'Y' ),
+				'%monthnum%' => $day->format( 'm' ),
+				'%day%'      => $day->format( 'd' ),
+				'%hour%'     => $day->format( 'H' ),
+				'%minute%'   => $day->format( 'i' ),
+				'%second%'   => $day->format( 's' ),
+				'%post_id%'  => $number,
+				'%postname%' => urldecode( $post->post_name ?? sanitize_title( __( 'New bridge opens', 'pressylo' ) ) ),
+				'%category%' => $section instanceof WP_Term ? self::get_section_path( $section ) : 'news',
+				'%author%'   => $post ? (string) get_the_author_meta( 'user_nicename', (int) $post->post_author ) : 'anna',
+			)
+		);
 	}
 
 	/**
@@ -429,6 +467,22 @@ final class SiteAddresses {
 			$values['post_name'] = (string) $original['ID'];
 		}
 		return $values;
+	}
+
+	/**
+	 * The address without its words, for people who share it. The number finds
+	 * the article, and forward() leads to the full address.
+	 *
+	 * @param mixed $address False, or what another plugin has chosen.
+	 * @param mixed $id      The article. 0 for the present one.
+	 * @return mixed
+	 */
+	private static function write_short_address( mixed $address, mixed $id ): mixed {
+		$post = false === $address ? get_post( (int) $id ? (int) $id : null ) : null;
+		if ( ! $post instanceof WP_Post || 'post' !== $post->post_type || 'publish' !== $post->post_status ) {
+			return $address;
+		}
+		return preg_match( "~^(.*?/{$post->ID})(?:/[^/?#]*)?/?$~", (string) get_permalink( $post ), $found ) ? $found[1] : $address;
 	}
 
 	/**

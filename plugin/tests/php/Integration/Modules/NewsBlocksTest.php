@@ -53,6 +53,13 @@ final class NewsBlocksTest extends NewsroomTestCase {
 		self::assertStringContainsString( 'wp-block-pressylo-article-list', $html );
 	}
 
+	public function test_an_author_without_a_photo_gets_a_letter(): void {
+		$this->publish();
+		$html = self::show( 'author-list' );
+		self::assertStringContainsString( 'pressylo-author-letter', $html );
+		self::assertStringNotContainsString( '<img', $html );
+	}
+
 	public function test_live_entries_lead_to_the_live_blog(): void {
 		$id    = $this->publish( array( 'story_format' => 'live_blog' ) );
 		$entry = $this->run_action(

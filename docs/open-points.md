@@ -45,3 +45,5 @@ Decisions and tests for the owner. Work goes on without them. Each point says wh
 | 39 | 14 | **Pages of the e-paper as pictures** keep the name of their file, so an address can be guessed before the day. A PDF cannot be guessed | **Decided:** yes, names nobody can guess (gap H5) |
 | 40 | 14 | **Number of the first version:** 0.1.0 or 1.0.0? | **Decided and set:** 1.0.0 |
 | 41 | 14 | **Pictures** for WordPress.org were made from the sample newspaper: `tools/release/wordpress-org/`. Are they good as they are? Icon and banner are decided: [brand guideline](brand/README.md) | They are used as they are |
+| 42 | 14 | **Small wishes from the walk as owner:** Comments and Language always show "Save", other settings only after a change. Credit and description of a picture are only changed in Media, not in the article. Both work as they are | They stay as they are |
+| 43 | 14 | **Changing the own email address** is only possible on the account page of Pressylo, where it is confirmed. The plain API of WordPress refuses it for people who may not manage accounts, because it asks for no confirmation. An app for phones that changes it directly gets this message | Built |

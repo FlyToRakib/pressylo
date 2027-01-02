@@ -63,11 +63,17 @@ final class PublishPage extends Action {
 			throw new ActionException( 'wrong_state', esc_html__( 'This page is already public.', 'pressylo' ), 409 );
 		}
 		$before = $post->post_status;
-		$post   = SitePages::save(
+		// WordPress would plan a page with a day in the future again.
+		$today = 'future' !== $before ? array() : array(
+			'edit_date'     => true,
+			'post_date'     => current_time( 'mysql' ),
+			'post_date_gmt' => gmdate( 'Y-m-d H:i:s' ),
+		);
+		$post  = SitePages::save(
 			array(
 				'ID'          => $post->ID,
 				'post_status' => 'publish',
-			)
+			) + $today
 		);
 		$context->record_change( RecordChange::create( 'page', $post->ID, $post->post_title, array( 'status' => $before ), array( 'status' => 'publish' ) ) );
 		$context->raise_event( 'page_published', array( 'page_id' => $post->ID ) );

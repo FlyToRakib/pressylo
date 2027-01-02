@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Photocards;
 
 use GdImage;
+use Pressylo\Modules\MediaLibrary\PictureMemory;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -19,11 +20,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Known by its file, opened only when it is drawn.
  */
 final readonly class CardPhoto {
-
-	/**
-	 * Bytes that one pixel needs while two pictures are open.
-	 */
-	private const PIXEL_BYTES = 10;
 
 	/**
 	 * A photo.
@@ -54,7 +50,7 @@ final readonly class CardPhoto {
 	public function open( int $width, int $height ): ?GdImage {
 		$path = $this->find_file( $width, $height );
 		$size = '' === $path ? false : wp_getimagesize( $path );
-		if ( ! $size || $size[0] * $size[1] * self::PIXEL_BYTES > self::get_free_memory() ) {
+		if ( ! $size || ! PictureMemory::has_room( $size[0], $size[1] ) ) {
 			return null;
 		}
 		$image = @imagecreatefromstring( (string) file_get_contents( $path ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A broken file on this server only means a card without photo.
@@ -84,13 +80,5 @@ final readonly class CardPhoto {
 			}
 		}
 		return '' === $best && is_file( $full ) ? $full : $best;
-	}
-
-	/**
-	 * Memory that is left.
-	 */
-	private static function get_free_memory(): int {
-		$limit = wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
-		return $limit > 0 ? $limit - memory_get_usage( true ) : PHP_INT_MAX;
 	}
 }

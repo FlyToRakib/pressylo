@@ -74,6 +74,9 @@ final class SendToStage extends Action {
 		if ( ! $this->progress->may_send( $row, $context->actor ) ) {
 			throw ActionException::permission_denied();
 		}
+		if ( 'trash' === $post->post_status ) {
+			throw new ActionException( 'wrong_state', esc_html__( 'This article is in the trash.', 'pressylo' ), 409 );
+		}
 		if ( ArticleStage::Spiked->value === $row['stage'] ) {
 			$this->mover->move( $post, $row, $input['version'], ArticleStage::Writing, $context );
 			return $this->description->describe( $post->ID, $context->actor );

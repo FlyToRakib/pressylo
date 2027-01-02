@@ -73,7 +73,7 @@ function AddressForm( { addresses }: { addresses: Addresses } ) {
 						( [ value, label ] ) => ( {
 							value,
 							label,
-							help: value === 'wordpress' ? '' : find( value ),
+							help: find( value ),
 						} )
 					) }
 				/>

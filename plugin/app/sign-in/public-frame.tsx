@@ -48,7 +48,14 @@ export function PublicFrame( { children }: { children: ReactNode } ) {
 					darkUrl={ darkLogoUrl }
 					isLarge
 				/>
-				<p className="text-base font-semibold">{ name }</p>
+				{ /* A logo already shows the name. */ }
+				<p
+					className={
+						logoUrl ? 'sr-only' : 'text-base font-semibold'
+					}
+				>
+					{ name }
+				</p>
 			</header>
 			<main className="grid w-full max-w-105 gap-5 rounded-lg border border-line bg-card p-5 sm:p-7">
 				{ children }

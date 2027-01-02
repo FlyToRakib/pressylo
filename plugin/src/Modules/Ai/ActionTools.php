@@ -230,8 +230,10 @@ final class ActionTools {
 		if ( ActionEffect::Read !== $definition->effect ) {
 			throw new ActionException( 'not_a_reading_action', 'This action changes something. Use prepare_change.', 409 );
 		}
+		// An open action can find more for people with such a permission, as the search does.
+		$reader = in_array( $name, self::HARMLESS_ACTIONS, true ) ? $actor : $actor->without( self::PRIVATE_PERMISSIONS );
 		/** @var array<string, mixed> $data */ // phpcs:ignore Generic.Commenting.DocComment.MissingShort -- For the analysis.
-		$data = $this->hide( $this->actions->run( $name, $input, $actor ) );
+		$data = $this->hide( $this->actions->run( $name, $input, $reader ) );
 		$text = (string) wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 		return mb_strlen( $text ) > self::MOST_LETTERS ? array(
 			'cut_data' => mb_substr( $text, 0, self::MOST_LETTERS ),

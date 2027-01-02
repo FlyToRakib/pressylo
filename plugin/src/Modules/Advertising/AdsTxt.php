@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Modules\Advertising;
 
 use Pressylo\Platform\Actions\ActionException;
+use Pressylo\Platform\Http\SiteRoot;
 use WP;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -97,7 +98,7 @@ final class AdsTxt {
 		if ( '' !== trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' ) ) {
 			return array( __( 'WordPress is in a subfolder. Ad networks read ads.txt only at the beginning of the domain. Copy the text into a file there.', 'pressylo' ) );
 		}
-		$file = ABSPATH . 'ads.txt';
+		$file = SiteRoot::get_path( 'ads.txt' );
 		if ( ! is_file( $file ) ) {
 			return '' === (string) get_option( 'permalink_structure' ) ? array( __( 'ads.txt cannot be read. Choose readable addresses under Settings, Permalinks.', 'pressylo' ) ) : array();
 		}

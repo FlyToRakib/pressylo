@@ -300,6 +300,24 @@
 		}
 	};
 
+	/**
+	 * Room was kept for the largest possible ad. Below the view a smaller one
+	 * gives back what it does not need. In view it stays, so nothing jumps.
+	 *
+	 * @param {Object}  ad    The ad.
+	 * @param {Element} place The place.
+	 */
+	const fitHeight = ( ad, place ) => {
+		// The height of the others is not known before they are loaded.
+		if (
+			( ad.type === 'text' ||
+				( ad.type === 'image' && getSize( ad ).height ) ) &&
+			place.getBoundingClientRect().top >= window.innerHeight
+		) {
+			place.style.minHeight = '0';
+		}
+	};
+
 	const show = async ( place ) => {
 		let ads = JSON.parse( place.dataset.ads );
 		const stopped = await stops;
@@ -361,6 +379,7 @@
 			if ( place.dataset.slot === 'phone_sticky' ) {
 				addClose( place );
 			}
+			fitHeight( ad, place );
 			place.classList.add( 'is-filled' );
 			count( 'loaded', ad, place );
 			watch( ad, place );

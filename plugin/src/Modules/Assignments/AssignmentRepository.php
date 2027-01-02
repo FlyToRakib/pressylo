@@ -133,6 +133,15 @@ final class AssignmentRepository extends Repository {
 	}
 
 	/**
+	 * Some have no deadline.
+	 *
+	 * @return list<string>
+	 */
+	protected function get_empty_sorts(): array {
+		return array( 'due' );
+	}
+
+	/**
 	 * Where it belongs.
 	 *
 	 * @return array<string, string>

@@ -74,6 +74,10 @@ Your articles, sections, topics, pictures and addresses stay as they are. Pressy
 
 Pressylo works without any outside service. Each service below is contacted only after somebody of the newspaper connects it or switches it on.
 
+= WordPress.org =
+
+Used when somebody chooses a language that Pressylo brings along and WordPress does not have yet. WordPress then fetches its own words for it, as it does under Settings, General. The version of WordPress and what WordPress always sends to WordPress.org are sent: [privacy](https://wordpress.org/about/privacy/)
+
 = AI services =
 
 Used when you connect one and somebody uses an AI function, or a task that you allowed runs by itself. The text of the article or question in work, pictures for descriptions, and the files and notes that you choose as material are sent. So are texts from import sources for which you switched AI on. With web search, search words are sent too.
@@ -84,9 +88,15 @@ Used when you connect one and somebody uses an AI function, or a task that you a
 * Microsoft Azure OpenAI: [terms](https://azure.microsoft.com/en-us/support/legal/), [privacy](https://www.microsoft.com/en-us/privacy/privacystatement)
 * Another service whose address you enter yourself, or the one that is set up in WordPress. Its own terms apply.
 
+When you give AI an address as a source, your server asks that website for the page.
+
+= AI apps =
+
+People of the newspaper can connect an AI app of their own, for example Claude ([terms](https://www.anthropic.com/legal/consumer-terms), [privacy](https://www.anthropic.com/legal/privacy)) or ChatGPT ([terms](https://openai.com/policies/terms-of-use/), [privacy](https://openai.com/policies/privacy-policy/)). Nothing happens before a signed-in person allows the app. Then your server reads the description of the app at the app's own address, and the app gets what this person may see and asks for, such as articles.
+
 = Email services =
 
-Used when you connect one, for every email of the website. Address, subject and content of the emails are sent. Services report whether an email arrived.
+Used when you connect one, for every email of the website. Address, subject and content of the emails are sent. Services report whether an email arrived. For Amazon SES these reports come through Amazon SNS: your server confirms them there and loads its certificate.
 
 * Amazon SES: [terms](https://aws.amazon.com/service-terms/), [privacy](https://aws.amazon.com/privacy/)
 * Brevo: [terms](https://www.brevo.com/legal/termsofuse/), [privacy](https://www.brevo.com/legal/privacypolicy/)
@@ -133,11 +143,20 @@ Used when you switch them on and a person allows them on a device. The encrypted
 
 = Links in the interface =
 
-Some screens and pages link to other services: buttons for sharing (WhatsApp, Facebook, X and others) and the pages that explain robots of search engines and AI services (for example Perplexity, Mistral, Amazon and Common Crawl). Nothing is sent before somebody clicks.
+Some screens and pages link to other services: buttons for sharing and the pages that explain robots of search engines and AI services. Nothing is sent before somebody clicks. Those not named above:
+
+* WhatsApp: [terms](https://www.whatsapp.com/legal/terms-of-service), [privacy](https://www.whatsapp.com/legal/privacy-policy)
+* Perplexity: [terms](https://www.perplexity.ai/hub/legal/terms-of-service), [privacy](https://www.perplexity.ai/hub/legal/privacy-policy)
+* Mistral: [terms](https://legal.mistral.ai/terms), [privacy](https://legal.mistral.ai/terms/privacy-policy)
+* Common Crawl: [terms](https://commoncrawl.org/terms-of-use), [privacy](https://commoncrawl.org/privacy-policy)
+
+= Videos and posts inside articles =
+
+When a writer puts the address of a video or post into an article, WordPress shows it from that service, for example YouTube, Vimeo, Instagram, TikTok or Spotify. Pressylo adds none by itself. You can choose that readers click first: then nothing is loaded from the service before.
 
 = Addresses that you enter yourself =
 
-Feeds and programs for imports are asked for articles. Webhooks get the event that you chose. When you switch on the check of links, your server asks the websites that your articles link to whether the pages still exist, and sends nothing else. Terms and privacy are those of the service you enter.
+Feeds and programs for imports are asked for articles. Webhooks get the event that you chose. When you switch on the check of links, your server asks the websites that your articles link to whether the pages still exist, and sends nothing else. While an ad runs, your server looks once a day whether the page of the advertiser still opens. Terms and privacy are those of the service you enter.
 
 == Installation ==
 
@@ -209,6 +228,9 @@ Fonts are files with the endings `.woff2` (for the screen) and `.ttf` (to draw p
 * Tailwind CSS 4.3.5, MIT, [source](https://github.com/tailwindlabs/tailwindcss)
 * Inter, SIL Open Font License 1.1, [source](https://github.com/rsms/inter)
 * Noto Sans, Noto Sans Bengali and Noto Naskh Arabic, SIL Open Font License 1.1, [source](https://github.com/notofonts). The server draws photocards with them.
+* Tables of letters made from the Unicode Character Database 15.1, Unicode License v3, [source](https://www.unicode.org/Public/15.1.0/ucd/)
+
+The full licence texts are in the file `build/third-party-licenses.txt`.
 
 The pictures of the sample newspaper were drawn for Pressylo and have the licence of the plugin.
 

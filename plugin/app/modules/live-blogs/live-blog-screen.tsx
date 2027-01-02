@@ -1,7 +1,13 @@
 /**
  * Writes a live blog: the form at the top, all entries below it.
  */
-import { Loaded, Question, WebsiteLink, RecordHistory } from '@pressylo/app';
+import {
+	Loaded,
+	Question,
+	RecordHistory,
+	useOpened,
+	WebsiteLink,
+} from '@pressylo/app';
 import {
 	formatDateTime,
 	formatNumber,
@@ -46,13 +52,45 @@ const readText = ( html: string ) =>
 	new window.DOMParser().parseFromString( html, 'text/html' ).body
 		.textContent ?? '';
 
+/** The entry as it was opened: meanwhile a colleague can change it. */
+function ChangeDialog( {
+	update,
+	onClose,
+}: {
+	update: LiveUpdate;
+	onClose: () => void;
+} ) {
+	const first = useOpened( update );
+	const change = useChange( updateUpdate, { onFinished: onClose } );
+	return (
+		<Dialog
+			title={ __( 'Change the entry', 'pressylo' ) }
+			isOpen
+			onClose={ onClose }
+		>
+			<UpdateForm
+				first={ first }
+				label={ __( 'Save', 'pressylo' ) }
+				isPending={ change.isPending }
+				error={ change.error }
+				onSend={ ( values ) =>
+					change.mutate( {
+						live_update_id: first.id,
+						version: first.version,
+						...values,
+					} )
+				}
+			/>
+		</Dialog>
+	);
+}
+
 function Entry( { update }: { update: LiveUpdate } ) {
 	const [ opened, setOpened ] = useState< 'change' | 'remove' | null >(
 		null
 	);
 	const close = () => setOpened( null );
 	const pin = useChange( pinUpdate );
-	const change = useChange( updateUpdate, { onFinished: close } );
 	const remove = useChange( removeUpdate, { onFinished: close } );
 	const target = { live_update_id: update.id, version: update.version };
 	const name = update.headline || readText( update.body ).slice( 0, 80 );
@@ -144,21 +182,7 @@ function Entry( { update }: { update: LiveUpdate } ) {
 				/>
 			</article>
 			{ opened === 'change' && (
-				<Dialog
-					title={ __( 'Change the entry', 'pressylo' ) }
-					isOpen
-					onClose={ close }
-				>
-					<UpdateForm
-						first={ update }
-						label={ __( 'Save', 'pressylo' ) }
-						isPending={ change.isPending }
-						error={ change.error }
-						onSend={ ( values ) =>
-							change.mutate( { ...target, ...values } )
-						}
-					/>
-				</Dialog>
+				<ChangeDialog update={ update } onClose={ close } />
 			) }
 			{ opened === 'remove' && (
 				<Question

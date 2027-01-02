@@ -17,7 +17,7 @@
 		"lint:js": "wp-scripts lint-js . --max-warnings=0",
 		"lint:css": "wp-scripts lint-style \"{plugin,theme,design}/**/*.css\"",
 		"test:tools": "node --test \"tools/**/*.test.mjs\"",
-		"build": "wp-scripts build --config webpack.config.cjs",
+		"build": "wp-scripts build --config webpack.config.cjs && node tools/release/write-licenses.mjs",
 		"start": "wp-scripts start --config webpack.config.cjs",
 		"check:types": "tsc --noEmit",
 		"test:browser": "playwright test --config tests/newsroom/playwright.config.mjs",

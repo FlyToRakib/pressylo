@@ -4,10 +4,14 @@ import {
 	registerRoutes,
 	registerSettingsPages,
 } from '@pressylo/app';
+import { isModuleOn } from '@pressylo/data';
 import { __ } from '@wordpress/i18n';
 import { Bot, Rss, SearchCheck, Signpost } from 'lucide-react';
 
 export function registerSeo() {
+	if ( ! isModuleOn( 'seo' ) ) {
+		return;
+	}
 	registerRoutes(
 		{
 			path: 'search-health',

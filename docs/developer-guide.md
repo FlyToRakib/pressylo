@@ -307,6 +307,7 @@ Functions belong in a small own plugin, not in a theme. Otherwise they are gone 
 | Another kind of story | Filter `pressylo_story_formats`: name by key. It works like a standard article with its own word above the headline |
 | Another list of the most read articles | Filter `pressylo_most_read`, with `period`, `section_id` and `limit` |
 | Change the data for search engines | Filters `pressylo_page_data` for the whole page and `pressylo_article_data` for one article |
+| End own keys when an account is in the wrong hands | Action `pressylo_account_programs_ended` with the id of the user. Runs after a new password through a link and when somebody is suspended |
 | Another check for search engines | Filter `pressylo_search_checks`, a list of `SearchCheck` |
 | Another step in "Your next steps" | Filter `pressylo_next_steps`, made with `NextSteps::describe()` |
 | Words of an own email that the newspaper can change | A module with an `EmailText` in the registry `email_texts`, written with `EmailTexts` |

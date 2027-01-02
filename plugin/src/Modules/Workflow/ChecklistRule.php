@@ -47,4 +47,11 @@ enum ChecklistRule: string {
 	public function is_automatic(): bool {
 		return ! in_array( $this, array( self::TwoSources, self::NamesChecked ), true );
 	}
+
+	/**
+	 * Whether it only counts for an article with a main picture.
+	 */
+	public function is_about_picture(): bool {
+		return in_array( $this, array( self::ImageCredit, self::AltText ), true );
+	}
 }

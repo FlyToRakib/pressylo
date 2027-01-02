@@ -147,7 +147,7 @@ final class PublicArticles {
 			'headline'        => get_the_title( $post ),
 			'front_headline'  => '' === $row['front_headline'] ? get_the_title( $post ) : $row['front_headline'],
 			'kicker'          => $row['kicker'],
-			'standfirst'      => trim( $post->post_excerpt ),
+			'standfirst'      => post_password_required( $post ) ? '' : trim( $post->post_excerpt ),
 			'format'          => $format->value,
 			'label'           => self::choose_label( $row, $format ),
 			'is_live'         => false,

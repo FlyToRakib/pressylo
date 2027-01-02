@@ -100,6 +100,19 @@ final class RecurringJobs {
 	}
 
 	/**
+	 * When the jobs ran last. On a new website: since when they wait.
+	 */
+	public function get_last_sign(): int {
+		$last_run = $this->get_last_runs()['minute'] ?? 0;
+		if ( $last_run > 0 ) {
+			return $last_run;
+		}
+		$waiting_since = as_next_scheduled_action( self::HOOKS['minute'], array(), JobRunner::GROUP );
+		// True: it runs at this moment.
+		return true === $waiting_since ? time() : (int) $waiting_since;
+	}
+
+	/**
 	 * When each interval ran last.
 	 *
 	 * @return array<string, int>

@@ -87,6 +87,7 @@ export default function EmailLogPage() {
 						isPossible &&
 						id && (
 							<Button
+								className="whitespace-nowrap"
 								isDisabled={ resend.isPending }
 								onPress={ () =>
 									resend.mutate(

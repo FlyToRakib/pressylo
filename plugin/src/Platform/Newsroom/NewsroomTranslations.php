@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Pressylo\Platform\Newsroom;
 
+use Pressylo\Platform\Settings\WebsiteLanguages;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -38,15 +40,10 @@ final class NewsroomTranslations {
 	 * @return list<string>
 	 */
 	public static function add_own_languages( array $languages ): array {
-		static $own = null;
 		if ( is_admin() ) {
 			return array_values( $languages );
 		}
-		if ( null === $own ) {
-			$files = glob( dirname( PRESSYLO_FILE ) . '/languages/pressylo-*.l10n.php' );
-			$own   = array_map( static fn( string $file ): string => substr( basename( $file, '.l10n.php' ), strlen( 'pressylo-' ) ), $files ? $files : array() );
-		}
-		return array_values( array_unique( array( ...$languages, ...$own ) ) );
+		return array_values( array_unique( array( ...$languages, ...WebsiteLanguages::get_own() ) ) );
 	}
 
 	/**

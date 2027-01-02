@@ -56,6 +56,9 @@ final class ArticlePublisher {
 		if ( ArticleVisibility::is_under_embargo( $row, $time ? gmdate( 'Y-m-d H:i:s', $time ) : '' ) ) {
 			throw new ActionException( 'under_embargo', esc_html__( 'This article is under embargo and cannot be published yet.', 'pressylo' ), 409 );
 		}
+		if ( null !== $row['expires_at'] && $row['expires_at'] <= gmdate( 'Y-m-d H:i:s', $time ? $time : time() ) ) {
+			throw new ActionException( 'is_over', esc_html__( 'This article ends before it would be published. Please change its end first.', 'pressylo' ), 409 );
+		}
 		$problems = PublishingRules::find_problems( $row, $actor );
 		if ( $problems ) {
 			throw new ActionException( 'not_approved', esc_html( implode( ' ', $problems ) ), 409 );

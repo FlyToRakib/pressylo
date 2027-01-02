@@ -68,7 +68,7 @@ export function ColleagueChoice( {
 		{ isEnabled: text.length > 1, keepsOld: true }
 	);
 	return (
-		<div className="grid gap-1.5">
+		<div className="grid gap-1">
 			<SearchChoice
 				{ ...props }
 				onSearch={ setText }

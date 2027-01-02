@@ -4,6 +4,7 @@
 import {
 	Loaded,
 	SearchChoice,
+	FormOfVersion,
 	useLeaveWarning,
 	useOpened,
 	useSectionChoices,
@@ -465,10 +466,12 @@ export default function MenusScreen() {
 								} ) ) }
 								onChange={ setPlace }
 							/>
-							<MenuForm
-								key={ `${ chosen.place }-${ chosen.version }` }
-								menu={ chosen }
-							/>
+							<FormOfVersion
+								key={ chosen.place }
+								record={ chosen }
+							>
+								{ ( menu ) => <MenuForm menu={ menu } /> }
+							</FormOfVersion>
 						</div>
 					) : (
 						<EmptyState

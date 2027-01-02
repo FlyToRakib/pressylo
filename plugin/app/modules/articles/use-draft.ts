@@ -12,6 +12,7 @@ import {
 	type Article,
 	type ArticleChanges,
 	autosaveArticle,
+	getArticle,
 	updateArticle,
 } from './article-actions';
 import { forgetKeptText, keepText } from './kept-text';
@@ -199,6 +200,15 @@ export function useDraft(
 		setState( Object.keys( waiting.current ).length ? 'changed' : 'saved' );
 	};
 
+	/** Reads what was saved by itself. Only the version is known of that. */
+	const refresh = useCallback( async () => {
+		const saved = await runAction( getArticle, { article_id: first.id } );
+		if ( saved.version === version.current ) {
+			setArticle( saved );
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- As above.
+	}, [] );
+
 	useEffect(
 		() => () => {
 			window.clearTimeout( timer.current );
@@ -240,6 +250,7 @@ export function useDraft(
 		change,
 		save,
 		accept,
+		refresh,
 		/** For actions that need the newest version. */
 		getReference: () => ( {
 			article_id: first.id,

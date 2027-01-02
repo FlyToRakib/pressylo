@@ -18,6 +18,7 @@ use Pressylo\Platform\Actions\ActionEffect;
 use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Audit\AuditGroup;
+use Pressylo\Platform\Limits\RateLimiter;
 use Pressylo\Platform\Push\PushSubscriptionRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,6 +32,11 @@ final class SubscribeToPush extends Action {
 
 	public const TYPES = array( 'section', 'topic', 'author' );
 
+	/**
+	 * New devices and changes from one connection. An office shares one.
+	 */
+	private const AN_HOUR = 60;
+
 	private const SERVICES = array( 'fcm.googleapis.com', 'push.services.mozilla.com', 'push.apple.com', 'notify.windows.com' );
 
 	/**
@@ -38,10 +44,12 @@ final class SubscribeToPush extends Action {
 	 *
 	 * @param ReaderDeviceRepository $devices All devices.
 	 * @param PublicAuthors          $authors Names.
+	 * @param RateLimiter            $limiter Counts.
 	 */
 	public function __construct(
 		private readonly ReaderDeviceRepository $devices,
 		private readonly PublicAuthors $authors,
+		private readonly RateLimiter $limiter,
 	) {
 	}
 
@@ -87,11 +95,15 @@ final class SubscribeToPush extends Action {
 	 * @param array<string, mixed> $input   Checked input.
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
-	 * @throws ActionException When it is no device.
+	 * @throws ActionException When it is no device, or there are too many.
 	 */
-	public function run( array $input, ActionContext $context ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- It is about a device, not about a person.
+	public function run( array $input, ActionContext $context ): array {
 		if ( ! PushSubscriptionRepository::is_device( $input['endpoint'], $input['key'], $input['secret'] ) || ! self::is_known_service( $input['endpoint'] ) ) {
 			throw new ActionException( 'invalid_device', esc_html__( 'This browser cannot get push messages.', 'pressylo' ), 422 );
+		}
+		$wait_seconds = $this->limiter->count( 'push_device:' . RateLimiter::get_connection( $context->actor->address ), self::AN_HOUR, HOUR_IN_SECONDS );
+		if ( $wait_seconds > 0 ) {
+			throw ActionException::too_many_requests( (int) $wait_seconds );
 		}
 		$topics = array();
 		foreach ( $input['topics'] as $topic ) {

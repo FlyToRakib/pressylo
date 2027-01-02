@@ -17,6 +17,7 @@ export {
 	formatDate,
 	formatDateTime,
 	formatDayPart,
+	formatDays,
 	formatNumber,
 	formatHour,
 	formatTime,

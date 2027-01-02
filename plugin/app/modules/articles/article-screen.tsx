@@ -741,7 +741,15 @@ function Editor( {
 								onPress={ () =>
 									void save( true ).then(
 										( isSaved ) =>
-											isSaved && setPublishing( true )
+											void (
+												isSaved &&
+												draft
+													.refresh()
+													.catch( () => {} )
+													.then( () =>
+														setPublishing( true )
+													)
+											)
 									)
 								}
 							>

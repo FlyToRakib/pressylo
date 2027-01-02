@@ -163,6 +163,16 @@ test( 'an article is written, saved by itself and published', async ( {
 	await page.getByRole( 'button', { name: 'Publish' } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Publish' } );
 	await takePicture( page, 'work-publish' );
+
+	// A day typed by hand is the years 2, 20 and 202 first.
+	await dialog.getByText( 'Later', { exact: true } ).click();
+	await dialog.getByRole( 'spinbutton' ).first().click();
+	await page.keyboard.type( '12312099' );
+	await expect(
+		dialog.getByRole( 'button', { name: 'Publish later' } )
+	).toBeEnabled();
+	await dialog.getByText( 'Now', { exact: true } ).click();
+
 	await dialog.getByRole( 'button', { name: 'Publish now' } ).click();
 	await expect(
 		page.getByText( 'The article is on the website.' )
@@ -707,6 +717,32 @@ test( 'the breaking bar shows a message', async ( { page } ) => {
 	await page.goto( '/' );
 	await expect( page.getByText( 'Schools stay closed today' ) ).toBeVisible();
 	expect( problems ).toEqual( [] );
+} );
+
+test( 'two people change the breaking bar, and nobody loses words', async ( {
+	page,
+} ) => {
+	const other = await page.context().newPage();
+	const addMessage = async ( tab, words ) => {
+		await tab.goto( `${ NEWSROOM }/breaking` );
+		await tab.getByRole( 'button', { name: 'Add a message' } ).click();
+		await tab.getByLabel( 'Text', { exact: true } ).first().fill( words );
+	};
+	const save = ( tab ) =>
+		tab.getByRole( 'button', { name: 'Save', exact: true } ).click();
+	await addMessage( page, 'My own words' );
+	await addMessage( other, 'Words of a colleague' );
+	await save( other );
+	await expect( other.getByText( 'Readers see the new bar.' ) ).toBeVisible();
+	await save( page );
+	await expect(
+		page.getByText( /^This was changed meanwhile/ ).first()
+	).toBeVisible();
+	const text = page.getByLabel( 'Text', { exact: true } ).first();
+	await expect( text ).toHaveValue( 'My own words' );
+	await page.getByRole( 'button', { name: 'Show the new version' } ).click();
+	await expect( text ).toHaveValue( 'Words of a colleague' );
+	await other.close();
 } );
 
 test( 'readers get a new entry of a live blog', async ( { page } ) => {

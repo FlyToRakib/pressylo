@@ -29,6 +29,8 @@ export interface NavItem {
 	label: string;
 	icon: LucideIcon;
 	to: string;
+	/** Other pages that are opened from there, and for which it is marked too. */
+	alsoFor?: string[];
 	group: NavGroup;
 	/** Smaller numbers come first. */
 	order: number;

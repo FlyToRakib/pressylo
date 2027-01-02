@@ -285,7 +285,14 @@ export default function PageScreen() {
 	}
 	return (
 		<Loaded questions={ [ page ] }>
-			{ () => <PageEditor key={ id } page={ page.data! } /> }
+			{ () =>
+				// The editor begins with the newest text, not with the one from the last visit.
+				page.isFetchedAfterMount ? (
+					<PageEditor key={ id } page={ page.data! } />
+				) : (
+					<Skeleton lines={ 8 } />
+				)
+			}
 		</Loaded>
 	);
 }

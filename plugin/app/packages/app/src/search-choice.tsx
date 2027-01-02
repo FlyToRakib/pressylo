@@ -60,7 +60,7 @@ export function SearchChoice( {
 		( { id } ) => ! chosen.some( ( one ) => one.id === id )
 	);
 	return (
-		<div className="grid content-start gap-1.5">
+		<div className="grid content-start gap-1">
 			<FieldLabel isRequired={ isRequired }>{ label }</FieldLabel>
 			{ chosen.map( ( one ) => (
 				<div
@@ -82,7 +82,8 @@ export function SearchChoice( {
 				</div>
 			) ) }
 			{ chosen.length < most && (
-				<>
+				// One block, so an empty list of hits makes no gap below the field.
+				<div>
 					<SearchField
 						label={ label }
 						placeholder={ __( 'Type a name', 'pressylo' ) }
@@ -90,7 +91,9 @@ export function SearchChoice( {
 						onChange={ setText }
 					/>
 					{ help && (
-						<span className="text-[13px] text-muted">{ help }</span>
+						<span className="mt-1 block text-[13px] text-muted">
+							{ help }
+						</span>
 					) }
 					{ error && <ErrorState error={ error } /> }
 					<div aria-live="polite">
@@ -102,7 +105,7 @@ export function SearchChoice( {
 							</p>
 						) }
 						{ isReady && others.length > 0 && (
-							<ul className="relative max-h-60 overflow-y-auto rounded-md border border-line">
+							<ul className="relative mt-1 max-h-60 overflow-y-auto rounded-md border border-line">
 								{ others.map( ( one ) => (
 									<li
 										key={ one.id }
@@ -130,7 +133,7 @@ export function SearchChoice( {
 							</ul>
 						) }
 					</div>
-				</>
+				</div>
 			) }
 		</div>
 	);

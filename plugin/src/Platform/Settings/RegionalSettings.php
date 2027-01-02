@@ -31,7 +31,7 @@ final class RegionalSettings {
 	 */
 	public static function get_fields(): array {
 		return array(
-			'language'          => InputFields::choice( self::get_languages() ),
+			'language'          => InputFields::choice( WebsiteLanguages::get_all() ),
 			'time_zone'         => InputFields::text( 60, 1 ),
 			'date_format'       => InputFields::choice( self::get_date_formats() ),
 			'time_format'       => InputFields::choice( self::get_time_formats() ),
@@ -86,7 +86,7 @@ final class RegionalSettings {
 			'example' => (string) wp_date( $format ),
 		);
 		return self::read() + array(
-			'languages'    => self::get_languages(),
+			'languages'    => WebsiteLanguages::get_all(),
 			// An old website can have a fixed distance to UTC, e.g. "+06:00".
 			'time_zones'   => array_values( array_unique( array( wp_timezone_string(), ...DateTimeZone::listIdentifiers() ) ) ),
 			'date_formats' => array_map( $write, self::get_date_formats() ),
@@ -117,6 +117,8 @@ final class RegionalSettings {
 	public static function save( array $changes ): void {
 		if ( isset( $changes['language'] ) ) {
 			update_option( 'WPLANG', 'en_US' === $changes['language'] ? '' : $changes['language'] );
+			// WordPress remembers the old one until the end of the request.
+			unset( $GLOBALS['locale'] );
 		}
 		if ( isset( $changes['time_zone'] ) && wp_timezone_string() !== $changes['time_zone'] ) {
 			update_option( 'timezone_string', $changes['time_zone'] );
@@ -130,15 +132,6 @@ final class RegionalSettings {
 				update_option( $option, $changes[ $field ] );
 			}
 		}
-	}
-
-	/**
-	 * Languages that WordPress has.
-	 *
-	 * @return list<string>
-	 */
-	private static function get_languages(): array {
-		return array_values( array_unique( array( 'en_US', get_locale(), ...get_available_languages() ) ) );
 	}
 
 	/**

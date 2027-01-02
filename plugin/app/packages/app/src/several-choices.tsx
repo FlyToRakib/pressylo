@@ -17,7 +17,7 @@ export function SeveralChoices( {
 	onChange: ( value: string[] ) => void;
 } ) {
 	return (
-		<fieldset className="grid min-w-0 gap-1.5">
+		<fieldset className="grid min-w-0 gap-1">
 			<legend className="mb-1.5 font-semibold">{ label }</legend>
 			<div className="relative max-h-60 overflow-y-auto rounded-md border border-line px-3 py-1">
 				{ choices.map( ( choice ) => (

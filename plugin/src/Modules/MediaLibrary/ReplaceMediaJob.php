@@ -55,13 +55,18 @@ final class ReplaceMediaJob extends BackgroundJob {
 	}
 
 	/**
-	 * Goes through the articles with this file.
+	 * Goes through the pages and articles with this file.
 	 *
 	 * @param array<string, mixed> $arguments "attachment_id", "paths" and "is_last_turn".
 	 * @param JobProgress          $progress  Position and time.
 	 */
 	public function run( array $arguments, JobProgress $progress ): void {
 		$addresses = self::get_addresses( $arguments['paths'] );
+		if ( ! $progress->get_position() ) {
+			foreach ( $this->uses->find_elsewhere( 0, array_map( strval( ... ), array_keys( $arguments['paths'] ) ) ) as $id ) {
+				self::change_text( $id, $addresses );
+			}
+		}
 		while ( ! $progress->must_pause() ) {
 			$ids = $this->uses->get_articles( $arguments['attachment_id'], self::PORTION, (int) ( $progress->get_position()['before_id'] ?? 0 ) );
 			if ( ! $ids ) {

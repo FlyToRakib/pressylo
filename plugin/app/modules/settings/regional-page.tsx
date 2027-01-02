@@ -59,7 +59,7 @@ export default function RegionalPage() {
 											'pressylo'
 										),
 										help: __(
-											'More languages can be added in WordPress, under Settings, General.',
+											'A new language is installed when you save, which can take some seconds. Articles stay in the language they were written in.',
 											'pressylo'
 										),
 										kind: 'choice',

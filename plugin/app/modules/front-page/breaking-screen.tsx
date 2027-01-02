@@ -1,7 +1,14 @@
 /**
  * The bar with breaking news above every page.
  */
-import { ArticleChoice, Loaded, MomentField, useOpened } from '@pressylo/app';
+import {
+	ArticleChoice,
+	FormOfVersion,
+	Loaded,
+	MomentField,
+	useLeaveWarning,
+	useOpened,
+} from '@pressylo/app';
 import {
 	ActionError,
 	type ActionOutput,
@@ -55,6 +62,7 @@ function BarForm( { bar }: { bar: Bar } ) {
 		} );
 	const errors = save.error instanceof ActionError ? save.error.fields : {};
 	const isChanged = JSON.stringify( values ) !== JSON.stringify( first );
+	useLeaveWarning( isChanged && ! save.isSuccess );
 	return (
 		<div className="grid gap-4">
 			{ save.error && (
@@ -210,7 +218,9 @@ export default function BreakingScreen() {
 			/>
 			<Loaded questions={ [ bar ] }>
 				{ () => (
-					<BarForm key={ bar.data!.version } bar={ bar.data! } />
+					<FormOfVersion record={ bar.data! }>
+						{ ( opened ) => <BarForm bar={ opened } /> }
+					</FormOfVersion>
 				) }
 			</Loaded>
 		</>

@@ -108,6 +108,21 @@ export const useIsExact = ( to: string ) =>
 				.some(
 					( other ) =>
 						other.to.startsWith( `${ to }/` ) &&
-						`${ location.pathname }/`.startsWith( `${ other.to }/` )
+						[ other.to, ...( other.alsoFor ?? [] ) ].some(
+							( page ) =>
+								`${ location.pathname }/`.startsWith(
+									`${ page }/`
+								)
+						)
 				),
+	} );
+
+/**
+ * Whether one of the other pages of an item is open.
+ *
+ * @param alsoFor Addresses of these pages.
+ */
+export const useIsAlsoOpen = ( alsoFor: string[] = [] ) =>
+	useRouterState( {
+		select: ( { location } ) => alsoFor.includes( location.pathname ),
 	} );

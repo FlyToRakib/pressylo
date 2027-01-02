@@ -3,10 +3,14 @@ import {
 	registerNavItems,
 	registerRoutes,
 } from '@pressylo/app';
+import { isModuleOn } from '@pressylo/data';
 import { __ } from '@wordpress/i18n';
 import { Radio } from 'lucide-react';
 
 export function registerLiveBlogs() {
+	if ( ! isModuleOn( 'live_blogs' ) ) {
+		return;
+	}
 	registerRoutes(
 		{
 			path: 'live-blogs',

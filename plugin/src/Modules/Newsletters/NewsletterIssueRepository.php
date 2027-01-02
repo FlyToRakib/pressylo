@@ -70,9 +70,10 @@ final class NewsletterIssueRepository extends Repository {
 	 * @param int $id   The issue.
 	 * @param int $old  Last subscriber before.
 	 * @param int $last Last subscriber of the group.
+	 * @param int $seconds So long no other process goes on with the issue.
 	 */
-	public function take_group( int $id, int $old, int $last ): bool {
-		return 1 === $this->database->execute( "UPDATE %i SET last_subscriber_id = %d WHERE id = %d AND status = 'sending' AND last_subscriber_id = %d", array( $this->get_full_table_name(), $last, $id, $old ) );
+	public function take_group( int $id, int $old, int $last, int $seconds ): bool {
+		return 1 === $this->database->execute( "UPDATE %i SET last_subscriber_id = %d, retry_at = %s WHERE id = %d AND status = 'sending' AND last_subscriber_id = %d", array( $this->get_full_table_name(), $last, gmdate( 'Y-m-d H:i:s', time() + $seconds ), $id, $old ) );
 	}
 
 	/**

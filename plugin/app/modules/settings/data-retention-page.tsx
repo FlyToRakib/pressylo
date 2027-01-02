@@ -197,7 +197,7 @@ export default function DataRetentionPage() {
 			/>
 			<Loaded questions={ [ retention ] }>
 				{ () => (
-					<>
+					<div className="grid gap-4">
 						<Card>
 							{ retention.data!.rules.map( ( rule ) => (
 								<Row
@@ -232,7 +232,7 @@ export default function DataRetentionPage() {
 						<UninstallCard
 							isDeleted={ retention.data!.is_data_deleted }
 						/>
-					</>
+					</div>
 				) }
 			</Loaded>
 			{ opened && (

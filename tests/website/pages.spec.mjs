@@ -377,6 +377,74 @@ test( 'an article shows more than its picture at first', async ( { page } ) => {
 	}
 } );
 
+test( 'blocks of the front page stand where they belong', async ( {
+	page,
+} ) => {
+	test.skip( ! [ 'both', 'ads' ].includes( STATE ) );
+	await page.goto( '/' );
+	const live = page.locator( '.pressylo-daily-live' );
+	const title = await live.locator( 'h2' ).boundingBox();
+	const entries = await live.locator( 'li ul' ).boundingBox();
+	if ( page.viewportSize().width < 900 ) {
+		expect( entries.y ).toBeGreaterThanOrEqual( title.y + title.height );
+	} else {
+		expect( entries.x ).toBeGreaterThanOrEqual( title.x + title.width );
+	}
+	await expect(
+		page.locator( '.pressylo-daily-block__more[href$="/latest/opinion/"]' )
+	).toBeVisible();
+	// The only picture story of the sample newspaper stands with the videos.
+	await expect(
+		page.locator( '.pressylo-daily-swipe .pressylo-daily-card' )
+	).toHaveCount( 4 );
+	await expect(
+		page.locator( 'main a[href$="/latest/gallery/"]' )
+	).toHaveCount( 0 );
+	if ( STATE === 'ads' ) {
+		await expect(
+			page.locator( '.pressylo-daily-live + [data-slot="front_1"]' )
+		).toBeAttached();
+		// Which block is the fourth depends on what the newspaper has.
+		const blocksBefore = await page
+			.locator( '[data-slot="front_2"]' )
+			.evaluate( ( place ) => {
+				let count = 0;
+				for (
+					let block = place.previousElementSibling;
+					block && ! block.matches( '.pressylo-daily-top' );
+					block = block.previousElementSibling
+				) {
+					count += block.matches( '[data-slot]' ) ? 0 : 1;
+				}
+				return count;
+			} );
+		expect( blocksBefore ).toBe( 4 );
+	}
+} );
+
+test( 'a small ad leaves no empty room below it', async ( { page } ) => {
+	test.skip( STATE !== 'ads' );
+	// The draw takes the last possible ad, which is not the largest.
+	await page.addInitScript( () => {
+		Math.random = () => 0.999;
+	} );
+	await page.goto( '/' );
+	await readToTheEnd( page );
+	const rooms = await page
+		.locator( '[data-slot^="front_"].is-filled' )
+		.evaluateAll( ( all ) =>
+			all
+				.filter( ( place ) => place.dataset.slot !== 'front_side' )
+				.map(
+					( place ) =>
+						place.getBoundingClientRect().bottom -
+						place.lastElementChild.getBoundingClientRect().bottom
+				)
+		);
+	expect( rooms.length ).toBeGreaterThan( 0 );
+	expect( Math.max( ...rooms ) ).toBeLessThan( 2 );
+} );
+
 test( 'pictures of a gallery are larger than the text', async ( { page } ) => {
 	test.skip( ! isOurTheme || STATE === 'theme' || ! PAGES.gallery );
 	test.skip( page.viewportSize().width < 1332 );
@@ -416,12 +484,20 @@ test.describe( 'tools of the page', () => {
 		test.skip( STATE === 'child', 'The owner chose dark for everybody.' );
 		const root = page.locator( 'html' );
 		await page.goto( '/' );
-		await page
-			.getByRole( 'button', { name: say( 'Light or dark' ) } )
-			.click();
+		const modeSwitch = page.getByRole( 'button', {
+			name: say( 'Light or dark' ),
+		} );
+		const sun = modeSwitch.locator( '.pressylo-daily-icon--sun' );
+		const moon = modeSwitch.locator( '.pressylo-daily-icon--moon' );
+		const wasDark = await sun.isVisible();
+		await expect( moon ).toBeVisible( { visible: ! wasDark } );
+		await modeSwitch.click();
 		const chosen = await root.getAttribute( 'data-color-mode' );
+		expect( chosen ).toBe( wasDark ? 'light' : 'dark' );
 		await page.reload();
 		await expect( root ).toHaveAttribute( 'data-color-mode', chosen );
+		await expect( sun ).toBeVisible( { visible: ! wasDark } );
+		await expect( moon ).toBeVisible( { visible: wasDark } );
 	} );
 
 	test( 'words on buttons can be read under the mouse', async ( { page }, {
@@ -438,6 +514,109 @@ test.describe( 'tools of the page', () => {
 			await page.waitForTimeout( 300 );
 			await checkAccess( page );
 		}
+	} );
+
+	test( 'tools of an article', async ( { page, context, browserName } ) => {
+		test.skip( ! isOurTheme || ! PAGES.article );
+		if ( browserName === 'chromium' ) {
+			await context.grantPermissions( [
+				'clipboard-read',
+				'clipboard-write',
+			] );
+		}
+		// Phones would open their own window.
+		await page.addInitScript( () => {
+			delete window.Navigator.prototype.share;
+			window.print = () => {
+				window.isPrinted = true;
+			};
+		} );
+		await page.goto( PAGES.article );
+		const tools = page.locator( '.pressylo-daily-tools' );
+
+		const readSize = () =>
+			page
+				.locator( '.pressylo-daily-text' )
+				.evaluate( ( text ) =>
+					parseFloat( window.getComputedStyle( text ).fontSize )
+				);
+		const smaller = tools.locator( '[data-text-size="-1"]' );
+		const larger = tools.locator( '[data-text-size="1"]' );
+		await expect( smaller ).toHaveText(
+			new RegExp( say( 'Smaller text' ) )
+		);
+		const normal = await readSize();
+		await larger.click();
+		const large = await readSize();
+		expect( large ).toBeGreaterThan( normal );
+		await page.reload();
+		expect( await readSize() ).toBe( large );
+		// One step back to normal, and one to the smallest.
+		await smaller.click();
+		expect( await readSize() ).toBe( normal );
+		await smaller.click();
+		expect( await readSize() ).toBeLessThan( normal );
+		await expect( smaller ).toHaveAttribute( 'aria-disabled', 'true' );
+		await expect( larger ).toHaveAttribute( 'aria-disabled', 'false' );
+
+		const print = tools.locator( '[data-print]' );
+		if ( page.viewportSize().width < 600 ) {
+			await expect( print ).toBeHidden();
+		} else {
+			await print.click();
+			expect( await page.evaluate( () => window.isPrinted ) ).toBe(
+				true
+			);
+		}
+
+		// The links come from the plugin.
+		if ( STATE === 'theme' ) {
+			return;
+		}
+		const opener = tools.locator( 'summary' );
+		const list = tools.locator( 'ul' );
+		await opener.click();
+		await checkAccess( page );
+		// The list begins where its button begins.
+		const [ button, box ] = [
+			await opener.boundingBox(),
+			await list.boundingBox(),
+		];
+		const isRtl = await page.evaluate( () => document.dir === 'rtl' );
+		expect(
+			isRtl
+				? button.x + button.width - box.x - box.width
+				: box.x - button.x
+		).toBeCloseTo( 0, 0 );
+		const address = await tools
+			.locator( '[data-share]' )
+			.getAttribute( 'data-share' );
+		expect( address ).toMatch( /\/\d+$/ );
+		const copy = list.locator( '[data-copy]' );
+		await copy.click();
+		if ( browserName === 'chromium' ) {
+			await expect( copy ).toHaveText( say( 'Link copied' ) );
+			const [ link, check ] = await copy.locator( 'svg' ).all();
+			await expect( check ).toBeVisible();
+			await expect( link ).toBeHidden();
+			await checkAccess( page );
+			expect(
+				await page.evaluate( () =>
+					window.navigator.clipboard.readText()
+				)
+			).toBe( address );
+		}
+		await page.keyboard.press( 'Escape' );
+		await expect( list ).toBeHidden();
+		await expect( opener ).toBeFocused();
+		await opener.click();
+		await page.locator( 'h1' ).click();
+		await expect( list ).toBeHidden();
+
+		// The short address leads to the full one.
+		const full = page.url();
+		await page.goto( address );
+		expect( page.url() ).toBe( full );
 	} );
 
 	test( 'rating and result of a fact check', async ( { page } ) => {

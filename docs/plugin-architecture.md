@@ -219,9 +219,9 @@ who is asking → rate limit → permission → second step → validate
 
 - Emails, webhooks and jobs start only after the transaction is saved.
 - WordPress's own hooks (`save_post`, `transition_post_status`) run **inside** the transaction. So our listeners on them only collect work and never contact anything outside.
-- **Two people editing:** records carry `lock_version`. A save with an old version is refused and shows a comparison.
+- **Two people editing:** records carry `lock_version`. A save with an old version is refused and shows a comparison. Forms with a button "Save" stay open when somebody else saves: what was typed stays, and a button shows the new version (`FormOfVersion` in `packages/app`).
 - **Repeated requests:** creating, publishing, sending and money accept an idempotency key.
-- **Locks for money and sold slots:** the row is locked first, always in the same order.
+- **Locks for money and sold slots:** the row is locked first, always in the same order. An action does this in `Action::lock()`, which runs at the start of the transaction, before anything is read.
 
 ### 5.3 REST form
 
@@ -681,7 +681,7 @@ Each component has a page with all states, light and dark, phone width, English,
 
 A workflow is a setting, not a table: a list of stages with `key`, `label`, `approver_permission`, `checklist`, `time_limit_hours` and `needs_other_person`. Each section can choose one. Each article keeps the version it started with, so a change of rules never strands a running story.
 
-- Going forward needs the permission of the present stage and all blocking checklist items.
+- Going forward needs the permission of the present stage and all blocking checklist items. Rules about the picture (credit, alt text) appear only when there is one.
 - Returning needs a reason and goes to the writer or a chosen earlier stage.
 - A stage with nobody who can approve it is reported in Settings before it is saved.
 
@@ -975,6 +975,7 @@ request → number → article → may this person see it?
 
 - The check comes **before** any redirect. Otherwise the redirect would give away the words of a draft.
 - It covers `?p=48213` as well. The guessing of core for missing addresses is switched off for addresses with a number.
+- Before a website without readable addresses gets them, `ServerRules` lets WordPress write its rules for Apache and IIS and opens a test address. If the server answers 404, nothing is changed and the owner is told what to ask the host.
 - Known extra parts stay: page 2 of an article, print view, feed. Tracking parts are kept in the redirect, so analytics stay correct. The target is always our own `get_permalink()`, never something from the request.
 - Only one step, never a chain.
 - **Main section:** filter `post_link_category` with `main_section_id` from `article_details`, loaded for the whole list at once. No main section: core's choice.
@@ -1326,7 +1327,7 @@ Version 1. Constant `PRESSYLO_THEME_API`. Changes only add. Something removed ke
 | `pressylo_get_epaper_editions( $args )` | Editions, pages |
 | `pressylo_get_author( $id )`, `pressylo_get_authors( $args )` | Public profile, all public profiles |
 | `pressylo_get_breadcrumbs()` | `label`, `url` |
-| `pressylo_get_share_links( $post )` | `network`, `label`, `url`. Plain links, no foreign script |
+| `pressylo_get_share_links( $post )` | `network`, `label`, `url`. Plain links, no foreign script. The short address is `wp_get_shortlink()` of WordPress |
 | `pressylo_get_image_credit( $image_id )` | `credit`, `source`, `caption` |
 | `pressylo_get_lead_media( $post )` | Main video, sound or gallery: `kind`, `player_html`, `image_ids`, `caption`, `credit` |
 | `pressylo_prime_articles( $ids )` | Nothing. Loads everything for a list at once |

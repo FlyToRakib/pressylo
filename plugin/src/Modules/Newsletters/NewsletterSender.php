@@ -26,9 +26,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class NewsletterSender {
 
-	private const GROUP        = 20;
-	private const MOST_RETRIES = 6;
-	private const RETRY_AFTER  = 10 * MINUTE_IN_SECONDS;
+	private const GROUP         = 20;
+	private const GROUP_SECONDS = 5 * MINUTE_IN_SECONDS;
+	private const MOST_RETRIES  = 6;
+	private const RETRY_AFTER   = 10 * MINUTE_IN_SECONDS;
 
 	/**
 	 * What is needed.
@@ -136,7 +137,7 @@ final class NewsletterSender {
 		}
 		$ids  = array_column( $group, 'id' );
 		$last = (int) end( $ids );
-		if ( ! $this->issues->take_group( $issue['id'], $issue['last_subscriber_id'], $last ) ) {
+		if ( ! $this->issues->take_group( $issue['id'], $issue['last_subscriber_id'], $last, self::GROUP_SECONDS ) ) {
 			// Somebody stopped it, or another process has it.
 			return null;
 		}
@@ -167,6 +168,7 @@ final class NewsletterSender {
 			$this->issues->move_state( $issue['id'], NewsletterIssueRepository::SENDING, array( 'retry_at' => gmdate( 'Y-m-d H:i:s', time() + self::RETRY_AFTER ) ) );
 			return null;
 		}
+		$this->issues->move_state( $issue['id'], NewsletterIssueRepository::SENDING, array( 'retry_at' => null ) );
 		return array( 'last_subscriber_id' => $last ) + $issue;
 	}
 

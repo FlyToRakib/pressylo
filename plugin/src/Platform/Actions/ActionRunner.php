@@ -273,6 +273,7 @@ final class ActionRunner {
 		$key        = '' === $idempotency_key ? '' : "{$caller}|{$definition->name}|{$idempotency_key}";
 		return $this->database->run_transaction(
 			function () use ( $action, $input, $actor, $definition, $key ): array {
+				$action->lock();
 				if ( '' !== $key ) {
 					$first_result = $this->idempotency_keys->take( $key, hash( 'sha256', (string) wp_json_encode( $input ) ) );
 					if ( null !== $first_result ) {

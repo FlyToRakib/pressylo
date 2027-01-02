@@ -47,6 +47,9 @@ function PushReach( { article }: { article: Article } ) {
 	const count =
 		( data.sends_articles ? data.followers : 0 ) +
 		( article.is_breaking ? data.breaking : 0 );
+	if ( ! count ) {
+		return null;
+	}
 	return (
 		<>
 			<p className="text-muted">

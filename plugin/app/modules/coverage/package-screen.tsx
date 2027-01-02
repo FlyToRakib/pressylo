@@ -6,6 +6,7 @@ import {
 	Loaded,
 	MediaField,
 	Question,
+	FormOfVersion,
 	useLeaveWarning,
 	useOpened,
 	WebsiteLink,
@@ -403,10 +404,9 @@ export default function PackageScreen() {
 							/>
 						}
 					/>
-					<PackageForm
-						key={ coverage.data!.version }
-						coverage={ coverage.data! }
-					/>
+					<FormOfVersion record={ coverage.data! }>
+						{ ( opened ) => <PackageForm coverage={ opened } /> }
+					</FormOfVersion>
 				</>
 			) }
 		</Loaded>

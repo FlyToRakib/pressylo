@@ -64,6 +64,8 @@ use Pressylo\Platform\Auth\SecuritySettings;
 use Pressylo\Platform\Auth\TwoFactorMethodRepository;
 use Pressylo\Platform\Auth\WordPressSignIn;
 use Pressylo\Platform\Rest\SignInRoutes;
+use WP_Error;
+use WP_REST_Request;
 
 /**
  * Cannot be switched off.
@@ -110,7 +112,28 @@ final class AccountsModule extends Module {
 		$container->get( StaffIds::class )->start();
 		WordPressSignIn::register( $container );
 		add_action( 'rest_api_init', static fn() => $container->get( SignInRoutes::class )->register() );
+		add_filter( 'rest_request_before_callbacks', self::keep_email( ... ), 10, 3 );
 		add_action( 'deleted_user', static fn( int $user_id ) => self::forget_user( $container, $user_id ) );
+	}
+
+	/**
+	 * WordPress lets people change their own address over its API without any
+	 * confirmation. With an address of somebody else they would read and change the
+	 * newsletters of that person. The Newsroom and the page of readers ask first.
+	 *
+	 * @param mixed           $answer  Of others, e.g. an error.
+	 * @param mixed           $handler Not used.
+	 * @param WP_REST_Request $request The request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 */
+	private static function keep_email( mixed $answer, mixed $handler, WP_REST_Request $request ): mixed { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundInExtendedClassAfterLastUsed, Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- WordPress decides their order.
+		$email = $request->get_param( 'email' );
+		if ( is_wp_error( $answer ) || ! is_string( $email ) || 'GET' === $request->get_method() || ! str_starts_with( strtolower( $request->get_route() ), '/wp/v2/users/' ) || ! is_user_logged_in() || current_user_can( 'edit_users' ) ) {
+			return $answer;
+		}
+		return 0 === strcasecmp( wp_get_current_user()->user_email, $email )
+			? $answer
+			: new WP_Error( 'email_needs_confirmation', __( 'Please change your address on the page of your account. There it is confirmed.', 'pressylo' ), array( 'status' => 403 ) );
 	}
 
 	/**

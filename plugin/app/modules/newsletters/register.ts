@@ -3,12 +3,16 @@ import {
 	registerNavItems,
 	registerRoutes,
 } from '@pressylo/app';
+import { isModuleOn } from '@pressylo/data';
 import { __ } from '@wordpress/i18n';
 import { Mail, Users } from 'lucide-react';
 
 const PERMISSION = 'manage_newsletters';
 
 export function registerNewsletters() {
+	if ( ! isModuleOn( 'newsletters' ) ) {
+		return;
+	}
 	const loadNewsletter = () =>
 		import( /* webpackChunkName: "newsletters" */ './newsletter-screen' );
 	registerRoutes(

@@ -65,6 +65,13 @@ final class IssueInvoice extends Action {
 	}
 
 	/**
+	 * Two people never bill the same lines.
+	 */
+	public function lock(): void {
+		$this->invoices->lock();
+	}
+
+	/**
 	 * Does the work.
 	 *
 	 * @param array<string, mixed> $input   Checked input.

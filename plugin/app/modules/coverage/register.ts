@@ -1,8 +1,12 @@
 import { registerNavItems, registerRoutes } from '@pressylo/app';
+import { isModuleOn } from '@pressylo/data';
 import { __ } from '@wordpress/i18n';
 import { Layers } from 'lucide-react';
 
 export function registerCoverage() {
+	if ( ! isModuleOn( 'coverage' ) ) {
+		return;
+	}
 	registerRoutes(
 		{
 			path: 'coverage',

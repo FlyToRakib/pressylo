@@ -76,6 +76,7 @@ final class MediaLibraryModule extends Module {
 	 */
 	public function start( Container $container ): void {
 		add_action( 'init', self::register_collections( ... ) );
+		WebsitePictures::register();
 		add_filter( 'wp_handle_upload', static fn( array $file ): array => self::remove_place( $container, $file ) );
 		foreach ( array( 'add_attachment', 'attachment_updated' ) as $hook ) {
 			add_action( $hook, static fn( int $id ) => $container->get( MediaItems::class )->add_details( $id ) );

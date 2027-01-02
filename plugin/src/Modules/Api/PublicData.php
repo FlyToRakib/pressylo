@@ -41,10 +41,10 @@ final class PublicData {
 	 * An article without its text.
 	 *
 	 * @param int $id The article.
-	 * @return array<string, mixed>|null Null when readers may not see it.
+	 * @return array<string, mixed>|null Null when readers may not see it, or only with a password.
 	 */
 	public function describe_article( int $id ): ?array {
-		$article = $this->articles->describe( $id );
+		$article = '' === (string) get_post_field( 'post_password', $id ) ? $this->articles->describe( $id ) : null;
 		if ( ! $article ) {
 			return null;
 		}

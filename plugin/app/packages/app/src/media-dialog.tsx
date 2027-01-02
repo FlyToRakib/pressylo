@@ -26,6 +26,9 @@ import { UploadButton } from './upload-button';
 const listMedia = defineAction( 'media_library.list_media', 'GET' );
 const ICONS = { video: FileVideo, audio: FileAudio, document: File };
 
+/** A logo, of which a tile would show only some letters. */
+const isVeryWide = ( { width, height }: MediaItem ) => width > height * 2.5;
+
 /** What a file looks like in a list. */
 export function MediaPreview( { item }: { item: MediaItem } ) {
 	const Icon = ICONS[ item.media_type as keyof typeof ICONS ] ?? Images;
@@ -34,7 +37,10 @@ export function MediaPreview( { item }: { item: MediaItem } ) {
 			src={ item.preview_url }
 			alt=""
 			loading="lazy"
-			className="size-full object-cover"
+			className={ joinClasses(
+				'size-full',
+				isVeryWide( item ) ? 'object-contain p-1' : 'object-cover'
+			) }
 			style={ {
 				objectPosition: `${ item.focal_x }% ${ item.focal_y }%`,
 			} }
@@ -74,6 +80,15 @@ export default function MediaDialog( {
 		limit: 30,
 	} );
 	const items = list.data?.pages.flatMap( ( page ) => page.items ) ?? [];
+	const [ added, setAdded ] = useState< number[] >( [] );
+	// Whoever uploads a file wants to use it.
+	const found = items.filter( ( { id } ) => added.includes( id ) );
+	if ( found.length ) {
+		setAdded(
+			added.filter( ( id ) => ! found.some( ( one ) => one.id === id ) )
+		);
+		setChosen( isMultiple ? [ ...chosen, ...found ] : found.slice( 0, 1 ) );
+	}
 	const toggle = ( item: MediaItem ) =>
 		setChosen( ( old ) =>
 			old.some( ( { id } ) => id === item.id )
@@ -111,11 +126,13 @@ export default function MediaDialog( {
 				<UploadButton
 					type={ type }
 					isMultiple={ isMultiple }
-					onUploaded={ () =>
+					onUploaded={ ( files ) => {
+						setText( '' );
+						setAdded( files.map( ( { id } ) => id ) );
 						void queryClient.invalidateQueries( {
 							queryKey: [ 'media_library' ],
-						} )
-					}
+						} );
+					} }
 				/>
 			</div>
 			{ list.isPending && <Skeleton /> }

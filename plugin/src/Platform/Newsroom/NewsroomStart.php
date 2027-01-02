@@ -120,7 +120,7 @@ final class NewsroomStart {
 			'is_secure'          => is_ssl(),
 			'locale'             => determine_locale(),
 			'is_rtl'             => is_rtl(),
-			'timezone'           => wp_timezone_string(),
+			'timezone'           => self::name_time_zone( wp_timezone_string() ),
 			'first_day_of_week'  => (int) get_option( 'start_of_week', 1 ),
 			'languages'          => self::list_languages(),
 			'publication_name'   => $this->brand->get_name(),
@@ -129,6 +129,20 @@ final class NewsroomStart {
 			'logo_dark_url'      => $this->brand->get_picture_url( 'logo_dark' ),
 			'mark_url'           => $this->brand->get_picture_url( 'mark', 150 ),
 		);
+	}
+
+	/**
+	 * WordPress can have a plain distance such as "+06:00". Older browsers only
+	 * know names. The signs of these are the other way round.
+	 *
+	 * @param string $zone From WordPress.
+	 */
+	private static function name_time_zone( string $zone ): string {
+		if ( 1 !== preg_match( '/^([+-])(\d{2}):00$/', $zone, $found ) ) {
+			return $zone;
+		}
+		$hours = (int) $found[2];
+		return 0 === $hours ? 'UTC' : 'Etc/GMT' . ( '+' === $found[1] ? '-' : '+' ) . $hours;
 	}
 
 	/**

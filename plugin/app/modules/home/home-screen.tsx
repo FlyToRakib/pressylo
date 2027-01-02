@@ -1,4 +1,4 @@
-import { widgets } from '@pressylo/app';
+import { SecondStepNeeded, widgets } from '@pressylo/app';
 import { can, formatDate, getStart, getToday } from '@pressylo/data';
 import { EmptyState, joinClasses, LoadingCard, PageHeader } from '@pressylo/ui';
 import { __, sprintf } from '@wordpress/i18n';
@@ -41,17 +41,38 @@ export default function HomeScreen() {
 				title={ getGreeting( account.display_name ) }
 				description={ formatDate( getToday() ) }
 			/>
-			<div className="group">
+			{ account.must_set_up_second_step && (
+				<div className="rounded-lg border border-line bg-card">
+					<SecondStepNeeded>
+						{ __(
+							'Your role needs a second step at sign-in. Please set it up first.',
+							'pressylo'
+						) }
+					</SecondStepNeeded>
+				</div>
+			) }
+			<div
+				className={ joinClasses(
+					'group',
+					account.must_set_up_second_step && 'hidden'
+				) }
+			>
 				<div
 					className={ joinClasses(
 						'grid items-start gap-4',
-						columns.length > 1 && 'xl:grid-cols-[3fr_2fr]'
+						// Without cards on one side the other side takes the whole width.
+						columns.length > 1 && 'xl:flex'
 					) }
 				>
 					{ columns.map( ( column, place ) => (
 						<div
 							key={ place }
-							className="grid min-w-0 gap-4 empty:hidden"
+							className={ joinClasses(
+								'grid min-w-0 gap-4 empty:hidden',
+								place === 0
+									? 'xl:flex-[3_1_0]'
+									: 'xl:flex-[2_1_0]'
+							) }
 						>
 							{ column.map( ( { key, component: Widget } ) => (
 								<Suspense

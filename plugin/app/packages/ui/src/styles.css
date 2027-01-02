@@ -81,6 +81,15 @@
 		color: var(--pressylo-ink);
 	}
 
+	/* The parts of WordPress use the color of the newspaper, not its blue. */
+	:root,
+	body {
+		--wp-admin-theme-color: var(--pressylo-accent);
+		--wp-admin-theme-color-darker-10: var(--pressylo-accent-hover);
+		--wp-admin-theme-color-darker-20: var(--pressylo-accent-hover);
+		--wp-components-color-accent: var(--pressylo-accent);
+	}
+
 	body {
 		background: var(--pressylo-page);
 		color: var(--pressylo-ink);
@@ -100,6 +109,16 @@
 		font-size: inherit;
 		font-weight: inherit;
 		line-height: inherit;
+	}
+
+	:is(ul, ol):not(
+		[class*="components-"],
+		[class*="block-editor"],
+		[class*="block-editor"] *,
+		[class*="components-"] *
+	) {
+		padding: 0;
+		list-style: none;
 	}
 }
 

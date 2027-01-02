@@ -66,6 +66,13 @@ final class AssignRole extends Action {
 	}
 
 	/**
+	 * Two Owners cannot remove each other at the same moment.
+	 */
+	public function lock(): void {
+		$this->roles->lock();
+	}
+
+	/**
 	 * Does the work.
 	 *
 	 * @param array<string, mixed> $input   Checked input.
@@ -73,7 +80,6 @@ final class AssignRole extends Action {
 	 * @return array<string, mixed>
 	 */
 	public function run( array $input, ActionContext $context ): array {
-		$this->roles->lock();
 		$user = $this->accounts->find( $input['user_id'], $context->actor );
 		if ( ! Policy::is_administrator( $user ) ) {
 			StaffAccounts::check_not_own( $user, $context->actor );

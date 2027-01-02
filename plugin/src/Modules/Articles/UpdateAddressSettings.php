@@ -13,6 +13,7 @@ use Pressylo\Platform\Actions\Action;
 use Pressylo\Platform\Actions\ActionContext;
 use Pressylo\Platform\Actions\ActionDefinition;
 use Pressylo\Platform\Actions\ActionEffect;
+use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Audit\AuditGroup;
 use Pressylo\Platform\Audit\RecordChange;
@@ -31,10 +32,12 @@ final class UpdateAddressSettings extends Action {
 	 *
 	 * @param SiteAddresses $addresses The addresses.
 	 * @param PageAddresses $pages     Other addresses, for the answer.
+	 * @param ServerRules   $rules     Tells whether the server can show them.
 	 */
 	public function __construct(
 		private readonly SiteAddresses $addresses,
 		private readonly PageAddresses $pages,
+		private readonly ServerRules $rules,
 	) {
 	}
 
@@ -62,11 +65,15 @@ final class UpdateAddressSettings extends Action {
 	 * @param array<string, mixed> $input   Checked input.
 	 * @param ActionContext        $context Who is asking.
 	 * @return array<string, mixed>
+	 * @throws ActionException When the server cannot show readable addresses.
 	 */
 	public function run( array $input, ActionContext $context ): array {
 		$before = $this->addresses->get_style();
 		$style  = AddressStyle::from( $input['style'] );
 		if ( $style !== $before ) {
+			if ( ! $this->rules->prepare() ) {
+				throw new ActionException( 'server_rules_missing', esc_html__( 'Your server cannot show readable addresses yet. Ask your hosting company to switch on “URL rewriting”. Until then, choose “As WordPress is set”.', 'pressylo' ), 409 );
+			}
 			$this->addresses->change_style( $style );
 			$context->record_change( RecordChange::create( 'addresses', 0, __( 'Addresses of articles', 'pressylo' ), array( 'style' => $before->value ), array( 'style' => $style->value ) ) );
 		}

@@ -5,7 +5,9 @@ body {
 	font: 400 1.25rem/var(--pressylo-daily-text-height) var(--pressylo-daily-body-font);
 }
 
-:is(h1, h2, h3, h4) {
+/* The Newsroom of the plugin Pressylo writes the headline in a field. */
+:is(h1, h2, h3, h4),
+.pressylo-words .pressylo-headline {
 	font-family: var(--pressylo-daily-headline-font);
 	font-weight: 700;
 	line-height: var(--pressylo-daily-headline-height);

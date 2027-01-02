@@ -85,6 +85,7 @@ function Questions( { brand, pages }: { brand: Brand; pages: PageAddress[] } ) {
 		return (
 			<MediaField
 				label={ label }
+				isForDark={ key === 'logo_dark' }
 				url={
 					chosen === undefined
 						? brand.pictures[ key ].url
@@ -255,7 +256,7 @@ function Questions( { brand, pages }: { brand: Brand; pages: PageAddress[] } ) {
 			) }
 			<details>
 				<summary className="cursor-pointer font-semibold">
-					{ __( 'So it looks, light and dark', 'pressylo' ) }
+					{ __( 'Preview in light and dark', 'pressylo' ) }
 				</summary>
 				<div className="mt-3">
 					<BrandPreview

@@ -145,6 +145,7 @@ export default function NewslettersScreen() {
 						to="/newsletters/new"
 						className={ getButtonClasses( 'main' ) }
 					>
+						<Plus size={ 16 } aria-hidden />
 						{ __( 'New newsletter', 'pressylo' ) }
 					</Link>
 				</>

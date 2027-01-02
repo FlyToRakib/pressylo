@@ -225,6 +225,24 @@
 				grid-template-columns: repeat(3, minmax(0, 1fr));
 			}
 		}
+
+		/* One story alone: its headline stands beside the newest entries. */
+		@media (min-width: 900px) {
+
+			> ul > li:only-child:has(ul) {
+				display: grid;
+				grid-template: auto 1fr / 300px minmax(0, 1fr);
+				column-gap: 28px;
+				justify-items: start;
+
+				> ul {
+					grid-area: 1 / 2 / span 2;
+					align-self: center;
+					justify-self: stretch;
+					margin-top: 0;
+				}
+			}
+		}
 	}
 
 	.pressylo-daily-columns {

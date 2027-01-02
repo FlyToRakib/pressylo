@@ -140,7 +140,7 @@ final class ReplaceMedia extends Action {
 		if ( $this->scope->get( $context->actor )->is_everything ) {
 			return;
 		}
-		$articles = $this->uses->get_articles( $id, self::MOST_ARTICLES + 1 );
+		$articles = array( ...$this->uses->get_articles( $id, self::MOST_ARTICLES + 1 ), ...$this->uses->find_elsewhere( $id, MediaFiles::read( $id )->get_paths() ) );
 		$others   = array_filter( $articles, static fn( int $article_id ): bool => ! user_can( $context->actor->user_id, 'edit_post', $article_id ) );
 		if ( $others || count( $articles ) > self::MOST_ARTICLES ) {
 			throw new ActionException( 'media_in_use', esc_html__( 'This file is used in an article that you may not change. Please ask an editor.', 'pressylo' ), 409 );

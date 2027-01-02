@@ -94,6 +94,7 @@ final class ApiModule extends Module {
 	 * @param Container $container Services.
 	 */
 	public function start( Container $container ): void {
+		add_action( 'pressylo_account_programs_ended', static fn( int $user_id ) => $container->get( ApiKeyRepository::class )->end_all( $user_id ) );
 		add_filter( 'pressylo_audit_surface_name', static fn( string $name, string $surface, int $id ): string => Surface::Api->value === $surface ? (string) ( $container->get( ApiKeyRepository::class )->find( $id, AccessScope::everything() )['name'] ?? '' ) : $name, 10, 3 );
 		add_action(
 			'rest_api_init',

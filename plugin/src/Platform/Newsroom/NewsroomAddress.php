@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Pressylo\Platform\Newsroom;
 
 use Pressylo\Core\Installation;
+use Pressylo\Platform\Http\SiteRoot;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -132,7 +133,7 @@ final class NewsroomAddress {
 			/* translators: %s: title of a page. */
 			return sprintf( __( 'The page "%s" of your website uses this address.', 'pressylo' ), get_the_title( $page ) );
 		}
-		return file_exists( ABSPATH . $base ) ? __( 'There is a folder with this name on the server.', 'pressylo' ) : '';
+		return file_exists( SiteRoot::get_path( $base ) ) ? __( 'There is a folder with this name on the server.', 'pressylo' ) : '';
 	}
 
 	/**

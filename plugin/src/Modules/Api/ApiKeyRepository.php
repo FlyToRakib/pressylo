@@ -42,6 +42,16 @@ final class ApiKeyRepository extends Repository {
 	}
 
 	/**
+	 * Ends all keys of a person.
+	 *
+	 * @param int $user_id The person.
+	 */
+	public function end_all( int $user_id ): void {
+		$now = gmdate( 'Y-m-d H:i:s' );
+		$this->database->execute( 'UPDATE %i SET revoked_at = %s, updated_at = %s, lock_version = lock_version + 1 WHERE user_id = %d AND revoked_at IS NULL', array( $this->get_full_table_name(), $now, $now, $user_id ) );
+	}
+
+	/**
 	 * How many keys work.
 	 */
 	public function count_active(): int {

@@ -2,7 +2,7 @@
  * A field that holds one file of the media library.
  */
 import type { ListItem } from '@pressylo/data';
-import { Button, FieldLabel, loadLater } from '@pressylo/ui';
+import { Button, FieldLabel, joinClasses, loadLater } from '@pressylo/ui';
 import { __ } from '@wordpress/i18n';
 import { Images } from 'lucide-react';
 import { useState } from 'react';
@@ -25,6 +25,7 @@ export function MediaField( {
 	url,
 	name,
 	error,
+	isForDark = false,
 	onChange,
 }: {
 	label: string;
@@ -34,19 +35,24 @@ export function MediaField( {
 	/** For a file that is no picture. */
 	name?: string;
 	error?: string | undefined;
+	/** A light logo, which nobody could see on a light ground. */
+	isForDark?: boolean;
 	/** Null when it was removed. */
 	onChange: ( item: MediaItem | null ) => void;
 } ) {
 	const [ isOpen, setOpen ] = useState( false );
 	const hasFile = Boolean( url || name );
 	return (
-		<div role="group" aria-label={ label } className="grid gap-1.5">
+		<div role="group" aria-label={ label } className="grid gap-1">
 			<FieldLabel>{ label }</FieldLabel>
 			{ url && (
 				<img
 					src={ url }
 					alt=""
-					className="aspect-[3/2] w-full max-w-80 rounded-md bg-sunken object-cover"
+					className={ joinClasses(
+						'aspect-[3/2] w-full max-w-80 rounded-md object-contain',
+						isForDark ? 'bg-[#15171c]' : 'bg-sunken'
+					) }
 				/>
 			) }
 			{ ! url && name && (

@@ -254,7 +254,7 @@ function BrandForm( { brand }: { brand: Brand } ) {
 					</div>
 				</div>
 			</Card>
-			<Card title={ __( 'So it looks', 'pressylo' ) }>
+			<Card title={ __( 'Preview', 'pressylo' ) }>
 				<BrandPreview
 					look={ {
 						name: values.name,

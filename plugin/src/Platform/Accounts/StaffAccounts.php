@@ -58,7 +58,7 @@ final class StaffAccounts {
 	 * @throws ActionException When there is none, or it has more power.
 	 */
 	public function find( int $user_id, Actor $actor ): WP_User {
-		$user = self::read( $user_id );
+		$user = $this->read( $user_id );
 		if ( ! $this->policy->can_manage_account( $actor, $user ) ) {
 			throw new ActionException( 'account_has_more_rights', esc_html__( 'This account has more rights than yours, so you cannot change it.', 'pressylo' ), 403 );
 		}
@@ -66,14 +66,15 @@ final class StaffAccounts {
 	}
 
 	/**
-	 * An account, only for reading.
+	 * An account of the staff, only for reading. Readers have their own page and
+	 * permission.
 	 *
 	 * @param int $user_id WordPress user.
 	 * @throws ActionException When there is none.
 	 */
-	public static function read( int $user_id ): WP_User {
+	public function read( int $user_id ): WP_User {
 		$user = get_userdata( $user_id );
-		if ( ! $user || ( is_multisite() && ! is_user_member_of_blog( $user_id ) ) ) {
+		if ( ! $user || ( is_multisite() && ! is_user_member_of_blog( $user_id ) ) || ( ! Policy::is_administrator( $user ) && ! in_array( $user_id, $this->staff->get(), true ) ) ) {
 			throw ActionException::not_found();
 		}
 		return $user;
@@ -93,8 +94,8 @@ final class StaffAccounts {
 	}
 
 	/**
-	 * Refuses when nobody would be Owner any more. Call it after
-	 * RoleRepository::lock(), so two people cannot remove each other.
+	 * Refuses when nobody would be Owner any more. Needs
+	 * RoleRepository::lock() in Action::lock(), so two people cannot remove each other.
 	 *
 	 * @param WP_User $user Who stops being Owner.
 	 * @throws ActionException When it is the last one.

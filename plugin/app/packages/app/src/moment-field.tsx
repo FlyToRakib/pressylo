@@ -32,7 +32,7 @@ export function MomentField( {
 		onChange( newDay ? joinMoment( newDay, newTime ) : null );
 	};
 	return (
-		<div role="group" aria-label={ label } className="grid gap-1.5">
+		<div role="group" aria-label={ label } className="grid gap-1">
 			<div className="flex flex-wrap items-start gap-3">
 				<div className="max-w-60 flex-1 basis-44">
 					<DateField

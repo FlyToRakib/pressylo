@@ -1,12 +1,14 @@
 import { useBlocker } from '@tanstack/react-router';
 import { __ } from '@wordpress/i18n';
+import { useReportChanges } from './newer-version';
 
 /**
  * Asks before leaving while something is not saved.
  *
  * @param isChanged Whether there is something to lose.
  */
-export const useLeaveWarning = ( isChanged: boolean ) =>
+export const useLeaveWarning = ( isChanged: boolean ) => {
+	useReportChanges( isChanged );
 	useBlocker( {
 		shouldBlockFn: () =>
 			isChanged &&
@@ -17,3 +19,4 @@ export const useLeaveWarning = ( isChanged: boolean ) =>
 			),
 		enableBeforeUnload: () => isChanged,
 	} );
+};

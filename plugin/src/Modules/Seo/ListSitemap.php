@@ -39,7 +39,7 @@ final class ListSitemap extends WP_Sitemaps_Provider {
 	 * @param string $object_subtype Not used.
 	 * @return list<array{loc: string}>
 	 */
-	public function get_url_list( $page_num, $object_subtype = '' ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundInExtendedClassAfterLastUsed
+	public function get_url_list( $page_num, $object_subtype = '' ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundInExtendedClassAfterLastUsed -- WordPress's class gives it.
 		$most = wp_sitemaps_get_max_urls( $this->object_type );
 		return array_map( static fn( string $url ): array => array( 'loc' => $url ), array_slice( ( $this->list_addresses )(), ( max( 1, (int) $page_num ) - 1 ) * $most, $most ) );
 	}
@@ -49,7 +49,7 @@ final class ListSitemap extends WP_Sitemaps_Provider {
 	 *
 	 * @param string $object_subtype Not used.
 	 */
-	public function get_max_num_pages( $object_subtype = '' ): int { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+	public function get_max_num_pages( $object_subtype = '' ): int { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- WordPress's class gives it.
 		return (int) ceil( count( ( $this->list_addresses )() ) / wp_sitemaps_get_max_urls( $this->object_type ) );
 	}
 }

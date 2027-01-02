@@ -60,6 +60,14 @@ final class AdInvoices {
 	}
 
 	/**
+	 * Only one invoice is made at a time. Comes before anything is read, or two
+	 * people bill the same lines.
+	 */
+	public function lock(): void {
+		$this->locks->lock( AdSettings::SECTION );
+	}
+
+	/**
 	 * Issues an invoice.
 	 *
 	 * @param array<string, mixed>       $order    The order.
@@ -72,7 +80,7 @@ final class AdInvoices {
 	 * @throws ActionException When the advertiser does not exist.
 	 */
 	public function issue( array $order, array $lines, int $discount, string $note, ActionContext $context, ?array $credited = null ): int {
-		$this->locks->lock( AdSettings::SECTION );
+		$this->lock();
 		$settings   = $this->settings->read();
 		$advertiser = $this->advertisers->find( $order['advertiser_id'], AccessScope::everything() ) ?? throw ActionException::not_found();
 		$sequence   = $this->invoices->get_next_sequence();

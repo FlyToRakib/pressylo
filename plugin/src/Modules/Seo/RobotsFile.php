@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace Pressylo\Modules\Seo;
 
+use Pressylo\Platform\Http\SiteRoot;
 use Pressylo\Platform\Newsroom\NewsroomAddress;
 use Pressylo\Theme\PublicPages;
 
@@ -72,7 +73,7 @@ final class RobotsFile {
 		if ( ! get_option( 'blog_public' ) ) {
 			$problems[] = __( 'WordPress asks search engines to stay away. Switch it off under Settings, Reading, when the newspaper is ready.', 'pressylo' );
 		}
-		if ( is_file( ABSPATH . 'robots.txt' ) ) {
+		if ( is_file( SiteRoot::get_path( 'robots.txt' ) ) ) {
 			$problems[] = __( 'There is a file robots.txt on the server. Robots read only that one, and your choice in the Newsroom does nothing. Delete the file, or write the rules there.', 'pressylo' );
 		}
 		return $problems;

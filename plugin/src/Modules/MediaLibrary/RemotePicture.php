@@ -70,6 +70,11 @@ final class RemotePicture {
 			if ( ! $size || '' === $type || $size[0] < 1 || $size[0] * $size[1] > self::MOST_PIXELS ) {
 				throw new OutsideRequestException( esc_html__( 'This is not a picture that can be used.', 'pressylo' ) );
 			}
+			// WordPress makes the small sizes next, with as much memory as it may take for pictures.
+			wp_raise_memory_limit( 'image' );
+			if ( ! PictureMemory::has_room( $size[0], $size[1] ) ) {
+				throw new OutsideRequestException( esc_html__( 'This picture is too large for the memory of the server.', 'pressylo' ) );
+			}
 			$name = sanitize_file_name( pathinfo( (string) wp_parse_url( $url, PHP_URL_PATH ), PATHINFO_FILENAME ) );
 			$id   = media_handle_sideload(
 				array(

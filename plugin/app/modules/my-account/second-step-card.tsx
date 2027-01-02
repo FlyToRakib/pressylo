@@ -3,6 +3,7 @@ import {
 	type Account,
 	type ActionInput,
 	defineAction,
+	getStart,
 	useChange,
 } from '@pressylo/data';
 import {
@@ -10,6 +11,7 @@ import {
 	Button,
 	Card,
 	Notice,
+	reloadPage,
 	Row,
 	showError,
 	showMessage,
@@ -174,7 +176,13 @@ export function SecondStepCard( { account }: { account: Account } ) {
 			{ codes.length > 0 && (
 				<RecoveryCodes
 					codes={ codes }
-					onClose={ () => setCodes( [] ) }
+					onClose={ () => {
+						setCodes( [] );
+						// The server opens the Newsroom now. Notices, menu and Home follow.
+						if ( getStart().account.must_set_up_second_step ) {
+							reloadPage();
+						}
+					} }
 				/>
 			) }
 		</Card>

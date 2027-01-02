@@ -136,6 +136,24 @@ export const formatDayPart = ( day: string, part: 'month' | 'day' | 'full' ) =>
 		}[ part ],
 	} ).format( readMoment( `${ day } 00:00:00` ) );
 
+/**
+ * Some days in a row, e.g. "December 27, 2026 – January 2, 2027". What both
+ * ends share is written once.
+ *
+ * @param from  The first day, e.g. "2026-12-27".
+ * @param until The last day.
+ */
+export const formatDays = ( from: string, until: string ) =>
+	getFormat( {
+		timeZone: 'UTC',
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+	} ).formatRange(
+		readMoment( `${ from } 00:00:00` ),
+		readMoment( `${ until } 00:00:00` )
+	);
+
 /** Today at the publication, e.g. "2027-01-05". */
 export const getToday = () =>
 	getFormat(
@@ -166,7 +184,7 @@ function readClock( moment: number ) {
 			.formatToParts( moment )
 			.map( ( { type, value } ) => [ type, value ] )
 	);
-	return `${ parts.year }-${ parts.month }-${ parts.day }T${ parts.hour }:${ parts.minute }`;
+	return `${ parts.year?.padStart( 4, '0' ) }-${ parts.month }-${ parts.day }T${ parts.hour }:${ parts.minute }`;
 }
 
 /**

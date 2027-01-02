@@ -41,6 +41,7 @@ final class FrontPage {
 		'video'   => 'video',
 		'audio'   => 'audio',
 		'gallery' => 'gallery',
+		'opinion' => 'opinion',
 	);
 
 	/**

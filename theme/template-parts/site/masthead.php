@@ -35,7 +35,11 @@ if ( pressylo_daily_get_setting( 'is_header_sticky' ) ) {
 			</a>
 			<?php if ( 'device' === pressylo_daily_get_setting( 'color_mode' ) ) : ?>
 				<button type="button" class="pressylo-daily-tool pressylo-daily-needs-script" data-color-mode-switch>
-					<?php pressylo_daily_show_icon( 'mode' ); ?>
+					<?php
+					// Both are in the page and CSS shows what a press leads to, so one cached page fits both modes.
+					pressylo_daily_show_icon( 'moon' );
+					pressylo_daily_show_icon( 'sun' );
+					?>
 					<span class="screen-reader-text"><?php esc_html_e( 'Light or dark', 'pressylo-daily' ); ?></span>
 				</button>
 			<?php endif; ?>

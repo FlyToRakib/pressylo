@@ -13,6 +13,7 @@ import {
 import {
 	can,
 	formatDayPart,
+	formatDays,
 	formatTime,
 	getStart,
 	getToday,
@@ -394,7 +395,7 @@ export default function CalendarScreen() {
 	);
 	const title = {
 		day: formatDayPart( day, 'full' ),
-		week: `${ formatDayPart( days[ 0 ]!, 'day' ) } – ${ formatDayPart( days.at( -1 )!, 'day' ) }, ${ formatDayPart( days[ 0 ]!, 'month' ) }`,
+		week: formatDays( days[ 0 ]!, days.at( -1 )! ),
 		month: formatDayPart( day, 'month' ),
 	}[ view ];
 	return (

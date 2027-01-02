@@ -11,6 +11,7 @@ namespace Pressylo\Modules\Assignments;
 
 use Pressylo\Modules\Articles\ArticleAccess;
 use Pressylo\Modules\Articles\ArticleDetailsRepository;
+use Pressylo\Modules\Articles\ArticleStage;
 use Pressylo\Modules\Taxonomy\Terms;
 use Pressylo\Platform\Access\AccessScope;
 use Pressylo\Platform\Access\Actor;
@@ -112,6 +113,7 @@ final class CalendarItems {
 				'due_from'    => $from,
 				'due_until'   => $until,
 				'post_status' => array( 'draft', 'pending' ),
+				'stage'       => array_column( array_filter( ArticleStage::cases(), static fn( ArticleStage $stage ): bool => ArticleStage::Spiked !== $stage ), 'value' ),
 			)
 		);
 		$rows     = $this->read_all(

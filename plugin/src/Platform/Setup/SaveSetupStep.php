@@ -17,6 +17,7 @@ use Pressylo\Platform\Actions\ActionException;
 use Pressylo\Platform\Actions\InputFields;
 use Pressylo\Platform\Audit\AuditGroup;
 use Pressylo\Platform\Audit\RecordChange;
+use Pressylo\Platform\Settings\WebsiteLanguages;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -71,7 +72,8 @@ final class SaveSetupStep extends Action {
 			),
 			SetupView::get_schema(),
 			AuditGroup::Administration,
-			is_interactive_only: true
+			is_interactive_only: true,
+			saves_itself: true
 		);
 	}
 
@@ -92,9 +94,7 @@ final class SaveSetupStep extends Action {
 			$options = Countries::get_options( $input['country'], $input['time_zone'] ?? '' );
 		}
 		if ( isset( $input['language'] ) && get_locale() !== $input['language'] ) {
-			if ( ! in_array( $input['language'], array( 'en_US', ...get_available_languages() ), true ) ) {
-				throw ActionException::invalid_input( array( 'language' => esc_html__( 'This language is not installed in WordPress.', 'pressylo' ) ) );
-			}
+			WebsiteLanguages::install( $input['language'], 'language' );
 			$options['WPLANG'] = 'en_US' === $input['language'] ? '' : $input['language'];
 		}
 		$before = array();
