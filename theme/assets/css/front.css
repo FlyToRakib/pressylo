@@ -181,6 +181,11 @@
 	.pressylo-daily-live {
 		background: var(--pressylo-daily-accent-soft);
 
+		.pressylo-daily-label--live::before {
+			margin-inline-end: 10px;
+			animation: pressylo-daily-glow 1.8s ease-out infinite;
+		}
+
 		> ul {
 			display: grid;
 			margin-inline: auto;

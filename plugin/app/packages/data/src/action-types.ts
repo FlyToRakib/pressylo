@@ -7742,6 +7742,10 @@ export interface ActionTypes {
 		output: {
 			version: number;
 			adds_articles: boolean;
+			motion: 'slide' | 'scroll' | 'still';
+			seconds: number;
+			speed: 'slow' | 'normal' | 'fast';
+			has_dot: boolean;
 			items: Array< {
 				text: string;
 				url: string;
@@ -8215,6 +8219,10 @@ export interface ActionTypes {
 		input: {
 			version?: number;
 			adds_articles?: boolean;
+			motion?: 'slide' | 'scroll' | 'still';
+			seconds?: number;
+			speed?: 'slow' | 'normal' | 'fast';
+			has_dot?: boolean;
 			items: Array< {
 				text?: string;
 				url?: string;
@@ -8225,6 +8233,10 @@ export interface ActionTypes {
 		output: {
 			version: number;
 			adds_articles: boolean;
+			motion: 'slide' | 'scroll' | 'still';
+			seconds: number;
+			speed: 'slow' | 'normal' | 'fast';
+			has_dot: boolean;
 			items: Array< {
 				text: string;
 				url: string;

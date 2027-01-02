@@ -719,6 +719,58 @@ test( 'the breaking bar shows a message', async ( { page } ) => {
 	expect( problems ).toEqual( [] );
 } );
 
+test( 'several breaking messages slide or scroll, and readers can stop them', async ( {
+	page,
+} ) => {
+	const problems = watchProblems( page );
+	const words = [ 'The bridge is open again', 'The port is closed today' ];
+	await page.goto( `${ NEWSROOM }/breaking` );
+	for ( const text of words ) {
+		await page.getByRole( 'button', { name: 'Add a message' } ).click();
+		await page.getByLabel( 'Text', { exact: true } ).first().fill( text );
+	}
+	const save = async () => {
+		await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
+		await expect(
+			page.getByText( 'Readers see the new bar.' )
+		).toBeVisible();
+	};
+	await save();
+	await page.goto( '/' );
+	const bar = page.locator( '[data-breaking]' );
+	const shown = bar.getByRole( 'listitem' ).first();
+	await expect( bar ).toHaveAttribute( 'data-motion', 'slide' );
+	await expect( shown ).toHaveText( words[ 1 ] );
+	// The next one comes by itself.
+	await expect( shown ).toHaveText( words[ 0 ], { timeout: 8000 } );
+	const pause = bar.getByRole( 'button', { name: 'Pause headlines' } );
+	await pause.click();
+	await expect( pause ).toHaveAttribute( 'aria-pressed', 'true' );
+	await bar.getByRole( 'button', { name: 'Previous headline' } ).click();
+	await expect( shown ).toHaveText( words[ 1 ] );
+
+	await page.goto( `${ NEWSROOM }/breaking` );
+	await page
+		.getByRole( 'radio', { name: /^Scroll/ } )
+		.check( { force: true } );
+	await takePicture( page, 'work-breaking-movement' );
+	await save();
+	await page.goto( '/' );
+	await expect( bar ).toHaveAttribute( 'data-motion', 'scroll' );
+	const list = bar.getByRole( 'list' );
+	const getPlace = () =>
+		list.evaluate( ( element ) => element.getBoundingClientRect().x );
+	const first = await getPlace();
+	await expect.poll( getPlace ).not.toBe( first );
+	await pause.click();
+	// It stops with the next picture that the browser draws.
+	await page.waitForTimeout( 100 );
+	const stopped = await getPlace();
+	await page.waitForTimeout( 300 );
+	expect( await getPlace() ).toBe( stopped );
+	expect( problems ).toEqual( [] );
+} );
+
 test( 'two people change the breaking bar, and nobody loses words', async ( {
 	page,
 } ) => {

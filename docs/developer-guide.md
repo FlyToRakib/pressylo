@@ -211,7 +211,7 @@ The full list with all fields is in [plugin-architecture.md](plugin-architecture
 | Authors of an article | `pressylo_get_byline( $post )` |
 | Front page, section page | `pressylo_get_front_page()`, `pressylo_get_section_page( $section_id )` |
 | Newest, most read, related | `pressylo_get_latest_articles( $args )`, `pressylo_get_most_read( $args )`, `pressylo_get_related_articles( $post, $limit )` |
-| Breaking news, live blog, corrections | `pressylo_get_breaking_items()`, `pressylo_get_live_updates( $article_id, $limit )`, `pressylo_get_corrections( $post )` |
+| Breaking news, live blog, corrections | `pressylo_get_breaking_items()`, `pressylo_get_breaking_look()`, `pressylo_get_live_updates( $article_id, $limit )`, `pressylo_get_corrections( $post )` |
 | E-paper | `pressylo_get_epaper_editions( $args )` |
 | Logo and colors | `pressylo_get_brand()` |
 | Name, imprint, social profiles | `pressylo_get_publication()` |

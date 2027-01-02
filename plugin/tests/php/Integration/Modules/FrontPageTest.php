@@ -227,6 +227,58 @@ final class FrontPageTest extends NewsroomTestCase {
 		self::assertSame( array( 'Schools stay closed' ), array_column( pressylo_get_breaking_items(), 'text' ) );
 	}
 
+	public function test_the_bar_moves_as_editors_want_it(): void {
+		$this->open_session( $this->editor );
+		$look = array(
+			'motion'  => 'slide',
+			'seconds' => 5,
+			'speed'   => 'normal',
+			'has_dot' => true,
+		);
+		self::assertSame( $look, pressylo_get_breaking_look() );
+		$own = array(
+			'motion'  => 'scroll',
+			'seconds' => 8,
+			'speed'   => 'fast',
+			'has_dot' => false,
+		);
+		$bar = $this->run_action(
+			'front_page.update_breaking_bar',
+			$own + array(
+				'version' => 0,
+				'items'   => array(),
+			)
+		);
+		self::assertSame( $own, array_intersect_key( $bar, $own ) );
+		self::assertSame( $own, pressylo_get_breaking_look() );
+
+		// Who sends only messages changes nothing else, and neither does a new article.
+		$this->run_action(
+			'front_page.update_breaking_bar',
+			array(
+				'version' => 1,
+				'items'   => array( array( 'text' => 'Schools stay closed' ) ),
+			)
+		);
+		$this->publish(
+			array(
+				'headline'    => 'Strong earthquake',
+				'is_breaking' => true,
+			)
+		);
+		self::assertSame( $own, pressylo_get_breaking_look() );
+
+		$refused = $this->run_refused(
+			'front_page.update_breaking_bar',
+			array(
+				'version' => 3,
+				'seconds' => 1,
+				'items'   => array(),
+			)
+		);
+		self::assertSame( 'invalid_input', $refused->error_code );
+	}
+
 	public function test_a_breaking_article_enters_the_bar_by_itself(): void {
 		$id = $this->publish(
 			array(

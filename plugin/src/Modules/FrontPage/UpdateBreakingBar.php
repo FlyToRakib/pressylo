@@ -50,13 +50,21 @@ final class UpdateBreakingBar extends Action {
 		return new ActionDefinition(
 			'front_page.update_breaking_bar',
 			__( 'Change the breaking news bar', 'pressylo' ),
-			__( 'Replaces the items of the breaking news bar. Each has an article or a text with a link, and an end.', 'pressylo' ),
+			__( 'Replaces the items of the breaking news bar. Each has an article or a text with a link, and an end. Also says how the bar moves.', 'pressylo' ),
 			ActionEffect::Write,
 			'manage_breaking_bar',
 			InputFields::describe(
 				array(
 					'version'       => InputFields::id( 0 ),
 					'adds_articles' => array( 'type' => 'boolean' ),
+					'motion'        => InputFields::choice( BreakingBar::MOTIONS ),
+					'seconds'       => array(
+						'type'    => 'integer',
+						'minimum' => BreakingBar::SECONDS[0],
+						'maximum' => BreakingBar::SECONDS[1],
+					),
+					'speed'         => InputFields::choice( BreakingBar::SPEEDS ),
+					'has_dot'       => array( 'type' => 'boolean' ),
 					'items'         => array(
 						'type'     => 'array',
 						'maxItems' => BreakingBar::MOST_ITEMS,
@@ -101,6 +109,10 @@ final class UpdateBreakingBar extends Action {
 		$bar = array(
 			'version'       => $before['version'],
 			'adds_articles' => $input['adds_articles'] ?? $before['adds_articles'],
+			'motion'        => $input['motion'] ?? $before['motion'],
+			'seconds'       => $input['seconds'] ?? $before['seconds'],
+			'speed'         => $input['speed'] ?? $before['speed'],
+			'has_dot'       => $input['has_dot'] ?? $before['has_dot'],
 			'items'         => $items,
 		);
 		$this->bar->save( $bar );
@@ -150,6 +162,10 @@ final class UpdateBreakingBar extends Action {
 			array(
 				'version'       => array( 'type' => 'integer' ),
 				'adds_articles' => array( 'type' => 'boolean' ),
+				'motion'        => InputFields::choice( BreakingBar::MOTIONS ),
+				'seconds'       => array( 'type' => 'integer' ),
+				'speed'         => InputFields::choice( BreakingBar::SPEEDS ),
+				'has_dot'       => array( 'type' => 'boolean' ),
 				'items'         => InputFields::describe_list(
 					array(
 						'text'       => $text,

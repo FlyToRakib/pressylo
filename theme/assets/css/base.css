@@ -877,15 +877,16 @@
 		}
 
 		strong {
+			display: flex;
 			flex: none;
+			align-items: center;
+			gap: 10px;
 			font-weight: 800;
 		}
 
 		ul {
 			display: flex;
-			flex: 1;
 			gap: 24px;
-			min-width: 0;
 			overflow-x: auto;
 			scrollbar-width: none;
 		}
@@ -894,11 +895,17 @@
 			flex: none;
 			max-width: 100%;
 			padding-block: 11px;
-			font-weight: 600;
+			font-weight: 700;
 
-			& + li {
-				padding-inline-start: 24px;
-				border-inline-start: 1px solid currentcolor;
+			/* A square tells where the next headline begins. */
+			&:not(:only-child)::before {
+				content: "";
+				display: inline-block;
+				width: 7px;
+				height: 7px;
+				margin-inline-end: 10px;
+				background: currentcolor;
+				vertical-align: 0.1em;
 			}
 		}
 
@@ -918,6 +925,7 @@
 
 		:focus-visible {
 			outline-color: currentcolor;
+			outline-offset: -2px;
 		}
 
 		@media (max-width: 599px) {
@@ -929,10 +937,129 @@
 			li {
 				padding-block: 8px;
 
+				&:not(:only-child)::before {
+					content: none;
+				}
+
 				& + li {
-					padding-inline-start: 0;
-					border-inline-start: 0;
 					border-top: 1px solid currentcolor;
+				}
+			}
+		}
+	}
+
+	.pressylo-daily-breaking__window {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.pressylo-daily-breaking__dot {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: currentcolor;
+		animation: pressylo-daily-glow 1.8s ease-out infinite;
+	}
+
+	.pressylo-daily-breaking__tools {
+		display: flex;
+		flex: none;
+		gap: 6px;
+
+		button {
+			width: 36px;
+			height: 36px;
+			border-radius: 4px;
+			background: rgb(0 0 0 / 20%);
+
+			&:hover {
+				background: rgb(0 0 0 / 35%);
+			}
+		}
+
+		[aria-pressed="false"] .pressylo-daily-icon--play,
+		[aria-pressed="true"] .pressylo-daily-icon--pause {
+			display: none;
+		}
+	}
+
+	/* Without a script all headlines stand there. */
+	@media not (scripting: none) {
+
+		/* All lie on each other, so the bar is as high as the longest one and nothing jumps. */
+		.pressylo-daily-breaking[data-motion="slide"] {
+
+			ul {
+				display: grid;
+				align-items: center;
+				overflow: clip;
+			}
+
+			li {
+				grid-area: 1 / 1;
+				border: 0;
+				transition: translate 0.3s;
+
+				&:not(:only-child)::before {
+					content: none;
+				}
+
+				&:not(:first-child) {
+					visibility: hidden;
+					translate: 0 100%;
+					transition: none;
+				}
+			}
+		}
+
+		.pressylo-daily-breaking[data-motion="scroll"] {
+
+			.pressylo-daily-breaking__window {
+				overflow: clip;
+			}
+
+			ul {
+				display: flex;
+				gap: 0;
+				position: relative;
+				width: 100%;
+				overflow: visible;
+			}
+
+			li {
+				overflow: hidden;
+				max-width: 41em; /* About 80 letters. */
+				padding-inline-end: 28px;
+				border: 0;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+
+				&:not(:only-child)::before {
+					content: "";
+				}
+			}
+		}
+
+		@media (max-width: 599px) {
+
+			.pressylo-daily-breaking:is([data-motion="slide"], [data-motion="scroll"]) {
+
+				> div {
+					flex-wrap: wrap;
+					gap: 0 4px;
+				}
+
+				strong {
+					flex: 1;
+				}
+
+				li {
+					padding-block: 0 10px;
+				}
+
+				.pressylo-daily-breaking__window {
+					flex-basis: 100%;
+					order: 1;
 				}
 			}
 		}
@@ -1420,6 +1547,17 @@
 		a:hover {
 			text-decoration: underline;
 		}
+	}
+}
+
+@keyframes pressylo-daily-glow {
+
+	from {
+		box-shadow: 0 0 0 0 currentcolor;
+	}
+
+	to {
+		box-shadow: 0 0 0 9px transparent;
 	}
 }
 
