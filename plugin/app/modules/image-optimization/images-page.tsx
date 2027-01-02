@@ -200,7 +200,7 @@ function Numbers( { work }: { work: Work } ) {
 					value={ work.checked_count }
 					max={ Math.max( 1, total ) }
 					aria-label={ __( 'Checked images', 'pressylo' ) }
-					className="h-2 w-full accent-accent"
+					className="h-2 w-full appearance-none overflow-hidden rounded-full bg-sunken [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-sunken [&::-webkit-progress-value]:bg-accent"
 				/>
 			) }
 			<p>

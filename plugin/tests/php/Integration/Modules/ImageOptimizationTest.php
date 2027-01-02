@@ -12,6 +12,7 @@ namespace Pressylo\Tests\Integration\Modules;
 use Pressylo\Modules\ImageOptimization\ImageConverter;
 use Pressylo\Modules\ImageOptimization\ImageSettings;
 use Pressylo\Modules\ImageOptimization\ImageWork;
+use Pressylo\Modules\MediaLibrary\MediaFiles;
 use Pressylo\Modules\MediaLibrary\WebsitePictures;
 use Pressylo\Platform\Settings\SettingsRepository;
 
@@ -198,6 +199,13 @@ final class ImageOptimizationTest extends NewsroomTestCase {
 		self::assertSame( array( 'image/webp', 'image/jpeg' ), array( wp_get_image_mime( $now['large'] ), wp_get_image_mime( $now[ WebsitePictures::POST ] ) ) );
 		self::assertSame( $before, array_map( md5_file( ... ), $files + array( 'main' => $main ) ), 'Nothing that was there has changed.' );
 
+		// "Replace a file" finds the old address in a text and names the new file of the same size.
+		$other = MediaFiles::read( $this->add_photo() );
+		$paths = MediaFiles::read( $id )->map_to( $other );
+		$old   = array_values( array_filter( array_keys( $paths ), static fn( string $path ): bool => str_ends_with( $files['large'], $path ) ) );
+		self::assertCount( 1, $old );
+		self::assertStringContainsString( '-1024x576.', $paths[ $old[0] ] );
+
 		// An article from before, without width and height, as the editor writes it.
 		$html = wp_filter_content_tags( "<img src=\"{$url}\" alt=\"\" class=\"wp-image-{$id}\"/>", 'the_content' );
 		self::assertStringContainsString( 'width="1024"', $html );
@@ -206,7 +214,8 @@ final class ImageOptimizationTest extends NewsroomTestCase {
 
 		$this->run_action( 'image_optimization.start_image_work' );
 		$this->run_jobs();
-		self::assertSame( 0, $this->run_action( 'image_optimization.get_image_work' )['optimized_count'], 'It is ready already.' );
+		$work = $this->run_action( 'image_optimization.get_image_work' );
+		self::assertSame( array( 2, 1 ), array( $work['checked_count'], $work['optimized_count'] ), 'The first one is ready already.' );
 
 		wp_delete_attachment( $id, true );
 		foreach ( array( ...$files, ...$now, $main ) as $file ) {
@@ -218,7 +227,7 @@ final class ImageOptimizationTest extends NewsroomTestCase {
 		$this->set( array( 'is_on_upload' => false ) );
 		$logo   = $this->add_photo();
 		$broken = $this->add_photo();
-		file_put_contents( (string) get_attached_file( $broken ), 'No photo.' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A test.
+		file_put_contents( (string) get_attached_file( $broken ), str_repeat( 'No photo. ', 50 ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A test.
 		$name = 'twin-' . bin2hex( random_bytes( 4 ) );
 		$twin = $this->add_photo( $name );
 		$file = dirname( (string) get_attached_file( $twin ) ) . "/{$name}.png";
