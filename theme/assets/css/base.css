@@ -954,9 +954,8 @@
 	}
 
 	.pressylo-daily-breaking__dot {
-		width: 8px;
-		height: 8px;
-		margin-inline-start: 6px;
+		width: 9px;
+		height: 9px;
 		border-radius: 50%;
 		background: currentcolor;
 		animation: pressylo-daily-glow 1.8s ease-out infinite;
