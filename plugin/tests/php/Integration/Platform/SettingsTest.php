@@ -22,7 +22,6 @@ use Pressylo\Platform\Jobs\JobRunner;
 use Pressylo\Platform\Mail\EmailSuppressionRepository;
 use Pressylo\Platform\Settings\SettingsRepository;
 use Pressylo\Tests\Integration\IntegrationTestCase;
-use WP_Error;
 
 /**
  * What the owner decides.
@@ -216,9 +215,18 @@ final class SettingsTest extends IntegrationTestCase {
 		self::assertContains( 'bn_BD', $this->run_action( 'platform.get_regional_settings' )['languages'] );
 		$before = get_option( 'WPLANG' );
 		$asked  = array();
-		$block  = static function ( mixed $answer, array $options, string $url ) use ( &$asked ): WP_Error {
+		$block  = static function ( mixed $answer, array $options, string $url ) use ( &$asked ): array {
 			$asked[] = (string) wp_parse_url( $url, PHP_URL_HOST );
-			return new WP_Error( 'no_connection', 'No connection.' );
+			// Without an answer WordPress would also print a warning.
+			return array(
+				'headers'  => array(),
+				'body'     => '',
+				'response' => array(
+					'code'    => 503,
+					'message' => '',
+				),
+				'cookies'  => array(),
+			);
 		};
 		delete_site_transient( 'available_translations' );
 		add_filter( 'pre_http_request', $block, 10, 3 );

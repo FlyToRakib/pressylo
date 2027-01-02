@@ -404,9 +404,21 @@ test( 'blocks of the front page stand where they belong', async ( {
 		await expect(
 			page.locator( '.pressylo-daily-live + [data-slot="front_1"]' )
 		).toBeAttached();
-		await expect(
-			page.locator( '.pressylo-daily-dark + [data-slot="front_2"]' )
-		).toBeAttached();
+		// Which block is the fourth depends on what the newspaper has.
+		const blocksBefore = await page
+			.locator( '[data-slot="front_2"]' )
+			.evaluate( ( place ) => {
+				let count = 0;
+				for (
+					let block = place.previousElementSibling;
+					block && ! block.matches( '.pressylo-daily-top' );
+					block = block.previousElementSibling
+				) {
+					count += block.matches( '[data-slot]' ) ? 0 : 1;
+				}
+				return count;
+			} );
+		expect( blocksBefore ).toBe( 4 );
 	}
 } );
 

@@ -58,16 +58,16 @@ final class WebsiteLanguages {
 		}
 		// Nobody can make the website fetch anything else.
 		if ( ! in_array( $locale, self::get_own(), true ) ) {
-			throw ActionException::invalid_input( array( $field => esc_html__( 'Please choose a language from the list.', 'pressylo' ) ) );
+			throw ActionException::invalid_input( array( $field => esc_html__( 'Please choose a language from the list.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Name of a field, written in the code.
 		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/misc.php';
 		require_once ABSPATH . 'wp-admin/includes/translation-install.php';
 		if ( ! wp_can_install_language_pack() ) {
-			throw ActionException::invalid_input( array( $field => esc_html__( 'This website is not allowed to install languages by itself. Please ask the person who looks after the server to install this one in WordPress.', 'pressylo' ) ) );
+			throw ActionException::invalid_input( array( $field => esc_html__( 'This website is not allowed to install languages by itself. Please ask the person who looks after the server to install this one in WordPress.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Name of a field, written in the code.
 		}
 		if ( wp_download_language_pack( $locale ) !== $locale ) {
-			throw ActionException::invalid_input( array( $field => esc_html__( 'The language could not be fetched from WordPress.org. Please try again later.', 'pressylo' ) ) );
+			throw ActionException::invalid_input( array( $field => esc_html__( 'The language could not be fetched from WordPress.org. Please try again later.', 'pressylo' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Name of a field, written in the code.
 		}
 	}
 }
